@@ -22,22 +22,28 @@ i18n, chaveados pelo `id`. A fonte de verdade das quests é a seção "Catálogo
   id: "meditate",                    // inglês, snake_case, estável (é chave de banco e de i18n)
   pillar: "mind",                    // body | mind | rest | fuel | drive | connection | purpose
   attributes: ["CON", "WIS"],        // exatamente 2, de CON | FOC | DIS | STR | WIS
-  unit: "minutes",                   // minutes | count | pages | km | steps | liters | boolean | time
-  start: 10,                         // meta inicial
-  target: 25,                        // meta da semana 10
+  goal: { kind: "amount", unit: "minutes", start: 10, target: 25 }, // meta inicial → semana 10
   frequency: { start: 3, target: 6 },// vezes por semana
-  anchorDefault: "after_coffee",     // um dos momentos de S11
-  minimalVersion: 1,                 // valor da versão mínima (semanas 1–3 e resgate)
-  substitute: undefined,             // só abstinência: id da ação substituta por gatilho (D2)
-  health: { type: "mindful_session", autoComplete: true }, // ou undefined
+  anchorDefault: "breakfast",        // um dos momentos de S11 (ANCHORS)
+  minimalVersion: 1,                 // na unidade da meta; null quando não cabe nela
+  health: { metric: "mindfulness" }, // ou ausente
   filters: { excludeIf: [], requiresEquipment: [] },
 }
 ```
 
+- `goal` é uma união por `kind`: `amount` (`unit`, `start`, `target` e, se a unidade muda no caminho,
+  `targetUnit`), `steps_from_baseline` (`startOffset`, `target`), `wake_time`, `bedtime`
+  (`hoursBeforeWake`) e `yes_no`. Limites (redes, games) usam `amount` com `target` menor que `start`.
+- `scheduleRule` opcional: `weekdays_only` ou `first_week_only`.
+- `minimalVersion` não passa de `goal.start`; `yes_no`, `wake_time`, `bedtime` e `steps_from_baseline`
+  ficam com `null`, assim como um `amount` cuja versão de 2 minutos não se mede na unidade da meta (o
+  `focus_block` conta blocos de 25 min). O texto da versão mínima vive em `quests.<id>.minimal`.
+- Abstinência ganha `substitute: SUBSTITUTE_BY_TRIGGER` (`catalog/substitutes.ts`), uma ação por gatilho
+  de D2.
 - `attributes` com 2 itens distintos. Sem exceção: é regra do XP (+1 em cada).
-- Abstinência (`sem_porn`, `sem_alcool`…) **exige** `substitute` (KB-12) e gera sugestão de quest de
+- Abstinência (`no_porn`, `no_alcohol`, `no_smoking`) **exige** `substitute` (KB-12) e gera sugestão de quest de
   ambiente (KB-13).
-- `filters.excludeIf` usa os valores de B4 (`knee`, `ankle`, `hip`, `ribs`, `shoulder`, `joints`,
+- `filters.excludeIf` usa os valores de B4 (`knee`, `ankle`, `hip`, `back`, `shoulder`, `joints`,
   `heart_breathing`); `requiresEquipment` os de B5 (`gym`, `bike`, `pool`).
 
 ## 3. Textos (pt-BR e en)
