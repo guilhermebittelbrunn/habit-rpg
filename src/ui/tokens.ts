@@ -1,0 +1,42 @@
+export const colors = {
+  background: "#0C0A08",
+  surface: "#1A1613",
+  accent: "#FC6A00",
+  text: "#EEE4D1",
+  gold: "#D9A43F",
+  success: "#629F3D",
+  textMuted: "#A39A8C",
+  border: "#2B241E",
+  danger: "#D9534F",
+} as const;
+
+export const fonts = {
+  title: "Unbounded_700Bold",
+  body: "Inter_400Regular",
+  bodyStrong: "Inter_600SemiBold",
+  label: "JetBrainsMono_500Medium",
+} as const;
+
+export const typography = {
+  title: { fontFamily: fonts.title, fontSize: 24, lineHeight: 30 },
+  heading: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24 },
+  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  bodyStrong: { fontFamily: fonts.bodyStrong, fontSize: 15, lineHeight: 22 },
+  label: { fontFamily: fonts.label, fontSize: 11, lineHeight: 14, letterSpacing: 1.2 },
+} as const;
+
+export type TypographyVariant = keyof typeof typography;
+
+export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40 } as const;
+
+export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+
+export const MIN_TOUCH_SIZE = 44;
+
+export const PROGRESS_BAR_HEIGHT = 8;
+
+export const TAB_ICON_SIZE = 24;
+
+export const PRESSED_OPACITY = 0.7;
+
+export const DISABLED_OPACITY = 0.5;
