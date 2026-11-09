@@ -8,7 +8,7 @@ effort: M
 area: [ui, app, i18n]
 expo_go: sim
 depends_on: [rules-engine]
-contends_on: []
+contends_on: [src/ui/index.ts, app/_layout.tsx]
 feature: -
 updated: 2026-11-09
 ---
@@ -58,6 +58,7 @@ entende e aceitou. Hoje o motor existe, mas não há como alimentá-lo.
 ## Riscos e trade-offs
 
 - Fechar o app no meio: o rascunho de respostas precisa sobreviver (Zustand persistido ou tabela).
+- `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: componentes de pergunta entram no barril da UI e o grupo de rotas do onboarding se registra no layout raiz.
 
 ## Sinais de pronto
 

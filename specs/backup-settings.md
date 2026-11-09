@@ -8,7 +8,7 @@ effort: M
 area: [data, app, i18n]
 expo_go: sim
 depends_on: [foundation]
-contends_on: []
+contends_on: [package.json]
 feature: -
 updated: 2026-11-09
 ---
@@ -53,6 +53,7 @@ histórico some. Um backup manual em JSON no app Arquivos resolve. Os ajustes ta
 ## Riscos e trade-offs
 
 - Import de versão antiga precisa de migração do JSON.
+- `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: `expo-file-system`, `expo-sharing` e `expo-document-picker` entram nas dependências.
 
 ## Sinais de pronto
 

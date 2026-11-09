@@ -8,7 +8,7 @@ effort: M
 area: [ui, app, data, i18n]
 expo_go: sim
 depends_on: [today-screen]
-contends_on: []
+contends_on: [src/ui/index.ts, src/data/migrations/index.ts, app/_layout.tsx]
 feature: -
 updated: 2026-11-09
 ---
@@ -56,6 +56,7 @@ cegas e as quests nunca se graduam.
 ## Riscos e trade-offs
 
 - Pular a revisão: a semana seguinte precisa ser gerada mesmo assim, com as notas da semana anterior.
+- `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: escalas no barril da UI, tabelas novas no registro `MIGRATIONS` e as rotas `app/review/*` no layout raiz.
 
 ## Sinais de pronto
 

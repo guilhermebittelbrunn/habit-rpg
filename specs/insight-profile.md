@@ -8,7 +8,7 @@ effort: M
 area: [ui, app, i18n]
 expo_go: sim
 depends_on: [weekly-review]
-contends_on: []
+contends_on: [src/ui/index.ts]
 feature: -
 updated: 2026-11-09
 ---
@@ -53,6 +53,7 @@ existem no banco, mas nenhuma tela mostra.
 ## Riscos e trade-offs
 
 - Radar com 7 eixos fica apertado em iPhone SE: validar no `/test`.
+- `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: o `RadarChart` e o calendário entram no barril da UI.
 
 ## Sinais de pronto
 

@@ -8,7 +8,7 @@ effort: G
 area: [engine, data, i18n]
 expo_go: sim
 depends_on: [foundation]
-contends_on: []
+contends_on: [src/data/migrations/index.ts]
 feature: -
 updated: 2026-11-09
 ---
@@ -31,7 +31,8 @@ histórico em progressão. Como tudo depende dele, ele vem primeiro e vem testad
 
 ## O que já existe no repo
 
-- Depois da F0: tipos base vazios, adapter de banco, i18n.
+- Depois da F0: adapter de banco com runner de migrations, i18n, `HealthProvider` com mock. A F0 não cria
+  `src/engine`; o tipo de entrada do baseline de saúde no motor fica para esta spec.
 - **Lacuna:** todo o `src/engine`.
 
 ## Proposta — corte mínimo
@@ -66,6 +67,7 @@ histórico em progressão. Como tudo depende dele, ele vem primeiro e vem testad
 
 - Volume grande para uma feature só. Pode virar épico (perfil+catálogo / planner / progressão+XP).
 - Números que o PRODUCT-SPEC não fixa aparecem na implementação: viram perguntas, não chute.
+- `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: as migrations das tabelas do motor entram no registro `MIGRATIONS`.
 
 ## Sinais de pronto
 

@@ -1,7 +1,7 @@
 ---
 id: foundation
 title: Fundação do app
-status: approved
+status: in-progress
 roadmap: F0
 value: alto
 effort: M
@@ -9,7 +9,7 @@ area: [config, data, health, ui, app, i18n]
 expo_go: sim
 depends_on: []
 contends_on: []
-feature: -
+feature: foundation
 updated: 2026-11-09
 ---
 
@@ -67,7 +67,7 @@ depende dessas peças, e o `/test` precisa de um `pnpm web` funcionando para per
 
 - `expo-sqlite` no navegador pode exigir configuração extra (WASM/headers). Mitigação: adapter em memória
   no modo web, usado só pelo `/test`.
-- Fontes substitutas (Unbounded/Archivo Expanded, Inter, JetBrains Mono) precisam de licença livre.
+- Fontes substitutas (Unbounded, Inter, JetBrains Mono) precisam de licença livre. O plano conferiu: as três são SIL OFL 1.1.
 
 ## Sinais de pronto
 
@@ -77,4 +77,16 @@ depende dessas peças, e o `/test` precisa de um `pnpm web` funcionando para per
 
 ## Perguntas em aberto
 
-- Fonte de título: Unbounded ou Archivo Expanded? — **recomendação:** Unbounded.
+- Fonte de título: Unbounded ou Archivo Expanded? — **decidido em 2026-11-09:** Unbounded.
+
+## Decisões da análise (2026-11-09)
+
+O `/analyze` refinou o corte sem mudar o escopo. O detalhe está em
+[`analyze/plan.md`](../docs/features/foundation/analyze/plan.md), seção "Decisões do usuário".
+
+- Os componentes base são sete: os seis acima e `AppText`, que aplica as variantes de tipografia.
+- No primeiro uso o idioma segue o aparelho (`expo-localization`): iPhone em inglês abre em en, qualquer
+  outro idioma abre em pt-BR.
+- No navegador, o plano A é o `expo-sqlite` web. Se ele falhar, há um plano B por arquivo `.web.ts`, com
+  `sql.js` como último recurso. O adapter em memória fica só para o Vitest.
+- `textMuted`, `border` e `danger` entram como cores provisórias em `tokens.ts`.

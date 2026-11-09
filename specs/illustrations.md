@@ -8,7 +8,7 @@ effort: M
 area: [assets, ui]
 expo_go: sim
 depends_on: [today-screen]
-contends_on: []
+contends_on: [src/ui/index.ts]
 feature: -
 updated: 2026-11-09
 ---
@@ -53,6 +53,7 @@ O visual do app de referência depende muito das cenas ilustradas. Até aqui os 
 
 - Consistência do personagem entre 37 imagens. Mitigação: folha de referência primeiro.
 - Peso do bundle: limite por imagem a definir no plano.
+- `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: `IllustratedScreen` entra no barril da UI.
 
 ## Sinais de pronto
 

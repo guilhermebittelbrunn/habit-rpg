@@ -8,7 +8,7 @@ effort: P
 area: [engine, app, i18n]
 expo_go: sim
 depends_on: [today-screen]
-contends_on: []
+contends_on: [package.json, app.json]
 feature: -
 updated: 2026-11-09
 ---
@@ -53,6 +53,7 @@ Nas primeiras semanas de uma quest, um lembrete ajuda a repetir. Depois disso, q
 ## Riscos e trade-offs
 
 - Notificação local no Expo Go tem limitações; o disparo real é validado por roteiro manual no iPhone.
+- `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: `expo-notifications` entra nas dependências e no `app.json` (plugin e permissão).
 
 ## Sinais de pronto
 

@@ -8,7 +8,7 @@ effort: M
 area: [ui, app, data, i18n]
 expo_go: sim
 depends_on: [rules-engine, onboarding-questionnaire]
-contends_on: []
+contends_on: [src/ui/index.ts]
 feature: -
 updated: 2026-11-09
 ---
@@ -57,6 +57,7 @@ sensação de progresso (XP, streak, Dia N de 66).
 ## Riscos e trade-offs
 
 - Virada de dia com o app aberto: a tela precisa recalcular o "hoje".
+- `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: `QuestCard`, `StatTile` e `SegmentBar` entram no barril da UI.
 
 ## Sinais de pronto
 
