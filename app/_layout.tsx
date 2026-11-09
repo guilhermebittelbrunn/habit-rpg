@@ -1,0 +1,66 @@
+import "@/i18n";
+import { DarkTheme, router, Stack, type Theme, ThemeProvider } from "expo-router";
+import { HeaderBackButton } from "expo-router/react-navigation";
+import { StatusBar } from "expo-status-bar";
+import { useTranslation } from "react-i18next";
+import { Platform } from "react-native";
+import { BootError } from "@/features/app/BootError";
+import { BootLoading } from "@/features/app/BootLoading";
+import { useAppBootstrap } from "@/features/app/useAppBootstrap";
+import { colors, fonts } from "@/ui/tokens";
+
+const navigationTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.accent,
+    background: colors.background,
+    card: colors.background,
+    text: colors.text,
+    border: colors.border,
+    notification: colors.accent,
+  },
+};
+
+export default function RootLayout() {
+  const bootstrap = useAppBootstrap();
+  const { t } = useTranslation();
+
+  if (bootstrap.status === "loading") return <BootLoading />;
+  if (bootstrap.errorCode) return <BootError errorCode={bootstrap.errorCode} onRetry={bootstrap.retry} />;
+
+  return (
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontFamily: fonts.bodyStrong },
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("common.appName") }} />
+        <Stack.Screen
+          name="settings"
+          options={{
+            title: t("settings.title"),
+            // The web back button appends an untranslated ", back" to its label; iOS uses the native one.
+            headerLeft:
+              Platform.OS === "web"
+                ? ({ tintColor, href, canGoBack }) =>
+                    canGoBack ? (
+                      <HeaderBackButton
+                        tintColor={tintColor}
+                        href={href}
+                        accessibilityLabel={t("common.back")}
+                        onPress={() => router.back()}
+                      />
+                    ) : null
+                : undefined,
+          }}
+        />
+      </Stack>
+    </ThemeProvider>
+  );
+}
