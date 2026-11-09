@@ -28,7 +28,10 @@ existem no banco, mas nenhuma tela mostra.
 
 ## O que já existe no repo
 
-- F1: cálculo de pilares, atributos e projeção. F4: graduações.
+- F1: cálculo de pilares, atributos e projeção. F4: graduações. F2: radar do resultado do onboarding, que
+  esta spec reaproveita.
+- F0: `app/(tabs)/insight.tsx` e `app/(tabs)/profile.tsx` existem só com o texto de vazio. O Perfil tem o
+  botão que abre os Ajustes (`app/(tabs)/profile.tsx:15`), e ele precisa continuar lá.
 - **Lacuna:** as telas.
 
 ## Proposta — corte mínimo
@@ -46,8 +49,8 @@ existem no banco, mas nenhuma tela mostra.
 
 | Camada | Impacto |
 |--------|---------|
-| `ui` | `RadarChart` (react-native-svg), calendário |
-| `app` | `app/(tabs)/insight`, `app/(tabs)/profile` |
+| `ui` | `RadarChart` (react-native-svg, já instalado) vindo da F2, calendário |
+| `app` | `app/(tabs)/insight.tsx`, `app/(tabs)/profile.tsx` |
 | `i18n` | `insight.*`, `profile.*` |
 
 ## Riscos e trade-offs

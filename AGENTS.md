@@ -53,8 +53,10 @@ Regras:
 - **Constantes nomeadas** em `constants.ts`, cada uma com a origem no plano da feature (seção do
   `PRODUCT-SPEC.md` ou regra numerada do `KNOWLEDGE-BASE.md`). Nada de número solto no meio da lógica.
 - **Catálogo é dado.** Quests ficam num array tipado (`catalog/quests.ts`), com `id`, `pillar`,
-  `attributes` (exatamente 2), `start`, `target`, `unit`, `frequency`, `anchorDefault`, `minimalVersion`,
-  `substitute?`, `health?`, `filters`. Os textos de nome e descrição ficam no i18n, chaveados pelo `id`.
+  `attributes` (exatamente 2), `goal` (união por `kind`: `amount` com `unit`/`start`/`target`,
+  `steps_from_baseline`, `wake_time`, `bedtime`, `yes_no`), `frequency`, `scheduleRule?`, `anchorDefault`,
+  `minimalVersion` (`null` quando a versão mínima não cabe na unidade da meta), `substitute?`, `health?`,
+  `filters`. Os textos de nome, descrição e versão mínima ficam no i18n, chaveados pelo `id`.
 - **Tipos explícitos** nas fronteiras públicas (`export function buildPlan(input: PlannerInput): Plan`).
 - **Erros**: entrada inválida lança `EngineError` com `code` (`INVALID_ANSWERS`, `EMPTY_CATALOG`…). A tela
   traduz o `code` via i18n; nunca mostra `message` cru.

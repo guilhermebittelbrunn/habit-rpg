@@ -1,0 +1,171 @@
+import { describe, expect, it } from "vitest";
+import { availableQuests, isQuestAllowed, QUEST_CATALOG, SUBSTITUTE_BY_TRIGGER } from "@/engine/catalog";
+import { ANCHORS, EQUIPMENT, RELAPSE_TRIGGERS, RESTRICTIONS, type Restriction } from "@/engine/questionnaire";
+import { ATTRIBUTES, PILLARS, type Quest, type QuestId } from "@/engine/types";
+
+const ABSTINENCE_QUESTS: readonly QuestId[] = ["no_porn", "no_alcohol", "no_smoking"];
+const NO_CONSTRAINTS = { restrictions: [], equipment: [] } as const;
+
+function quest(id: QuestId): Quest {
+  const found = QUEST_CATALOG.find((candidate) => candidate.id === id);
+  if (!found) throw new Error(`quest ${id} is not in the catalog`);
+  return found;
+}
+
+function availableIds(restrictions: readonly Restriction[]): QuestId[] {
+  return availableQuests({ restrictions, equipment: [] }).map((candidate) => candidate.id);
+}
+
+describe("catálogo de quests", () => {
+  it("o catálogo tem 32 quests com ids únicos", () => {
+    const ids = QUEST_CATALOG.map((candidate) => candidate.id);
+
+    expect(ids).toHaveLength(32);
+    expect(new Set(ids).size).toBe(32);
+  });
+
+  it("toda quest alimenta exatamente 2 atributos distintos", () => {
+    for (const candidate of QUEST_CATALOG) {
+      const [first, second] = candidate.attributes;
+      expect(candidate.attributes, candidate.id).toHaveLength(2);
+      expect(first, candidate.id).not.toBe(second);
+      expect(ATTRIBUTES, candidate.id).toEqual(expect.arrayContaining([...candidate.attributes]));
+    }
+  });
+
+  it("toda quest pertence a um dos 7 pilares", () => {
+    for (const candidate of QUEST_CATALOG) expect(PILLARS, candidate.id).toContain(candidate.pillar);
+  });
+
+  it("frequência inicial e alvo ficam entre 1 e 7 e o alvo não é menor", () => {
+    for (const { id, frequency } of QUEST_CATALOG) {
+      expect(frequency.start, id).toBeGreaterThanOrEqual(1);
+      expect(frequency.target, id).toBeLessThanOrEqual(7);
+      expect(frequency.target, id).toBeGreaterThanOrEqual(frequency.start);
+    }
+  });
+});
+
+describe("filtros por restrição e equipamento", () => {
+  it.each([
+    ["knee", "walk_run"],
+    ["ankle", "walk_run"],
+    ["hip", "walk_run"],
+    ["shoulder", "push_ups"],
+    ["back", "sit_ups"],
+  ] as const)("a restrição %s remove %s", (restriction, removed) => {
+    expect(availableIds([restriction])).not.toContain(removed);
+    expect(availableIds([])).toContain(removed);
+  });
+
+  it("remove Caminhada ou corrida com articulações ou coração e respiração", () => {
+    expect(availableIds(["joints"])).not.toContain("walk_run");
+    expect(availableIds(["heart_breathing"])).not.toContain("walk_run");
+  });
+
+  it("uma restrição remove só as quests ligadas a ela", () => {
+    expect(availableIds(["shoulder"])).toHaveLength(29);
+  });
+
+  it("sem equipamento ficam 30 quests", () => {
+    const ids = availableQuests(NO_CONSTRAINTS).map((candidate) => candidate.id);
+
+    expect(ids).toHaveLength(30);
+    expect(ids).not.toContain("strength_training");
+    expect(ids).not.toContain("cycling");
+  });
+
+  it("academia libera o treino de força", () => {
+    expect(isQuestAllowed(quest("strength_training"), { restrictions: [], equipment: ["gym"] })).toBe(true);
+    expect(isQuestAllowed(quest("strength_training"), NO_CONSTRAINTS)).toBe(false);
+  });
+
+  it("bicicleta libera Pedalar", () => {
+    expect(isQuestAllowed(quest("cycling"), { restrictions: [], equipment: ["bike"] })).toBe(true);
+  });
+
+  it("piscina não libera nenhuma quest", () => {
+    expect(availableQuests({ restrictions: [], equipment: ["pool"] })).toHaveLength(30);
+  });
+
+  it("com todas as restrições e sem equipamento o catálogo filtrado ainda tem 27 quests", () => {
+    const ids = availableIds(RESTRICTIONS);
+
+    expect(ids).toHaveLength(27);
+    expect(ids).not.toContain("walk_run");
+    expect(ids).not.toContain("push_ups");
+    expect(ids).not.toContain("sit_ups");
+  });
+
+  it("com todas as restrições e todo equipamento o treino de força e Pedalar continuam liberados", () => {
+    const ids = availableQuests({ restrictions: RESTRICTIONS, equipment: EQUIPMENT }).map(
+      (candidate) => candidate.id,
+    );
+
+    expect(ids).toHaveLength(29);
+    expect(ids).toContain("strength_training");
+    expect(ids).toContain("cycling");
+  });
+
+  it("catálogo vazio devolve lista vazia", () => {
+    expect(availableQuests(NO_CONSTRAINTS, [])).toEqual([]);
+  });
+});
+
+describe("âncora e versão mínima", () => {
+  it("toda quest tem anchorDefault entre as âncoras de S11", () => {
+    for (const candidate of QUEST_CATALOG) expect(ANCHORS, candidate.id).toContain(candidate.anchorDefault);
+  });
+
+  it("Meditar fica depois do café, Diário ao deitar e Alongamento ao acordar", () => {
+    expect(quest("meditate").anchorDefault).toBe("breakfast");
+    expect(quest("journal").anchorDefault).toBe("bedtime");
+    expect(quest("stretching").anchorDefault).toBe("wake_up");
+  });
+
+  it("a versão mínima não passa da meta inicial", () => {
+    for (const { id, goal, minimalVersion } of QUEST_CATALOG) {
+      if (goal.kind !== "amount" || minimalVersion === null) continue;
+      expect(minimalVersion, id).toBeGreaterThan(0);
+      expect(minimalVersion, id).toBeLessThanOrEqual(goal.start);
+    }
+  });
+
+  it("quests sim/não e de horário de sono não têm versão mínima numérica", () => {
+    const withoutNumber = QUEST_CATALOG.filter(({ goal }) => goal.kind !== "amount");
+
+    expect(withoutNumber.length).toBeGreaterThan(0);
+    for (const { id, minimalVersion } of withoutNumber) expect(minimalVersion, id).toBeNull();
+  });
+
+  it("a versão mínima é 1 flexão, 1 página e 1 minuto de meditação", () => {
+    expect(quest("push_ups").minimalVersion).toBe(1);
+    expect(quest("reading").minimalVersion).toBe(1);
+    expect(quest("meditate").minimalVersion).toBe(1);
+  });
+});
+
+describe("substituto das abstinências", () => {
+  it("toda quest de abstinência tem substituto para os 5 gatilhos de D2", () => {
+    for (const id of ABSTINENCE_QUESTS) {
+      expect(Object.keys(quest(id).substitute ?? {}).sort(), id).toEqual([...RELAPSE_TRIGGERS].sort());
+    }
+  });
+
+  it("só as quests de abstinência têm substituto", () => {
+    const withSubstitute = QUEST_CATALOG.filter((candidate) => candidate.substitute).map(
+      (candidate) => candidate.id,
+    );
+
+    expect(withSubstitute.sort()).toEqual([...ABSTINENCE_QUESTS].sort());
+  });
+
+  it("tarde da noite leva a ler 10 minutos", () => {
+    expect(SUBSTITUTE_BY_TRIGGER.late_night).toBe("read_10_min");
+  });
+
+  it("tédio leva a caminhar 5 minutos e estresse à respiração guiada", () => {
+    expect(SUBSTITUTE_BY_TRIGGER.boredom).toBe("walk_5_min");
+    expect(SUBSTITUTE_BY_TRIGGER.stress).toBe("guided_breathing");
+  });
+});

@@ -1,0 +1,62 @@
+import { AREA_WEIGHTS_BY_RANK, DAILY_MINUTES_BY_OPTION } from "../constants";
+import { EngineError } from "../errors";
+import type { Answers, QuestionId, QuestionnaireSignals } from "../types";
+import { NONE_OPTION, type NoneOption } from "./options";
+import { findQuestion } from "./questions";
+import { validateAnswers } from "./validate";
+import { pruneHiddenAnswers } from "./visibility";
+
+/** 1-based position of the option in the question's list: the "level 1–n" signal of ordinal questions. */
+export function scaleLevel(question: QuestionId, option: string): number {
+  const definition = findQuestion(question);
+  const index = definition && definition.kind !== "scale" ? definition.options.indexOf(option) : -1;
+  if (index === -1) throw new EngineError("INVALID_ANSWERS", { question, reason: "unknown_option" });
+  return index + 1;
+}
+
+function required<T>(value: T | undefined, question: QuestionId): T {
+  if (value === undefined) throw new EngineError("INVALID_ANSWERS", { question, reason: "missing" });
+  return value;
+}
+
+function withoutNone<T extends string>(selected: readonly (T | NoneOption)[] | undefined): T[] {
+  return (selected ?? []).filter((option): option is T => option !== NONE_OPTION);
+}
+
+export function deriveSignals(rawAnswers: Answers): QuestionnaireSignals {
+  const answers = pruneHiddenAnswers(rawAnswers);
+  validateAnswers(answers);
+
+  const areas = required(answers.A2, "A2");
+  const vices = areas.includes("discipline") ? [required(answers.D1, "D1")] : withoutNone(answers.V1);
+
+  return {
+    lifeState: required(answers.A1, "A1"),
+    areas: areas.map((area, rank) => ({ area, weight: AREA_WEIGHTS_BY_RANK[rank] ?? 0 })),
+    healthGoal: answers.B1 ?? null,
+    fitnessLevel: answers.B2 ?? null,
+    obstacle: answers.B3 ?? null,
+    restrictions: withoutNone(answers.B4),
+    equipment: withoutNone(answers.B5),
+    mindIssue: answers.C1 ?? null,
+    coping: answers.C2 ?? null,
+    vices,
+    relapseTrigger: answers.D2 ?? null,
+    crisisPhase: answers.E1 ?? null,
+    crisisNeed: answers.E2 ?? null,
+    workFocus: answers.F1 ?? null,
+    socialFocus: answers.G1 ?? null,
+    purposeFocus: answers.H1 ?? null,
+    sleepQuality: required(answers.S1, "S1"),
+    sleepHelp: required(answers.S2, "S2"),
+    wakeTarget: answers.S3 ?? null,
+    diet: required(answers.S4, "S4"),
+    rhythm: required(answers.S5, "S5"),
+    discipline: required(answers.S6, "S6"),
+    confidence: required(answers.S7, "S7"),
+    challenge: required(answers.S8, "S8"),
+    dailyMinutes: DAILY_MINUTES_BY_OPTION[required(answers.S9, "S9")],
+    preferredTime: required(answers.S10, "S10"),
+    anchors: required(answers.S11, "S11"),
+  };
+}

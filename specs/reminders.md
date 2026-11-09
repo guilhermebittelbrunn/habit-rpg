@@ -8,7 +8,7 @@ effort: P
 area: [engine, app, i18n]
 expo_go: sim
 depends_on: [today-screen]
-contends_on: [package.json, app.json]
+contends_on: [package.json, app.json, app/settings.tsx]
 feature: -
 updated: 2026-11-09
 ---
@@ -28,6 +28,8 @@ Nas primeiras semanas de uma quest, um lembrete ajuda a repetir. Depois disso, q
 ## O que já existe no repo
 
 - F1: regra de resgate. F3: horários das âncoras.
+- F0: tela de Ajustes em `app/settings.tsx`, hoje só com o idioma. `expo-notifications` (local) está na lista
+  de módulos permitidos do `AGENTS.md` § Módulos nativos permitidos.
 - **Lacuna:** agendamento local.
 
 ## Proposta — corte mínimo
@@ -54,6 +56,8 @@ Nas primeiras semanas de uma quest, um lembrete ajuda a repetir. Depois disso, q
 
 - Notificação local no Expo Go tem limitações; o disparo real é validado por roteiro manual no iPhone.
 - `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: `expo-notifications` entra nas dependências e no `app.json` (plugin e permissão).
+- `app/settings.tsx` entrou no `contends_on` na auditoria de 2026-11-09: o ajuste global de horários fica nos
+  Ajustes, que a `backup-settings` também altera.
 
 ## Sinais de pronto
 

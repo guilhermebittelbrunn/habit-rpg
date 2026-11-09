@@ -8,7 +8,7 @@ effort: M
 area: [ui, app, data, i18n]
 expo_go: sim
 depends_on: [rules-engine, onboarding-questionnaire]
-contends_on: [src/ui/index.ts]
+contends_on: [src/ui/index.ts, app/(tabs)/today.tsx]
 feature: -
 updated: 2026-11-09
 ---
@@ -30,6 +30,8 @@ sensação de progresso (XP, streak, Dia N de 66).
 ## O que já existe no repo
 
 - F1: plano, XP, streaks. F2: programa gravado.
+- F0: `app/(tabs)/today.tsx` existe só com o texto de vazio (`today.empty`, linha 9). `ProgressBar` já está no
+  barril da UI (`src/ui/index.ts:5`).
 - **Lacuna:** a tela e a gravação de conclusão.
 
 ## Proposta — corte mínimo
@@ -50,7 +52,7 @@ sensação de progresso (XP, streak, Dia N de 66).
 | Camada | Impacto |
 |--------|---------|
 | `ui` | `QuestCard`, `StatTile`, `SegmentBar`, cabeçalho |
-| `app` | `app/(tabs)/today`, hooks `useTodayQuests`, `useCompleteQuest`, `useCheckin` |
+| `app` | `app/(tabs)/today.tsx`, hooks `useTodayQuests`, `useCompleteQuest`, `useCheckin` |
 | `data` | consultas por data; transação de conclusão |
 | `i18n` | `today.*` |
 
@@ -58,6 +60,8 @@ sensação de progresso (XP, streak, Dia N de 66).
 
 - Virada de dia com o app aberto: a tela precisa recalcular o "hoje".
 - `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: `QuestCard`, `StatTile` e `SegmentBar` entram no barril da UI.
+- `app/(tabs)/today.tsx` entrou no `contends_on` na auditoria de 2026-11-09: `backup-settings` e o lembrete da
+  `weekly-review` também escrevem nessa tela.
 
 ## Sinais de pronto
 

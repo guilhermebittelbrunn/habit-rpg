@@ -1,0 +1,106 @@
+export const LIFE_STATES = ["satisfied", "improving", "neutral", "sad", "rock_bottom"] as const;
+export const AREAS = [
+  "health",
+  "mental",
+  "discipline",
+  "career",
+  "study",
+  "relationships",
+  "purpose",
+  "crisis",
+] as const;
+export const HEALTH_GOALS = [
+  "lose_weight",
+  "gain_strength",
+  "conditioning",
+  "energy_sleep",
+  "appearance",
+] as const;
+export const FITNESS_LEVELS = ["beginner", "inconsistent", "sometimes", "active"] as const;
+export const OBSTACLES = ["no_time", "no_motivation", "dont_know_how", "give_up_fast", "injury"] as const;
+export const RESTRICTIONS = [
+  "knee",
+  "ankle",
+  "hip",
+  "back",
+  "shoulder",
+  "joints",
+  "heart_breathing",
+] as const;
+export const EQUIPMENT = ["gym", "bike", "pool"] as const;
+export const MIND_ISSUES = ["anxiety", "stress", "sadness", "loneliness", "anger"] as const;
+export const COPING = ["nothing", "phone", "exercise", "talking", "substances"] as const;
+export const VICES = [
+  "social_media",
+  "porn",
+  "smoking",
+  "gaming",
+  "junk_food",
+  "alcohol",
+  "procrastination",
+] as const;
+export const RELAPSE_TRIGGERS = ["stress", "boredom", "alone", "late_night", "social_pressure"] as const;
+export const CRISIS_PHASES = ["surviving", "stabilizing", "ready_to_rebuild", "looking_ahead"] as const;
+export const CRISIS_NEEDS = ["structure", "process_emotions", "basic_health", "purpose", "support"] as const;
+export const WORK_FOCUSES = ["concentration", "organization", "read_more", "learn_new"] as const;
+export const SOCIAL_FOCUSES = ["family_friends", "meet_people", "partner"] as const;
+export const PURPOSE_FOCUSES = [
+  "faith",
+  "helping_others",
+  "building",
+  "family",
+  "still_discovering",
+] as const;
+export const SLEEP_QUALITIES = ["good", "ok", "poor", "irregular"] as const;
+export const SLEEP_HELP = ["wake_earlier", "sleep_more", "no"] as const;
+export const WAKE_TARGETS = ["between_5_6", "between_6_7", "between_7_8", "after_8"] as const;
+export const DIETS = ["healthy", "inconsistent", "convenience", "not_thinking"] as const;
+export const RHYTHMS = ["very", "mostly", "weekly_changes", "shifts", "chaotic"] as const;
+export const DISCIPLINE_LEVELS = [
+  "stuck_on_basics",
+  "need_structure",
+  "disciplined",
+  "high_performance",
+] as const;
+export const CHALLENGE_LEVELS = ["light", "gradual", "hard", "max"] as const;
+export const DAILY_MINUTES_OPTIONS = ["min_15", "min_30", "min_45", "min_60_plus"] as const;
+export const PREFERRED_TIMES = ["morning", "afternoon", "evening", "any"] as const;
+export const ANCHORS = [
+  "wake_up",
+  "breakfast",
+  "arrive_work",
+  "lunch",
+  "arrive_home",
+  "dinner",
+  "brush_teeth_night",
+  "bedtime",
+] as const;
+export const NONE_OPTION = "none";
+
+export type LifeState = (typeof LIFE_STATES)[number];
+export type Area = (typeof AREAS)[number];
+export type HealthGoal = (typeof HEALTH_GOALS)[number];
+export type FitnessLevel = (typeof FITNESS_LEVELS)[number];
+export type Obstacle = (typeof OBSTACLES)[number];
+export type Restriction = (typeof RESTRICTIONS)[number];
+export type Equipment = (typeof EQUIPMENT)[number];
+export type MindIssue = (typeof MIND_ISSUES)[number];
+export type Coping = (typeof COPING)[number];
+export type Vice = (typeof VICES)[number];
+export type RelapseTrigger = (typeof RELAPSE_TRIGGERS)[number];
+export type CrisisPhase = (typeof CRISIS_PHASES)[number];
+export type CrisisNeed = (typeof CRISIS_NEEDS)[number];
+export type WorkFocus = (typeof WORK_FOCUSES)[number];
+export type SocialFocus = (typeof SOCIAL_FOCUSES)[number];
+export type PurposeFocus = (typeof PURPOSE_FOCUSES)[number];
+export type SleepQuality = (typeof SLEEP_QUALITIES)[number];
+export type SleepHelp = (typeof SLEEP_HELP)[number];
+export type WakeTarget = (typeof WAKE_TARGETS)[number];
+export type Diet = (typeof DIETS)[number];
+export type Rhythm = (typeof RHYTHMS)[number];
+export type DisciplineLevel = (typeof DISCIPLINE_LEVELS)[number];
+export type ChallengeLevel = (typeof CHALLENGE_LEVELS)[number];
+export type DailyMinutesOption = (typeof DAILY_MINUTES_OPTIONS)[number];
+export type PreferredTime = (typeof PREFERRED_TIMES)[number];
+export type Anchor = (typeof ANCHORS)[number];
+export type NoneOption = typeof NONE_OPTION;

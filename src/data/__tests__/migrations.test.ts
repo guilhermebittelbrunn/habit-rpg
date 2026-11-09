@@ -65,4 +65,68 @@ describe("runMigrations", () => {
     expect(columns.every((c) => c.notnull === 1)).toBe(true);
     expect(columns.find((c) => c.name === "key")?.pk).toBe(1);
   });
+
+  it("cria a tabela answers com versão do questionário, payload e created_at", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+
+    const columns = await db.all<{ name: string; notnull: number; pk: number }>("PRAGMA table_info(answers)");
+
+    expect(columns.map((c) => c.name)).toEqual(["id", "questionnaire_version", "payload", "created_at"]);
+    expect(columns.filter((c) => c.name !== "id").every((c) => c.notnull === 1)).toBe(true);
+    expect(columns.find((c) => c.name === "id")?.pk).toBe(1);
+  });
+
+  it("cria a tabela profiles com os 7 pilares, foco, tipo, 5 atributos e baseline opcional", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+
+    const columns = await db.all<{ name: string; notnull: number }>("PRAGMA table_info(profiles)");
+    const foreignKeys = await db.all<{ table: string; from: string; on_delete: string }>(
+      "PRAGMA foreign_key_list(profiles)",
+    );
+
+    expect(columns.map((c) => c.name)).toEqual([
+      "id",
+      "answers_id",
+      "pillar_body",
+      "pillar_mind",
+      "pillar_rest",
+      "pillar_fuel",
+      "pillar_drive",
+      "pillar_connection",
+      "pillar_purpose",
+      "focus",
+      "reset_type",
+      "attribute_con",
+      "attribute_foc",
+      "attribute_dis",
+      "attribute_str",
+      "attribute_wis",
+      "baseline",
+      "created_at",
+    ]);
+    expect(columns.filter((c) => c.notnull === 0).map((c) => c.name)).toEqual(["id", "baseline"]);
+    expect(foreignKeys).toEqual([
+      expect.objectContaining({ table: "answers", from: "answers_id", on_delete: "CASCADE" }),
+    ]);
+  });
+
+  it("aplica a 0002 sobre um banco que já estava na versão 1 sem perder os ajustes", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db, MIGRATIONS.slice(0, 1));
+    await db.run("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)", [
+      "language",
+      "en",
+      "2026-11-01T09:00:00.000Z",
+    ]);
+
+    const version = await runMigrations(db);
+
+    expect(version).toBe(2);
+    expect(await db.get("SELECT value FROM settings WHERE key = ?", ["language"])).toEqual({ value: "en" });
+    expect(await db.get("SELECT name FROM sqlite_master WHERE name = ?", ["profiles"])).toEqual({
+      name: "profiles",
+    });
+  });
 });
