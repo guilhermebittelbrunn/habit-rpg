@@ -8,7 +8,7 @@ effort: M
 area: [ui, app, i18n]
 expo_go: sim
 depends_on: [rules-engine]
-contends_on: [src/ui/index.ts, app/_layout.tsx]
+contends_on: [src/ui/index.ts, app/_layout.tsx, app/index.tsx]
 feature: -
 updated: 2026-11-09
 ---
@@ -30,6 +30,10 @@ entende e aceitou. Hoje o motor existe, mas não há como alimentá-lo.
 ## O que já existe no repo
 
 - F1: definição das perguntas, perfil e planner.
+- F0: `app/index.tsx:4` sempre redireciona para `/today`, e o layout raiz (`app/_layout.tsx:43`) só registra
+  `(tabs)` e `settings`. O desvio para o onboarding no primeiro uso mexe nos dois arquivos.
+- F0: `getHealthProvider()` em `src/health/index.ts:6` devolve o mock; o cenário `noData` cobre o "sem
+  dados". `react-native-svg` já está no `package.json:39`, então o radar não traz dependência nova.
 - **Lacuna:** as telas.
 
 ## Proposta — corte mínimo
@@ -59,6 +63,8 @@ entende e aceitou. Hoje o motor existe, mas não há como alimentá-lo.
 
 - Fechar o app no meio: o rascunho de respostas precisa sobreviver (Zustand persistido ou tabela).
 - `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: componentes de pergunta entram no barril da UI e o grupo de rotas do onboarding se registra no layout raiz.
+- `app/index.tsx` entrou no `contends_on` na auditoria de 2026-11-09: é onde o primeiro uso desvia da Hoje.
+- O radar do resultado é o mesmo componente que a `insight-profile` (F5) reaproveita. Criar dois radares seria duplicação.
 
 ## Sinais de pronto
 

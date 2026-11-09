@@ -29,7 +29,9 @@ HealthKit.
 
 ## O que já existe no repo
 
-- F0: interface `HealthProvider` e mock. F2/F3: telas que consomem o provider.
+- F0: interface `HealthProvider` em `src/health/types.ts:37` e mock em `src/health/MockHealthProvider.ts:120`.
+  A escolha do provider fica em `getHealthProvider()` (`src/health/index.ts:6`), que hoje devolve sempre o
+  mock. F2/F3: telas que consomem o provider.
 - **Lacuna:** a implementação HealthKit e o build.
 
 ## Proposta — corte mínimo

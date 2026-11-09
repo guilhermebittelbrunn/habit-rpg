@@ -31,9 +31,15 @@ histórico em progressão. Como tudo depende dele, ele vem primeiro e vem testad
 
 ## O que já existe no repo
 
-- Depois da F0: adapter de banco com runner de migrations, i18n, `HealthProvider` com mock. A F0 não cria
-  `src/engine`; o tipo de entrada do baseline de saúde no motor fica para esta spec.
-- **Lacuna:** todo o `src/engine`.
+- F0 (em `main` desde 2026-11-09): runner de migrations em `src/data/db.ts:11` e registro `MIGRATIONS` em
+  `src/data/migrations/index.ts:4`, hoje só com a `0001` (tabela `settings`). O repositório de referência é
+  `src/data/repositories/SettingsRepository.ts:7`; os testes de repositório usam o adapter em memória de
+  `src/data/__tests__/memoryAdapter.ts:4`.
+- F0: `HealthBaseline` em `src/health/types.ts:4` e `getBaseline(days, until)` em `src/health/types.ts:38`.
+  O motor não importa `src/health`, então o tipo de entrada do baseline no motor continua com esta spec.
+- F0: dicionários tipados em `src/i18n/pt-BR.ts` e `src/i18n/en.ts`; os códigos de erro saem de
+  `errors.*` (`src/i18n/errors.ts:3`).
+- **Lacuna:** todo o `src/engine` (a pasta não existe).
 
 ## Proposta — corte mínimo
 
