@@ -33,6 +33,16 @@ Formato de cada item:
 - [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F2
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
   (conferido em 2026-11-09). Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
+- [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: antes do `/analyze` da subtarefa 2 (`rules-engine-planner`)
+  Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
+  observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta e a
+  lista de quests da semana 1 com metas e horários, sem dado de saúde real.
+- [ ] **Abrir o app no Expo Go depois do motor (subtarefa 1)** — origem: `rules-engine-profile-catalog` · quando: depois do merge (opcional)
+  Por quê: a migration `0002` (tabelas `answers` e `profiles`) roda no primeiro boot sobre o banco que a F0 criou
+  no iPhone. Ela foi medida no `node:sqlite` e no `expo-sqlite` do navegador, mas não no SQLite nativo. Como:
+  `pnpm start`, abrir pelo QR e ver a aba Hoje sem tela de erro; o roteiro completo (com o idioma salvo antes)
+  está em `docs/features/rules-engine-profile-catalog/test/report.md`. Não precisa de backup: a migration só
+  cria tabelas.
 
 ## Feito
 
