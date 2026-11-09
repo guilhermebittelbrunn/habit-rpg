@@ -1,0 +1,45 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { DbAdapter } from "@/data/adapter";
+import { runMigrations } from "@/data/db";
+import { SettingsRepository } from "@/data/repositories/SettingsRepository";
+import { createMemoryAdapter } from "./memoryAdapter";
+
+describe("SettingsRepository", () => {
+  let db: DbAdapter;
+  let repo: SettingsRepository;
+
+  beforeEach(async () => {
+    db = createMemoryAdapter();
+    await runMigrations(db);
+    repo = new SettingsRepository(db);
+  });
+
+  it("devolve null para chave ausente", async () => {
+    expect(await repo.get("language")).toBeNull();
+  });
+
+  it("devolve o valor gravado", async () => {
+    await repo.set("language", "en", new Date("2026-11-09T10:00:00.000Z"));
+
+    expect(await repo.get("language")).toBe("en");
+  });
+
+  it("sobrescreve o valor e atualiza updated_at com o instante recebido", async () => {
+    await repo.set("language", "en", new Date("2026-11-09T10:00:00.000Z"));
+    await repo.set("language", "pt-BR", new Date("2026-11-10T08:30:00.000Z"));
+
+    const rows = await db.all<{ value: string; updated_at: string }>(
+      "SELECT value, updated_at FROM settings WHERE key = ?",
+      ["language"],
+    );
+    expect(rows).toEqual([{ value: "pt-BR", updated_at: "2026-11-10T08:30:00.000Z" }]);
+  });
+
+  it("lança DB_WRITE_FAILED quando a gravação falha", async () => {
+    await db.exec("DROP TABLE settings");
+
+    await expect(repo.set("language", "en", new Date("2026-11-09T10:00:00.000Z"))).rejects.toMatchObject({
+      code: "DB_WRITE_FAILED",
+    });
+  });
+});
