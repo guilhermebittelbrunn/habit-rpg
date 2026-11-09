@@ -69,8 +69,8 @@ O schema exato nasce nas specs `rules-engine` e `foundation` e evolui só por mi
 | F0–F8 | Expo Go no iPhone (`pnpm start`) e navegador (`pnpm web`, usado pelo `/test`) | `MockHealthProvider` |
 | F9 em diante | Build de desenvolvimento (Xcode 26.4+) e build Release instalado | `HealthKitProvider` |
 
-No navegador, o `expo-sqlite` precisa ser validado na F0; se não servir, a F0 define um `DbAdapter` em
-memória para o modo web, usado só pelo `/test`.
+No navegador, o app usa o próprio `expo-sqlite` (wa-sqlite em WASM, persistido no OPFS), só com a API
+assíncrona. O `DbAdapter` em memória, sobre `node:sqlite`, existe apenas no Vitest.
 
 ## Instalação no iPhone
 
