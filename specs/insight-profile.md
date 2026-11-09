@@ -1,0 +1,64 @@
+---
+id: insight-profile
+title: Insight e Perfil
+status: approved
+roadmap: F5
+value: médio
+effort: M
+area: [ui, app, i18n]
+expo_go: sim
+depends_on: [weekly-review]
+contends_on: []
+feature: -
+updated: 2026-11-09
+---
+
+# Insight e Perfil
+
+## Situação
+
+Você quer ver se está evoluindo: pilares, atributos, nível e o que já virou hábito. Hoje esses números
+existem no banco, mas nenhuma tela mostra.
+
+## Origem
+
+- `PRODUCT-SPEC.md` § Perfil: pilares, foco e tipo.
+- `PRODUCT-SPEC.md` § XP, atributos e níveis — atributos do Dia 1, projeção do Dia 66.
+- `KNOWLEDGE-BASE.md` § Números do app sem fonte — nada de número de benefício sem fonte.
+
+## O que já existe no repo
+
+- F1: cálculo de pilares, atributos e projeção. F4: graduações.
+- **Lacuna:** as telas.
+
+## Proposta — corte mínimo
+
+- [ ] Insight: radar de 7 eixos com o Dia 1 e a projeção tracejada; atributos atuais × Dia 1.
+- [ ] Taxa de conclusão por semana e por pilar.
+- [ ] Perfil: nível, XP total, tipo de reset, foco, streak, hábitos formados com data de graduação.
+- [ ] Histórico por quest (calendário simples de conclusões).
+
+### Fora do corte
+
+- Temporadas, ranks e conquistas (v2). Números de benefício por quest (sem fonte).
+
+## Impacto por camada
+
+| Camada | Impacto |
+|--------|---------|
+| `ui` | `RadarChart` (react-native-svg), calendário |
+| `app` | `app/(tabs)/insight`, `app/(tabs)/profile` |
+| `i18n` | `insight.*`, `profile.*` |
+
+## Riscos e trade-offs
+
+- Radar com 7 eixos fica apertado em iPhone SE: validar no `/test`.
+
+## Sinais de pronto
+
+- O radar mostra os mesmos valores dos pilares gravados no perfil.
+- Uma quest graduada aparece em "Hábitos formados".
+
+## Perguntas em aberto
+
+- Nenhuma.

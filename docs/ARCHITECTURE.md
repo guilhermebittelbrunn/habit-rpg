@@ -1,0 +1,78 @@
+# Arquitetura
+
+O habit-rpg é um app Expo de uma pessoa só, inteiramente local. Este documento explica as camadas, por que
+elas existem e como os dados fluem entre elas. Convenções de código ficam no [`AGENTS.md`](../AGENTS.md);
+o que o app faz, no [`PRODUCT-SPEC.md`](PRODUCT-SPEC.md).
+
+## Visão geral
+
+```
+┌──────────────────────────── iPhone ────────────────────────────┐
+│  app/ (expo-router)                                            │
+│    └─ src/features/*  (hooks por caso de uso)                  │
+│          ├─ src/engine   motor de regras, TypeScript puro      │
+│          ├─ src/data     SQLite (expo-sqlite) + migrations     │
+│          ├─ src/health   HealthProvider (mock → HealthKit)     │
+│          ├─ src/ui       tokens + componentes                  │
+│          └─ src/i18n     pt-BR / en                            │
+│  Notificações locais (expo-notifications)                      │
+└────────────────────────────────────────────────────────────────┘
+          ▲ leitura (passos, distância, treinos, sono)
+          │ escrita (minutos de mindfulness)
+     Apple Health
+```
+
+## Por que o motor é puro
+
+Quase todo o valor do app está nas regras: como as respostas viram pilares, como os pilares escolhem
+quests, como a meta sobe semana a semana. Regras assim só ficam confiáveis com teste, e só são baratas de
+testar se forem funções puras. Por isso `src/engine` não conhece React, banco nem relógio: tudo chega por
+parâmetro. A consequência prática é que o motor inteiro roda no Vitest em milissegundos, inclusive os dois
+casos de referência gravados do Life Reset.
+
+## Fluxo principal
+
+1. **Questionário** (`app/(onboarding)`) coleta as respostas. As perguntas e as condições de exibição
+   vivem em `src/engine/questionnaire`; a tela só desenha.
+2. **Apple Health** (`HealthProvider.getBaseline(30)`) devolve a média de passos, treinos e sono.
+3. **Perfil** (`src/engine/profile`) calcula os 7 pilares, o foco e o tipo de reset.
+4. **Planner** (`src/engine/planner`) monta a semana 1: base universal, sono, foco, áreas, vícios, corte
+   por limite e âncoras.
+5. **Persistência**: perfil, plano e programa são gravados por repositório (`src/data`).
+6. **Hoje** (`app/(tabs)/today`) mostra as quests do dia; concluir grava uma `Completion`, soma XP e
+   atualiza streaks numa transação.
+7. **Revisão semanal** (`src/engine/progression`) lê a taxa de conclusão e as notas de automaticidade e
+   gosto, e gera a semana seguinte (avança, mantém, recua, gradua, sugere).
+8. **Lembretes** (`expo-notifications`) são reagendados a cada mudança de plano.
+
+## Modelo de dados (resumo)
+
+| Tabela | Conteúdo |
+|--------|----------|
+| `answers` | Respostas do questionário (JSON versionado) |
+| `profile` | Pilares, foco, tipo de reset, atributos do Dia 1 |
+| `program` | Início, Dia 66, ciclo atual, contrato de streak |
+| `plan_weeks` | Uma linha por semana do programa: quests ativas, metas e dias |
+| `quests_state` | Estado por quest: passo da rampa, streak, graduação, âncora, plano se–então |
+| `completions` | Uma linha por conclusão (data, quest, valor, origem manual/health, versão mínima?) |
+| `weekly_reviews` | Notas de automaticidade e gosto por quest e semana |
+| `checkins` | Check-in de energia do dia |
+| `xp_ledger` | Lançamentos de XP (quest, bônus, marco) |
+| `settings` | Idioma, horários preferidos, flags |
+
+O schema exato nasce nas specs `rules-engine` e `foundation` e evolui só por migration.
+
+## Ambientes
+
+| Fase | Como roda | Saúde |
+|------|-----------|-------|
+| F0–F8 | Expo Go no iPhone (`pnpm start`) e navegador (`pnpm web`, usado pelo `/test`) | `MockHealthProvider` |
+| F9 em diante | Build de desenvolvimento (Xcode 26.4+) e build Release instalado | `HealthKitProvider` |
+
+No navegador, o `expo-sqlite` precisa ser validado na F0; se não servir, a F0 define um `DbAdapter` em
+memória para o modo web, usado só pelo `/test`.
+
+## Instalação no iPhone
+
+Detalhes e limites (conta gratuita = 7 dias; conta paga = 1 ano + EAS Update) na seção "Stack técnica" do
+[`PRODUCT-SPEC.md`](PRODUCT-SPEC.md).

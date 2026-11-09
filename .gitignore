@@ -1,0 +1,48 @@
+# dependencies
+node_modules/
+
+# expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# native (gerado pelo prebuild a partir da F9)
+ios/
+android/
+*.orig.*
+
+# metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# env e segredos
+.env*.local
+.env
+
+# sistema
+.DS_Store
+*.pem
+
+# typescript
+*.tsbuildinfo
+
+# testes
+coverage/
+
+# claude
+.claude/settings.local.json
+.claude/*.local.md
+
+# evidência visual do /test é instrumento, não entregável
+docs/features/**/test/e2e/
+docs/features/**/screenshots/
+
+# backups exportados pelo app (F7)
+backups/
+*.habitrpg.json

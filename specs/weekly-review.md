@@ -1,0 +1,67 @@
+---
+id: weekly-review
+title: Revisão semanal
+status: approved
+roadmap: F4
+value: alto
+effort: M
+area: [ui, app, data, i18n]
+expo_go: sim
+depends_on: [today-screen]
+contends_on: []
+feature: -
+updated: 2026-11-09
+---
+
+# Revisão semanal
+
+## Situação
+
+No fim de cada semana o plano precisa se ajustar ao que você realmente fez. Sem a revisão, a rampa sobe às
+cegas e as quests nunca se graduam.
+
+## Origem
+
+- `PRODUCT-SPEC.md` § Progressão semanal e adaptação (faixas, nota de automaticidade, graduação, fases).
+- `PRODUCT-SPEC.md` § Recursos extras do motor — nota de gosto.
+- `KNOWLEDGE-BASE.md` KB-5, KB-8, KB-14.
+
+## O que já existe no repo
+
+- F1: `reviewWeek` e regras de graduação. F3: conclusões gravadas.
+- **Lacuna:** o fluxo de revisão e a geração da semana seguinte.
+
+## Proposta — corte mínimo
+
+- [ ] Ao abrir o app depois do fim da semana, a revisão aparece antes da Hoje.
+- [ ] Por quest ativa: taxa de conclusão, nota de automaticidade (1–10) e de gosto (1–5).
+- [ ] Resultado por quest: avança, mantém, recua, gradua ou pergunta (pausar/trocar/remover).
+- [ ] Sugestão de quest nova quando cabe (≥95% por 2 semanas ou vaga aberta), respeitando a fase dos 66
+      dias.
+- [ ] Grava a revisão e a semana seguinte; a Hoje passa a usar o plano novo.
+
+### Fora do corte
+
+- Gráficos históricos (F5).
+
+## Impacto por camada
+
+| Camada | Impacto |
+|--------|---------|
+| `ui` | escala 1–10, escala 1–5, card de resultado |
+| `app` | `app/review/*`, `useWeeklyReview` |
+| `data` | `weekly_reviews`, `plan_weeks` |
+| `i18n` | `review.*` |
+
+## Riscos e trade-offs
+
+- Pular a revisão: a semana seguinte precisa ser gerada mesmo assim, com as notas da semana anterior.
+
+## Sinais de pronto
+
+- Semana com 79% mantém a meta; com 80% avança.
+- Nota ≥8 por 2 semanas com ≥80% gradua e a quest vai para "Hábitos formados".
+
+## Perguntas em aberto
+
+- Revisão obrigatória ou dispensável? — **recomendação:** dispensável, com lembrete na Hoje.

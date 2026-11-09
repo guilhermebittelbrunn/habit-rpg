@@ -1,0 +1,144 @@
+# AGENTS.md — convenções detalhadas
+
+Fonte de verdade das convenções do habit-rpg. O [`CLAUDE.md`](CLAUDE.md) tem o resumo; o
+[`docs/review-checklist.md`](docs/review-checklist.md) tem o destilado que a revisão cobra. Se os três
+divergirem, este arquivo manda e os outros dois são corrigidos.
+
+## Princípios
+
+- **Uma pessoa, um aparelho.** Não há usuário, conta, servidor nem sincronização. Não crie abstração de
+  multiusuário.
+- **Determinismo.** A mesma resposta ao questionário e o mesmo histórico geram sempre o mesmo plano.
+- **Offline primeiro.** Nada depende de rede. A única fonte externa é o Apple Health, lido pelo provider.
+- **Código em inglês, produto em português e inglês.** Identificadores, commits e branches em inglês;
+  textos de UI nos dois idiomas via i18n; documentação em português.
+
+## Camadas e dependências
+
+```
+app/  →  src/features/*  →  src/engine   (puro)
+                         →  src/data     (SQLite)
+                         →  src/health   (HealthProvider)
+                         →  src/ui, src/i18n, src/state
+```
+
+- `src/engine` não importa nada de fora de `src/engine` (exceto bibliotecas puras, como `date-fns`).
+- `src/data` importa tipos de `src/engine`, nunca o contrário.
+- `app/` não importa `src/data` nem `src/health` diretamente: passa por hooks de `src/features`.
+- Dependência circular entre features é bloqueante na revisão.
+
+## Motor (`src/engine`)
+
+Organização:
+
+```
+src/engine/
+  types.ts              # Answers, Profile, Pillar, Attribute, Quest, Plan, WeekPlan, Completion…
+  constants.ts          # números do motor, nomeados (RAMP_STEP_MINUTES = 15, QUEST_XP = 25…)
+  questionnaire/        # definição das perguntas, condições de exibição, sinais gerados
+  profile/              # pilares (7), foco, tipo de reset, atributos do Dia 1
+  catalog/              # catálogo de quests (dados) + filtros por restrição/equipamento
+  planner/              # montagem da semana 1: base, sono, foco, áreas, vícios, corte, âncoras
+  progression/          # rampa semanal, revisão por taxa de conclusão, graduação, resgate
+  xp/                   # XP, níveis, streaks, projeção do Dia 66
+  __tests__/            # Vitest, um arquivo por módulo + fixtures/
+```
+
+Regras:
+
+- **Funções puras.** Entrada → saída. Sem I/O, sem `Date.now()`, sem `Math.random()`. O instante atual
+  chega como `now: Date` (ou ISO) por parâmetro.
+- **Datas por dia local.** O programa trabalha com dias de calendário (`YYYY-MM-DD`) no fuso do aparelho.
+  Converta na borda (feature/hook), não dentro do motor.
+- **Constantes nomeadas** em `constants.ts`, cada uma com a origem no plano da feature (seção do
+  `PRODUCT-SPEC.md` ou regra numerada do `KNOWLEDGE-BASE.md`). Nada de número solto no meio da lógica.
+- **Catálogo é dado.** Quests ficam num array tipado (`catalog/quests.ts`), com `id`, `pillar`,
+  `attributes` (exatamente 2), `start`, `target`, `unit`, `frequency`, `anchorDefault`, `minimalVersion`,
+  `substitute?`, `health?`, `filters`. Os textos de nome e descrição ficam no i18n, chaveados pelo `id`.
+- **Tipos explícitos** nas fronteiras públicas (`export function buildPlan(input: PlannerInput): Plan`).
+- **Erros**: entrada inválida lança `EngineError` com `code` (`INVALID_ANSWERS`, `EMPTY_CATALOG`…). A tela
+  traduz o `code` via i18n; nunca mostra `message` cru.
+
+## Dados (`src/data`)
+
+```
+src/data/
+  db.ts                 # abre o banco (expo-sqlite) e roda as migrations
+  adapter.ts            # interface DbAdapter (run/all/get/transaction) — permite teste em memória
+  migrations/           # 0001_init.ts, 0002_… — numeradas, imutáveis depois de commitadas
+  repositories/         # ProfileRepository, PlanRepository, CompletionRepository, …
+  mappers/              # linha do banco ↔ tipo do motor
+  __tests__/            # Vitest com adapter em memória
+```
+
+- **Repositório + mapper.** Repositório fala SQL e devolve tipos do motor via mapper. Datas gravadas como
+  texto ISO; booleanos como `0/1`, convertidos no mapper.
+- **Migration nova para toda mudança de schema.** Nunca edite migration já commitada. Migration que
+  transforma dado existente diz no plano como reverter ou exige backup antes (vira pendência em
+  `docs/PENDING.md`).
+- **Transação** para escrita que toca mais de uma tabela (ex.: concluir quest + somar XP).
+- **Backup**: o formato do export JSON (F7) é versionado (`schemaVersion`); import valida antes de gravar.
+
+## Saúde (`src/health`)
+
+- `HealthProvider` é uma interface: `getBaseline(days)`, `getDailySummary(date)`, `getSleep(range)`,
+  `writeMindfulSession(session)`, `subscribe(onChange)`.
+- `MockHealthProvider` (padrão até a F9) devolve dados determinísticos configuráveis — inclusive o caso
+  "sem dados de sono".
+- `HealthKitProvider` (F9) é a única que importa `@kingstinct/react-native-healthkit`.
+- Permissão negada ou dado ausente **nunca** quebra o fluxo: a quest fica manual e a tela explica.
+
+## Telas (`app/`) e features (`src/features`)
+
+- Rotas finas: a tela compõe componentes e chama hooks da feature. Regra de negócio fica no motor.
+- Um hook por caso de uso (`useTodayQuests`, `useCompleteQuest`, `useWeeklyReview`). O hook chama
+  repositório e motor; a tela só renderiza.
+- Estado de servidor não existe; estado persistente vem do repositório. Zustand só para estado de sessão
+  e preferências (idioma, check-in de energia do dia).
+- Estados de tela obrigatórios: carregando, vazio, erro (com `code` traduzido) e conteúdo.
+- Acessibilidade: todo `Pressable` tem `accessibilityRole` e `accessibilityLabel` traduzido; área de toque
+  ≥ 44 pt.
+
+## Design system (`src/ui`)
+
+- `tokens.ts`: cores (fundo `#0C0A08`, card `#1A1613`, laranja `#FC6A00`, creme `#EEE4D1`, dourado
+  `#D9A43F`, verde `#629F3D`), tipografia (títulos largos, corpo, rótulos monoespaçados), espaçamento em
+  passos de 4.
+- Componentes base: `Screen`, `Card`, `QuestCard`, `Chip`, `Button`, `ProgressBar`, `SegmentBar`,
+  `RadarChart` (7 eixos), `StatTile`, `SectionLabel`.
+- Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
+- Tema escuro único. Nenhum hex fora de `tokens.ts`.
+
+## i18n (`src/i18n`)
+
+- `pt-BR.ts` e `en.ts` com a mesma árvore de chaves; `pt-BR` é o idioma padrão.
+- Chaves por área: `common.*`, `onboarding.*`, `today.*`, `quests.<id>.name`, `errors.<CODE>`…
+- O teste `src/i18n/__tests__/parity.test.ts` falha se faltar chave em algum idioma — roda no
+  `pnpm test`.
+- Troca de idioma por bandeira nos ajustes; persiste nas preferências.
+- Variável do dicionário com nome descritivo (`todayStrings`), nunca `t`/`d` soltos fora do hook do
+  i18next.
+
+## Módulos nativos permitidos (até a F9, Expo Go)
+
+`expo-router`, `expo-sqlite`, `expo-notifications` (locais), `expo-localization`, `expo-file-system`,
+`expo-sharing`, `expo-document-picker`, `expo-font`, `expo-haptics`, `react-native-svg`,
+`react-native-reanimated`, `react-native-safe-area-context`. Qualquer outro exige a spec pedir e o plano
+justificar. A F9 acrescenta `@kingstinct/react-native-healthkit` e `react-native-nitro-modules`.
+
+## Testes
+
+- Vitest, ambiente node. Arquivos em `src/<camada>/__tests__/<assunto>.test.ts`.
+- **Motor**: o nível mais importante. Cada regra numerada tem pelo menos um teste com o nome da regra em
+  si (`it("adia a rampa quando a conclusão da semana fica abaixo de 50%")`).
+- **Dados**: repositórios contra o `DbAdapter` em memória; migrations aplicadas em sequência.
+- **i18n**: paridade.
+- Telas não têm teste unitário na v1: são validadas pelo `/test` com `agent-browser` no `pnpm web` e, no
+  iPhone, por roteiro manual (ou Maestro, quando houver fluxo `e2e/*.yaml`).
+- Fixtures de referência: `src/engine/__tests__/fixtures/life-reset-run-1.ts` e `…-run-2.ts`, com as
+  respostas e os planos observados nas duas gravações do app de referência.
+
+## Comentários e commits
+
+Ver [`.claude/rules/code-comments.md`](.claude/rules/code-comments.md) e
+[`.claude/rules/git-commits.md`](.claude/rules/git-commits.md).

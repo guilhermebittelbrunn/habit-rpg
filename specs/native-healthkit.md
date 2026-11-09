@@ -1,0 +1,73 @@
+---
+id: native-healthkit
+title: Fase nativa com Apple Health
+status: approved
+roadmap: F9
+value: alto
+effort: G
+area: [config, health, app, i18n]
+expo_go: não
+depends_on: [onboarding-questionnaire, today-screen]
+contends_on: [app.json, package.json]
+feature: -
+updated: 2026-11-09
+---
+
+# Fase nativa com Apple Health
+
+## Situação
+
+Até aqui os dados de saúde são simulados. Para o ponto de partida ser real e as quests de passos, treino,
+sono e meditação se concluírem sozinhas, o app precisa sair do Expo Go e ganhar um build próprio com
+HealthKit.
+
+## Origem
+
+- `PRODUCT-SPEC.md` § Stack técnica — modos de instalação, limites da conta gratuita.
+- `PRODUCT-SPEC.md` § Integração com Apple Health — 6 tipos de dado, regras de auto-conclusão, sem dados.
+- `PRODUCT-SPEC.md` § Decisões em aberto — pré-requisitos (Xcode 26.4).
+
+## O que já existe no repo
+
+- F0: interface `HealthProvider` e mock. F2/F3: telas que consomem o provider.
+- **Lacuna:** a implementação HealthKit e o build.
+
+## Proposta — corte mínimo
+
+- [ ] `expo-dev-client`, config plugin do `@kingstinct/react-native-healthkit` e `react-native-nitro-modules`;
+      entitlements e textos de permissão em pt-BR e en.
+- [ ] `HealthKitProvider` com leitura de passos, distância, treinos, sono e água; escrita de mindfulness.
+- [ ] Baseline de 30 dias no onboarding com dados reais.
+- [ ] Auto-conclusão pelas regras do PRODUCT-SPEC, ao abrir e em segundo plano (`subscribeToChanges`);
+      marcação manual continua possível.
+- [ ] Build de desenvolvimento e build Release instalados no iPhone pela conta gratuita, com roteiro em
+      `docs/`.
+
+### Fora do corte
+
+- Conta paga, EAS Build/Update, widgets (v2).
+
+## Impacto por camada
+
+| Camada | Impacto |
+|--------|---------|
+| `config` | `app.json`/`app.config.ts`, dependências nativas |
+| `health` | `HealthKitProvider` |
+| `app` | escolha do provider, telas de permissão |
+| `i18n` | textos de permissão |
+
+## Riscos e trade-offs
+
+- Exige Xcode 26.4+ (hoje 26.2): pendência em `docs/PENDING.md`.
+- Build da conta gratuita expira em 7 dias; reinstalar preserva o banco se o app não for apagado.
+- Daqui em diante o `/test` no navegador continua com o mock; HealthKit só por roteiro manual.
+
+## Sinais de pronto
+
+- No iPhone, o onboarding mostra médias reais de passos e sono.
+- Andar até a meta conclui `passos` sem toque.
+- Meditação feita no app aparece no app Saúde.
+
+## Perguntas em aberto
+
+- Ler frequência cardíaca em repouso para o pilar Body? — **recomendação:** não na v1.
