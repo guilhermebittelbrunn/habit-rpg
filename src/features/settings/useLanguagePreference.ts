@@ -1,0 +1,44 @@
+import { useRef, useState } from "react";
+import { openDatabase } from "@/data/openDatabase";
+import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
+import { toErrorCode } from "@/features/app/toErrorCode";
+import i18n from "@/i18n";
+import type { ErrorCode } from "@/i18n/errors";
+import { type Language, SUPPORTED_LANGUAGES } from "@/i18n/languages";
+import { usePreferences } from "@/state/preferences";
+
+export interface LanguagePreference {
+  language: Language;
+  options: readonly Language[];
+  isSaving: boolean;
+  errorCode: ErrorCode | null;
+  selectLanguage(language: Language): Promise<void>;
+}
+
+export function useLanguagePreference(): LanguagePreference {
+  const language = usePreferences((state) => state.language);
+  const setLanguage = usePreferences((state) => state.setLanguage);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
+  const savingRef = useRef(false);
+
+  async function selectLanguage(next: Language): Promise<void> {
+    if (savingRef.current || next === usePreferences.getState().language) return;
+    savingRef.current = true;
+    setIsSaving(true);
+    setErrorCode(null);
+    try {
+      const db = await openDatabase();
+      await new SettingsRepository(db).set(SETTINGS_KEYS.language, next, new Date());
+      await i18n.changeLanguage(next);
+      setLanguage(next);
+    } catch (error) {
+      setErrorCode(toErrorCode(error));
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+  }
+
+  return { language, options: SUPPORTED_LANGUAGES, isSaving, errorCode, selectLanguage };
+}
