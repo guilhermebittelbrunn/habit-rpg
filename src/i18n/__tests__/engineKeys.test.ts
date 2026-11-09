@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { QUEST_CATALOG, SUBSTITUTE_BY_TRIGGER } from "@/engine/catalog";
+import type { EngineErrorCode } from "@/engine/errors";
+import { QUESTIONS } from "@/engine/questionnaire";
+import { ATTRIBUTES, PILLARS, RESET_TYPES } from "@/engine/types";
+import ptBR from "@/i18n/pt-BR";
+
+const ENGINE_ERROR_CODES: Record<EngineErrorCode, true> = { INVALID_ANSWERS: true };
+
+type Tree = { [key: string]: string | Tree };
+
+function lookup(path: string): string | Tree | undefined {
+  return path.split(".").reduce<string | Tree | undefined>(
+    (node, key) => {
+      if (node === undefined || typeof node === "string") return undefined;
+      return node[key];
+    },
+    ptBR as unknown as Tree,
+  );
+}
+
+function missing(paths: readonly string[]): string[] {
+  return paths.filter((path) => typeof lookup(path) !== "string");
+}
+
+describe("chaves de i18n do motor", () => {
+  it("toda pergunta tem título e toda opção tem texto", () => {
+    const paths = QUESTIONS.flatMap((question) => [
+      `onboarding.${question.id}.title`,
+      ...(question.kind === "scale"
+        ? []
+        : question.options.map((option) => `onboarding.${question.id}.options.${option}`)),
+    ]);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("todo pilar, atributo e tipo de reset tem nome", () => {
+    const paths = [
+      ...PILLARS.map((pillar) => `pillars.${pillar}`),
+      ...ATTRIBUTES.map((attribute) => `attributes.${attribute}`),
+      ...RESET_TYPES.map((resetType) => `resetTypes.${resetType}`),
+    ];
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("toda quest tem nome e versão mínima", () => {
+    const paths = QUEST_CATALOG.flatMap(({ id }) => [`quests.${id}.name`, `quests.${id}.minimal`]);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("toda ação substituta tem texto", () => {
+    const paths = Object.values(SUBSTITUTE_BY_TRIGGER).map((action) => `substitutes.${action}`);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("todo código de EngineError tem mensagem", () => {
+    const paths = Object.keys(ENGINE_ERROR_CODES).map((code) => `errors.${code}`);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("não há chave de pergunta, pilar ou quest sem dono no motor", () => {
+    const questionIds = new Set<string>(QUESTIONS.map((question) => question.id));
+    const questIds = new Set<string>(QUEST_CATALOG.map((quest) => quest.id));
+
+    expect(Object.keys(ptBR.onboarding).filter((id) => !questionIds.has(id))).toEqual([]);
+    expect(Object.keys(ptBR.quests).filter((id) => !questIds.has(id))).toEqual([]);
+    expect(Object.keys(ptBR.pillars).sort()).toEqual([...PILLARS].sort());
+  });
+});
