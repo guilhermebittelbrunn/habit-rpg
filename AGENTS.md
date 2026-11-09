@@ -63,7 +63,9 @@ Regras:
 
 ```
 src/data/
-  db.ts                 # abre o banco (expo-sqlite) e roda as migrations
+  db.ts                 # runMigrations e getSchemaVersion (sem import de expo-sqlite, roda no Vitest)
+  openDatabase.ts       # abre o banco pelo openAdapter, liga foreign_keys e roda as migrations
+  openAdapter.ts        # expo-sqlite (native e web); openAdapter.web.ts só se o web precisar de outro motor
   adapter.ts            # interface DbAdapter (run/all/get/transaction) — permite teste em memória
   migrations/           # 0001_init.ts, 0002_… — numeradas, imutáveis depois de commitadas
   repositories/         # ProfileRepository, PlanRepository, CompletionRepository, …
@@ -81,7 +83,7 @@ src/data/
 
 ## Saúde (`src/health`)
 
-- `HealthProvider` é uma interface: `getBaseline(days)`, `getDailySummary(date)`, `getSleep(range)`,
+- `HealthProvider` é uma interface: `getBaseline(days, until)` (a data final vem por parâmetro; o provider não lê relógio), `getDailySummary(date)`, `getSleep(range)`,
   `writeMindfulSession(session)`, `subscribe(onChange)`.
 - `MockHealthProvider` (padrão até a F9) devolve dados determinísticos configuráveis — inclusive o caso
   "sem dados de sono".
@@ -102,9 +104,9 @@ src/data/
 ## Design system (`src/ui`)
 
 - `tokens.ts`: cores (fundo `#0C0A08`, card `#1A1613`, laranja `#FC6A00`, creme `#EEE4D1`, dourado
-  `#D9A43F`, verde `#629F3D`), tipografia (títulos largos, corpo, rótulos monoespaçados), espaçamento em
-  passos de 4.
-- Componentes base: `Screen`, `Card`, `QuestCard`, `Chip`, `Button`, `ProgressBar`, `SegmentBar`,
+  `#D9A43F`, verde `#629F3D`; provisórias: texto secundário `#A39A8C`, borda `#2B241E`, perigo `#D9534F`),
+  tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
+- Componentes base: `AppText`, `Screen`, `Card`, `QuestCard`, `Chip`, `Button`, `ProgressBar`, `SegmentBar`,
   `RadarChart` (7 eixos), `StatTile`, `SectionLabel`.
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
@@ -125,6 +127,10 @@ src/data/
 `expo-sharing`, `expo-document-picker`, `expo-font`, `expo-haptics`, `react-native-svg`,
 `react-native-reanimated`, `react-native-safe-area-context`. Qualquer outro exige a spec pedir e o plano
 justificar. A F9 acrescenta `@kingstinct/react-native-healthkit` e `react-native-nitro-modules`.
+
+Vêm junto por serem peers obrigatórios do `expo-router` (todos no Expo Go): `react-native-screens`,
+`expo-linking`, `expo-constants`, `expo-status-bar`. Só web: `react-native-web`, `react-dom`,
+`@expo/metro-runtime`.
 
 ## Testes
 
