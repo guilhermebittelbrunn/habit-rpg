@@ -50,7 +50,7 @@ casos de referência gravados do Life Reset.
 | Tabela | Conteúdo |
 |--------|----------|
 | `answers` | Respostas do questionário (JSON versionado) |
-| `profile` | Pilares, foco, tipo de reset, atributos do Dia 1 |
+| `profiles` | Pilares, foco, tipo de reset, atributos do Dia 1 e o baseline de saúde usado no cálculo; uma linha por conjunto de respostas |
 | `program` | Início, Dia 66, ciclo atual, contrato de streak |
 | `plan_weeks` | Uma linha por semana do programa: quests ativas, metas e dias |
 | `quests_state` | Estado por quest: passo da rampa, streak, graduação, âncora, plano se–então |

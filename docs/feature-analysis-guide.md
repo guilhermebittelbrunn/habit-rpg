@@ -126,8 +126,9 @@ Os tipos em `src/engine/types.ts` são o contrato entre motor, dados e telas. Co
 
 ### 4.3 Catálogo
 
-- [ ] Quest nova ou alterada? Use `/new-quest`: `id`, `pillar`, `attributes` (2), `start`, `target`,
-      `unit`, `frequency`, `anchorDefault`, `minimalVersion`, `substitute?`, `health?`, `filters`.
+- [ ] Quest nova ou alterada? Use `/new-quest`: `id`, `pillar`, `attributes` (2), `goal` (união por
+      `kind`), `frequency`, `scheduleRule?`, `anchorDefault`, `minimalVersion`, `substitute?`, `health?`,
+      `filters`.
 - [ ] Filtros de restrição física e equipamento conferidos.
 
 ### 4.4 Erros
