@@ -44,7 +44,11 @@ export function Chip({
       ]}
     >
       {leading}
-      <AppText variant={selected ? "bodyStrong" : "body"} tone={selected ? "accent" : "default"}>
+      <AppText
+        variant={selected ? "bodyStrong" : "body"}
+        tone={selected ? "accent" : "default"}
+        style={styles.label}
+      >
         {label}
       </AppText>
     </Pressable>
@@ -54,15 +58,18 @@ export function Chip({
 const styles = StyleSheet.create({
   chip: {
     minHeight: MIN_TOUCH_SIZE,
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: space[2],
     paddingHorizontal: space[4],
+    paddingVertical: space[2],
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  label: { flexShrink: 1 },
   selected: { borderColor: colors.accent },
   pressed: { opacity: PRESSED_OPACITY },
   disabled: { opacity: DISABLED_OPACITY },
