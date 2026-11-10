@@ -13,7 +13,7 @@ export default function OnboardingLayout() {
 
   if (gate.status === "loading") return <BootLoading />;
   if (gate.status === "error") return <BootError errorCode={gate.errorCode} onRetry={gate.retry} />;
-  if (gate.hasProgram) return <Redirect href="/today" />;
+  if (gate.hasProgram && !gate.hasDraft) return <Redirect href="/today" />;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />

@@ -7,6 +7,9 @@ import { type BoardQuest, QUEST_DAY_STATUSES, type QuestDayStatus, type QuestId 
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
+import { BackupReminder } from "@/features/backup/BackupReminder";
+import { useBackupReminder } from "@/features/backup/useBackupReminder";
+import { useRedoQuestionnaire } from "@/features/backup/useRedoQuestionnaire";
 import { ReviewReminder } from "@/features/review/ReviewReminder";
 import { useReviewGate } from "@/features/review/useReviewGate";
 import { DayNavigator } from "@/features/today/DayNavigator";
@@ -35,6 +38,8 @@ export default function TodayScreen() {
   const [tab, setTab] = useState<QuestDayStatus>("todo");
   const [skipping, setSkipping] = useState<QuestId | null>(null);
   const reviewGate = useReviewGate(data.status === "ready" ? data.review : null);
+  const backupReminder = useBackupReminder(today);
+  const redo = useRedoQuestionnaire();
 
   if (data.status === "loading") return <BootLoading />;
   if (data.status === "error") return <BootError errorCode={data.errorCode} onRetry={data.reload} />;
@@ -46,6 +51,7 @@ export default function TodayScreen() {
   const isToday = selected.relative === "today";
   const groups = board[tab];
   const boardIsSelected = board.date === selected.date;
+  const programFinished = board.access === "outside" && isToday && data.summary.phase === "after";
 
   const leaveDay = (move: () => void) => () => {
     setSkipping(null);
@@ -144,6 +150,9 @@ export default function TodayScreen() {
           onOpen={() => router.replace("/review")}
         />
       ) : null}
+      {backupReminder ? (
+        <BackupReminder reminder={backupReminder} onOpen={() => router.push("/settings")} />
+      ) : null}
       {data.canCheckIn ? (
         <EnergyCheckin
           energy={data.energy}
@@ -163,12 +172,18 @@ export default function TodayScreen() {
           {t(`errors.${actions.errorCode}`)}
         </AppText>
       ) : null}
-      {total === 0 ? (
-        <AppText tone="muted">
-          {board.access === "outside" && isToday && data.summary.phase === "after"
-            ? t("today.empty.finished", { days: PROGRAM_DAYS })
-            : t("today.empty.noQuests")}
+      {redo.errorCode ? (
+        <AppText tone="danger" accessibilityRole="alert">
+          {t(`errors.${redo.errorCode}`)}
         </AppText>
+      ) : null}
+      {total === 0 && programFinished ? (
+        <>
+          <AppText tone="muted">{t("today.empty.finished", { days: PROGRAM_DAYS })}</AppText>
+          <Button label={t("today.newCycle")} loading={redo.isBusy} onPress={redo.start} />
+        </>
+      ) : total === 0 ? (
+        <AppText tone="muted">{t("today.empty.noQuests")}</AppText>
       ) : (
         <>
           <SegmentBar<QuestDayStatus>

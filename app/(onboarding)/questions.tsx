@@ -57,6 +57,14 @@ export default function QuestionsScreen() {
           />
         </View>
       </View>
+      {step.canGoBack ? null : (
+        <Button
+          variant="secondary"
+          label={t("questionnaire.restoreBackup")}
+          disabled={questionnaire.isSaving}
+          onPress={() => router.push("/settings")}
+        />
+      )}
     </>
   );
 

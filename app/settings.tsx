@@ -1,4 +1,14 @@
+import { router } from "expo-router";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { BackupCard } from "@/features/backup/BackupCard";
+import { EraseAllCard } from "@/features/backup/EraseAllCard";
+import { RedoQuestionnaireCard } from "@/features/backup/RedoQuestionnaireCard";
+import { useBackupStatus } from "@/features/backup/useBackupStatus";
+import { useEraseAll } from "@/features/backup/useEraseAll";
+import { useExportBackup } from "@/features/backup/useExportBackup";
+import { useImportBackup } from "@/features/backup/useImportBackup";
+import { useRedoQuestionnaire } from "@/features/backup/useRedoQuestionnaire";
 import { AnchorTimeList } from "@/features/reminders/AnchorTimeList";
 import { ReminderPermissionCard } from "@/features/reminders/ReminderPermissionCard";
 import { useReminderSettings } from "@/features/reminders/useReminderSettings";
@@ -13,6 +23,21 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const languagePreference = useLanguagePreference();
   const reminders = useReminderSettings();
+  const backup = useBackupStatus();
+  const exporter = useExportBackup(backup.reload);
+  const importer = useImportBackup();
+  const erase = useEraseAll();
+  const redo = useRedoQuestionnaire(backup.reload);
+  const busy =
+    exporter.isExporting || importer.step === "picking" || importer.step === "replacing" || erase.isErasing;
+  const dataReplaced = importer.step === "done" || erase.done;
+
+  // The entry route decides between Today, the review and the questionnaire for the new data.
+  useEffect(() => {
+    if (!dataReplaced) return;
+    if (router.canDismiss()) router.dismissAll();
+    router.replace("/");
+  }, [dataReplaced]);
 
   return (
     <Screen scroll>
@@ -46,6 +71,21 @@ export default function SettingsScreen() {
         errorCode={reminders.anchorErrorCode}
         onShift={reminders.shift}
       />
+      <BackupCard
+        lastBackupAt={backup.lastBackupAt}
+        exporter={exporter}
+        importer={importer}
+        disabled={busy}
+      />
+      {backup.errorCode ? (
+        <AppText tone="danger" accessibilityRole="alert">
+          {t(`errors.${backup.errorCode}`)}
+        </AppText>
+      ) : null}
+      {backup.hasProgram ? (
+        <RedoQuestionnaireCard redo={redo} hasDraft={backup.hasDraft} disabled={busy} />
+      ) : null}
+      {backup.hasData ? <EraseAllCard erase={erase} disabled={busy} /> : null}
     </Screen>
   );
 }
