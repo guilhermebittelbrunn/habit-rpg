@@ -407,6 +407,7 @@ const en: Dictionary = {
     DB_WRITE_FAILED: "Couldn't save. Try again.",
     INVALID_ANSWERS: "Some answers are missing or invalid. Review the questionnaire.",
     INVALID_PLAN_INPUT: "We couldn't build the plan from this data. Review your answers and try again.",
+    INVALID_PROGRESS_INPUT: "We couldn't work out your progress from this data. Try again.",
     UNKNOWN: "Something went wrong.",
   },
 };

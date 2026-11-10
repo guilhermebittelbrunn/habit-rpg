@@ -402,6 +402,7 @@ const ptBR = {
     DB_WRITE_FAILED: "Não foi possível salvar. Tente de novo.",
     INVALID_ANSWERS: "Algumas respostas estão faltando ou não valem. Revise o questionário.",
     INVALID_PLAN_INPUT: "Não deu para montar o plano com esses dados. Revise as respostas e tente de novo.",
+    INVALID_PROGRESS_INPUT: "Não deu para calcular o progresso com esses dados. Tente de novo.",
     UNKNOWN: "Algo deu errado.",
   },
 };

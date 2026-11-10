@@ -8,6 +8,7 @@ import ptBR from "@/i18n/pt-BR";
 const ENGINE_ERROR_CODES: Record<EngineErrorCode, true> = {
   INVALID_ANSWERS: true,
   INVALID_PLAN_INPUT: true,
+  INVALID_PROGRESS_INPUT: true,
 };
 
 type Tree = { [key: string]: string | Tree };
