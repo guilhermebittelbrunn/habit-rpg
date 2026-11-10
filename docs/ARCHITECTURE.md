@@ -39,8 +39,10 @@ casos de referência gravados do Life Reset.
 4. **Planner** (`src/engine/planner`) monta a semana 1: base universal, sono, foco, áreas, vícios, corte
    por limite e âncoras.
 5. **Persistência**: perfil, plano e programa são gravados por repositório (`src/data`).
-6. **Hoje** (`app/(tabs)/today`) mostra as quests do dia; concluir grava uma `Completion`, soma XP e
-   atualiza streaks numa transação.
+6. **Hoje** (`app/(tabs)/today`) mostra as quests do dia agrupadas por âncora. Concluir grava a conclusão e o
+   XP dela e recalcula o bônus do dia (e dos dias seguintes, quando a edição é de ontem) numa transação.
+   Pular grava o motivo opcional; o check-in de energia baixa liga o dia difícil. Só hoje e ontem aceitam
+   mudança.
 7. **Revisão semanal** (`src/engine/progression`) lê a taxa de conclusão e as notas de automaticidade e
    gosto, e gera a semana seguinte (avança, mantém, recua, gradua, sugere).
 8. **Lembretes** (`expo-notifications`) são reagendados a cada mudança de plano.
@@ -57,6 +59,7 @@ casos de referência gravados do Life Reset.
 | `completions` | Uma linha por conclusão (data, quest, versão mínima?); origem e valor do Health entram na F9 |
 | `weekly_reviews` | Feitas, agendadas, notas de automaticidade e gosto e resultado, por quest e semana |
 | `checkins` | Check-in de energia, um por dia |
+| `skips` | Quests puladas, uma por quest e dia, com motivo opcional; para streak e dia completo, a pulada conta como não feita |
 | `xp_ledger` | Lançamentos de XP (quest, bônus de início, dia completo, semana, graduação, marco de streak); o XP de uma conclusão sai junto com ela |
 | `settings` | Idioma, horários preferidos, flags |
 

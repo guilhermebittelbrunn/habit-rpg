@@ -32,10 +32,10 @@ Formato de cada item:
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
   já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
-- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da próxima tela nova (F3)
+- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F4 (revisão semanal)
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
-  (conferido em 2026-11-09). A F2 (`onboarding-questionnaire`) foi desenhada sem elas, só com os tokens e os
-  componentes do repo. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
+  (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`) e a F3 (`today-screen`) foram desenhadas sem
+  elas, só com os tokens e os componentes do repo. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -81,6 +81,15 @@ Formato de cada item:
   no uso real, depois que o programa já deveria ter começado. Para conferir: a retomada abre na pergunta
   certa; depois de confirmar, a aba Hoje abre e reabrir o app não leva de volta ao questionário. Não precisa
   de backup: a `0005` só acrescenta uma coluna com valor padrão e um índice.
+- [ ] **Usar a aba Hoje no Expo Go por dois dias seguidos** — origem: `today-screen` · quando: depois do merge da F3 (depois do item acima)
+  Por quê: a migration `0006` (tabela `skips`) roda pela primeira vez no SQLite nativo, e a virada de dia com o
+  app em segundo plano, o plural e as datas formatadas pelo Hermes, a safe area e o toque com o dedo só existem
+  no aparelho. Como: `pnpm start`, ler o QR com a câmera; na Hoje, concluir, desfazer e pular uma quest; marcar
+  energia baixa e conferir que as quests com versão mínima pedem só ela; deixar o app aberto em segundo plano
+  até o dia seguinte, voltar a ele e conferir que a tela mostra o dia novo como Hoje e o anterior como Ontem,
+  ainda com os botões de Concluir. Sem isso: um erro da `0006` ou da virada de dia só aparece no uso real. Para
+  conferir: o Dia N do cabeçalho sobe sem fechar o app, e "3 dias" / "1 dia" e a data do navegador aparecem
+  formatados no idioma escolhido. Não precisa de backup: a `0006` só cria uma tabela.
 
 ## Feito
 
