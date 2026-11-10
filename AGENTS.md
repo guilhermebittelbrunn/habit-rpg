@@ -108,8 +108,9 @@ src/data/
 - `tokens.ts`: cores (fundo `#0C0A08`, card `#1A1613`, laranja `#FC6A00`, creme `#EEE4D1`, dourado
   `#D9A43F`, verde `#629F3D`; provisórias: texto secundário `#A39A8C`, borda `#2B241E`, perigo `#D9534F`),
   tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
-- Componentes base: `AppText`, `Screen`, `Card`, `QuestCard`, `Chip`, `Button`, `ProgressBar`, `SegmentBar`,
-  `RadarChart` (7 eixos), `StatTile`, `SectionLabel`.
+- Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal), `Card`, `QuestCard`, `Chip`,
+  `Button`, `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar`,
+  `SegmentBar`, `RadarChart` (7 eixos), `StatTile`, `SectionLabel`.
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
 
