@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG, SUBSTITUTE_BY_TRIGGER } from "@/engine/catalog";
 import type { EngineErrorCode } from "@/engine/errors";
-import { QUESTIONS } from "@/engine/questionnaire";
+import { ANCHORS, OBSTACLES, QUESTIONS, RELAPSE_TRIGGERS } from "@/engine/questionnaire";
 import { ATTRIBUTES, PILLARS, RESET_TYPES } from "@/engine/types";
 import ptBR from "@/i18n/pt-BR";
 
@@ -51,6 +51,22 @@ describe("chaves de i18n do motor", () => {
 
   it("toda quest tem nome e versão mínima", () => {
     const paths = QUEST_CATALOG.flatMap(({ id }) => [`quests.${id}.name`, `quests.${id}.minimal`]);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("toda quest tem a ação da frase se–então", () => {
+    const paths = QUEST_CATALOG.map(({ id }) => `quests.${id}.action`);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("toda âncora tem o começo da frase se–então", () => {
+    expect(missing(ANCHORS.map((anchor) => `ifThen.anchors.${anchor}`))).toEqual([]);
+  });
+
+  it("todo obstáculo de B3 e todo gatilho de D2 têm o texto do plano para obstáculos", () => {
+    const paths = [...OBSTACLES, ...RELAPSE_TRIGGERS].map((cue) => `ifThen.obstacle.cues.${cue}`);
 
     expect(missing(paths)).toEqual([]);
   });
