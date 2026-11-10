@@ -35,13 +35,14 @@ Formato de cada item:
 - [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F2
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
   (conferido em 2026-11-09). Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
-- [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: antes de fechar o épico `rules-engine` (a subtarefa 2, `rules-engine-planner`, já saiu sem elas)
+- [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
   a S11, com a ordem dos toques em V1) e a lista de quests da semana 1 com metas, frequência, dias e horários,
-  sem dado de saúde real; salvar o texto em `specs/research/` e avisar no próximo `/cycle`. Sem isso: o
-  planner continua testado só contra casos montados à mão, e o primeiro "sinal de pronto" da spec
-  `rules-engine` fica aberto. Para conferir: `ls src/engine/__tests__/fixtures/` mostra
+  sem dado de saúde real; se a gravação mostrar a semana 2 em diante ou o XP do dia, anotar também (metas,
+  XP por conclusão, bônus). Salvar o texto em `specs/research/` e avisar no próximo `/cycle`. Sem isso: o
+  planner e a progressão continuam testados só contra casos montados à mão, e o primeiro "sinal de pronto"
+  da spec `rules-engine` fica aberto. Para conferir: `ls src/engine/__tests__/fixtures/` mostra
   `life-reset-run-1` e `life-reset-run-2` depois que a tarefa que usar a transcrição terminar.
 - [ ] **Abrir o app no Expo Go depois do motor (subtarefa 1)** — origem: `rules-engine-profile-catalog` · quando: depois do merge (opcional)
   Por quê: a migration `0002` (tabelas `answers` e `profiles`) roda no primeiro boot sobre o banco que a F0 criou
@@ -51,11 +52,20 @@ Formato de cada item:
   cria tabelas.
 - [ ] **Abrir o app no Expo Go depois do planner (subtarefa 2)** — origem: `rules-engine-planner` · quando: depois do merge (opcional; dá para fazer junto com o item acima)
   Por quê: a migration `0003` (tabelas `programs`, `quests_state` e `plan_weeks`) roda no primeiro boot sobre o
-  banco que a F0 e a `0002` criaram no iPhone, e até agora só rodou no `node:sqlite` dos testes. Como:
+  banco que a F0 e a `0002` criaram no iPhone. Ela rodou no `node:sqlite` dos testes e no `expo-sqlite` do
+  navegador (no `/test` do planner, `user_version` 3), mas não no SQLite nativo. Como:
   `pnpm start`, ler o QR com a câmera, esperar a aba Hoje carregar. Sem isso: um erro da `0003` no SQLite
   nativo só aparece quando a F2 for testada no aparelho, misturado com o questionário. Para conferir: a aba
   Hoje abre sem a tela de erro de boot ("Não foi possível atualizar os dados do app."), e o idioma salvo antes
   continua aplicado. Não precisa de backup: a migration só cria tabelas.
+- [ ] **Abrir o app no Expo Go depois da progressão e do XP (subtarefa 3)** — origem: `rules-engine-progression-xp` · quando: depois do merge (opcional; uma abertura depois do merge do épico cobre este item e os dois acima)
+  Por quê: a migration `0004` roda no primeiro boot sobre o banco do iPhone. Ela é a primeira do app que altera
+  tabela existente (`ALTER TABLE ... ADD COLUMN` em `programs` e `quests_state`) e cria índices únicos
+  parciais em `xp_ledger`, e até agora só rodou no `node:sqlite` dos testes. Como: `pnpm start`, ler o QR com a
+  câmera, esperar a aba Hoje carregar. Sem isso: um erro da `0004` no SQLite nativo só aparece quando a F2 for
+  testada no aparelho, misturado com o questionário. Para conferir: a aba Hoje abre sem a tela de erro de boot
+  ("Não foi possível atualizar os dados do app."), e o idioma salvo antes continua aplicado. Não precisa de
+  backup: a migration cria tabelas e acrescenta colunas com valor padrão, sem alterar dado existente.
 
 ## Feito
 

@@ -51,13 +51,13 @@ casos de referência gravados do Life Reset.
 |--------|----------|
 | `answers` | Respostas do questionário (JSON versionado) |
 | `profiles` | Pilares, foco, tipo de reset, atributos do Dia 1 e o baseline de saúde usado no cálculo; uma linha por conjunto de respostas |
-| `programs` | Início, Dia 66, nível de dose; um por questionário confirmado ou ciclo novo |
-| `plan_weeks` | Uma linha por semana do programa: quests ativas, metas e dias (JSON) |
-| `quests_state` | Estado por quest: passo da rampa, streak, graduação, âncora, plano se–então |
-| `completions` | Uma linha por conclusão (data, quest, valor, origem manual/health, versão mínima?) |
-| `weekly_reviews` | Notas de automaticidade e gosto por quest e semana |
-| `checkins` | Check-in de energia do dia |
-| `xp_ledger` | Lançamentos de XP (quest, bônus, marco) |
+| `programs` | Início, Dia 66, nível de dose e contrato de streak (vazio até alguém escolher); um por questionário confirmado ou ciclo novo |
+| `plan_weeks` | Uma linha por semana do programa: quests ativas, metas, dias e passo da rampa (JSON) |
+| `quests_state` | Uma linha por quest do programa: âncora, faixa da meta, substituto, início, status (ativa, graduada, pausada, removida, encerrada), data do status e origem (plano, sugestão, troca) |
+| `completions` | Uma linha por conclusão (data, quest, versão mínima?); origem e valor do Health entram na F9 |
+| `weekly_reviews` | Feitas, agendadas, notas de automaticidade e gosto e resultado, por quest e semana |
+| `checkins` | Check-in de energia, um por dia |
+| `xp_ledger` | Lançamentos de XP (quest, bônus de início, dia completo, semana, graduação, marco de streak); o XP de uma conclusão sai junto com ela |
 | `settings` | Idioma, horários preferidos, flags |
 
 O schema exato nasce nas specs `rules-engine` e `foundation` e evolui só por migration.
