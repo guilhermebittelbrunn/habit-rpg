@@ -40,3 +40,20 @@ export const TAB_ICON_SIZE = 24;
 export const PRESSED_OPACITY = 0.7;
 
 export const DISABLED_OPACITY = 0.5;
+
+export const RADAR_MAX_SIZE = 360;
+
+export const RADAR_RINGS = 4;
+
+export const RADAR_FILL_OPACITY = 0.25;
+
+/** Room left around the radar for the axis labels. */
+export const RADAR_LABEL_SPACE = 72;
+
+export const RADAR_LABEL_GAP = 8;
+
+export const RADAR_DOT_RADIUS = 4;
+
+export const RANK_BADGE_SIZE = 24;
+
+export const SCALE_COLUMNS = 5;
