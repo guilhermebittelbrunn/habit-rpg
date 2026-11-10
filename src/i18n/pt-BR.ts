@@ -401,6 +401,7 @@ const ptBR = {
     DB_MIGRATION_FAILED: "Não foi possível atualizar os dados do app.",
     DB_WRITE_FAILED: "Não foi possível salvar. Tente de novo.",
     INVALID_ANSWERS: "Algumas respostas estão faltando ou não valem. Revise o questionário.",
+    INVALID_PLAN_INPUT: "Não deu para montar o plano com esses dados. Revise as respostas e tente de novo.",
     UNKNOWN: "Algo deu errado.",
   },
 };

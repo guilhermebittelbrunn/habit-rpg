@@ -406,6 +406,7 @@ const en: Dictionary = {
     DB_MIGRATION_FAILED: "Couldn't update the app data.",
     DB_WRITE_FAILED: "Couldn't save. Try again.",
     INVALID_ANSWERS: "Some answers are missing or invalid. Review the questionnaire.",
+    INVALID_PLAN_INPUT: "We couldn't build the plan from this data. Review your answers and try again.",
     UNKNOWN: "Something went wrong.",
   },
 };

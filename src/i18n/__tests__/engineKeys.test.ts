@@ -5,7 +5,10 @@ import { QUESTIONS } from "@/engine/questionnaire";
 import { ATTRIBUTES, PILLARS, RESET_TYPES } from "@/engine/types";
 import ptBR from "@/i18n/pt-BR";
 
-const ENGINE_ERROR_CODES: Record<EngineErrorCode, true> = { INVALID_ANSWERS: true };
+const ENGINE_ERROR_CODES: Record<EngineErrorCode, true> = {
+  INVALID_ANSWERS: true,
+  INVALID_PLAN_INPUT: true,
+};
 
 type Tree = { [key: string]: string | Tree };
 
