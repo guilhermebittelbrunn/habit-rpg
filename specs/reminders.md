@@ -27,7 +27,8 @@ Nas primeiras semanas de uma quest, um lembrete ajuda a repetir. Depois disso, q
 
 ## O que já existe no repo
 
-- F1: regra de resgate. F3: horários das âncoras.
+- F1: a regra de resgate vem da `rules-engine-progression-xp`, que ainda não existe. As âncoras padrão de
+  cada quest já estão no catálogo (`anchorDefault`, `src/engine/types.ts:211`). F3: horários das âncoras.
 - F0: tela de Ajustes em `app/settings.tsx`, hoje só com o idioma. `expo-notifications` (local) está na lista
   de módulos permitidos do `AGENTS.md` § Módulos nativos permitidos.
 - **Lacuna:** agendamento local.

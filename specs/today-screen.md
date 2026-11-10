@@ -29,7 +29,8 @@ sensação de progresso (XP, streak, Dia N de 66).
 
 ## O que já existe no repo
 
-- F1: plano, XP, streaks. F2: programa gravado.
+- F1: plano, XP e streaks vêm das subtarefas `rules-engine-planner` e `rules-engine-progression-xp`, que
+  ainda não existem (auditoria de 2026-11-09). F2: programa gravado.
 - F0: `app/(tabs)/today.tsx` existe só com o texto de vazio (`today.empty`, linha 9). `ProgressBar` já está no
   barril da UI (`src/ui/index.ts:5`).
 - **Lacuna:** a tela e a gravação de conclusão.
