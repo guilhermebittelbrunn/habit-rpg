@@ -41,6 +41,8 @@ src/engine/
   planner/              # montagem da semana 1: base, sono, foco, áreas, vícios, corte, âncoras
   progression/          # rampa semanal, revisão por taxa de conclusão, graduação, resgate
   xp/                   # XP, níveis, streaks, projeção do Dia 66
+  insight/              # agregações do Insight e do Perfil: taxas por semana e pilar, calendário por quest,
+                        # atributos, hábitos formados
   __tests__/            # Vitest, um arquivo por módulo + fixtures/
 ```
 
@@ -110,8 +112,9 @@ src/data/
   tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
 - Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal), `Card`, `QuestCard`, `Chip`,
   `Button`, `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar`,
-  `SegmentBar`, `RadarChart` (7 eixos), `StatTile`, `SectionLabel`, `IconButton` (ícone com área de toque de
-  44 pt).
+  `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada), `StatTile`,
+  `SectionLabel`, `IconButton` (ícone com área de toque de 44 pt), `CalendarGrid` (grade de dias por semana,
+  com um estado por célula).
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
 
