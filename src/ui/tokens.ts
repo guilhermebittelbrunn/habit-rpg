@@ -54,6 +54,21 @@ export const RADAR_LABEL_GAP = 8;
 
 export const RADAR_DOT_RADIUS = 4;
 
+export const RADAR_DASH_PATTERN = "6 4";
+
+export const RADAR_LAYER_STROKE_WIDTH = 2;
+
+/** Attribute radars round their outer ring up to a multiple of this. */
+export const CHART_SCALE_STEP = 10;
+
+export const CALENDAR_CELL_MAX_SIZE = 36;
+
+export const CALENDAR_ROW_LABEL_WIDTH = 28;
+
+export const CALENDAR_CELL_RADIUS = 4;
+
+export const LEGEND_SWATCH_SIZE = 12;
+
 export const RANK_BADGE_SIZE = 24;
 
 export const SCALE_COLUMNS = 5;

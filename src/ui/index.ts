@@ -1,5 +1,6 @@
 export * from "./components/AppText";
 export * from "./components/Button";
+export * from "./components/CalendarGrid";
 export * from "./components/Card";
 export * from "./components/Chip";
 export * from "./components/ChoiceList";

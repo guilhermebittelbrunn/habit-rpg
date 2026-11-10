@@ -3,10 +3,12 @@ import Svg, { Circle, Line, Polygon, Text as SvgText } from "react-native-svg";
 import {
   colors,
   fonts,
+  RADAR_DASH_PATTERN,
   RADAR_DOT_RADIUS,
   RADAR_FILL_OPACITY,
   RADAR_LABEL_GAP,
   RADAR_LABEL_SPACE,
+  RADAR_LAYER_STROKE_WIDTH,
   RADAR_RINGS,
   typography,
 } from "../tokens";
@@ -18,6 +20,13 @@ export interface RadarAxis {
   highlighted?: boolean;
 }
 
+export interface RadarLayer {
+  key: string;
+  /** One value per axis, in the order of `axes`. */
+  values: readonly number[];
+  variant: "outline" | "dashed";
+}
+
 export interface RadarChartProps {
   axes: readonly RadarAxis[];
   /** Value at the outer ring. */
@@ -25,6 +34,8 @@ export interface RadarChartProps {
   /** Width; the height follows from it. */
   size: number;
   accessibilityLabel: string;
+  /** Extra shapes without dots: outlines go under the main shape, dashed ones over it. */
+  layers?: readonly RadarLayer[];
 }
 
 const FULL_TURN = 2 * Math.PI;
@@ -41,7 +52,7 @@ function toPoints(points: readonly Point[]): string {
   return points.map(({ x, y }) => `${x},${y}`).join(" ");
 }
 
-export function RadarChart({ axes, max, size, accessibilityLabel }: RadarChartProps) {
+export function RadarChart({ axes, max, size, accessibilityLabel, layers = [] }: RadarChartProps) {
   const fontSize = typography.label.fontSize;
   const radius = Math.max(0, size / 2 - RADAR_LABEL_SPACE);
   const reach = radius + RADAR_LABEL_GAP + fontSize;
@@ -53,16 +64,24 @@ export function RadarChart({ axes, max, size, accessibilityLabel }: RadarChartPr
     y: center.y + Math.sin(angleOf(index)) * distance,
   });
   const ratio = (value: number) => (max > 0 ? Math.min(1, Math.max(0, value / max)) : 0);
-  const rings = Array.from({ length: RADAR_RINGS }, (_, ring) => (radius * (ring + 1)) / RADAR_RINGS);
+  // Keyed by position: with no room for the radar every ring has radius 0.
+  const rings = Array.from({ length: RADAR_RINGS }, (_, ring) => ({
+    key: `ring-${ring + 1}`,
+    radius: (radius * (ring + 1)) / RADAR_RINGS,
+  }));
   const valuePoints = axes.map((axis, index) => pointAt(index, radius * ratio(axis.value)));
+  const layerPoints = (layer: RadarLayer) =>
+    toPoints(axes.map((_, index) => pointAt(index, radius * ratio(layer.values[index] ?? 0))));
+  const outlineLayers = layers.filter((layer) => layer.variant === "outline");
+  const dashedLayers = layers.filter((layer) => layer.variant === "dashed");
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <Svg width={size} height={height}>
-        {rings.map((ringRadius) => (
+        {rings.map((ring) => (
           <Polygon
-            key={ringRadius}
-            points={toPoints(axes.map((_, index) => pointAt(index, ringRadius)))}
+            key={ring.key}
+            points={toPoints(axes.map((_, index) => pointAt(index, ring.radius)))}
             fill="none"
             stroke={colors.border}
             strokeWidth={1}
@@ -82,6 +101,15 @@ export function RadarChart({ axes, max, size, accessibilityLabel }: RadarChartPr
             />
           );
         })}
+        {outlineLayers.map((layer) => (
+          <Polygon
+            key={layer.key}
+            points={layerPoints(layer)}
+            fill="none"
+            stroke={colors.textMuted}
+            strokeWidth={RADAR_LAYER_STROKE_WIDTH}
+          />
+        ))}
         <Polygon
           points={toPoints(valuePoints)}
           fill={colors.accent}
@@ -89,6 +117,16 @@ export function RadarChart({ axes, max, size, accessibilityLabel }: RadarChartPr
           stroke={colors.accent}
           strokeWidth={2}
         />
+        {dashedLayers.map((layer) => (
+          <Polygon
+            key={layer.key}
+            points={layerPoints(layer)}
+            fill="none"
+            stroke={colors.gold}
+            strokeWidth={RADAR_LAYER_STROKE_WIDTH}
+            strokeDasharray={RADAR_DASH_PATTERN}
+          />
+        ))}
         {axes.map((axis, index) => {
           const point = valuePoints[index];
           if (!point) return null;
