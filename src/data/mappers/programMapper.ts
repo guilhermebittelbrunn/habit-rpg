@@ -121,12 +121,14 @@ export function rowToStoredQuestState(row: QuestStateRow): StoredQuestState {
 }
 
 export function rowToStoredPlanWeek(row: PlanWeekRow): StoredPlanWeek {
+  const items = JSON.parse(row.items) as (Omit<PlanWeekItem, "rampSteps"> & { rampSteps?: number })[];
   return {
     id: row.id,
     programId: row.program_id,
     weekNumber: row.week_number,
     startDate: row.start_date,
-    items: JSON.parse(row.items) as PlanWeekItem[],
+    // Items written before rampSteps existed have no approved ramp steps.
+    items: items.map((item) => ({ ...item, rampSteps: item.rampSteps ?? 0 })),
     createdAt: row.created_at,
   };
 }

@@ -3,6 +3,8 @@ import type { DbAdapter } from "@/data/adapter";
 import { runMigrations } from "@/data/db";
 import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
+import { plannerInputBuilder } from "@/engine/__tests__/fixtures/builders";
+import { pendingReview, reviewWeek } from "@/engine/progression";
 import type { QuestReview, WeekReviewResult } from "@/engine/types";
 import { createMemoryAdapter } from "./memoryAdapter";
 import { countRows, seedProgram } from "./programSeed";
@@ -216,6 +218,41 @@ describe("ReviewRepository", () => {
     expect(await countRows(db, "plan_weeks")).toBe(1);
     expect(await countRows(db, "quests_state")).toBe(2);
     expect(await countRows(db, "xp_ledger")).toBe(0);
+  });
+
+  it("salvar a revisão da semana 3 montada sobre o plano da semana 1 grava a semana 4", async () => {
+    const program = await programs.getLatest();
+    if (!program) throw new Error("expected the seeded program");
+    const weeks = await programs.getWeeks(programId);
+    const quests = await programs.getQuestStates(programId);
+    const pending = pendingReview({
+      program,
+      weeks,
+      quests,
+      today: "2026-11-30",
+      lastReviewedWeek: await repo.getLastReviewedWeek(programId),
+    });
+    if (!pending) throw new Error("expected a pending review");
+
+    const result = reviewWeek({
+      planner: plannerInputBuilder(),
+      program,
+      week: pending.week,
+      quests,
+      completions: [],
+      notes: {},
+      previous: {},
+      sleepHours: null,
+    });
+    await repo.save({ programId, result }, NOW);
+
+    expect(pending.weekNumber).toBe(3);
+    expect((await programs.getWeeks(programId)).map((week) => [week.weekNumber, week.startDate])).toEqual([
+      [1, "2026-11-09"],
+      [4, "2026-11-30"],
+    ]);
+    expect(await repo.getLastReviewedWeek(programId)).toBe(3);
+    expect((await repo.getWeek(programId, 3)).map((row) => row.questId)).toEqual(["water", "reading"]);
   });
 
   it("o bônus da semana entra uma vez só por semana", async () => {

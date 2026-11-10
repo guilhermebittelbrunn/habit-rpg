@@ -192,6 +192,23 @@ describe("ProgramRepository", () => {
     expect(weeks[0]?.items.every((item) => item.rampSteps === 0)).toBe(true);
   });
 
+  it("item gravado sem rampSteps volta com rampSteps 0", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+    const legacyItem = {
+      questId: "water",
+      goal: 2,
+      frequency: 7,
+      days: [0, 1, 2, 3, 4, 5, 6],
+      flexible: false,
+    };
+    await db.run(
+      "INSERT INTO plan_weeks (program_id, week_number, start_date, items, created_at) VALUES (?, ?, ?, ?, ?)",
+      [id, 2, "2026-11-16", JSON.stringify([legacyItem]), NOW.toISOString()],
+    );
+
+    expect((await repo.getWeek(id, 2))?.items).toEqual([{ ...legacyItem, rampSteps: 0 }]);
+  });
+
   it("setStreakContract grava o contrato de streak do programa", async () => {
     const id = await repo.create({ profileId, plan: PLAN }, NOW);
 
