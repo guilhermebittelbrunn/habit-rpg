@@ -110,6 +110,23 @@ Formato de cada item:
   tipo de reset, foco e o botão "Ajustes". Para conferir: nenhum texto cortado nos três quadros do Perfil e
   nenhuma rolagem horizontal no calendário. Não precisa de backup nem de reinstalar: a F5 não tem migration e
   não grava nada.
+- [ ] **Ativar os lembretes no Expo Go e conferir que chegam com o app fechado** — origem: `reminders` · quando: depois do merge da F6 (depois do item acima)
+  Por quê: o pedido de permissão do iOS, a entrega com o app fechado, o banner com o app aberto, o som e o
+  toque na notificação só existem no aparelho; no navegador o app usa uma lista em memória. Como: rodar
+  `pnpm install` depois do merge (a F6 traz a dependência `expo-notifications`) e `pnpm start`; ler o QR com a
+  câmera; Perfil → Ajustes → ler a explicação e tocar em "Ativar lembretes"; aceitar o pedido do iOS e conferir
+  "Lembretes ativos: N agendados."; em "Horários dos momentos", levar "Acordar", pelas setas, para o primeiro
+  horário de 15 em 15 minutos que ainda está por vir hoje (ex.: 14:45 se forem 14:38); fechar o Expo Go pelo
+  seletor de apps (deslizar para cima) e esperar a notificação de uma quest da âncora Acordar (ex.: "Beber
+  água", com a frase "Depois de acordar, eu vou …"); tocar nela e ver o app abrir; com o app aberto, repetir
+  com outra âncora e ver o banner aparecer sem som; nos Ajustes do iPhone, desligar as notificações do Expo Go,
+  voltar ao app e ver o card dizer que estão desligadas, com o botão "Abrir os Ajustes do iPhone". No fim,
+  devolver "Acordar" ao horário que você usa. Sem isso: nenhum lembrete foi entregue de verdade; um erro de
+  permissão, de horário ou de texto só aparece no uso real, quando a quest já deveria ter sido lembrada. Para
+  conferir: a notificação chega no minuto do horário da âncora, e concluir a quest na Hoje antes desse horário
+  faz o lembrete dela não chegar. O aviso amarelo "`expo-notifications` functionality is not fully supported
+  in Expo Go" no terminal do Metro é esperado. Não precisa de backup nem de reinstalar o Expo Go: a F6 não tem
+  migration e o módulo já vem no Expo Go.
 
 ## Feito
 

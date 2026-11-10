@@ -51,7 +51,13 @@ casos de referência gravados do Life Reset.
 8. **Insight e Perfil** (`app/(tabs)/insight`, `profile`) só leem. O motor (`src/engine/insight`) agrega a taxa
    de conclusão por semana e por pilar, o calendário de cada quest, os atributos (Dia 1, hoje e projeção do
    Dia 66) e os hábitos formados a partir das conclusões e do plano gravados.
-9. **Lembretes** (`expo-notifications`) são reagendados a cada mudança de plano.
+9. **Lembretes** (`expo-notifications`, só notificação local). O motor (`src/engine/reminders`) calcula a
+   lista: um lembrete por quest nos dias dela durante as 3 primeiras semanas da quest, no horário da âncora, e
+   um aviso de resgate na ocorrência seguinte a 2 faltas seguidas, projetado para os dias em que o app fica
+   fechado. A lista nunca passa de 64 itens: quando sobra, ficam primeiro os resgates e depois os lembretes mais
+   próximos. A sincronização cancela tudo e reagenda ao abrir o app, ao voltar do segundo plano e depois de toda
+   gravação que muda o plano, as conclusões, os pulos, os horários das âncoras ou o idioma. Um erro ao agendar
+   nunca desfaz a gravação que o disparou.
 
 ## Modelo de dados (resumo)
 
@@ -67,7 +73,7 @@ casos de referência gravados do Life Reset.
 | `checkins` | Check-in de energia, um por dia |
 | `skips` | Quests puladas, uma por quest e dia, com motivo opcional; para streak e dia completo, a pulada conta como não feita |
 | `xp_ledger` | Lançamentos de XP (quest, bônus de início, dia completo, semana, graduação, marco de streak); o XP de uma conclusão sai junto com ela |
-| `settings` | Idioma, horários preferidos, flags |
+| `settings` | Idioma (`language`) e horários das âncoras ajustados nos Ajustes (`anchor_times`, JSON `{"wake_up":"07:15"}`; âncora ausente usa o padrão) |
 
 O schema exato nasce nas specs `rules-engine` e `foundation` e evolui só por migration.
 
