@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { formatClock } from "@/engine/calendar";
 import type { Anchor } from "@/engine/questionnaire";
 import type { ClockMinutes, ObstaclePlan, PlannedQuest, QuestId } from "@/engine/types";
+import { questAction } from "./questAction";
 
 export interface PlanText {
   questName(questId: QuestId): string;
@@ -17,18 +17,11 @@ export interface PlanText {
 export function usePlanText(): PlanText {
   const { t } = useTranslation();
 
-  function action(questId: QuestId, clock: ClockMinutes | null): string {
-    if (clock !== null && questId === "wake_on_time") {
-      return t("quests.wake_on_time.action", { time: formatClock(clock) });
-    }
-    if (clock !== null && questId === "in_bed_on_time") {
-      return t("quests.in_bed_on_time.action", { time: formatClock(clock) });
-    }
-    return t(`quests.${questId}.action`);
-  }
-
   function anchorSentence(questId: QuestId, anchor: Anchor, clock: ClockMinutes | null): string {
-    return t("ifThen.sentence", { anchor: t(`ifThen.anchors.${anchor}`), action: action(questId, clock) });
+    return t("ifThen.sentence", {
+      anchor: t(`ifThen.anchors.${anchor}`),
+      action: questAction(t, questId, clock),
+    });
   }
 
   function sleepClock(quest: PlannedQuest): ClockMinutes | null {

@@ -10,6 +10,7 @@ import { planCompletion, planUndo } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
 import { toLocalDate } from "../app/localDate";
 import { toErrorCode } from "../app/toErrorCode";
+import { requestReminderSync } from "../reminders/syncReminders";
 import { type LoadedProgram, loadProgramState } from "./loadProgramState";
 
 export interface QuestActions {
@@ -51,6 +52,7 @@ export function useQuestActions(onSaved: () => void): QuestActions {
       if (!loaded) throw new Error("No program to change");
       await work({ ...loaded, db, now, today: toLocalDate(now) });
       onSaved();
+      void requestReminderSync();
     } catch (error) {
       setErrorCode(toErrorCode(error));
     } finally {

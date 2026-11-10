@@ -7,6 +7,7 @@ import type { QuestSelection } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { toLocalDate } from "../app/localDate";
 import { toErrorCode } from "../app/toErrorCode";
+import { requestReminderSync } from "../reminders/syncReminders";
 import type { OnboardingInputs } from "./useOnboardingInputs";
 
 export interface ConfirmOnboarding {
@@ -42,6 +43,7 @@ export function useConfirmOnboarding(): ConfirmOnboarding {
         now,
       );
       saved = true;
+      void requestReminderSync();
     } catch (error) {
       setErrorCode(toErrorCode(error));
     }

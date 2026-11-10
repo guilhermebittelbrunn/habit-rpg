@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
 import { toErrorCode } from "@/features/app/toErrorCode";
+import { requestReminderSync } from "@/features/reminders/syncReminders";
 import i18n from "@/i18n";
 import type { ErrorCode } from "@/i18n/errors";
 import { type Language, SUPPORTED_LANGUAGES } from "@/i18n/languages";
@@ -32,6 +33,7 @@ export function useLanguagePreference(): LanguagePreference {
       await new SettingsRepository(db).set(SETTINGS_KEYS.language, next, new Date());
       await i18n.changeLanguage(next);
       setLanguage(next);
+      void requestReminderSync();
     } catch (error) {
       setErrorCode(toErrorCode(error));
     } finally {

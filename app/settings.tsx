@@ -1,4 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { AnchorTimeList } from "@/features/reminders/AnchorTimeList";
+import { ReminderPermissionCard } from "@/features/reminders/ReminderPermissionCard";
+import { useReminderSettings } from "@/features/reminders/useReminderSettings";
 import { LanguagePicker } from "@/features/settings/LanguagePicker";
 import { useLanguagePreference } from "@/features/settings/useLanguagePreference";
 import { AppText } from "@/ui/components/AppText";
@@ -9,6 +12,7 @@ import { SectionLabel } from "@/ui/components/SectionLabel";
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const languagePreference = useLanguagePreference();
+  const reminders = useReminderSettings();
 
   return (
     <Screen scroll>
@@ -27,6 +31,21 @@ export default function SettingsScreen() {
           </AppText>
         ) : null}
       </Card>
+      <ReminderPermissionCard
+        permission={reminders.permission}
+        sync={reminders.sync}
+        isRequesting={reminders.isRequesting}
+        canOpenSystemSettings={reminders.canOpenSystemSettings}
+        onEnable={reminders.enable}
+        onOpenSystemSettings={reminders.openSystemSettings}
+      />
+      <AnchorTimeList
+        anchors={reminders.anchors}
+        ready={reminders.anchorsReady}
+        savingAnchor={reminders.savingAnchor}
+        errorCode={reminders.anchorErrorCode}
+        onShift={reminders.shift}
+      />
     </Screen>
   );
 }

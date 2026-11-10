@@ -5,6 +5,7 @@ import { applyReviewChoices, reviewChoicesOf, reviewWeek } from "@/engine/progre
 import type { ErrorCode } from "@/i18n/errors";
 import { useReviewSession } from "@/state/review";
 import { toErrorCode } from "../app/toErrorCode";
+import { requestReminderSync } from "../reminders/syncReminders";
 
 export interface SaveReview {
   isSaving: boolean;
@@ -45,6 +46,7 @@ export function useSaveReview(): SaveReview {
       // The button stays locked: the screen leaves for Today right after.
       setSaved(true);
       session.finish();
+      void requestReminderSync();
     } else {
       savingRef.current = false;
       setIsSaving(false);
