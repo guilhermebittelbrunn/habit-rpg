@@ -35,40 +35,49 @@ const INSERT_QUEST_STATE = `INSERT INTO quests_state (program_id, quest_id, anch
 const INSERT_PLAN_WEEK = `INSERT INTO plan_weeks (program_id, week_number, start_date, items, created_at)
   VALUES (?, ?, ?, ?, ?)`;
 
+/**
+ * Writes the program, one state row per quest and week 1 on an open transaction. Callers that also write other
+ * tables use it inside their own transaction, since the adapters do not nest transactions.
+ */
+export async function insertProgram(
+  tx: DbAdapter,
+  { profileId, plan }: CreateProgramInput,
+  createdAt: string,
+): Promise<number> {
+  const { lastInsertRowId: programId } = await tx.run(INSERT_PROGRAM, [
+    profileId,
+    plan.startDate,
+    plan.endDate,
+    plan.doseLevel,
+    createdAt,
+  ]);
+  for (const quest of plan.quests) {
+    await tx.run(INSERT_QUEST_STATE, [
+      programId,
+      quest.questId,
+      quest.anchor,
+      JSON.stringify(quest.goal),
+      quest.substitute,
+      plan.startDate,
+    ]);
+  }
+  await tx.run(INSERT_PLAN_WEEK, [
+    programId,
+    FIRST_WEEK,
+    plan.startDate,
+    JSON.stringify(plan.quests.map(plannedQuestToWeekItem)),
+    createdAt,
+  ]);
+  return programId;
+}
+
 export class ProgramRepository {
   constructor(private readonly db: DbAdapter) {}
 
   /** Writes the program, one state row per quest and week 1 in a single transaction. */
-  async create({ profileId, plan }: CreateProgramInput, now: Date): Promise<number> {
-    const createdAt = now.toISOString();
+  async create(input: CreateProgramInput, now: Date): Promise<number> {
     try {
-      return await this.db.transaction(async (tx) => {
-        const { lastInsertRowId: programId } = await tx.run(INSERT_PROGRAM, [
-          profileId,
-          plan.startDate,
-          plan.endDate,
-          plan.doseLevel,
-          createdAt,
-        ]);
-        for (const quest of plan.quests) {
-          await tx.run(INSERT_QUEST_STATE, [
-            programId,
-            quest.questId,
-            quest.anchor,
-            JSON.stringify(quest.goal),
-            quest.substitute,
-            plan.startDate,
-          ]);
-        }
-        await tx.run(INSERT_PLAN_WEEK, [
-          programId,
-          FIRST_WEEK,
-          plan.startDate,
-          JSON.stringify(plan.quests.map(plannedQuestToWeekItem)),
-          createdAt,
-        ]);
-        return programId;
-      });
+      return await this.db.transaction((tx) => insertProgram(tx, input, now.toISOString()));
     } catch (cause) {
       throw new DataError("DB_WRITE_FAILED", { cause });
     }

@@ -4,6 +4,7 @@ import { getSchemaVersion, runMigrations } from "@/data/db";
 import { MIGRATIONS } from "@/data/migrations";
 import type { Migration } from "@/data/migrations/types";
 import { createMemoryAdapter } from "./memoryAdapter";
+import { seedProgram } from "./programSeed";
 
 describe("runMigrations", () => {
   it("aplica todas as migrations a partir de um banco vazio", async () => {
@@ -69,7 +70,7 @@ describe("runMigrations", () => {
 
   it("cria a tabela answers com versão do questionário, payload e created_at", async () => {
     const db = createMemoryAdapter();
-    await runMigrations(db);
+    await runMigrations(db, MIGRATIONS.slice(0, 2));
 
     const columns = await db.all<{ name: string; notnull: number; pk: number }>("PRAGMA table_info(answers)");
 
@@ -411,7 +412,7 @@ describe("runMigrations", () => {
       [programId],
     );
 
-    const version = await runMigrations(db);
+    const version = await runMigrations(db, MIGRATIONS.slice(0, 4));
 
     expect(version).toBe(4);
     expect(await db.get("SELECT value FROM settings WHERE key = ?", ["language"])).toEqual({ value: "en" });
@@ -425,6 +426,67 @@ describe("runMigrations", () => {
       status: "active",
       status_since: null,
       origin: "plan",
+    });
+  });
+
+  it("a 0005 acrescenta is_draft à answers com default 0", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+
+    const columns = await db.all<{ name: string; notnull: number; dflt_value: string | null }>(
+      "PRAGMA table_info(answers)",
+    );
+
+    expect(columns.map((c) => c.name)).toEqual([
+      "id",
+      "questionnaire_version",
+      "payload",
+      "created_at",
+      "is_draft",
+    ]);
+    expect(columns.find((c) => c.name === "is_draft")).toMatchObject({ notnull: 1, dflt_value: "0" });
+  });
+
+  it("o índice da 0005 aceita uma resposta final ao lado do rascunho e recusa um segundo rascunho", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+    const insert =
+      "INSERT INTO answers (questionnaire_version, payload, created_at, is_draft) VALUES (1, '{}', ?, ?)";
+
+    await db.run(insert, ["2026-11-09T10:00:00.000Z", 0]);
+    await db.run(insert, ["2026-11-09T10:00:00.000Z", 0]);
+    await db.run(insert, ["2026-11-09T10:00:00.000Z", 1]);
+
+    await expect(db.run(insert, ["2026-11-09T10:05:00.000Z", 1])).rejects.toThrow();
+    const indexes = await db.all<{ name: string; unique: number; partial: number }>(
+      "PRAGMA index_list(answers)",
+    );
+    expect(indexes).toContainEqual(
+      expect.objectContaining({ name: "answers_single_draft", unique: 1, partial: 1 }),
+    );
+  });
+
+  it("aplica a 0005 sobre um banco na versão 4 e marca as respostas existentes como finais", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db, MIGRATIONS.slice(0, 4));
+    await db.run("INSERT INTO answers (questionnaire_version, payload, created_at) VALUES (?, ?, ?)", [
+      1,
+      '{"A1":"neutral"}',
+      "2026-11-01T09:00:00.000Z",
+    ]);
+    const programId = await seedProgram(db);
+
+    const version = await runMigrations(db);
+
+    expect(version).toBe(5);
+    expect(await db.all("SELECT payload, is_draft FROM answers ORDER BY id")).toEqual([
+      { payload: '{"A1":"neutral"}', is_draft: 0 },
+      { payload: "{}", is_draft: 0 },
+    ]);
+    expect(
+      await db.get("SELECT COUNT(*) AS total FROM quests_state WHERE program_id = ?", [programId]),
+    ).toEqual({
+      total: 2,
     });
   });
 });

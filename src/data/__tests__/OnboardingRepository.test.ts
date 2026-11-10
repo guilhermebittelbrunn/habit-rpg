@@ -1,0 +1,124 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { DbAdapter } from "@/data/adapter";
+import { runMigrations } from "@/data/db";
+import { AnswersRepository } from "@/data/repositories/AnswersRepository";
+import { type CompleteOnboardingInput, OnboardingRepository } from "@/data/repositories/OnboardingRepository";
+import { ProfileRepository } from "@/data/repositories/ProfileRepository";
+import { ProgramRepository } from "@/data/repositories/ProgramRepository";
+import { composePlan, type PlannerInput, questAlternatives, selectQuests, swapQuest } from "@/engine/planner";
+import { buildProfile } from "@/engine/profile";
+import { deriveSignals, pruneHiddenAnswers } from "@/engine/questionnaire";
+import type { Answers, Plan, QuestId } from "@/engine/types";
+import { createMemoryAdapter } from "./memoryAdapter";
+
+const NOW = new Date("2026-11-09T10:00:00.000Z");
+
+const DRAFT: Answers = {
+  A1: "neutral",
+  A2: ["career"],
+  B1: "gain_strength",
+  F1: "concentration",
+  V1: ["none"],
+  S1: "good",
+  S2: "no",
+  S4: "healthy",
+  S5: "very",
+  S6: "need_structure",
+  S7: 7,
+  S8: "gradual",
+  S9: "min_30",
+  S10: "morning",
+  S11: ["wake_up", "breakfast"],
+};
+
+const BASELINE = { avgDailySteps: 7412, workoutsPerWeek: 1.6, avgSleepHours: 7.2 };
+
+function onboardingInput(): { input: CompleteOnboardingInput; swappedIn: QuestId } {
+  const signals = deriveSignals(DRAFT);
+  const profile = buildProfile({ signals, baseline: BASELINE });
+  const planner: PlannerInput = {
+    signals,
+    profile,
+    baseline: BASELINE,
+    medianWakeTime: "06:45",
+    startDate: "2026-11-09",
+  };
+  const suggested = selectQuests(planner);
+  const [swappedIn] = questAlternatives(planner, suggested, "reading");
+  if (!swappedIn) throw new Error("expected an alternative for reading");
+  const plan = composePlan(planner, swapQuest(planner, suggested, "reading", swappedIn));
+  return {
+    input: { answers: pruneHiddenAnswers(DRAFT), profile, baseline: BASELINE, plan },
+    swappedIn,
+  };
+}
+
+describe("OnboardingRepository", () => {
+  let db: DbAdapter;
+  let answers: AnswersRepository;
+  let repo: OnboardingRepository;
+
+  beforeEach(async () => {
+    db = createMemoryAdapter();
+    await runMigrations(db);
+    answers = new AnswersRepository(db);
+    repo = new OnboardingRepository(db);
+    await answers.saveDraft(DRAFT, new Date("2026-11-09T09:55:00.000Z"));
+  });
+
+  it("grava as respostas podadas, o perfil, o programa, as quests e a semana 1 e apaga o rascunho", async () => {
+    const { input } = onboardingInput();
+
+    const { programId } = await repo.complete(input, NOW);
+
+    const stored = await answers.getLatest();
+    expect(stored?.answers).toEqual(input.answers);
+    expect(stored?.answers.B1).toBeUndefined();
+    expect(await answers.getDraft()).toBeNull();
+    expect(await db.get("SELECT COUNT(*) AS total FROM answers")).toEqual({ total: 1 });
+
+    const profile = await new ProfileRepository(db).getLatest();
+    expect(profile).toMatchObject({ answersId: stored?.id, profile: input.profile, baseline: BASELINE });
+
+    const programs = new ProgramRepository(db);
+    expect(await programs.getLatest()).toMatchObject({
+      id: programId,
+      profileId: profile?.id,
+      startDate: input.plan.startDate,
+      endDate: input.plan.endDate,
+      doseLevel: input.plan.doseLevel,
+    });
+    expect((await programs.getQuestStates(programId)).map((state) => state.questId)).toEqual(
+      input.plan.quests.map((quest) => quest.questId),
+    );
+    expect((await programs.getWeek(programId, 1))?.items).toHaveLength(input.plan.quests.length);
+  });
+
+  it("a quest trocada na revisão é gravada no programa com origem no plano", async () => {
+    const { input, swappedIn } = onboardingInput();
+
+    const { programId } = await repo.complete(input, NOW);
+
+    const states = await new ProgramRepository(db).getQuestStates(programId);
+    expect(states.map((state) => state.questId)).toContain(swappedIn);
+    expect(states.map((state) => state.questId)).not.toContain("reading");
+    expect(states.find((state) => state.questId === swappedIn)?.origin).toBe("plan");
+  });
+
+  it("com quest repetida no plano a transação desfaz tudo e o rascunho continua", async () => {
+    const { input } = onboardingInput();
+    const [first] = input.plan.quests;
+    if (!first) throw new Error("expected a quest in the plan");
+    const broken: Plan = { ...input.plan, quests: [...input.plan.quests, first] };
+
+    await expect(repo.complete({ ...input, plan: broken }, NOW)).rejects.toMatchObject({
+      code: "DB_WRITE_FAILED",
+    });
+
+    expect(await answers.getDraft()).toEqual(DRAFT);
+    expect(await answers.getLatest()).toBeNull();
+    for (const table of ["profiles", "programs", "quests_state", "plan_weeks"]) {
+      expect(await db.get(`SELECT COUNT(*) AS total FROM ${table}`)).toEqual({ total: 0 });
+    }
+  });
+});
