@@ -1,12 +1,13 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { onboardingScene } from "@/features/illustrations/scenes";
 import { HealthSummaryCard } from "@/features/onboarding/HealthSummaryCard";
 import { useHealthRead } from "@/features/onboarding/useHealthRead";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { Card } from "@/ui/components/Card";
-import { Screen } from "@/ui/components/Screen";
+import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
 import { colors, space } from "@/ui/tokens";
 
 export default function HealthScreen() {
@@ -22,7 +23,7 @@ export default function HealthScreen() {
   );
 
   return (
-    <Screen scroll title={t("healthRead.title")} footer={footer}>
+    <IllustratedScreen scene={onboardingScene("health")} scroll title={t("healthRead.title")} footer={footer}>
       <AppText>{t("healthRead.intro")}</AppText>
       <AppText variant="label" tone="muted">
         {t("healthRead.simulated")}
@@ -40,7 +41,7 @@ export default function HealthScreen() {
       ) : (
         <HealthSummaryCard reading={health.reading} />
       )}
-    </Screen>
+    </IllustratedScreen>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import type { CompletionHistory, Pillar } from "@/engine/types";
+import { PillarIcon } from "@/features/illustrations/PillarIcon";
 import { AppText } from "@/ui/components/AppText";
 import { Card } from "@/ui/components/Card";
 import { ProgressBar } from "@/ui/components/ProgressBar";
@@ -18,6 +19,7 @@ interface RateRow extends RateLine {
   key: string;
   ratio: number;
   highlighted: boolean;
+  pillar?: Pillar;
 }
 
 export function RateList(props: RateListProps) {
@@ -46,6 +48,7 @@ export function RateList(props: RateListProps) {
           key: pillar.pillar,
           ratio: (pillar.percent ?? 0) / PERCENT,
           highlighted: pillar.pillar === props.focus,
+          pillar: pillar.pillar,
           ...text.rate(
             t(`pillars.${pillar.pillar}`),
             pillar.done,
@@ -72,13 +75,21 @@ export function RateList(props: RateListProps) {
           {rows.map((row) => (
             <View key={row.key} style={styles.row}>
               <View style={styles.header} importantForAccessibility="no-hide-descendants" aria-hidden>
-                <AppText
-                  variant={row.highlighted ? "bodyStrong" : "body"}
-                  style={[styles.label, row.highlighted && styles.gold]}
-                  numberOfLines={1}
-                >
-                  {row.label}
-                </AppText>
+                <View style={styles.name}>
+                  {row.pillar ? (
+                    <PillarIcon
+                      pillar={row.pillar}
+                      color={row.highlighted ? colors.gold : colors.textMuted}
+                    />
+                  ) : null}
+                  <AppText
+                    variant={row.highlighted ? "bodyStrong" : "body"}
+                    style={[styles.label, row.highlighted && styles.gold]}
+                    numberOfLines={1}
+                  >
+                    {row.label}
+                  </AppText>
+                </View>
                 <AppText variant="label" tone="muted">
                   {row.value}
                 </AppText>
@@ -95,6 +106,7 @@ export function RateList(props: RateListProps) {
 const styles = StyleSheet.create({
   row: { gap: space[1] },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space[2] },
+  name: { flexDirection: "row", alignItems: "center", gap: space[2], flexShrink: 1 },
   label: { flexShrink: 1 },
   gold: { color: colors.gold },
 });

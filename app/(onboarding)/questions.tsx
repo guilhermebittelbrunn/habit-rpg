@@ -3,14 +3,15 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
+import { onboardingScene } from "@/features/illustrations/scenes";
 import { questionOptions } from "@/features/onboarding/questionOptions";
 import { useQuestionnaire } from "@/features/onboarding/useQuestionnaire";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { ChoiceList } from "@/ui/components/ChoiceList";
+import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
 import { ProgressBar } from "@/ui/components/ProgressBar";
 import { ScaleSelector } from "@/ui/components/ScaleSelector";
-import { Screen } from "@/ui/components/Screen";
 import { space } from "@/ui/tokens";
 
 export default function QuestionsScreen() {
@@ -69,7 +70,7 @@ export default function QuestionsScreen() {
   );
 
   return (
-    <Screen key={question.id} scroll footer={footer}>
+    <IllustratedScreen key={question.id} scene={onboardingScene("questionnaire")} scroll footer={footer}>
       <View style={styles.progress}>
         <AppText variant="label" tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
           {t("questionnaire.progress", counter)}
@@ -110,7 +111,7 @@ export default function QuestionsScreen() {
           rankLabel={(option, rank) => t("questionnaire.rankA11y", { option, rank })}
         />
       )}
-    </Screen>
+    </IllustratedScreen>
   );
 }
 

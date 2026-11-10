@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { QuestId } from "@/engine/types";
 import { BootLoading } from "@/features/app/BootLoading";
+import { onboardingScene } from "@/features/illustrations/scenes";
 import { AnchorPicker } from "@/features/onboarding/AnchorPicker";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
 import { PlanQuestCard } from "@/features/onboarding/PlanQuestCard";
@@ -10,7 +11,7 @@ import { usePlanDraft } from "@/features/onboarding/usePlanDraft";
 import { usePlanText } from "@/features/onboarding/usePlanText";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
-import { Screen } from "@/ui/components/Screen";
+import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
 
 export default function IfThenScreen() {
   const { t } = useTranslation();
@@ -24,7 +25,8 @@ export default function IfThenScreen() {
   const canChangeAnchor = draft.anchorOptions.length > 1;
 
   return (
-    <Screen
+    <IllustratedScreen
+      scene={onboardingScene("plan")}
       scroll
       title={t("ifThen.title")}
       footer={<Button label={t("ifThen.continue")} onPress={() => router.push("/plan-review")} />}
@@ -71,6 +73,6 @@ export default function IfThenScreen() {
           </PlanQuestCard>
         );
       })}
-    </Screen>
+    </IllustratedScreen>
   );
 }

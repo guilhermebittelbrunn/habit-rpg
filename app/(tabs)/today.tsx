@@ -10,6 +10,7 @@ import { useCurrentDate } from "@/features/app/useCurrentDate";
 import { BackupReminder } from "@/features/backup/BackupReminder";
 import { useBackupReminder } from "@/features/backup/useBackupReminder";
 import { useRedoQuestionnaire } from "@/features/backup/useRedoQuestionnaire";
+import { questScene } from "@/features/illustrations/scenes";
 import { ReviewReminder } from "@/features/review/ReviewReminder";
 import { useReviewGate } from "@/features/review/useReviewGate";
 import { DayNavigator } from "@/features/today/DayNavigator";
@@ -206,6 +207,7 @@ export default function TodayScreen() {
               {group.quests.map((quest) => (
                 <QuestCard
                   key={quest.questId}
+                  scene={questScene(quest.questId)}
                   name={text.name(quest)}
                   sentence={text.sentence(quest)}
                   goal={text.goal(quest) ?? undefined}
