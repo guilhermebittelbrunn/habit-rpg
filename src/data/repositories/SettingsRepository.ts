@@ -1,7 +1,11 @@
 import type { DbAdapter } from "../adapter";
 import { DataError } from "../errors";
 
-export const SETTINGS_KEYS = { language: "language" } as const;
+export const SETTINGS_KEYS = {
+  language: "language",
+  anchorTimes: "anchor_times",
+  lastBackupAt: "last_backup_at",
+} as const;
 export type SettingsKey = (typeof SETTINGS_KEYS)[keyof typeof SETTINGS_KEYS];
 
 export class SettingsRepository {

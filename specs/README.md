@@ -114,6 +114,8 @@ Repo de uma pessoa raramente roda duas features em paralelo; o campo existe para
    corte".
 3. **Nada de duplicar o que existe.** Antes de propor, o `/spec` procura no código.
 4. **Expo Go declarado.** Se não roda no Expo Go, diz por quê.
+5. **Telas apontadas.** Spec com tela lista os artboards do [`docs/SCREENS.md`](../docs/SCREENS.md) na seção
+   "Telas". Tela sem desenho vira pergunta em aberto.
 
 ## Comandos
 

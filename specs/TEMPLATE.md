@@ -35,6 +35,13 @@ linguagem de uso, sem jargão de implementação.
 - [ ] <capacidade 1 — observável no app>
 - [ ] <capacidade 2>
 
+### Telas
+
+Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md) que esta spec entrega (desenho em
+`docs/design/prototype/`). Tela sem artboard vira pergunta em aberto.
+
+- `<Artboard>`: <o que desta tela entra no corte>
+
 ### Fora do corte
 
 - <o que fica para depois, e por quê>

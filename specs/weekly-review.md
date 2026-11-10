@@ -28,7 +28,8 @@ cegas e as quests nunca se graduam.
 
 ## O que já existe no repo
 
-- F1: `reviewWeek` e regras de graduação. F3: conclusões gravadas.
+- F1: `reviewWeek` e regras de graduação vêm da subtarefa `rules-engine-progression-xp`, que ainda não
+  existe (auditoria de 2026-11-09). F3: conclusões gravadas.
 - F0: a entrada do app é `app/index.tsx`, que hoje redireciona sempre para `/today` (linha 4). Mostrar a
   revisão antes da Hoje passa por ali ou pelo layout raiz; a F2 mexe no mesmo ponto antes.
 - **Lacuna:** o fluxo de revisão e a geração da semana seguinte.

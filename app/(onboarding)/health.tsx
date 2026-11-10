@@ -1,0 +1,50 @@
+import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { onboardingScene } from "@/features/illustrations/scenes";
+import { HealthSummaryCard } from "@/features/onboarding/HealthSummaryCard";
+import { useHealthRead } from "@/features/onboarding/useHealthRead";
+import { AppText } from "@/ui/components/AppText";
+import { Button } from "@/ui/components/Button";
+import { Card } from "@/ui/components/Card";
+import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
+import { colors, space } from "@/ui/tokens";
+
+export default function HealthScreen() {
+  const { t } = useTranslation();
+  const health = useHealthRead();
+
+  const footer = (
+    <Button
+      label={t("healthRead.continue")}
+      disabled={health.status === "loading"}
+      onPress={() => router.push("/result")}
+    />
+  );
+
+  return (
+    <IllustratedScreen scene={onboardingScene("health")} scroll title={t("healthRead.title")} footer={footer}>
+      <AppText>{t("healthRead.intro")}</AppText>
+      <AppText variant="label" tone="muted">
+        {t("healthRead.simulated")}
+      </AppText>
+      {health.status === "loading" ? (
+        <View style={styles.loading} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={colors.accent} />
+          <AppText tone="muted">{t("healthRead.loading")}</AppText>
+        </View>
+      ) : health.status === "noData" ? (
+        <Card>
+          <AppText variant="bodyStrong">{t("healthRead.noData.title")}</AppText>
+          <AppText tone="muted">{t("healthRead.noData.body")}</AppText>
+        </Card>
+      ) : (
+        <HealthSummaryCard reading={health.reading} />
+      )}
+    </IllustratedScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: { flexDirection: "row", alignItems: "center", gap: space[3] },
+});

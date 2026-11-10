@@ -1,11 +1,10 @@
 import { getLocales } from "expo-localization";
 import { useCallback, useEffect, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
-import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
 import i18n from "@/i18n";
 import type { ErrorCode } from "@/i18n/errors";
 import { resolveInitialLanguage } from "@/i18n/languages";
-import { usePreferences } from "@/state/preferences";
+import { applyStoredLanguage } from "./applyStoredLanguage";
 import { loadFonts } from "./loadFonts";
 import { toErrorCode } from "./toErrorCode";
 
@@ -23,11 +22,7 @@ async function bootstrap(): Promise<void> {
   const deviceTags = getLocales().map((locale) => locale.languageTag);
   // Applied before opening the database so a database error is shown in the device language.
   await i18n.changeLanguage(resolveInitialLanguage(null, deviceTags));
-  const db = await openDatabase();
-  const saved = await new SettingsRepository(db).get(SETTINGS_KEYS.language);
-  const language = resolveInitialLanguage(saved, deviceTags);
-  if (language !== i18n.language) await i18n.changeLanguage(language);
-  usePreferences.getState().setLanguage(language);
+  await applyStoredLanguage(await openDatabase());
   await fontsLoaded;
 }
 

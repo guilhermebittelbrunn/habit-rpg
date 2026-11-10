@@ -1,4 +1,5 @@
 import type {
+  Anchor,
   Area,
   Coping,
   DailyMinutesOption,
@@ -6,9 +7,26 @@ import type {
   DisciplineLevel,
   FitnessLevel,
   LifeState,
+  Obstacle,
+  PreferredTime,
+  Rhythm,
   SleepQuality,
+  Vice,
+  WakeTarget,
 } from "./questionnaire/options";
-import { type Attribute, PILLARS, type Pillar } from "./types";
+import {
+  type AmountUnit,
+  type Attribute,
+  type ClockMinutes,
+  type DoseLevel,
+  type Energy,
+  PILLARS,
+  type Pillar,
+  type QuestId,
+  type ReminderKind,
+  type ResetType,
+  type StreakContract,
+} from "./types";
 
 export const MAX_AREAS = 3;
 export const AREA_WEIGHTS_BY_RANK = [3, 2, 1] as const;
@@ -84,3 +102,159 @@ export const ATTRIBUTE_SOURCE_PILLARS: Readonly<Record<Attribute, readonly Pilla
   WIS: ["mind", "purpose"],
   CON: ["mind", "connection"],
 };
+
+export const DOSE_LEVEL_MIN = 1;
+export const DOSE_LEVEL_MAX = 4;
+export const RESET_TYPE_DOSE_ADJUSTMENT: Readonly<Record<ResetType, number>> = {
+  rebuilder: -1,
+  starter: -1,
+  fighter: 0,
+  striver: 0,
+  disciplined: 1,
+  optimizer: 1,
+  seeker: 0,
+  challenger: 0,
+};
+export const QUEST_LIMIT_BY_DOSE: Readonly<Record<DoseLevel, number>> = { 1: 4, 2: 5, 3: 6, 4: 7 };
+export const DOSE_START_FRACTION: Readonly<Record<DoseLevel, number>> = { 1: 0, 2: 0, 3: 0.2, 4: 0.35 };
+export const DOSE_FREQUENCY_DELTA: Readonly<Record<DoseLevel, number>> = { 1: -1, 2: 0, 3: 1, 4: 2 };
+export const MIN_WEEKLY_FREQUENCY = 1;
+export const DAYS_PER_WEEK = 7;
+export const PROGRAM_DAYS = 66;
+export const DECIMAL_GOAL_UNITS: readonly AmountUnit[] = ["liters", "km"];
+export const GOAL_DECIMAL_FACTOR = 10;
+export const GOAL_ROUNDING_TOLERANCE = 1e-9;
+
+export const BASE_QUESTS: readonly QuestId[] = ["water", "social_media"];
+export const WAKE_QUEST: QuestId = "wake_on_time";
+export const BEDTIME_QUEST: QuestId = "in_bed_on_time";
+export const ENVIRONMENT_QUEST: QuestId = "environment";
+export const STEPS_QUEST: QuestId = "steps";
+export const STEP_RESTRICTED_QUESTS: readonly QuestId[] = [
+  "wake_on_time",
+  "in_bed_on_time",
+  "environment",
+  "no_porn",
+  "no_alcohol",
+  "no_smoking",
+  "gaming_limit",
+];
+export const FOCUS_QUEST_COUNT = 2;
+export const QUESTS_PER_AREA = 1;
+export const VICE_QUEST_LIMIT = 2;
+export const QUEST_BY_VICE: Readonly<Record<Vice, QuestId>> = {
+  social_media: "social_media",
+  porn: "no_porn",
+  smoking: "no_smoking",
+  gaming: "gaming_limit",
+  junk_food: "balanced_meal",
+  alcohol: "no_alcohol",
+  procrastination: "focus_block",
+};
+
+export const SCORE_WEIGHT_MATCH = 0.5;
+export const SCORE_WEIGHT_PILLAR_GAP = 0.3;
+export const SCORE_WEIGHT_NEW_ATTRIBUTE = 0.2;
+export const PILLAR_SCALE = 100;
+
+export const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_DAY = 1440;
+export const WAKE_WINDOW_BY_TARGET: Readonly<
+  Record<WakeTarget, { earliest: ClockMinutes; latest: ClockMinutes | null }>
+> = {
+  between_5_6: { earliest: 300, latest: 360 },
+  between_6_7: { earliest: 360, latest: 420 },
+  between_7_8: { earliest: 420, latest: 480 },
+  after_8: { earliest: 480, latest: null },
+};
+
+export const FOCUS_BLOCK_MINUTES = 25;
+export const UNTIMED_QUEST_MINUTES = 5;
+
+export const MAX_QUESTS_PER_ANCHOR = 2;
+export const PREFERRED_TIME_ANCHOR: Readonly<Record<PreferredTime, Anchor>> = {
+  morning: "wake_up",
+  afternoon: "lunch",
+  evening: "dinner",
+  any: "wake_up",
+};
+
+export const WORKING_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5];
+export const FLEXIBLE_RHYTHMS: readonly Rhythm[] = ["shifts", "chaotic"];
+export const PLAN_ALTERNATIVES = 2;
+export const MIN_PLAN_QUESTS = 1;
+export const DEFAULT_OBSTACLE_CUE: Obstacle = "no_time";
+
+export const HEALTH_BASELINE_DAYS = 30;
+export const SLEEP_MEDIAN_DAYS = 14;
+
+export const MINIMAL_VERSION_WEEKS = 3;
+export const RAMP_START_QUEST_WEEK = 4;
+export const RAMP_TARGET_WEEK_BY_DOSE: Readonly<Record<DoseLevel, number>> = { 1: 10, 2: 9, 3: 8, 4: 6 };
+export const BASE_QUEST_RAMP_DOSE: DoseLevel = 2;
+export const RAMP_STEP_MINUTES = 15;
+export const SLEEP_RAMP_MIN_HOURS = 7;
+
+export const FOUNDATION_LAST_DAY = 21;
+export const BUILDING_LAST_DAY = 44;
+export const MAX_NEW_QUESTS = 2;
+export const SUGGESTIONS_PER_REVIEW = 1;
+
+export const ADVANCE_MIN_RATE = 0.8;
+export const HOLD_MIN_RATE = 0.5;
+export const SUGGEST_MIN_RATE = 0.95;
+export const SUGGEST_WEEKS = 2;
+export const ASK_MAX_RATE = 0.25;
+export const ASK_WEEKS = 2;
+export const GRADUATION_MIN_AUTOMATICITY = 8;
+export const GRADUATION_WEEKS = 2;
+export const SWAP_MAX_LIKING = 2;
+export const SWAP_WEEKS = 2;
+export const AUTOMATICITY_MIN = 1;
+export const AUTOMATICITY_MAX = 10;
+export const LIKING_MIN = 1;
+export const LIKING_MAX = 5;
+
+export const RESCUE_AFTER_MISSES = 2;
+
+export const DAILY_REMINDER_WEEKS = 3;
+// iOS keeps at most 64 pending local notifications per app and drops the rest.
+export const MAX_SCHEDULED_REMINDERS = 64;
+export const REMINDER_PRIORITY: readonly ReminderKind[] = ["rescue", "daily"];
+export const ANCHOR_TIME_STEP_MINUTES = 15;
+export const ANCHOR_DEFAULT_TIMES: Readonly<Record<Anchor, ClockMinutes>> = {
+  wake_up: 420,
+  breakfast: 450,
+  arrive_work: 540,
+  lunch: 750,
+  arrive_home: 1110,
+  dinner: 1200,
+  brush_teeth_night: 1320,
+  bedtime: 1350,
+};
+
+export const QUEST_XP = 25;
+export const START_BONUS_XP = 10;
+export const START_BONUS_COMPLETIONS = 21;
+export const MINIMAL_COMPLETION_XP_DIVISOR = 2;
+export const FULL_DAY_XP = 25;
+export const WEEK_BONUS_XP = 100;
+export const GRADUATION_XP = 200;
+export const STREAK_MILESTONE_XP: Readonly<Record<StreakContract, number>> = {
+  7: 50,
+  14: 100,
+  30: 200,
+  50: 300,
+};
+export const LEVEL_XP_FACTOR = 40;
+export const LEVEL_MIN = 1;
+export const ATTRIBUTE_POINTS_PER_COMPLETION = 1;
+
+export const DAY_STREAK_MIN_RATE = 0.8;
+export const STREAK_FORGIVE_AFTER = 3;
+
+export const DIFFICULT_DAY_ENERGY: Energy = "low";
+
+export const EDITABLE_PAST_DAYS = 1;
+
+export const BACKUP_REMINDER_DAYS = 7;

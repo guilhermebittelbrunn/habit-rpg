@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Boas-vindas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@500&amp;family=Unbounded:wght@700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#eee4d1;text-decoration:none}
+.sky{position:absolute;inset:0 0 auto 0;height:560px;background:url(../scenes/morning_sunlight.webp) 62% center/cover}
+.sky::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0c0a08 0%,rgba(12,10,8,.6) 35%,rgba(12,10,8,.25) 100%)}
+.hero{position:absolute;left:50%;top:84px;width:160px;height:500px;margin-left:-80px;background:url(../scenes/character-sheet.webp) 11px -28px/567px 567px no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 84%,transparent 100%),linear-gradient(0deg,transparent 0,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 84%,transparent 100%),linear-gradient(0deg,transparent 0,#000 22%);mask-composite:intersect;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.hero{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #0c0a08; color: #eee4d1; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="hero" role="img" aria-label="O personagem, de moletom preto com detalhes laranja, de pé e de frente."></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px 32px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font: 500 11px/14px 'JetBrains Mono', monospace; letter-spacing: 1.2px; color: #fc6a00">PROGRAMA DE 66 DIAS</span>
+      <h1 style="margin: 0; font: 700 34px/40px Unbounded, 'Arial Black', sans-serif">Um hábito por vez vira outra vida</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #a39a8c">Responda algumas perguntas. O app monta suas quests e sobe a dificuldade semana a semana.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <a href="Question.dc.html" style="min-height: 52px; border-radius: 12px; background: #fc6a00; color: #0c0a08; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px">Começar</a>
+      <span style="text-align: center; font-size: 13px; line-height: 18px; color: #a39a8c">Uns 5 minutos. Tudo fica no seu iPhone, sem conta.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

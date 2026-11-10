@@ -40,3 +40,51 @@ export const TAB_ICON_SIZE = 24;
 export const PRESSED_OPACITY = 0.7;
 
 export const DISABLED_OPACITY = 0.5;
+
+export const RADAR_MAX_SIZE = 360;
+
+export const RADAR_RINGS = 4;
+
+export const RADAR_FILL_OPACITY = 0.25;
+
+/** Room left around the radar for the axis labels. */
+export const RADAR_LABEL_SPACE = 72;
+
+export const RADAR_LABEL_GAP = 8;
+
+export const RADAR_DOT_RADIUS = 4;
+
+export const RADAR_DASH_PATTERN = "6 4";
+
+export const RADAR_LAYER_STROKE_WIDTH = 2;
+
+/** Attribute radars round their outer ring up to a multiple of this. */
+export const CHART_SCALE_STEP = 10;
+
+export const CALENDAR_CELL_MAX_SIZE = 36;
+
+export const CALENDAR_ROW_LABEL_WIDTH = 28;
+
+export const CALENDAR_CELL_RADIUS = 4;
+
+export const LEGEND_SWATCH_SIZE = 12;
+
+export const RANK_BADGE_SIZE = 24;
+
+export const SCALE_COLUMNS = 5;
+
+export const QUEST_SCENE_ASPECT_RATIO = 2.5;
+
+export const ONBOARDING_SCENE_ASPECT_RATIO = 9 / 16;
+
+/** Veil behind text laid over an illustration: keeps cream text above 4.5:1 even over a white image. */
+export const SCENE_SCRIM_OPACITY = 0.85;
+
+export const SCREEN_SCRIM_OPACITY = 0.85;
+
+export const SCENE_VIGNETTE_OPACITY = 0.35;
+
+/** Height of the ramp from the visible image to the veil behind the title. */
+export const SCENE_FADE_HEIGHT = 24;
+
+export const PILLAR_ICON_SIZE = 20;

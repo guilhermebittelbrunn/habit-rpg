@@ -5,7 +5,7 @@ status: approved
 roadmap: F2
 value: alto
 effort: M
-area: [ui, app, i18n]
+area: [health, ui, app, i18n]
 expo_go: sim
 depends_on: [rules-engine]
 contends_on: [src/ui/index.ts, app/_layout.tsx, app/index.tsx]
@@ -29,7 +29,19 @@ entende e aceitou. Hoje o motor existe, mas não há como alimentá-lo.
 
 ## O que já existe no repo
 
-- F1: definição das perguntas, perfil e planner.
+- F1, subtarefa 1 (em `origin/main` desde `9dc814c`): perguntas como dado em
+  `src/engine/questionnaire/questions.ts:80`, com `visibleQuestions` e `pruneHiddenAnswers`
+  (`src/engine/questionnaire/visibility.ts:20` e `:24`) para o "voltar sem perder resposta" e
+  `validateAnswers` (`src/engine/questionnaire/validate.ts:45`). Perfil em `buildProfile`
+  (`src/engine/profile/index.ts:18`). Gravação em `AnswersRepository` e `ProfileRepository`
+  (`src/data/repositories/AnswersRepository.ts:14`, `src/data/repositories/ProfileRepository.ts:23`).
+  Textos das perguntas, opções, pilares e tipos de reset já estão em `onboarding.*`, `pillars.*` e
+  `resetTypes.*` (`src/i18n/pt-BR.ts:38`, `:313`, `:329`).
+- F1, subtarefas 2 e 3: **ainda não existem**. Sem o planner (`rules-engine-planner`) não há plano da
+  semana 1 para revisar nem tabela `program` para gravar.
+- O `HealthBaselineInput` do motor (`src/engine/types.ts:120`) pede `avgSleepHours`, que o `HealthBaseline`
+  (`src/health/types.ts:4`) e o mock ainda não têm. A Q11 do plano da subtarefa 1 deixou para esta spec
+  acrescentar o campo (por isso `health` entrou em `area` na auditoria de 2026-11-09).
 - F0: `app/index.tsx:4` sempre redireciona para `/today`, e o layout raiz (`app/_layout.tsx:43`) só registra
   `(tabs)` e `settings`. O desvio para o onboarding no primeiro uso mexe nos dois arquivos.
 - F0: `getHealthProvider()` em `src/health/index.ts:6` devolve o mock; o cenário `noData` cobre o "sem
@@ -55,6 +67,7 @@ entende e aceitou. Hoje o motor existe, mas não há como alimentá-lo.
 
 | Camada | Impacto |
 |--------|---------|
+| `health` | `avgSleepHours` no `HealthBaseline` e no mock, com o cenário sem dados |
 | `ui` | componentes de pergunta (opção única, múltipla, escala 1–10), radar simples |
 | `app` | `app/(onboarding)/*`, hooks de rascunho de respostas e de confirmação |
 | `i18n` | `onboarding.*` restante, `review.*` do onboarding |
@@ -65,6 +78,9 @@ entende e aceitou. Hoje o motor existe, mas não há como alimentá-lo.
 - `contends_on` revisto em 2026-11-09 a partir do plano da F0, que cria esses arquivos compartilhados: componentes de pergunta entram no barril da UI e o grupo de rotas do onboarding se registra no layout raiz.
 - `app/index.tsx` entrou no `contends_on` na auditoria de 2026-11-09: é onde o primeiro uso desvia da Hoje.
 - O radar do resultado é o mesmo componente que a `insight-profile` (F5) reaproveita. Criar dois radares seria duplicação.
+- Se o rascunho for para a tabela `answers` (recomendação abaixo), a spec ganha uma migration e passa a
+  disputar `src/data/migrations/index.ts` com as subtarefas do motor. Como ela só começa depois do épico, não
+  entrou no `contends_on`.
 
 ## Sinais de pronto
 
@@ -75,4 +91,6 @@ entende e aceitou. Hoje o motor existe, mas não há como alimentá-lo.
 ## Perguntas em aberto
 
 - Rascunho persistido em tabela ou em armazenamento do Zustand? — **recomendação:** tabela `answers` com
-  flag de rascunho, para seguir a regra "estado persistente vem do repositório".
+  flag de rascunho, para seguir a regra "estado persistente vem do repositório". A tabela já existe sem
+  essa coluna (`src/data/migrations/0002_answers_profiles.ts:8`); a D12 do plano da subtarefa 1 prevê um
+  `ALTER TABLE ADD COLUMN` se esta spec escolher a tabela.

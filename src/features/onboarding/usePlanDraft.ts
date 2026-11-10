@@ -1,0 +1,120 @@
+import { useMemo, useState } from "react";
+import { QUEST_CATALOG } from "@/engine/catalog";
+import {
+  anchorOptions,
+  canRemoveQuest,
+  composePlan,
+  obstaclePlan,
+  questAlternatives,
+  removeQuest,
+  selectQuests,
+  setQuestAnchor,
+  swapQuest,
+} from "@/engine/planner";
+import type { Anchor } from "@/engine/questionnaire";
+import type { ObstaclePlan, Pillar, Plan, PlannedQuest, QuestId, QuestSelection } from "@/engine/types";
+import type { ErrorCode } from "@/i18n/errors";
+import { useOnboardingSession } from "@/state/onboarding";
+import { toErrorCode } from "../app/toErrorCode";
+import { type OnboardingInputs, useOnboardingInputs } from "./useOnboardingInputs";
+
+export interface PlanDraftQuest {
+  planned: PlannedQuest;
+  pillar: Pillar;
+  obstacle: ObstaclePlan;
+  /** Same-pillar swaps, at most two. */
+  alternatives: readonly QuestId[];
+  canRemove: boolean;
+}
+
+export interface ReadyPlanDraft {
+  status: "ready";
+  inputs: OnboardingInputs;
+  selection: readonly QuestSelection[];
+  plan: Plan;
+  quests: readonly PlanDraftQuest[];
+  anchorOptions: readonly Anchor[];
+  /** The person changed the suggested plan. */
+  isEdited: boolean;
+  editErrorCode: ErrorCode | null;
+  swap(from: QuestId, to: QuestId): void;
+  remove(questId: QuestId): void;
+  setAnchor(questId: QuestId, anchor: Anchor): void;
+  restore(): void;
+}
+
+export type PlanDraft =
+  | { status: "loading" }
+  | { status: "error"; errorCode: ErrorCode; retry(): void }
+  | ReadyPlanDraft;
+
+type Composed =
+  | { ok: true; selection: readonly QuestSelection[]; plan: Plan; quests: readonly PlanDraftQuest[] }
+  | { ok: false; errorCode: ErrorCode };
+
+function pillarOf(questId: QuestId): Pillar {
+  const quest = QUEST_CATALOG.find((candidate) => candidate.id === questId);
+  if (!quest) throw new Error(`Unknown quest: ${questId}`);
+  return quest.pillar;
+}
+
+function compose(inputs: OnboardingInputs, edited: readonly QuestSelection[] | null): Composed {
+  try {
+    const selection = edited ?? selectQuests(inputs.planner);
+    const plan = composePlan(inputs.planner, selection);
+    const quests = plan.quests.map((planned) => ({
+      planned,
+      pillar: pillarOf(planned.questId),
+      obstacle: obstaclePlan(planned.questId, inputs.planner.signals),
+      alternatives: questAlternatives(inputs.planner, selection, planned.questId),
+      canRemove: canRemoveQuest(selection, planned.questId),
+    }));
+    return { ok: true, selection, plan, quests };
+  } catch (error) {
+    return { ok: false, errorCode: toErrorCode(error) };
+  }
+}
+
+/** The plan shown in the if-then and review screens, with the review edits kept for the session. */
+export function usePlanDraft(): PlanDraft {
+  const inputs = useOnboardingInputs();
+  const edited = useOnboardingSession((state) => state.selection);
+  const setSelection = useOnboardingSession((state) => state.setSelection);
+  const [editErrorCode, setEditErrorCode] = useState<ErrorCode | null>(null);
+  const ready = inputs.status === "ready" ? inputs : null;
+  const composed = useMemo(() => (ready ? compose(ready, edited) : null), [ready, edited]);
+
+  if (inputs.status !== "ready" || !composed)
+    return inputs.status === "error" ? inputs : { status: "loading" };
+  if (!composed.ok)
+    return { status: "error", errorCode: composed.errorCode, retry: () => setSelection(null) };
+
+  const { selection } = composed;
+  const edit = (change: () => readonly QuestSelection[]) => {
+    try {
+      setSelection(change());
+      setEditErrorCode(null);
+    } catch (error) {
+      setEditErrorCode(toErrorCode(error));
+    }
+  };
+
+  return {
+    status: "ready",
+    inputs,
+    selection,
+    plan: composed.plan,
+    quests: composed.quests,
+    anchorOptions: anchorOptions(inputs.planner.signals),
+    isEdited: edited !== null,
+    editErrorCode,
+    swap: (from, to) => edit(() => swapQuest(inputs.planner, selection, from, to)),
+    remove: (questId) => edit(() => removeQuest(selection, questId)),
+    setAnchor: (questId, anchor) =>
+      edit(() => setQuestAnchor(inputs.planner.signals, selection, questId, anchor)),
+    restore: () => {
+      setSelection(null);
+      setEditErrorCode(null);
+    },
+  };
+}

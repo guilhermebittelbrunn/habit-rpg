@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Contrato de streak</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@500&amp;family=Unbounded:wght@700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#eee4d1;text-decoration:none}
+.eyebrow{font:500 11px/14px "JetBrains Mono",ui-monospace,monospace;letter-spacing:1.2px;color:#a39a8c}
+.mono{font:500 11px/14px "JetBrains Mono",ui-monospace,monospace;letter-spacing:1px}
+.h1{margin:0;font:700 28px/34px Unbounded,"Arial Black",sans-serif}
+.h2{margin:0;font:700 22px/28px Unbounded,"Arial Black",sans-serif}
+.body{margin:0;font-size:15px;line-height:22px;color:#a39a8c}
+.small{font-size:13px;line-height:18px;color:#a39a8c}
+.btn{min-height:52px;border-radius:12px;background:#fc6a00;color:#0c0a08;display:flex;align-items:center;justify-content:center;font:600 16px Inter,system-ui,sans-serif;border:0;cursor:pointer;width:100%}
+.btn.gold{background:#d9a43f}
+.btn.danger{background:#d9534f;color:#eee4d1}
+.ghost{min-height:44px;display:flex;align-items:center;justify-content:center;color:#a39a8c;font:600 15px Inter,system-ui,sans-serif;background:transparent;border:0;cursor:pointer;width:100%}
+.card{background:#1a1613;border:1px solid #2b241e;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tile{background:#1a1613;border:1px solid #2b241e;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.big{font:700 18px/24px Unbounded,sans-serif}
+.pill{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;background:#1a1613;border:1px solid #2b241e;font:500 11px/14px "JetBrains Mono",ui-monospace,monospace;letter-spacing:1px}
+.round{width:44px;height:44px;border-radius:999px;background:#1a1613;border:1px solid #2b241e;display:grid;place-items:center;flex:none;color:#eee4d1}
+.scrim{position:absolute;inset:0;background:rgba(12,10,8,.72);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#1a1613;border-top:1px solid #2b241e;border-radius:24px 24px 0 0;padding:10px 16px 32px;display:flex;flex-direction:column;gap:16px;animation:slide .35s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:"";align-self:center;width:40px;height:5px;border-radius:999px;background:#2b241e}
+@keyframes slide{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;box-sizing:border-box;border-radius:12px;border:1px solid #2b241e;background:#0c0a08;color:#eee4d1;font:600 15px/20px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.opt.on{border-color:#fc6a00;background:rgba(252,106,0,.12)}
+.opt .sub{display:block;font-weight:400;font-size:13px;line-height:18px;color:#a39a8c}
+.qcard{position:relative;display:block;flex:none;height:132px;border-radius:16px;overflow:hidden;border:1px solid #2b241e;background:#1a1613;isolation:isolate}
+.qcard .art{position:absolute;inset:0;z-index:-2;background-size:cover}
+.qcard::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,10,8,.8) 0%,rgba(12,10,8,.35) 50%,rgba(12,10,8,0) 78%),linear-gradient(0deg,rgba(12,10,8,.8) 0%,rgba(12,10,8,0) 55%)}
+.qcard h3{margin:0;font:700 19px/24px Unbounded,"Arial Black",sans-serif}
+.qcard .meta{font:500 11px/14px "JetBrains Mono",monospace;letter-spacing:.6px;opacity:.85}
+.qcard .txt{position:absolute;left:14px;right:72px;bottom:12px;display:flex;flex-direction:column;gap:4px}
+.qcard.is-done .art{filter:grayscale(.7) brightness(.6)}
+.check{position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:12px;border:1px solid rgba(238,228,209,.35);background:rgba(238,228,209,.12);display:grid;place-items:center;color:#eee4d1}
+.check.on{background:#fc6a00;border-color:#fc6a00;color:#0c0a08}
+.tag{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:rgba(12,10,8,.72);border:1px solid #2b241e;font:500 11px/14px "JetBrains Mono",monospace;letter-spacing:1px}
+.scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.sc-wake{background-image:url(../scenes/wake_on_time.webp);background-position:center 28%}
+.sc-sun{background-image:url(../scenes/morning_sunlight.webp);background-position:62% 30%}
+.sc-water{background-image:url(../scenes/water.webp);background-position:center 30%}
+.sc-push{background-image:url(../scenes/push_ups.webp);background-position:center 40%}
+.sc-plan{background-image:url(../scenes/plan_day.webp);background-position:center 28%}
+.sc-run{background-image:url(../scenes/walk_run.webp);background-position:72% 12%}
+.sc-med{background-image:url(../scenes/meditate.webp);background-position:center 18%}
+.sc-bed{background-image:url(../scenes/in_bed_on_time.webp);background-position:center 30%}
+.sc-phone{background-image:url(../scenes/phone_out_of_bedroom.webp);background-position:center 30%}
+.sc-breath{background-image:url(../scenes/breathing.webp);background-position:center 25%}
+.sc-stretch{background-image:url(../scenes/stretching.webp);background-position:center 35%}
+.sc-sit{background-image:url(../scenes/sit_ups.webp);background-position:center 45%}
+.sc-prep{background-image:url(../scenes/prepare_tomorrow.webp);background-position:center 30%}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #0c0a08; color: #eee4d1; font-family: Inter, system-ui, sans-serif; overflow: hidden"><div style="padding: 32px 16px 12px; display: flex; flex-direction: column; gap: 8px"><span class="eyebrow" style="color: #fc6a00">ÚLTIMO PASSO</span><h1 class="h1" style="font-size: 26px; line-height: 32px">Quantos dias seguidos você topa?</h1><p class="body">É um contrato com você mesmo. Ao bater a meta, ganha o bônus do marco.</p></div><div role="radiogroup" aria-label="Meta de dias seguidos" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 16px"><sc-for list="{{opts}}" as="o" hint-placeholder-count="4"><button role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="min-height: 120px; border-radius: 16px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: #eee4d1; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 14px; cursor: pointer; text-align: left"><span style="font: 700 34px/38px Unbounded, sans-serif">{{o.days}}</span><span class="mono" style="color: #a39a8c">DIAS · {{o.bonus}}</span></button></sc-for></div><div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 24px"><p style="margin: 0; text-align: center; font: 700 18px/26px Unbounded, sans-serif">Eu me comprometo a <span style="color: #fc6a00">{{days}} dias</span> seguidos.</p></div><div style="padding: 12px 16px 32px"><a class="btn" href="NotifPermission.dc.html">Fechar o contrato</a></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { d: 14 }; }
+  renderVals() {
+    const list = [[7, '+50 XP'], [14, '+100 XP'], [30, '+200 XP'], [50, '+300 XP']];
+    return {
+      days: this.state.d,
+      opts: list.map(([d, b]) => {
+        const on = d === this.state.d;
+        return { days: d, bonus: b, checked: on ? 'true' : 'false', border: on ? '#fc6a00' : '#2b241e', bg: on ? 'rgba(252,106,0,.12)' : '#1a1613', pick: () => this.setState({ d: d }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

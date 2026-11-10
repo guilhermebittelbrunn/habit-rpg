@@ -8,9 +8,13 @@ export interface ScreenProps {
   children?: ReactNode;
   title?: string;
   scroll?: boolean;
+  /** Pinned below the content, above the bottom safe area: keeps the main action visible while the list scrolls. */
+  footer?: ReactNode;
+  /** Drawn behind the content and the footer, filling the screen. */
+  backdrop?: ReactNode;
 }
 
-export function Screen({ children, title, scroll = false }: ScreenProps) {
+export function Screen({ children, title, scroll = false, footer, backdrop }: ScreenProps) {
   const content = (
     <>
       {title ? (
@@ -23,12 +27,19 @@ export function Screen({ children, title, scroll = false }: ScreenProps) {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={footer ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}
+    >
+      {backdrop ? <View style={[StyleSheet.absoluteFill, styles.backdrop]}>{backdrop}</View> : null}
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content}>{content}</ScrollView>
+        <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
+          {content}
+        </ScrollView>
       ) : (
         <View style={[styles.content, styles.fill]}>{content}</View>
       )}
+      {footer ? <View style={styles.footer}>{footer}</View> : null}
     </SafeAreaView>
   );
 }
@@ -36,6 +47,15 @@ export function Screen({ children, title, scroll = false }: ScreenProps) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
+  backdrop: { pointerEvents: "none" },
   content: { padding: space[4], gap: space[4] },
   title: { marginBottom: space[2] },
+  footer: {
+    paddingHorizontal: space[4],
+    paddingVertical: space[3],
+    gap: space[2],
+    borderTopColor: colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    backgroundColor: colors.background,
+  },
 });

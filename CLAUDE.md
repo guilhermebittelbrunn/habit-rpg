@@ -81,7 +81,7 @@ sem Xcode; a F9 exige Xcode 26.4+ e build de desenvolvimento.
 |---------------|------|
 | Regras do motor | `AGENTS.md` § Motor + `docs/PRODUCT-SPEC.md` + `docs/KNOWLEDGE-BASE.md` |
 | Banco, migrations | `AGENTS.md` § Dados |
-| Telas, componentes | `AGENTS.md` § Telas e § Design system |
+| Telas, componentes | `docs/SCREENS.md` (inventário e fluxos) + `docs/design/README.md` (protótipo) + `AGENTS.md` § Telas e § Design system |
 | Textos | `AGENTS.md` § i18n + `/i18n-sync` |
 | Apple Health | `AGENTS.md` § Saúde |
 | Qualquer coisa | este `CLAUDE.md` (sempre carregado) |

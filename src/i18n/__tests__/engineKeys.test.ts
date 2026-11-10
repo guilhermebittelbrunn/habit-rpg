@@ -1,11 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG, SUBSTITUTE_BY_TRIGGER } from "@/engine/catalog";
 import type { EngineErrorCode } from "@/engine/errors";
-import { QUESTIONS } from "@/engine/questionnaire";
-import { ATTRIBUTES, PILLARS, RESET_TYPES } from "@/engine/types";
+import { ANCHORS, OBSTACLES, QUESTIONS, RELAPSE_TRIGGERS } from "@/engine/questionnaire";
+import {
+  ADVANCE_HOLDS,
+  type AmountUnit,
+  ATTRIBUTES,
+  CALENDAR_DAY_STATUSES,
+  ENERGY_LEVELS,
+  PILLARS,
+  RESET_TYPES,
+  REVIEW_OUTCOMES,
+  SKIP_REASONS,
+} from "@/engine/types";
 import ptBR from "@/i18n/pt-BR";
 
-const ENGINE_ERROR_CODES: Record<EngineErrorCode, true> = { INVALID_ANSWERS: true };
+const ENGINE_ERROR_CODES: Record<EngineErrorCode, true> = {
+  INVALID_ANSWERS: true,
+  INVALID_PLAN_INPUT: true,
+  INVALID_PROGRESS_INPUT: true,
+  INVALID_REMINDER_INPUT: true,
+};
 
 type Tree = { [key: string]: string | Tree };
 
@@ -51,6 +66,26 @@ describe("chaves de i18n do motor", () => {
     expect(missing(paths)).toEqual([]);
   });
 
+  it("toda quest tem a ação da frase se–então", () => {
+    const paths = QUEST_CATALOG.map(({ id }) => `quests.${id}.action`);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("toda âncora tem o começo da frase se–então", () => {
+    expect(missing(ANCHORS.map((anchor) => `ifThen.anchors.${anchor}`))).toEqual([]);
+  });
+
+  it("toda âncora tem o rótulo da S11 usado nos horários dos Ajustes", () => {
+    expect(missing(ANCHORS.map((anchor) => `onboarding.S11.options.${anchor}`))).toEqual([]);
+  });
+
+  it("todo obstáculo de B3 e todo gatilho de D2 têm o texto do plano para obstáculos", () => {
+    const paths = [...OBSTACLES, ...RELAPSE_TRIGGERS].map((cue) => `ifThen.obstacle.cues.${cue}`);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
   it("toda ação substituta tem texto", () => {
     const paths = Object.values(SUBSTITUTE_BY_TRIGGER).map((action) => `substitutes.${action}`);
 
@@ -59,6 +94,40 @@ describe("chaves de i18n do motor", () => {
 
   it("todo código de EngineError tem mensagem", () => {
     const paths = Object.keys(ENGINE_ERROR_CODES).map((code) => `errors.${code}`);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("todo motivo de pulo tem texto", () => {
+    expect(missing(SKIP_REASONS.map((reason) => `today.skipReasons.${reason}`))).toEqual([]);
+  });
+
+  it("todo nível de energia tem texto", () => {
+    expect(missing(ENERGY_LEVELS.map((energy) => `today.checkin.levels.${energy}`))).toEqual([]);
+  });
+
+  it("todo resultado da revisão tem rótulo", () => {
+    expect(missing(REVIEW_OUTCOMES.map((outcome) => `review.outcomes.${outcome}`))).toEqual([]);
+  });
+
+  it("toda explicação de avanço parado tem texto", () => {
+    expect(missing(ADVANCE_HOLDS.map((hold) => `review.holds.${hold}`))).toEqual([]);
+  });
+
+  it("todo estado do calendário de quest tem legenda", () => {
+    expect(missing(CALENDAR_DAY_STATUSES.map((status) => `insight.history.legend.${status}`))).toEqual([]);
+  });
+
+  it("toda unidade de meta do catálogo tem texto no singular e no plural", () => {
+    const units = new Set<AmountUnit>(
+      QUEST_CATALOG.flatMap(({ goal }) =>
+        goal.kind === "amount" ? [goal.unit, ...(goal.targetUnit ? [goal.targetUnit] : [])] : [],
+      ),
+    );
+    const paths = [...units].flatMap((unit) => [
+      `today.goal.units.${unit}_one`,
+      `today.goal.units.${unit}_other`,
+    ]);
 
     expect(missing(paths)).toEqual([]);
   });

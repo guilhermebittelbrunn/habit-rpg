@@ -41,6 +41,10 @@ src/engine/
   planner/              # montagem da semana 1: base, sono, foco, áreas, vícios, corte, âncoras
   progression/          # rampa semanal, revisão por taxa de conclusão, graduação, resgate
   xp/                   # XP, níveis, streaks, projeção do Dia 66
+  insight/              # agregações do Insight e do Perfil: taxas por semana e pilar, calendário por quest,
+                        # atributos, hábitos formados
+  reminders/            # agenda de lembretes: dias, horários das âncoras, resgate, limite de 64
+  backup/               # lembrete de backup na Hoje
   __tests__/            # Vitest, um arquivo por módulo + fixtures/
 ```
 
@@ -72,6 +76,7 @@ src/data/
   migrations/           # 0001_init.ts, 0002_… — numeradas, imutáveis depois de commitadas
   repositories/         # ProfileRepository, PlanRepository, CompletionRepository, …
   mappers/              # linha do banco ↔ tipo do motor
+  backup/               # formato do export: tabelas, validação, subida de versão, resumo
   __tests__/            # Vitest com adapter em memória
 ```
 
@@ -81,7 +86,13 @@ src/data/
   transforma dado existente diz no plano como reverter ou exige backup antes (vira pendência em
   `docs/PENDING.md`).
 - **Transação** para escrita que toca mais de uma tabela (ex.: concluir quest + somar XP).
-- **Backup**: o formato do export JSON (F7) é versionado (`schemaVersion`); import valida antes de gravar.
+- **Backup**: o formato do export JSON é versionado (`schemaVersion` = `PRAGMA user_version`) e espelha as
+  tabelas descritas em `BACKUP_TABLES` (`src/data/backup/schema.ts`). O import valida o arquivo inteiro antes de
+  gravar e recusa o que não reconhece (`BACKUP_NOT_JSON`, `BACKUP_INVALID`, `BACKUP_FROM_NEWER_APP`). Toda
+  migration nova vem junto com a atualização de `BACKUP_TABLES` e um passo em `BACKUP_UPGRADES` (versão n → n+1);
+  os testes de deriva do schema e de passos de subida falham se faltar um deles. Para conferir o idioma do
+  arquivo, `src/data/backup/validate.ts` lê `src/i18n/languages.ts` (só constantes, sem i18next); é o único
+  import de `src/i18n` dentro de `src/data`.
 
 ## Saúde (`src/health`)
 
@@ -91,6 +102,28 @@ src/data/
   "sem dados de sono".
 - `HealthKitProvider` (F9) é a única que importa `@kingstinct/react-native-healthkit`.
 - Permissão negada ou dado ausente **nunca** quebra o fluxo: a quest fica manual e a tela explica.
+
+## Lembretes (`src/features/reminders`)
+
+- `NotificationScheduler` (`scheduler/types.ts`) é a porta para as notificações locais. Só
+  `scheduler/ExpoNotificationScheduler.ts` importa `expo-notifications`; o web usa o
+  `MemoryNotificationScheduler`, com a permissão simulada por `EXPO_PUBLIC_MOCK_NOTIFICATION_SCENARIO`
+  (`ask`, `granted`, `refuse`, `denied`, `scheduleError`).
+- O que agendar vem do motor (`reminderSchedule` em `src/engine/reminders`); a feature só converte para o
+  instante do aparelho e monta os textos no idioma atual.
+- Toda gravação que muda o plano, as conclusões, os pulos, os horários das âncoras ou o idioma chama
+  `requestReminderSync()` depois de gravar, sem esperar. A sincronização roda em fila e nunca lança: um erro
+  ao agendar não bloqueia a gravação que o disparou.
+
+## Backup (`src/features/backup`)
+
+- `BackupFiles` (`files/types.ts`) é a porta para os arquivos do aparelho. Só `files/ExpoBackupFiles.ts`
+  importa `expo-file-system`, `expo-sharing` e `expo-document-picker`; o web usa o `MemoryBackupFiles`, com a
+  falha simulada por `EXPO_PUBLIC_MOCK_BACKUP_SCENARIO` (`ok`, `shareError`, `pickError`).
+- Importar e apagar tudo chamam `afterDataReplaced()` depois de gravar: zera as sessões em memória, reaplica o
+  idioma gravado e pede `requestReminderSync()`. A tela volta para a rota de entrada.
+- Uma operação de backup por vez (`backupLock.ts`): exportar no meio de uma importação leria um banco pela
+  metade.
 
 ## Telas (`app/`) e features (`src/features`)
 
@@ -102,14 +135,25 @@ src/data/
 - Estados de tela obrigatórios: carregando, vazio, erro (com `code` traduzido) e conteúdo.
 - Acessibilidade: todo `Pressable` tem `accessibilityRole` e `accessibilityLabel` traduzido; área de toque
   ≥ 44 pt.
+- Referência visual: toda tela tem um artboard no [`docs/SCREENS.md`](docs/SCREENS.md), com o desenho em
+  `docs/design/prototype/`. Como ler e traduzir para React Native: [`docs/design/README.md`](docs/design/README.md).
+  Tela nova ou mudança de fluxo atualiza o `SCREENS.md` no mesmo commit.
 
 ## Design system (`src/ui`)
 
 - `tokens.ts`: cores (fundo `#0C0A08`, card `#1A1613`, laranja `#FC6A00`, creme `#EEE4D1`, dourado
   `#D9A43F`, verde `#629F3D`; provisórias: texto secundário `#A39A8C`, borda `#2B241E`, perigo `#D9534F`),
   tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
-- Componentes base: `AppText`, `Screen`, `Card`, `QuestCard`, `Chip`, `Button`, `ProgressBar`, `SegmentBar`,
-  `RadarChart` (7 eixos), `StatTile`, `SectionLabel`.
+- Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal), `Card`, `QuestCard`, `Chip`,
+  `Button`, `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar`,
+  `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada), `StatTile`,
+  `SectionLabel`, `IconButton` (ícone com área de toque de 44 pt), `CalendarGrid` (grade de dias por semana,
+  com um estado por célula), `SceneBanner` e `SceneBackdrop` (`Scene.tsx`: imagem com véu e vinheta, no
+  card e no fundo da tela), `IllustratedScreen` (`Screen` com fundo ilustrado) e os ícones dos 7 pilares
+  (`icons/PillarIcons.tsx`).
+- Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
+  `src/features/illustrations/scenes.ts` por `import` estático; sem imagem, o card e a tela ficam sem faixa
+  nem fundo.
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
 

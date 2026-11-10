@@ -7,6 +7,7 @@ import { Platform } from "react-native";
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useAppBootstrap } from "@/features/app/useAppBootstrap";
+import { useReminderSync } from "@/features/reminders/useReminderSync";
 import { colors, fonts } from "@/ui/tokens";
 
 const navigationTheme: Theme = {
@@ -25,6 +26,7 @@ const navigationTheme: Theme = {
 export default function RootLayout() {
   const bootstrap = useAppBootstrap();
   const { t } = useTranslation();
+  useReminderSync(bootstrap.status === "ready");
 
   if (bootstrap.status === "loading") return <BootLoading />;
   if (bootstrap.errorCode) return <BootError errorCode={bootstrap.errorCode} onRetry={bootstrap.retry} />;
@@ -41,6 +43,8 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("common.appName") }} />
+        <Stack.Screen name="(onboarding)" options={{ headerShown: false, title: t("common.appName") }} />
+        <Stack.Screen name="review" options={{ headerShown: false, title: t("review.screenTitle") }} />
         <Stack.Screen
           name="settings"
           options={{

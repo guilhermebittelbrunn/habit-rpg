@@ -10,7 +10,7 @@ expo_go: não
 depends_on: [onboarding-questionnaire, today-screen]
 contends_on: [app.json, package.json]
 feature: -
-updated: 2026-11-09
+updated: 2026-11-10
 ---
 
 # Fase nativa com Apple Health
@@ -42,8 +42,17 @@ HealthKit.
 - [ ] Baseline de 30 dias no onboarding com dados reais.
 - [ ] Auto-conclusão pelas regras do PRODUCT-SPEC, ao abrir e em segundo plano (`subscribeToChanges`);
       marcação manual continua possível.
+- [ ] Quest concluída pelo Apple Health aparece já marcada na Hoje, com o selo "via Apple Health".
 - [ ] Build de desenvolvimento e build Release instalados no iPhone pela conta gratuita, com roteiro em
       `docs/`.
+
+### Telas
+
+Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md):
+
+- `Health` e `HealthEmpty`: leitura dos 30 dias com dados reais, acesso negado e falta de dados.
+- `TodayStates`: selo "via Apple Health" no card concluído sozinho.
+- `Settings`: linha do Apple Health conectado (a `settings-polish` cria a linha com o provider simulado).
 
 ### Fora do corte
 

@@ -46,3 +46,6 @@ docs/features/**/screenshots/
 # backups exportados pelo app (F7)
 backups/
 *.habitrpg.json
+
+# imagem de teste temporária do /test (F8)
+assets/illustrations/__qa__/

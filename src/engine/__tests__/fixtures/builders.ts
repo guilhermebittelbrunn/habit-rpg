@@ -1,6 +1,23 @@
+import { QUEST_CATALOG } from "@/engine/catalog";
 import { AREA_WEIGHTS_BY_RANK } from "@/engine/constants";
+import { composePlan, type PlannerInput, planGoal } from "@/engine/planner";
+import type { WeekReviewInput } from "@/engine/progression";
+import { weekStartDate } from "@/engine/progression";
 import type { Area } from "@/engine/questionnaire";
-import type { Answers, HealthBaselineInput, QuestionnaireSignals, WeightedArea } from "@/engine/types";
+import type {
+  Answers,
+  HealthBaselineInput,
+  Plan,
+  Profile,
+  ProgramInfo,
+  ProgramQuest,
+  QuestId,
+  QuestionnaireSignals,
+  QuestSelection,
+  WeekItem,
+  WeekPlan,
+  WeightedArea,
+} from "@/engine/types";
 
 /** Complete, valid answers with a single area (Career) and neutral choices everywhere else. */
 export function answersBuilder(overrides: Answers = {}): Answers {
@@ -63,4 +80,138 @@ export function signalsBuilder(overrides: Partial<QuestionnaireSignals> = {}): Q
 
 export function baselineBuilder(overrides: Partial<HealthBaselineInput> = {}): HealthBaselineInput {
   return { avgDailySteps: 8000, workoutsPerWeek: 2, avgSleepHours: 7.5, ...overrides };
+}
+
+/** Every pillar at its starting value, focus on Drive, a reset type with no dose adjustment. */
+export function profileBuilder(overrides: Partial<Profile> = {}): Profile {
+  return {
+    pillars: { body: 60, mind: 60, rest: 60, fuel: 60, drive: 60, connection: 60, purpose: 60 },
+    focus: "drive",
+    resetType: "challenger",
+    day1Attributes: { CON: 50, FOC: 50, DIS: 50, STR: 50, WIS: 50 },
+    ...overrides,
+  };
+}
+
+/** Planner input with no health data, starting on Monday 2026-11-09. */
+export function plannerInputBuilder(overrides: Partial<PlannerInput> = {}): PlannerInput {
+  return {
+    signals: signalsBuilder(),
+    profile: profileBuilder(),
+    baseline: null,
+    medianWakeTime: null,
+    startDate: "2026-11-09",
+    ...overrides,
+  };
+}
+
+const PROGRAM_START = "2026-11-09";
+
+/** Program of dose level 2 starting on Monday 2026-11-09, with Day 66 on 2027-01-13 and no streak contract. */
+export function programInfoBuilder(overrides: Partial<ProgramInfo> = {}): ProgramInfo {
+  return {
+    startDate: PROGRAM_START,
+    endDate: "2027-01-13",
+    doseLevel: 2,
+    streakContract: null,
+    ...overrides,
+  };
+}
+
+/** Wakes at 09:30 with a 7–8 h target and walks 8,000 steps a day: every quest has a goal at dose level 2. */
+const RANGE_INPUT: PlannerInput = plannerInputBuilder({
+  signals: signalsBuilder({ wakeTarget: "between_7_8", sleepHelp: "sleep_more" }),
+  baseline: baselineBuilder(),
+  medianWakeTime: "09:30",
+});
+
+export function programQuestBuilder(questId: QuestId, overrides: Partial<ProgramQuest> = {}): ProgramQuest {
+  const quest = QUEST_CATALOG.find((candidate) => candidate.id === questId);
+  if (!quest) throw new Error(`unknown quest ${questId}`);
+  return {
+    questId,
+    anchor: "wake_up",
+    goal: planGoal(quest, 2, RANGE_INPUT),
+    substitute: null,
+    startDate: PROGRAM_START,
+    status: "active",
+    statusSince: null,
+    origin: "plan",
+    ...overrides,
+  };
+}
+
+/** Every day of the week, at the start of the quest's range. */
+export function weekItemBuilder(questId: QuestId, overrides: Partial<WeekItem> = {}): WeekItem {
+  const { goal } = programQuestBuilder(questId);
+  return {
+    questId,
+    goal: goal.kind === "yes_no" ? null : goal.start,
+    frequency: 7,
+    days: [0, 1, 2, 3, 4, 5, 6],
+    flexible: false,
+    rampSteps: 0,
+    ...overrides,
+  };
+}
+
+export function weekPlanBuilder(weekNumber: number, items: readonly WeekItem[]): WeekPlan {
+  return { weekNumber, startDate: weekStartDate(PROGRAM_START, weekNumber), items };
+}
+
+/** The program, its quests and week 1, as the planner writes them for a plan. */
+export function planToProgram(plan: Plan): { program: ProgramInfo; quests: ProgramQuest[]; week: WeekPlan } {
+  return {
+    program: {
+      startDate: plan.startDate,
+      endDate: plan.endDate,
+      doseLevel: plan.doseLevel,
+      streakContract: null,
+    },
+    quests: plan.quests.map((quest) => ({
+      questId: quest.questId,
+      anchor: quest.anchor,
+      goal: quest.goal,
+      substitute: quest.substitute,
+      startDate: plan.startDate,
+      status: "active",
+      statusSince: null,
+      origin: "plan",
+    })),
+    week: {
+      weekNumber: 1,
+      startDate: plan.startDate,
+      items: plan.quests.map((quest) => ({
+        questId: quest.questId,
+        goal: quest.goal.kind === "yes_no" ? null : quest.goal.start,
+        frequency: quest.frequency,
+        days: quest.days,
+        flexible: quest.flexible,
+        rampSteps: 0,
+      })),
+    },
+  };
+}
+
+const REVIEW_SELECTION: readonly QuestSelection[] = [
+  { questId: "water", step: "base", score: null },
+  { questId: "social_media", step: "base", score: null },
+  { questId: "reading", step: "focus", score: null },
+];
+
+/** Week 1 of a plan with water, social media and reading: no completions, no notes, no sleep data. */
+export function reviewInputBuilder(overrides: Partial<WeekReviewInput> = {}): WeekReviewInput {
+  const planner = plannerInputBuilder();
+  const { program, quests, week } = planToProgram(composePlan(planner, REVIEW_SELECTION));
+  return {
+    planner,
+    program,
+    week,
+    quests,
+    completions: [],
+    notes: {},
+    previous: {},
+    sleepHours: null,
+    ...overrides,
+  };
 }
