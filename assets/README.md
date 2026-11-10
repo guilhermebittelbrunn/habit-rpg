@@ -1,0 +1,164 @@
+# Assets
+
+Ícones do app (`icon.png`, `favicon.png`) e as ilustrações. As fontes vêm dos pacotes `@expo-google-fonts`, não
+desta pasta. Este arquivo trata das ilustrações: como gerar cada imagem, em que formato salvar e como ligar no app. A regra de onde elas vêm está no `docs/PRODUCT-SPEC.md`, § Ilustrações.
+
+Hoje nenhuma imagem foi gerada. As pastas existem vazias e o registro em `src/features/illustrations/scenes.ts` tem
+todas as entradas em `null`. Sem imagem, o card da quest fica liso, sem faixa, e as telas do onboarding ficam com o
+fundo escuro de sempre. Cada imagem que entrar aparece sozinha, sem mexer em tela.
+
+## Guia de estilo
+
+- Ilustração de anime semi-realista, com traço limpo e sombreamento suave.
+- Luz de fim de tarde ou de neon laranja. Fundos urbanos e internos: quarto, rua, academia, cozinha.
+- Paleta com fundos quase pretos e quentes, destaques em laranja `#FC6A00` e creme `#EEE4D1`.
+- Um personagem próprio, o avatar, desenhado primeiro numa folha de referência e repetido em todas as cenas.
+- Espaço vazio e escuro do lado do texto. O app põe véu e vinheta por cima para o texto continuar legível.
+
+## Regras
+
+- Nada do app de referência entra como referência direta: nem imagem, nem ícone, nem enquadramento copiado.
+- Nenhum prompt cita obra, personagem, estúdio ou artista. Descreva o estilo com palavras comuns.
+- Nada de texto, letra, logo ou marca d'água dentro da imagem.
+
+## Formatos e caminhos
+
+| O quê | Proporção | Tamanho | Formato | Limite | Caminho |
+|-------|-----------|---------|---------|--------|---------|
+| Cena de quest (32) | 2,5:1 | 1200 × 480 px | WebP | 100 KB | `assets/illustrations/quests/<id>.webp` |
+| Tela do onboarding (4) | 9:16 | 1080 × 1920 px | WebP | 250 KB | `assets/illustrations/onboarding/<tela>.webp` |
+| Avatar (1) | 1:1 | 1024 × 1024 px | WebP | sem limite | `assets/illustrations/reference/avatar.webp` |
+
+O nome do arquivo é o id da quest como está no catálogo (`src/engine/catalog/quests.ts`), por exemplo
+`phone_out_of_bedroom.webp`. O `pnpm test` reprova arquivo com nome desconhecido, extensão diferente de `.webp`, peso
+acima do limite ou sem linha no registro.
+
+O avatar fica fora do app: nenhum código importa esse arquivo. Ele serve de referência para gerar as cenas com o mesmo
+personagem.
+
+Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. No pior caso, as 36 imagens somam cerca de 4,2 MB.
+
+## Composição
+
+- Cena de quest: o assunto fica na parte de cima. Os 40% de baixo ficam escuros e com pouco detalhe, porque o nome da
+  quest vai ali, sobre um véu da cor do card.
+- Tela do onboarding: o assunto fica na metade de cima. A imagem entra bem escurecida, como atmosfera atrás do texto e
+  dos cards.
+
+## Prompts
+
+Os prompts ficam em inglês porque os geradores costumam seguir melhor nesse idioma. Ainda não foram usados: são o ponto
+de partida para a primeira geração.
+
+Cada cena é o prompt base, com `[AVATAR]` trocado pela descrição do personagem, mais a cena da tabela e o complemento
+do formato.
+
+**Prompt base**
+
+```
+Semi-realistic anime-style illustration, clean line art, soft cel shading, warm late-afternoon light or orange neon
+glow, near-black warm shadows, orange (#FC6A00) and cream (#EEE4D1) highlights, calm everyday mood, cinematic framing,
+no text, no letters, no logos, no watermark. Main character: [AVATAR].
+```
+
+**Prompt negativo**
+
+```
+text, letters, captions, logo, watermark, signature, extra fingers, distorted hands, blurry face, bright white
+background, photorealistic, 3D render
+```
+
+**`[AVATAR]`** (descrição inicial; troque pela do personagem escolhido na folha de referência)
+
+```
+the same original character in every scene: a young adult with short dark hair, a dark hoodie with a small orange
+detail, relaxed and focused expression
+```
+
+**Avatar** (1:1, `reference/avatar.webp`)
+
+```
+Character reference sheet of [AVATAR]: front view, side view and three-quarter view, full body, neutral standing pose,
+plus three head close-ups with calm, focused and smiling expressions, plain near-black background, consistent
+proportions and outfit, square format.
+```
+
+### Cenas de quest
+
+Complemento do formato: `wide 2.5:1 frame, subject in the upper part, lower 40% dark and low-detail`.
+
+| id | Arquivo | Cena |
+|----|---------|------|
+| `water` | `quests/water.webp` | filling a tall glass of water at a kitchen counter at dawn, window light |
+| `social_media` | `quests/social_media.webp` | relaxing on a sofa in the evening, phone lying face down on the table, reading lamp on |
+| `wake_on_time` | `quests/wake_on_time.webp` | sitting up at the edge of the bed at sunrise, alarm clock on the nightstand, orange light through curtains |
+| `in_bed_on_time` | `quests/in_bed_on_time.webp` | lying in bed at night about to switch off a small warm lamp, closed book on the nightstand |
+| `phone_out_of_bedroom` | `quests/phone_out_of_bedroom.webp` | placing a phone on a charger on a hallway shelf outside the bedroom door at night |
+| `morning_sunlight` | `quests/morning_sunlight.webp` | standing on a balcony at sunrise, face turned to the sun, holding a mug |
+| `steps` | `quests/steps.webp` | walking along a city sidewalk at golden hour, long shadows |
+| `push_ups` | `quests/push_ups.webp` | doing a push-up on a living room floor, orange window light |
+| `sit_ups` | `quests/sit_ups.webp` | doing sit-ups on an exercise mat in a bedroom |
+| `strength_training` | `quests/strength_training.webp` | lifting a barbell in a gym at night under orange neon lights |
+| `walk_run` | `quests/walk_run.webp` | jogging on a park path at dusk |
+| `cycling` | `quests/cycling.webp` | riding a bicycle down an urban street at sunset |
+| `stretching` | `quests/stretching.webp` | stretching on a mat next to a window in the morning |
+| `balanced_meal` | `quests/balanced_meal.webp` | sitting down to a plate of grilled protein and vegetables at a kitchen table |
+| `meditate` | `quests/meditate.webp` | sitting cross-legged on a cushion with eyes closed, soft candle glow |
+| `journal` | `quests/journal.webp` | writing in a notebook at a desk at night under a desk lamp |
+| `breathing` | `quests/breathing.webp` | sitting by an open window, one hand on the chest, slow calm breath |
+| `gratitude` | `quests/gratitude.webp` | writing three short lines in a small notebook next to a warm mug in the evening |
+| `reading` | `quests/reading.webp` | reading a paperback in an armchair under a warm lamp |
+| `focus_block` | `quests/focus_block.webp` | working at a desk with headphones on, laptop open and a small kitchen timer beside it |
+| `plan_day` | `quests/plan_day.webp` | writing a short list in a paper planner at a morning desk with coffee |
+| `reach_out` | `quests/reach_out.webp` | smiling during a phone call on a balcony at dusk |
+| `no_porn` | `quests/no_porn.webp` | closing a laptop at night and standing up toward a warmly lit hallway |
+| `no_alcohol` | `quests/no_alcohol.webp` | holding a glass of sparkling water with lime at a counter under warm neon light |
+| `no_smoking` | `quests/no_smoking.webp` | on a rooftop at dusk taking a deep breath of fresh air, empty hands |
+| `gaming_limit` | `quests/gaming_limit.webp` | setting down a game controller and switching off the screen in a dim room |
+| `environment` | `quests/environment.webp` | tidying a shelf at home and putting items away into a box |
+| `prepare_tomorrow` | `quests/prepare_tomorrow.webp` | laying out clothes and a backpack by the front door in the evening |
+| `study` | `quests/study.webp` | studying at a desk with an open book and handwritten notes |
+| `post_meal_walk` | `quests/post_meal_walk.webp` | strolling down a quiet street after dinner under streetlights |
+| `values_review` | `quests/values_review.webp` | sitting on a rooftop at dusk with a notebook, looking over the city |
+| `kindness` | `quests/kindness.webp` | helping a neighbor carry grocery bags up a stairway |
+
+### Telas do onboarding
+
+Complemento do formato: `tall 9:16 frame, subject in the upper half, lower half dark and low-detail`.
+
+| Tela | Arquivo | Rotas | Cena |
+|------|---------|-------|------|
+| `questionnaire` | `onboarding/questionnaire.webp` | `questions` | standing at a quiet street corner at dusk, looking ahead, city lights coming on |
+| `health` | `onboarding/health.webp` | `health` | checking a smartwatch by a window at dawn |
+| `result` | `onboarding/result.webp` | `result` | standing on a rooftop at dusk looking at the horizon |
+| `plan` | `onboarding/plan.webp` | `if-then`, `plan-review` | pinning a short handwritten plan on a wall above a desk under a warm lamp |
+
+As rotas `if-then` e `plan-review` usam a mesma imagem: as duas são o fechamento do plano.
+
+## Converter e ligar no app
+
+1. Instale o conversor uma vez: `brew install webp`.
+2. Converta e reduza. O `-resize` estica a imagem para o tamanho pedido, então recorte antes a imagem que o gerador
+   não entregou exatamente em 2,5:1 ou 9:16.
+   - quest: `cwebp -q 75 -resize 1200 480 entrada.png -o assets/illustrations/quests/<id>.webp`
+   - tela: `cwebp -q 75 -resize 1080 1920 entrada.png -o assets/illustrations/onboarding/<tela>.webp`
+3. Confira o peso com `ls -l`, que mostra bytes. Acima de 100 000 (quest) ou 250 000 (tela), repita com `-q 65`.
+4. Ligue no registro, em `src/features/illustrations/scenes.ts`. O Metro só empacota imagem importada de forma
+   estática, então cada arquivo precisa de um `import` no topo:
+
+   ```ts
+   import waterScene from "../../../assets/illustrations/quests/water.webp";
+   ```
+
+   e, no `QUEST_SCENES`, `water: waterScene` no lugar de `water: null`. As telas entram do mesmo jeito em
+   `ONBOARDING_SCENES`.
+
+## Conferir
+
+1. `pnpm test`: os testes do registro (`src/features/illustrations/__tests__/scenes.test.ts`) apontam o arquivo com
+   nome errado, peso acima do limite ou sem linha no registro.
+2. `pnpm web`: abra a Hoje e as telas do onboarding em pt-BR e en. O nome da quest tem de ser lido sem esforço sobre
+   a cena.
+3. Expo Go (`pnpm start` e o QR no iPhone): role a Hoje inteira e confira que a rolagem não engasga. Para ver as telas
+   do onboarding, use Ajustes, "Refazer o questionário". Não confirme o plano no fim: volte aos Ajustes e toque em
+   "Descartar respostas novas", porque confirmar abre um ciclo novo no Dia 1.
