@@ -1,4 +1,4 @@
-import { EngineError, type InvalidAnswerReason } from "../errors";
+import { EngineError, type InvalidAnswerReason, isEngineError } from "../errors";
 import type { Answers, QuestionId } from "../types";
 import type { MultipleQuestion, Question } from "./questions";
 import { visibleQuestions } from "./visibility";
@@ -38,6 +38,17 @@ function validateQuestion(question: Question, value: unknown): void {
       if (typeof value !== "number" || !Number.isInteger(value)) invalid(question.id, "out_of_range");
       if (value < question.min || value > question.max) invalid(question.id, "out_of_range");
       return;
+  }
+}
+
+/** Same rule `validateAnswers` applies, for one question: the gate of the questionnaire's Continue button. */
+export function isAnswerValid(question: Question, value: unknown): boolean {
+  try {
+    validateQuestion(question, value);
+    return true;
+  } catch (error) {
+    if (isEngineError(error)) return false;
+    throw error;
   }
 }
 

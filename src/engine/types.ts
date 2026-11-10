@@ -237,6 +237,21 @@ export type PlanGoal =
   | { kind: "bedtime"; start: ClockMinutes; target: ClockMinutes }
   | { kind: "yes_no" };
 
+export type ObstacleCue = Obstacle | RelapseTrigger;
+
+/** Second if-then plan: "If <cue>, then <response>". */
+export interface ObstaclePlan {
+  cue: ObstacleCue;
+  /** null: the response is the quest's minimal version. */
+  substitute: SubstituteAction | null;
+}
+
+export interface QuestionProgress {
+  /** 1-based position among the questions visible for these answers. */
+  position: number;
+  total: number;
+}
+
 export interface QuestSelection {
   questId: QuestId;
   step: PlanStep;

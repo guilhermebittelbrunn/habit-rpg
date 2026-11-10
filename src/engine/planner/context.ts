@@ -1,6 +1,6 @@
 import { isLocalDate, parseClock } from "../calendar";
 import { availableQuests, isQuestAllowed, QUEST_CATALOG } from "../catalog";
-import { BEDTIME_QUEST, PILLAR_BY_AREA, STEPS_QUEST, WAKE_QUEST } from "../constants";
+import { BEDTIME_QUEST, MIN_PLAN_QUESTS, PILLAR_BY_AREA, STEPS_QUEST, WAKE_QUEST } from "../constants";
 import { EngineError } from "../errors";
 import type {
   Attribute,
@@ -62,6 +62,7 @@ export function validatePlannerInput(input: PlannerInput): void {
 }
 
 export function validateSelection(input: PlannerInput, selection: readonly QuestSelection[]): void {
+  if (selection.length < MIN_PLAN_QUESTS) throw invalidSelection();
   const seen = new Set<QuestId>();
   for (const item of selection) {
     const quest = questById(item.questId);

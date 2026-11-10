@@ -91,10 +91,11 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
   return selected;
 }
 
-// Adjusting the environment only supports a vice quest; once the cut removes the last one, it goes too.
-function dropEnvironmentWithoutVice(selection: QuestSelection[]): void {
+// Adjusting the environment only supports a vice quest; once the cut or the review removes the last one, it goes
+// too. Matched by id, so a quest swapped in for it during review is not mistaken for it.
+export function dropEnvironmentWithoutVice(selection: QuestSelection[]): void {
   if (selection.some((item) => item.step === "vice")) return;
-  const environment = selection.findIndex((item) => item.step === "environment");
+  const environment = selection.findIndex((item) => item.questId === ENVIRONMENT_QUEST);
   if (environment !== -1) selection.splice(environment, 1);
 }
 

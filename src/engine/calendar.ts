@@ -1,4 +1,4 @@
-import { MINUTES_PER_HOUR } from "./constants";
+import { MINUTES_PER_DAY, MINUTES_PER_HOUR } from "./constants";
 import type { ClockMinutes, LocalDate } from "./types";
 
 const LOCAL_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -49,4 +49,16 @@ export function parseClock(value: string): ClockMinutes | null {
   const match = CLOCK_PATTERN.exec(value);
   if (!match) return null;
   return Number(match[1]) * MINUTES_PER_HOUR + Number(match[2]);
+}
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+/** `HH:mm` for minutes since midnight; the inverse of `parseClock`. */
+export function formatClock(minutes: ClockMinutes): string {
+  if (!Number.isInteger(minutes) || minutes < 0 || minutes >= MINUTES_PER_DAY) {
+    throw new RangeError(`Not a clock time: ${minutes}`);
+  }
+  return `${twoDigits(Math.floor(minutes / MINUTES_PER_HOUR))}:${twoDigits(minutes % MINUTES_PER_HOUR)}`;
 }

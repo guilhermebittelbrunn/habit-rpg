@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, isLocalDate, parseClock, weekdayOf } from "@/engine/calendar";
+import { addDays, daysBetween, formatClock, isLocalDate, parseClock, weekdayOf } from "@/engine/calendar";
 
 describe("calendário", () => {
   it("aceita uma data YYYY-MM-DD que existe", () => {
@@ -50,5 +50,21 @@ describe("calendário", () => {
 
   it.each(["24:00", "7:5", "07:60", "0715", ""])("recusa %s como horário", (value) => {
     expect(parseClock(value)).toBeNull();
+  });
+
+  it("R151: formata 420 como 07:00", () => {
+    expect(formatClock(420)).toBe("07:00");
+    expect(formatClock(0)).toBe("00:00");
+    expect(formatClock(1439)).toBe("23:59");
+  });
+
+  it("R151: parseClock(formatClock(x)) devolve x", () => {
+    for (const minutes of [0, 5, 59, 60, 435, 1200, 1439]) {
+      expect(parseClock(formatClock(minutes))).toBe(minutes);
+    }
+  });
+
+  it.each([-1, 1440, 7.5, Number.NaN])("formatClock recusa %s", (value) => {
+    expect(() => formatClock(value)).toThrow(RangeError);
   });
 });

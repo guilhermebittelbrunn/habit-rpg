@@ -7,6 +7,7 @@ import type {
   DisciplineLevel,
   FitnessLevel,
   LifeState,
+  Obstacle,
   PreferredTime,
   Rhythm,
   SleepQuality,
@@ -180,6 +181,11 @@ export const PREFERRED_TIME_ANCHOR: Readonly<Record<PreferredTime, Anchor>> = {
 export const WORKING_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5];
 export const FLEXIBLE_RHYTHMS: readonly Rhythm[] = ["shifts", "chaotic"];
 export const PLAN_ALTERNATIVES = 2;
+export const MIN_PLAN_QUESTS = 1;
+export const DEFAULT_OBSTACLE_CUE: Obstacle = "no_time";
+
+export const HEALTH_BASELINE_DAYS = 30;
+export const SLEEP_MEDIAN_DAYS = 14;
 
 export const MINIMAL_VERSION_WEEKS = 3;
 export const RAMP_START_QUEST_WEEK = 4;
