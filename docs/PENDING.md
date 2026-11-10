@@ -32,11 +32,6 @@ Formato de cada item:
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
   já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
-- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes de gerar as ilustrações (item "Gerar as ilustrações", abaixo)
-  Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
-  (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`), a F3 (`today-screen`), a F4 (`weekly-review`)
-  e a F5 (`insight-profile`) foram desenhadas sem elas, só com os tokens e os componentes do repo; os cards da
-  F7 (`backup-settings`) e o encaixe das imagens e os ícones dos pilares da F8 (`illustrations`) também. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -153,7 +148,20 @@ Formato de cada item:
   vazio. Como: no Expo Go, Ajustes → "Exportar backup" → salvar no Arquivos; instalar o build da F9; na primeira
   pergunta, "Já usou o app? Restaurar um backup" e importar o arquivo. Para conferir: o build abre na Hoje com o
   mesmo Dia N, XP e sequência do Expo Go.
-- [ ] **Gerar as ilustrações e ligar cada uma no registro** — origem: `illustrations` · quando: depois do merge da F8
+
+- [ ] **Gerar as artes extras: classes, fases, medalhas e faixas de nível** — origem: prototipação de telas · quando: quando o gerador de imagem liberar de novo (nenhuma spec espera por elas)
+  Por quê: as 32 cenas de quest, a cena de celebração e as 4 telas do onboarding já existem, mas faltam 20 imagens
+  extras. São 8 retratos de classe (lotes 9 e 10), 4 cenas de fase (lote 11), 4 medalhas de streak (lote 12) e
+  4 retratos de faixa de nível (lote 13). Sem elas, as telas usam o que já existe: o rosto da folha do personagem
+  no Perfil e na tela de nível, e cenas de quest nas telas de fase. Como: copiar o prompt de cada lote da seção
+  "Artes extras" de `docs/design/art-prompts.md`, anexar a folha do personagem (menos nas medalhas) e trazer a
+  imagem para a conversa dizendo o número do lote. Os quadros são recortados e salvos em `docs/design/scenes/`.
+  Para conferir: `ls docs/design/scenes/` mostra `rebuilder.webp`, `phase_foundation.webp`, `streak_7.webp` e
+  `tier_1.webp`, entre outros.
+
+## Feito
+
+- [x] **Gerar as ilustrações e ligar cada uma no registro** — origem: `illustrations` · quando: depois do merge da F8
   Por quê: a F8 entregou o encaixe (componentes de cena, registro, ícones dos pilares e o guia em
   `assets/README.md`), mas nenhuma imagem, porque o ciclo não tinha gerador de imagem autorizado. Sem isso, os
   cards da Hoje continuam lisos, as telas do onboarding ficam com o fundo escuro de sempre e o sinal de pronto da
@@ -196,8 +204,16 @@ Formato de cada item:
   menor iPhone que você tiver, sob luz do dia. Se o véu escurecer demais as imagens reais, anote e leve ao próximo
   `/cycle` (a opacidade é provisória). Não precisa de backup nem de reinstalar o Expo Go: a F8 não tem migration
   nem módulo novo. Os arquivos entram num commit `feat(assets)` e o registro num `feat(app)`.
+  Feito em 2026-11-10, por outro caminho: a folha do personagem, as 32 cenas (3:2) e as 4 telas do onboarding
+  foram geradas fora do ciclo e estão em `docs/design/scenes/`. Ligar as imagens no registro, com o formato 3:2
+  em vez de 2,5:1, é a spec `quest-card-scenes`. As artes extras seguem no item "Gerar as artes extras".
 
-## Feito
+- [x] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes de gerar as ilustrações (item "Gerar as ilustrações", abaixo)
+  Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
+  (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`), a F3 (`today-screen`), a F4 (`weekly-review`)
+  e a F5 (`insight-profile`) foram desenhadas sem elas, só com os tokens e os componentes do repo; os cards da
+  F7 (`backup-settings`) e o encaixe das imagens e os ícones dos pilares da F8 (`illustrations`) também. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
+  Feito em 2026-11-10: copiadas de `~/next-boilerplate/.claude/skills/` para `~/.claude/skills/`.
 
 - [x] **Instalar o `agent-browser`** — origem: `foundation` · conferido em 2026-11-09
   `agent-browser 0.27.0` em `~/.nvm/versions/node/v22.13.0/bin`, com navegadores baixados.

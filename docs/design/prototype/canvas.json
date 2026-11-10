@@ -1,0 +1,394 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-10T15:10:00Z"
+  },
+  "title": "Habit RPG Telas",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Hoje",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "EnergyCheckin.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Check-in de energia",
+      "radius": 40
+    },
+    "HardDay.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Hoje · dia difícil",
+      "radius": 40
+    },
+    "TodayStates.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Hoje · avisos e variações",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "QuestDetail.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Detalhe da quest",
+      "radius": 40
+    },
+    "SkipSheet.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Pular quest",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "QuestHistory.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Histórico da quest",
+      "radius": 40
+    },
+    "PastDay.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Ontem",
+      "radius": 40
+    },
+    "DayComplete.dc.html": {
+      "x": 3760,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Dia completo",
+      "radius": 40
+    },
+    "LevelUp.dc.html": {
+      "x": 4230,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Subiu de nível",
+      "radius": 40
+    },
+    "ReviewIntro.dc.html": {
+      "x": 0,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Revisão pendente",
+      "radius": 40
+    },
+    "WeeklyReview.dc.html": {
+      "x": 470,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Revisão semanal",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "LowQuest.dc.html": {
+      "x": 940,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Quest em risco",
+      "radius": 40
+    },
+    "Graduation.dc.html": {
+      "x": 1410,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Hábito formado",
+      "radius": 40
+    },
+    "Welcome.dc.html": {
+      "x": 0,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Boas-vindas",
+      "radius": 40
+    },
+    "Question.dc.html": {
+      "x": 470,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Pergunta (múltipla)",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "QuestionScale.dc.html": {
+      "x": 940,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Pergunta (escala)",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "Health.dc.html": {
+      "x": 1410,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Apple Health",
+      "radius": 40
+    },
+    "HealthEmpty.dc.html": {
+      "x": 1880,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Apple Health sem dados",
+      "radius": 40
+    },
+    "Result.dc.html": {
+      "x": 2350,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Seu perfil",
+      "radius": 40
+    },
+    "Plan.dc.html": {
+      "x": 2820,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Seu plano",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "AnchorEdit.dc.html": {
+      "x": 3290,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Editar âncora",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "Contract.dc.html": {
+      "x": 3760,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Contrato de streak",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "NotifPermission.dc.html": {
+      "x": 4230,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Permissão de lembretes",
+      "radius": 40
+    },
+    "FirstDay.dc.html": {
+      "x": 4700,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Dia 1",
+      "radius": 40
+    },
+    "Insight.dc.html": {
+      "x": 0,
+      "y": 3732,
+      "w": 390,
+      "h": 844,
+      "title": "Insight",
+      "radius": 40
+    },
+    "Profile.dc.html": {
+      "x": 470,
+      "y": 3732,
+      "w": 390,
+      "h": 844,
+      "title": "Perfil",
+      "radius": 40
+    },
+    "Settings.dc.html": {
+      "x": 940,
+      "y": 3732,
+      "w": 390,
+      "h": 844,
+      "title": "Ajustes",
+      "radius": 40,
+      "is_interactive": true
+    },
+    "ImportBackup.dc.html": {
+      "x": 1410,
+      "y": 3732,
+      "w": 390,
+      "h": 844,
+      "title": "Importar backup",
+      "radius": 40
+    },
+    "RedoQuestionnaire.dc.html": {
+      "x": 1880,
+      "y": 3732,
+      "w": 390,
+      "h": 844,
+      "title": "Refazer questionário",
+      "radius": 40
+    },
+    "StreakMilestone.dc.html": {
+      "x": 0,
+      "y": 4976,
+      "w": 390,
+      "h": 844,
+      "title": "Marco de streak",
+      "radius": 40
+    },
+    "PhaseChange.dc.html": {
+      "x": 470,
+      "y": 4976,
+      "w": 390,
+      "h": 844,
+      "title": "Nova fase (Dia 22)",
+      "radius": 40
+    },
+    "CycleEnd.dc.html": {
+      "x": 940,
+      "y": 4976,
+      "w": 390,
+      "h": 844,
+      "title": "Dia 66",
+      "radius": 40
+    },
+    "Splash.dc.html": {
+      "x": 0,
+      "y": 6220,
+      "w": 390,
+      "h": 844,
+      "title": "Splash",
+      "radius": 40
+    },
+    "Notifications.dc.html": {
+      "x": 470,
+      "y": 6220,
+      "w": 390,
+      "h": 844,
+      "title": "Notificações",
+      "radius": 40
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "EnergyCheckin.dc.html",
+    "HardDay.dc.html",
+    "TodayStates.dc.html",
+    "QuestDetail.dc.html",
+    "SkipSheet.dc.html",
+    "QuestHistory.dc.html",
+    "PastDay.dc.html",
+    "DayComplete.dc.html",
+    "LevelUp.dc.html",
+    "ReviewIntro.dc.html",
+    "WeeklyReview.dc.html",
+    "LowQuest.dc.html",
+    "Graduation.dc.html",
+    "Welcome.dc.html",
+    "Question.dc.html",
+    "QuestionScale.dc.html",
+    "Health.dc.html",
+    "HealthEmpty.dc.html",
+    "Result.dc.html",
+    "Plan.dc.html",
+    "AnchorEdit.dc.html",
+    "Contract.dc.html",
+    "NotifPermission.dc.html",
+    "FirstDay.dc.html",
+    "Insight.dc.html",
+    "Profile.dc.html",
+    "Settings.dc.html",
+    "ImportBackup.dc.html",
+    "RedoQuestionnaire.dc.html",
+    "StreakMilestone.dc.html",
+    "PhaseChange.dc.html",
+    "CycleEnd.dc.html",
+    "Splash.dc.html",
+    "Notifications.dc.html"
+  ],
+  "notes": {
+    "row1": {
+      "x": 0,
+      "y": -260,
+      "text": "1 · Dia a dia",
+      "kind": "title1",
+      "maxW": 4620
+    },
+    "row2": {
+      "x": 0,
+      "y": 984,
+      "text": "2 · Revisão semanal",
+      "kind": "title1",
+      "maxW": 1800
+    },
+    "row3": {
+      "x": 0,
+      "y": 2228,
+      "text": "3 · Onboarding",
+      "kind": "title1",
+      "maxW": 5090
+    },
+    "row4": {
+      "x": 0,
+      "y": 3472,
+      "text": "4 · Insight, perfil e ajustes",
+      "kind": "title1",
+      "maxW": 2270
+    },
+    "row5": {
+      "x": 0,
+      "y": 4716,
+      "text": "5 · Marcos do programa",
+      "kind": "title1",
+      "maxW": 1800
+    },
+    "row6": {
+      "x": 0,
+      "y": 5960,
+      "text": "6 · Sistema",
+      "kind": "title1",
+      "maxW": 1800
+    }
+  },
+  "designSystems": [
+    {
+      "title": "Habit RPG",
+      "namespace": "habitrpg",
+      "artifact": "https://claude.ai/artifact/6hFRGYctSyLqSiDwABdunL",
+      "version": "1794323153-b235",
+      "copiedAt": "2026-11-10T15:10:00Z"
+    }
+  ]
+}

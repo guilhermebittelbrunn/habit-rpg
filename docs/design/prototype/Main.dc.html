@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Hoje</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@500&amp;family=Unbounded:wght@700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#eee4d1;text-decoration:none}a:hover{color:#ffffff}
+.pill{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;background:#1a1613;border:1px solid #2b241e;font:500 11px/14px "JetBrains Mono",ui-monospace,monospace;letter-spacing:1px}
+.pill svg{width:13px;height:13px}
+.seg{flex:1;min-height:36px;border:0;border-radius:8px;background:transparent;color:#a39a8c;font:600 13px/18px Inter,system-ui,sans-serif;cursor:pointer}
+.seg.on{background:#eee4d1;color:#0c0a08}
+.seg small{font:500 11px/14px "JetBrains Mono",ui-monospace,monospace;margin-left:4px;opacity:.7}
+.qcard{position:relative;display:block;flex:none;height:156px;border-radius:16px;overflow:hidden;border:1px solid #2b241e;background:#1a1613;isolation:isolate}
+.qcard .art{position:absolute;inset:0;z-index:-2;background-size:cover;transition:filter .4s}
+.qcard::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,10,8,.78) 0%,rgba(12,10,8,.35) 45%,rgba(12,10,8,0) 75%),linear-gradient(0deg,rgba(12,10,8,.8) 0%,rgba(12,10,8,0) 50%)}
+.qcard.is-done .art{filter:grayscale(.7) brightness(.6)}
+.qcard.is-done h3{color:#a39a8c}
+.qcard.is-done .done{background:#fc6a00;border-color:#fc6a00;color:#0c0a08}
+.qcard.pop .done{animation:pop .3s ease-out}
+.qcard.pop .xp{animation:rise .7s ease-out}
+.xp{position:absolute;right:20px;bottom:66px;font:700 16px/20px Unbounded,"Arial Black",sans-serif;color:#d9a43f;opacity:0;pointer-events:none}
+.done{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:12px;border:1px solid rgba(238,228,209,.35);background:rgba(238,228,209,.12);display:grid;place-items:center;color:#eee4d1;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.done:focus-visible{outline:2px solid #eee4d1;outline-offset:2px}
+.dim{opacity:.3}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+@media (prefers-reduced-motion:reduce){.qcard.pop .done,.qcard.pop .xp{animation:none}}
+.sc-wake{background-image:url(../scenes/wake_on_time.webp);background-position:center 28%}
+.sc-sun{background-image:url(../scenes/morning_sunlight.webp);background-position:center 25%}
+.sc-water{background-image:url(../scenes/water.webp);background-position:center 30%}
+.sc-push{background-image:url(../scenes/push_ups.webp);background-position:center 40%}
+.sc-plan{background-image:url(../scenes/plan_day.webp);background-position:center 28%}
+.sc-run{background-image:url(../scenes/walk_run.webp);background-position:72% 12%}
+.sc-med{background-image:url(../scenes/meditate.webp);background-position:center 18%}
+.sc-bed{background-image:url(../scenes/in_bed_on_time.webp);background-position:center 30%}
+.list::-webkit-scrollbar{display:none}
+.list>*{flex:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #0c0a08; color: #eee4d1; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 12px">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <span class="pill" aria-label="Sequência de 14 dias"><svg viewBox="0 0 24 24" fill="#fc6a00" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6c.5 2 1.5 3 2.5 3c0-3-1-5 0-8z"></path></svg>14</span>
+      <span class="pill" aria-label="Nível 7"><svg viewBox="0 0 24 24" fill="none" stroke="#d9a43f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"></path></svg>Nv 7</span>
+      <span class="pill" aria-label="XP total"><svg viewBox="0 0 24 24" fill="#fc6a00" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"></path></svg>{{xpText}}</span>
+      <a href="Settings.dc.html" aria-label="Ajustes" style="margin-left: auto; width: 44px; height: 44px; border-radius: 12px; background: #1a1613; border: 1px solid #2b241e; display: grid; place-items: center; color: #eee4d1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a>
+    </div>
+    <div>
+      <div style="display: flex; align-items: baseline; gap: 8px"><a href="PastDay.dc.html" aria-label="Ver ontem" style="align-self: center; width: 32px; height: 32px; margin-left: -6px; border-radius: 999px; display: grid; place-items: center; color: #a39a8c"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><span style="font: 700 40px/44px Unbounded, 'Arial Black', sans-serif">Dia 14</span><span style="font: 700 18px/24px Unbounded, 'Arial Black', sans-serif; color: #a39a8c">/ 66</span></div>
+      <p style="margin: 4px 0 0; font-size: 15px; line-height: 22px; color: #a39a8c">{{leftText}}</p>
+    </div>
+    <div role="progressbar" aria-label="{{barLabel}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{pct}}" style="height: 8px; border-radius: 999px; background: #2b241e; overflow: hidden"><div style="height: 100%; border-radius: 999px; background: #fc6a00; width: {{pct}}%; transition: width .5s"></div></div>
+    <div role="tablist" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #1a1613; border: 1px solid #2b241e">
+      <button role="tab" class="seg {{todoOn}}" aria-selected="{{todoSel}}" onClick="{{showTodo}}">A fazer<small>{{todoCount}}</small></button>
+      <button role="tab" class="seg {{doneOn}}" aria-selected="{{doneSel}}" onClick="{{showDone}}">Feitas<small>{{doneCount}}</small></button>
+      <button role="tab" class="seg {{skipOn}}" aria-selected="{{skipSel}}" onClick="{{showSkip}}">Puladas<small>0</small></button>
+    </div>
+  </div>
+  <div class="list" role="tabpanel" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 16px; scrollbar-width: none">
+    <sc-for list="{{items}}" as="q" hint-placeholder-count="4">
+      <article class="qcard {{q.cls}}">
+        <div class="art {{q.scene}}"></div>
+        <span style="position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; background: rgba(12,10,8,.7); border: 1px solid #2b241e; font: 500 11px/14px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 1.2px"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fc6a00" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6c.5 2 1.5 3 2.5 3c0-3-1-5 0-8z"></path></svg>{{q.streak}}</span>
+        <a href="QuestDetail.dc.html" style="position: absolute; left: 16px; right: 76px; bottom: 14px; display: flex; flex-direction: column; gap: 6px">
+          <h3 style="margin: 0; font: 700 22px/26px Unbounded, 'Arial Black', sans-serif">{{q.name}}</h3>
+          <span style="display: flex; flex-wrap: wrap; gap: 12px; font: 500 11px/14px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .6px; opacity: .85">
+            <span style="display: inline-flex; align-items: center; gap: 4px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{q.anchor}}</span>
+            <sc-if value="{{q.hasFreq}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 4px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a7 7 0 0 1 12-5l2 2M20 12a7 7 0 0 1-12 5l-2-2M18 4v5h-5M6 20v-5h5"></path></svg>{{q.freq}}</span></sc-if>
+            <span style="display: inline-flex; align-items: center; gap: 4px"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="4" y="14" width="4" height="6" rx="1"></rect><rect x="10" y="9" width="4" height="11" rx="1" class="{{q.b2}}"></rect><rect x="16" y="4" width="4" height="16" rx="1" class="{{q.b3}}"></rect></svg>{{q.level}}</span>
+          </span>
+        </a>
+        <span class="xp" aria-hidden="true">+25 XP</span>
+        <button class="done" aria-label="{{q.aria}}" aria-pressed="{{q.pressed}}" onClick="{{q.toggle}}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+        <sc-if value="{{q.hasProg}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(238,228,209,.12)"><span style="display: block; height: 100%; background: #fc6a00; width: {{q.prog}}%"></span></span></sc-if>
+      </article>
+    </sc-for>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+      <div style="padding: 32px 16px; text-align: center; color: #a39a8c; border: 1px dashed #2b241e; border-radius: 16px">{{emptyText}}</div>
+    </sc-if>
+  </div>
+  <nav aria-label="Abas" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #2b241e; background: #0c0a08; padding: 8px 0 24px">
+    <a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; color: #fc6a00; font: 600 11px/14px Inter, sans-serif"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>Hoje</a>
+    <a href="Insight.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; color: #a39a8c; font: 600 11px/14px Inter, sans-serif"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Insight</a>
+    <a href="Profile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; color: #a39a8c; font: 600 11px/14px Inter, sans-serif"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Perfil</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'todo',
+      popping: null,
+      xp: 2400,
+      quests: [
+        { id: 'wake', name: 'Acordar no horário', streak: '14d', anchor: '06:30', lvl: 1, scene: 'sc-wake', done: true },
+        { id: 'sun', name: 'Luz do sol pela manhã', streak: '11d', anchor: 'Depois de acordar', lvl: 1, scene: 'sc-sun', done: true },
+        { id: 'water', name: 'Beber água', streak: '14d', anchor: 'Depois de acordar', lvl: 1, scene: 'sc-water', prog: 50 },
+        { id: 'push', name: 'Flexões', streak: '12d', anchor: 'Depois de acordar', lvl: 2, scene: 'sc-push' },
+        { id: 'plan', name: 'Planejar o dia', streak: '9d', anchor: 'Depois do café da manhã', lvl: 1, scene: 'sc-plan' },
+        { id: 'run', name: 'Caminhada ou corrida', streak: '6d', anchor: 'Ao chegar em casa', lvl: 3, freq: '3× por semana', scene: 'sc-run', prog: 40 },
+        { id: 'med', name: 'Meditar', streak: '5d', anchor: 'Depois do jantar', lvl: 1, scene: 'sc-med' },
+        { id: 'bed', name: 'Na cama no horário', streak: '8d', anchor: '23:00', lvl: 2, scene: 'sc-bed' }
+      ]
+    };
+  }
+  toggle(id) {
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let completed = false;
+    const quests = this.state.quests.map((q) => {
+      if (q.id !== id) return q;
+      completed = !q.done;
+      return Object.assign({}, q, { done: !q.done });
+    });
+    const xp = this.state.xp + (completed ? 25 : -25);
+    if (completed && !reduce && this.state.tab === 'todo') {
+      this.setState({ quests: quests, xp: xp, popping: id });
+      clearTimeout(this.popTimer);
+      this.popTimer = setTimeout(() => this.setState({ popping: null }), 650);
+    } else {
+      this.setState({ quests: quests, xp: xp, popping: null });
+    }
+  }
+  componentWillUnmount() { clearTimeout(this.popTimer); }
+  renderVals() {
+    const s = this.state;
+    const levels = { 1: 'Fácil', 2: 'Média', 3: 'Difícil' };
+    const todo = s.quests.filter((q) => !q.done || q.id === s.popping);
+    const done = s.quests.filter((q) => q.done);
+    const list = s.tab === 'todo' ? todo : s.tab === 'done' ? done : [];
+    const left = s.quests.filter((q) => !q.done).length;
+    const pct = Math.round((done.length / s.quests.length) * 100);
+    const items = list.map((q) => ({
+      name: q.name,
+      streak: q.streak,
+      anchor: q.anchor,
+      scene: q.scene,
+      level: levels[q.lvl],
+      b2: q.lvl >= 2 ? '' : 'dim',
+      b3: q.lvl >= 3 ? '' : 'dim',
+      hasFreq: !!q.freq,
+      freq: q.freq || '',
+      hasProg: q.prog != null && !q.done,
+      prog: q.prog || 0,
+      cls: (q.done ? 'is-done' : '') + (q.id === s.popping ? ' pop' : ''),
+      pressed: q.done ? 'true' : 'false',
+      aria: (q.done ? 'Desfazer ' : 'Concluir ') + q.name,
+      toggle: () => this.toggle(q.id)
+    }));
+    const on = (t) => (s.tab === t ? 'on' : '');
+    const sel = (t) => (s.tab === t ? 'true' : 'false');
+    return {
+      items: items,
+      empty: items.length === 0,
+      emptyText: s.tab === 'skip' ? 'Nenhuma quest pulada hoje.' : s.tab === 'todo' ? 'Tudo feito por hoje.' : 'Nenhuma quest feita ainda.',
+      todoCount: left,
+      doneCount: done.length,
+      pct: pct,
+      barLabel: done.length + ' de ' + s.quests.length + ' quests feitas hoje',
+      leftText: left ? 'Faltam ' + left + (left === 1 ? ' quest' : ' quests') + ' para fechar o dia.' : 'Dia completo: +25 XP.',
+      xpText: s.xp.toLocaleString('pt-BR'),
+      todoOn: on('todo'), doneOn: on('done'), skipOn: on('skip'),
+      todoSel: sel('todo'), doneSel: sel('done'), skipSel: sel('skip'),
+      showTodo: () => this.setState({ tab: 'todo', popping: null }),
+      showDone: () => this.setState({ tab: 'done', popping: null }),
+      showSkip: () => this.setState({ tab: 'skip', popping: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

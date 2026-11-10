@@ -36,6 +36,7 @@ aceite.
 | Tokens e componentes | `src/ui/tokens.ts`, `src/ui/components/` | F0 |
 | i18n | `src/i18n/pt-BR.ts`, `src/i18n/en.ts`, `__tests__/parity.test.ts` | F0 |
 | Telas | `app/(onboarding)/`, `app/(tabs)/` | F2/F3 |
+| Referência visual | `docs/SCREENS.md`, `docs/design/` (protótipo, cenas, tokens) | protótipo |
 
 Convenções por camada: [`AGENTS.md`](../AGENTS.md). Regras de produto: [`PRODUCT-SPEC.md`](PRODUCT-SPEC.md).
 
@@ -59,6 +60,9 @@ Convenções por camada: [`AGENTS.md`](../AGENTS.md). Regras de produto: [`PRODU
       do app de referência ou ilustração? **Leia tudo** antes de analisar.
 - [ ] Prints do app de referência definem **quais informações aparecem e onde**, não o visual exato: o
       visual vem dos tokens. **Nunca** copie arte, ícone ou texto do app de referência.
+- [ ] Tarefa com tela → leia o artboard em `docs/design/prototype/` pelo procedimento do
+      `docs/design/README.md`. Ele define layout e hierarquia; a spec e o `PRODUCT-SPEC.md` vencem quando
+      discordam.
 - [ ] Referência não acessível → registre como **"referência não lida"** e peça. Nunca infira.
 - [ ] Em épicos, leia o material do épico inteiro, não só da subtarefa.
 

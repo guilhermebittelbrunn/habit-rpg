@@ -181,12 +181,12 @@ O catálogo inicial tem 32 quests. Cada uma alimenta exatamente 2 atributos, tem
 | alongar | Alongamento ou mobilidade | Body | STR + FOC | 5 → 15 min | 3× → 5× | Manual |
 | refeicao | Refeição com proteína e vegetais | Fuel | STR + CON | 1 → 2 refeições | 3× → 7× | Manual |
 | meditar | Meditar | Mind | CON + WIS | 10 → 25 min | 3× → 6× | Mindfulness |
-| diario | Diário | Mind | CON + WIS | 3 linhas → 1 página | 3× → 7× | Manual (no app) |
+| diario | Diário | Mind | CON + WIS | 3 linhas → 1 página | 3× → 7× | Manual |
 | respirar | Respiração guiada | Mind | FOC + CON | 2 → 5 min | 7× | Mindfulness |
-| gratidao | 3 gratidões | Purpose | WIS + CON | 3 itens | 7× | Manual (no app) |
+| gratidao | 3 gratidões | Purpose | WIS + CON | 3 itens | 7× | Manual |
 | leitura | Ler | Drive | WIS + FOC | 5 → 20 páginas | 5× | Manual |
-| foco | Bloco de foco (Pomodoro) | Drive | FOC + DIS | 1 → 3 blocos de 25 min | 5× (dias úteis) | Timer do app |
-| planejar | Planejar o dia (3 prioridades) | Drive | FOC + WIS | Sim/não | 7× | Manual (no app) |
+| foco | Bloco de foco (Pomodoro) | Drive | FOC + DIS | 1 → 3 blocos de 25 min | 5× (dias úteis) | Manual |
+| planejar | Planejar o dia (3 prioridades) | Drive | FOC + WIS | Sim/não | 7× | Manual |
 | contato | Falar com alguém próximo | Connection | CON + WIS | 1 conversa | 2× → 5× | Manual |
 | sem\_porn | Sem pornografia | Drive | CON + DIS | Sim/não | 3× → 7× (+1 dia/sem) | Manual |
 | sem\_alcool | Sem álcool | Drive | CON + DIS | Sim/não | 3× → 7× (+1 dia/sem) | Manual |
@@ -194,10 +194,12 @@ O catálogo inicial tem 32 quests. Cada uma alimenta exatamente 2 atributos, tem
 | games | Limite de games | Drive | FOC + DIS | 2 h → 1 h | 3× → 7× | Manual |
 | ambiente | Ajustar o ambiente (sem álcool em casa, apps fora da tela inicial, cigarro fora de alcance) | Drive | DIS + FOC | Sim/não | 1× na semana 1, depois só conferir | Manual |
 | preparar | Preparar o amanhã (roupa, mochila, primeira tarefa) | Drive | DIS + WIS | Sim/não | 5× → 7× | Manual |
-| estudo | Estudar ou praticar algo novo (idioma, curso, instrumento) | Drive | WIS + FOC | 10 → 30 min | 3× → 5× | Timer do app |
+| estudo | Estudar ou praticar algo novo (idioma, curso, instrumento) | Drive | WIS + FOC | 10 → 30 min | 3× → 5× | Manual |
 | caminhada\_refeicao | Caminhar depois de uma refeição | Body | STR + CON | 5 → 15 min | 3× → 7× | Passos |
-| proposito | Revisão de valores e metas (o que importa nesta semana) | Purpose | WIS + DIS | 5 → 15 min | 1× | Manual (no app) |
+| proposito | Revisão de valores e metas (o que importa nesta semana) | Purpose | WIS + DIS | 5 → 15 min | 1× | Manual |
 | ajudar | Ajudar alguém ou um gesto de gentileza | Purpose | CON + WIS | 1 gesto | 1× → 3× | Manual |
+
+Na v1, as quests de escrita ou de tempo (diário, gratidões, planejar, revisão de valores, foco e estudo) são concluídas com um toque, como as outras quests manuais. Escrever dentro do app e cronometrar ficam para a v2, junto das mini-ferramentas.
 
 **Filtros:** `restricoes[]` remove quests de impacto (corrida com joelho, tornozelo ou quadril; flexões com ombro; abdominais com costas). `equipamentos[]` libera força e bike. Junk food e procrastinação não viram abstinência: entram como `refeicao` e `foco`.
 
@@ -317,6 +319,8 @@ Cada quest concluída vale 25 XP e +1 ponto em cada um dos seus 2 atributos, a m
 ```latex
 \text{XP}_{\text{total}}(n) = 40 \cdot n^2
 ```
+
+**Faixas de nível.** O personagem muda de visual em quatro faixas: níveis 1 a 4, 5 a 8, 9 a 12 e 13 em diante. As faixas 2, 3 e 4 abrem com 1.000, 3.240 e 6.760 XP. A faixa só troca a imagem do personagem no Perfil e na tela de nível; não mexe em dose, meta nem XP. Quando um nível abre uma faixa nova, a tela "Subiu de nível" mostra o visual novo. O XP continua de um ciclo para o outro, então a faixa também continua.
 
 **Atributos no Dia 1.** O original usa os mesmos números para todos. Aqui cada atributo parte de 50, ajustado pelos pilares: STR ← Body; FOC ← Drive; DIS ← média de Drive e Rest; WIS ← média de Mind e Purpose; CON ← média de Mind e Connection.
 
