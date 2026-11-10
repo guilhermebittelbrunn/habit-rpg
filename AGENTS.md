@@ -43,6 +43,7 @@ src/engine/
   xp/                   # XP, níveis, streaks, projeção do Dia 66
   insight/              # agregações do Insight e do Perfil: taxas por semana e pilar, calendário por quest,
                         # atributos, hábitos formados
+  reminders/            # agenda de lembretes: dias, horários das âncoras, resgate, limite de 64
   __tests__/            # Vitest, um arquivo por módulo + fixtures/
 ```
 
@@ -93,6 +94,18 @@ src/data/
   "sem dados de sono".
 - `HealthKitProvider` (F9) é a única que importa `@kingstinct/react-native-healthkit`.
 - Permissão negada ou dado ausente **nunca** quebra o fluxo: a quest fica manual e a tela explica.
+
+## Lembretes (`src/features/reminders`)
+
+- `NotificationScheduler` (`scheduler/types.ts`) é a porta para as notificações locais. Só
+  `scheduler/ExpoNotificationScheduler.ts` importa `expo-notifications`; o web usa o
+  `MemoryNotificationScheduler`, com a permissão simulada por `EXPO_PUBLIC_MOCK_NOTIFICATION_SCENARIO`
+  (`ask`, `granted`, `refuse`, `denied`, `scheduleError`).
+- O que agendar vem do motor (`reminderSchedule` em `src/engine/reminders`); a feature só converte para o
+  instante do aparelho e monta os textos no idioma atual.
+- Toda gravação que muda o plano, as conclusões, os pulos, os horários das âncoras ou o idioma chama
+  `requestReminderSync()` depois de gravar, sem esperar. A sincronização roda em fila e nunca lança: um erro
+  ao agendar não bloqueia a gravação que o disparou.
 
 ## Telas (`app/`) e features (`src/features`)
 
