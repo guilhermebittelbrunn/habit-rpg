@@ -8,7 +8,7 @@ import type {
   Workout,
 } from "./types";
 
-export const MOCK_HEALTH_SCENARIOS = ["typical", "noSleep", "noData", "denied"] as const;
+export const MOCK_HEALTH_SCENARIOS = ["typical", "noSleep", "noData", "denied", "shortSleep"] as const;
 export type MockHealthScenario = (typeof MOCK_HEALTH_SCENARIOS)[number];
 
 /** Scenario named by a build-time variable; anything unknown falls back to `typical`. */
@@ -29,6 +29,8 @@ const WORKOUT_SPREAD_MINUTES = 45;
 const WORKOUT_TYPES = ["strength", "running", "cycling", "walking", "yoga"] as const;
 const BEDTIME_EARLIEST_MINUTES = 22 * 60 + 30;
 const BEDTIME_SPREAD_MINUTES = 89;
+/** Pushes bedtime past midnight (00:30 to 01:59): with the wake window, every night stays under 7 h. */
+const SHORT_SLEEP_DELAY_MINUTES = 120;
 const WAKE_EARLIEST_MINUTES = 6 * 60;
 const WAKE_SPREAD_MINUTES = 90;
 const DAYS_PER_WEEK = 7;
@@ -82,18 +84,21 @@ function median(values: number[]): number {
   return Math.round(((sorted[middle - 1] ?? upper) + upper) / 2);
 }
 
-function bedtimeMinutes(wakeDate: LocalDate): number {
-  return BEDTIME_EARLIEST_MINUTES + Math.floor(seededValue(wakeDate, "bedtime") * BEDTIME_SPREAD_MINUTES);
+/** Minutes from 00:00 of the day before the wake date; 1440 or more falls after midnight. */
+function bedtimeMinutes(wakeDate: LocalDate, delay = 0): number {
+  return (
+    BEDTIME_EARLIEST_MINUTES + delay + Math.floor(seededValue(wakeDate, "bedtime") * BEDTIME_SPREAD_MINUTES)
+  );
 }
 
 function wakeMinutes(wakeDate: LocalDate): number {
   return WAKE_EARLIEST_MINUTES + Math.floor(seededValue(wakeDate, "wake") * WAKE_SPREAD_MINUTES);
 }
 
-// Each night starts the evening before the wake date and ends on the wake date.
-function averageSleepHours(wakeDates: readonly LocalDate[]): number {
+// Each night starts the evening before the wake date (or after its midnight) and ends on the wake date.
+function averageSleepHours(wakeDates: readonly LocalDate[], delay: number): number {
   const totalMinutes = wakeDates.reduce(
-    (sum, date) => sum + (MINUTES_PER_DAY - bedtimeMinutes(date)) + wakeMinutes(date),
+    (sum, date) => sum + (MINUTES_PER_DAY - bedtimeMinutes(date, delay)) + wakeMinutes(date),
     0,
   );
   return Math.round((totalMinutes / wakeDates.length / MINUTES_PER_HOUR) * ONE_DECIMAL) / ONE_DECIMAL;
@@ -127,10 +132,11 @@ function emptySummary(date: LocalDate): DailyHealthSummary {
   return { date, steps: null, distanceKm: null, waterMl: null, mindfulMinutes: null, workouts: [] };
 }
 
-function sleepSession(wakeDate: LocalDate): SleepSession {
-  const bedDate = addDays(wakeDate, -1);
+function sleepSession(wakeDate: LocalDate, delay: number): SleepSession {
+  const bedtime = bedtimeMinutes(wakeDate, delay);
+  const bedDate = bedtime >= MINUTES_PER_DAY ? wakeDate : addDays(wakeDate, -1);
   return {
-    start: `${bedDate}T${formatClock(bedtimeMinutes(wakeDate))}:00`,
+    start: `${bedDate}T${formatClock(bedtime)}:00`,
     end: `${wakeDate}T${formatClock(wakeMinutes(wakeDate))}:00`,
   };
 }
@@ -141,11 +147,15 @@ export class MockHealthProvider implements HealthProvider {
   constructor(private readonly scenario: MockHealthScenario = "typical") {}
 
   private get hasActivity(): boolean {
-    return this.scenario === "typical" || this.scenario === "noSleep";
+    return this.scenario === "typical" || this.scenario === "noSleep" || this.scenario === "shortSleep";
   }
 
   private get hasSleep(): boolean {
-    return this.scenario === "typical";
+    return this.scenario === "typical" || this.scenario === "shortSleep";
+  }
+
+  private get bedtimeDelay(): number {
+    return this.scenario === "shortSleep" ? SHORT_SLEEP_DELAY_MINUTES : 0;
   }
 
   async getBaseline(days: number, until: LocalDate): Promise<HealthBaseline> {
@@ -163,10 +173,10 @@ export class MockHealthProvider implements HealthProvider {
       until,
       avgDailySteps: Math.round(totalSteps / range.length),
       workoutsPerWeek: Math.round((totalWorkouts / range.length) * DAYS_PER_WEEK * ONE_DECIMAL) / ONE_DECIMAL,
-      avgSleepHours: this.hasSleep ? averageSleepHours(range) : null,
+      avgSleepHours: this.hasSleep ? averageSleepHours(range, this.bedtimeDelay) : null,
       sleep: this.hasSleep
         ? {
-            medianBedtime: formatClock(median(range.map(bedtimeMinutes))),
+            medianBedtime: formatClock(median(range.map((date) => bedtimeMinutes(date, this.bedtimeDelay)))),
             medianWakeTime: formatClock(median(range.map(wakeMinutes))),
           }
         : null,
@@ -179,7 +189,7 @@ export class MockHealthProvider implements HealthProvider {
 
   async getSleep(range: { from: LocalDate; to: LocalDate }): Promise<SleepSession[]> {
     if (!this.hasSleep) return [];
-    return daysBetween(range.from, range.to).map(sleepSession);
+    return daysBetween(range.from, range.to).map((date) => sleepSession(date, this.bedtimeDelay));
   }
 
   async writeMindfulSession(_session: MindfulSession): Promise<boolean> {

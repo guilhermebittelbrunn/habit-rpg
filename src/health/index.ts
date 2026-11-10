@@ -11,4 +11,5 @@ export function getHealthProvider(): HealthProvider {
 
 export type { MockHealthScenario } from "./MockHealthProvider";
 export { MOCK_HEALTH_SCENARIOS, MockHealthProvider, parseMockHealthScenario } from "./MockHealthProvider";
+export { meanSleepHours } from "./sleep";
 export type * from "./types";

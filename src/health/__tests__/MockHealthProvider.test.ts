@@ -4,6 +4,7 @@ import {
   MockHealthProvider,
   parseMockHealthScenario,
 } from "@/health/MockHealthProvider";
+import { meanSleepHours } from "@/health/sleep";
 
 const DAY = "2026-11-09";
 
@@ -156,8 +157,42 @@ describe("MockHealthProvider", () => {
     },
   );
 
-  it("parseMockHealthScenario aceita os 4 cenários e cai em typical com valor desconhecido", () => {
+  it("toda noite do shortSleep fica abaixo de 7 h e termina no dia do acordar", async () => {
+    const sessions = await new MockHealthProvider("shortSleep").getSleep({
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+
+    expect(sessions).toHaveLength(30);
+    for (const session of sessions) {
+      const hours = (Date.parse(session.end) - Date.parse(session.start)) / 3_600_000;
+      expect(hours).toBeLessThan(7);
+      expect(hours).toBeGreaterThan(0);
+      expect(session.start.slice(0, 10)).toBe(session.end.slice(0, 10));
+    }
+  });
+
+  it("shortSleep mantém a atividade e o baseline com sono abaixo de 7 h", async () => {
+    const baseline = await new MockHealthProvider("shortSleep").getBaseline(14, DAY);
+
+    expect(baseline.avgDailySteps).not.toBeNull();
+    expect(baseline.avgSleepHours).toBeLessThan(7);
+    expect(baseline.sleep?.medianBedtime).toMatch(/^0[01]:\d{2}$/);
+  });
+
+  it("a semana do typical tem média de sono a partir de 7 h", async () => {
+    const sessions = await new MockHealthProvider("typical").getSleep({
+      from: "2026-11-09",
+      to: "2026-11-15",
+    });
+
+    expect(meanSleepHours(sessions)).toBeGreaterThanOrEqual(7);
+  });
+
+  it("parseMockHealthScenario aceita os 5 cenários e cai em typical com valor desconhecido", () => {
+    expect(MOCK_HEALTH_SCENARIOS).toHaveLength(5);
     for (const scenario of MOCK_HEALTH_SCENARIOS) expect(parseMockHealthScenario(scenario)).toBe(scenario);
+    expect(parseMockHealthScenario("shortSleep")).toBe("shortSleep");
     expect(parseMockHealthScenario(undefined)).toBe("typical");
     expect(parseMockHealthScenario("")).toBe("typical");
     expect(parseMockHealthScenario("NODATA")).toBe("typical");
