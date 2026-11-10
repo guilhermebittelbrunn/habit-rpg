@@ -13,7 +13,7 @@ Specs em `specs/`:
 
 | status | quantidade |
 |--------|-----------|
-| approved | 8 |
+| approved | 19 |
 | proposed | 0 |
 | in-progress | 1 |
 | deferred | 0 |
@@ -71,6 +71,50 @@ Ressalvas para quem roda as três em sequência:
 - A F2 poderia vir antes da subtarefa 3, porque só precisa do planner (perfil, plano da semana 1 e
   `program`). A ordem acima mantém o roadmap e o `depends_on` gravado; inverter traria a primeira tela
   um passo mais cedo, ao custo de renumerar a migration 4 do plano do épico.
+
+## Specs do protótipo de telas (approved, 2026-11-10)
+
+Onze specs saíram da prototipação das telas ([`docs/SCREENS.md`](../docs/SCREENS.md) e
+[`docs/design/`](../docs/design/README.md)). Elas partem do que este workspace já implementa das F2 a F8
+e pedem só o que falta para a tela ficar como o protótipo, ou a regra que nenhuma tela mostrava. Todas
+foram aprovadas na triagem de 10/11/2026. As lacunas que deram origem a elas estão em
+[`research/screen-gaps.md`](research/screen-gaps.md).
+
+Esta seção não é uma auditoria. As F2 a F8 estão implementadas neste workspace, com o `/review` ainda
+aberto, e as specs delas continuam `approved` até o `/spec --sync` conferir o código.
+
+| # | id | roadmap | título | value | effort | depends_on | contends_on | Expo Go |
+|---|----|---------|--------|-------|--------|------------|-------------|---------|
+| 1 | [`quest-card-scenes`](quest-card-scenes.md) | F8 | Card de quest com a cena inteira | alto | M | illustrations | `src/ui/index.ts`, `src/ui/tokens.ts` | sim |
+| 2 | [`today-visual`](today-visual.md) | F3 | Hoje no visual do protótipo | alto | M | today-screen, quest-card-scenes | `app/(tabs)/today.tsx`, `src/ui/index.ts` | sim |
+| 3 | [`quest-detail`](quest-detail.md) | F3 | Detalhe e histórico da quest | alto | M | today-screen, quest-card-scenes | `app/_layout.tsx`, `app/(tabs)/today.tsx` | sim |
+| 4 | [`celebrations`](celebrations.md) | F4 | Celebrações de dia, nível e hábito formado | médio | M | today-screen, weekly-review | `app/_layout.tsx`, `app/(tabs)/today.tsx` | sim |
+| 5 | [`milestones`](milestones.md) | F4 | Contrato, marcos de streak, fases e Dia 66 | médio | M | celebrations, onboarding-questionnaire | `app/_layout.tsx`, `app/(tabs)/today.tsx` | sim |
+| 6 | [`onboarding-polish`](onboarding-polish.md) | F2 | Boas-vindas e fechamento do onboarding | médio | P | onboarding-questionnaire, reminders | `app/index.tsx` | sim |
+| 7 | [`review-polish`](review-polish.md) | F4 | Revisão semanal no visual do protótipo | baixo | P | weekly-review | — | sim |
+| 8 | [`insight-profile-polish`](insight-profile-polish.md) | F5 | Insight e Perfil no visual do protótipo | baixo | P | insight-profile, celebrations | `src/ui/index.ts` | sim |
+| 9 | [`settings-polish`](settings-polish.md) | F7 | Ajustes com confirmação e status do Apple Health | baixo | P | backup-settings | `app/settings.tsx` | sim |
+| 10 | [`quantity-progress`](quantity-progress.md) | F3 | Progresso parcial em quests de quantidade | médio | M | today-screen | `src/engine/types.ts`, `src/data/migrations/index.ts`, `app/(tabs)/today.tsx` | sim |
+| 11 | [`app-icon-splash`](app-icon-splash.md) | F8 | Ícone, abertura e texto das notificações | baixo | P | — | `app.json` | sim |
+
+Por que nessa ordem:
+
+- `quest-card-scenes` vem primeiro porque põe as 32 cenas e as 4 telas do onboarding no app e define o card que a Hoje, o
+  detalhe e a revisão reaproveitam.
+- `today-visual` cria a folha (bottom sheet) que `review-polish` e `onboarding-polish` usam.
+- `celebrations` define o padrão de tela cheia que `milestones` repete.
+- `milestones` e `quantity-progress` têm regras ainda fora do PRODUCT-SPEC (perguntas em aberto em cada
+  spec). Elas só vão para o `/analyze` depois de a regra entrar lá.
+
+Colisões: `today-visual`, `quest-detail`, `celebrations`, `milestones` e `quantity-progress` escrevem em
+`app/(tabs)/today.tsx` e não andam juntas. `onboarding-polish`, `review-polish`, `settings-polish` e
+`app-icon-splash` têm `contends_on` disjuntos entre si e podem formar um lote.
+
+Mudanças no PRODUCT-SPEC já aplicadas nesta rodada: § Catálogo de quests, a coluna Auto-conclusão passou a
+dizer "Manual" nas quests de escrita e de tempo, com a nota de que escrever e cronometrar no app ficam
+para a v2; § XP, atributos e níveis ganhou as faixas de nível (visual do personagem nos níveis 1, 5, 9 e
+13), usadas pela `celebrations` e pela `insight-profile-polish`. Mudança proposta e ainda não aplicada: § Ilustrações, formato do card de 2,5:1 para cena 3:2
+com ponto de foco (pergunta da `quest-card-scenes`).
 
 ## Lotes paralelos
 
