@@ -307,6 +307,35 @@ const ptBR = {
       },
       a11ySelect: "Mudar o idioma para {{language}}",
     },
+    reminders: {
+      label: "Lembretes",
+      explanation:
+        "Nas {{weeks}} primeiras semanas de cada quest, um lembrete chega nos dias dela, no horário do momento escolhido. Depois disso, quem puxa o hábito é o próprio momento, e o app só avisa quando a quest fica {{misses}} vezes seguidas sem ser feita.",
+      enable: "Ativar lembretes",
+      openSystemSettings: "Abrir os Ajustes do iPhone",
+      status: {
+        undetermined: "Os lembretes ainda não foram ativados.",
+        denied: "As notificações do app estão desligadas nos Ajustes do iPhone.",
+        unavailable: "Este aparelho não aceita lembretes.",
+        noProgram: "Os lembretes começam quando o seu plano estiver pronto.",
+        scheduled_zero: "Lembretes ativos. Nenhum agendado agora.",
+        scheduled_one: "Lembretes ativos: 1 agendado.",
+        scheduled_other: "Lembretes ativos: {{count}} agendados.",
+      },
+    },
+    anchorTimes: {
+      label: "Horários dos momentos",
+      hint: "Os lembretes de cada quest chegam no horário do momento dela.",
+      valueA11y: "{{anchor}} às {{time}}",
+      earlierA11y: "{{anchor}}: {{minutes}} minutos mais cedo",
+      laterA11y: "{{anchor}}: {{minutes}} minutos mais tarde",
+    },
+  },
+  notifications: {
+    rescue: {
+      title: "{{quest}}: só o mínimo hoje",
+      body: "Ficou {{misses}} vezes seguidas sem fazer. Hoje basta isto: {{minimal}}.",
+    },
   },
   onboarding: {
     A1: {
@@ -847,6 +876,7 @@ const ptBR = {
     INVALID_ANSWERS: "Algumas respostas estão faltando ou não valem. Revise o questionário.",
     INVALID_PLAN_INPUT: "Não deu para montar o plano com esses dados. Revise as respostas e tente de novo.",
     INVALID_PROGRESS_INPUT: "Não deu para calcular o progresso com esses dados. Tente de novo.",
+    INVALID_REMINDER_INPUT: "Não deu para calcular os lembretes. Tente de novo.",
     UNKNOWN: "Algo deu errado.",
   },
 };

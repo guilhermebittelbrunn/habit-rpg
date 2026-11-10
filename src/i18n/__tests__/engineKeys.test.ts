@@ -19,6 +19,7 @@ const ENGINE_ERROR_CODES: Record<EngineErrorCode, true> = {
   INVALID_ANSWERS: true,
   INVALID_PLAN_INPUT: true,
   INVALID_PROGRESS_INPUT: true,
+  INVALID_REMINDER_INPUT: true,
 };
 
 type Tree = { [key: string]: string | Tree };
@@ -73,6 +74,10 @@ describe("chaves de i18n do motor", () => {
 
   it("toda âncora tem o começo da frase se–então", () => {
     expect(missing(ANCHORS.map((anchor) => `ifThen.anchors.${anchor}`))).toEqual([]);
+  });
+
+  it("toda âncora tem o rótulo da S11 usado nos horários dos Ajustes", () => {
+    expect(missing(ANCHORS.map((anchor) => `onboarding.S11.options.${anchor}`))).toEqual([]);
   });
 
   it("todo obstáculo de B3 e todo gatilho de D2 têm o texto do plano para obstáculos", () => {

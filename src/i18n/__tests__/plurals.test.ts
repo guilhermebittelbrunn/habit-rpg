@@ -4,6 +4,7 @@ import en from "@/i18n/en";
 import ptBR from "@/i18n/pt-BR";
 
 const STREAK_KEYS = ["today.header.streakValue", "today.quest.streak", "profile.streak.value"] as const;
+const SCHEDULED_KEY = "settings.reminders.status.scheduled";
 
 async function translator(lng: "pt-BR" | "en") {
   const instance = i18next.createInstance();
@@ -12,7 +13,8 @@ async function translator(lng: "pt-BR" | "en") {
     lng,
     interpolation: { escapeValue: false },
   });
-  return (key: (typeof STREAK_KEYS)[number], count: number) => instance.t(key, { count });
+  return (key: (typeof STREAK_KEYS)[number] | typeof SCHEDULED_KEY, count: number) =>
+    instance.t(key, { count });
 }
 
 describe("plural das sequências", () => {
@@ -33,6 +35,24 @@ describe("plural das sequências", () => {
       ["0 days", "1 day", "2 days"],
       ["0 in a row", "1 in a row", "2 in a row"],
       ["0 days", "1 day", "2 days"],
+    ]);
+  });
+});
+
+describe("plural dos lembretes agendados", () => {
+  it("0, 1 e N têm texto próprio nos dois idiomas", async () => {
+    const pt = await translator("pt-BR");
+    const en = await translator("en");
+
+    expect([0, 1, 37].map((count) => pt(SCHEDULED_KEY, count))).toEqual([
+      "Lembretes ativos. Nenhum agendado agora.",
+      "Lembretes ativos: 1 agendado.",
+      "Lembretes ativos: 37 agendados.",
+    ]);
+    expect([0, 1, 37].map((count) => en(SCHEDULED_KEY, count))).toEqual([
+      "Reminders on. None scheduled right now.",
+      "Reminders on: 1 scheduled.",
+      "Reminders on: 37 scheduled.",
     ]);
   });
 });

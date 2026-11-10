@@ -309,6 +309,35 @@ const en: Dictionary = {
       },
       a11ySelect: "Change language to {{language}}",
     },
+    reminders: {
+      label: "Reminders",
+      explanation:
+        "For the first {{weeks}} weeks of each quest, a reminder arrives on its days, at the time of the moment you picked. After that, the moment itself should trigger the habit, and the app only nudges you when the quest goes undone {{misses}} times in a row.",
+      enable: "Turn on reminders",
+      openSystemSettings: "Open iPhone Settings",
+      status: {
+        undetermined: "Reminders are not on yet.",
+        denied: "Notifications for this app are off in iPhone Settings.",
+        unavailable: "This device doesn't accept reminders.",
+        noProgram: "Reminders start once your plan is ready.",
+        scheduled_zero: "Reminders on. None scheduled right now.",
+        scheduled_one: "Reminders on: 1 scheduled.",
+        scheduled_other: "Reminders on: {{count}} scheduled.",
+      },
+    },
+    anchorTimes: {
+      label: "Times of your moments",
+      hint: "Each quest's reminders arrive at the time of its moment.",
+      valueA11y: "{{anchor}} at {{time}}",
+      earlierA11y: "{{anchor}}: {{minutes}} minutes earlier",
+      laterA11y: "{{anchor}}: {{minutes}} minutes later",
+    },
+  },
+  notifications: {
+    rescue: {
+      title: "{{quest}}: just the minimum today",
+      body: "Missed {{misses}} times in a row. Today this is enough: {{minimal}}.",
+    },
   },
   onboarding: {
     A1: {
@@ -841,6 +870,7 @@ const en: Dictionary = {
     INVALID_ANSWERS: "Some answers are missing or invalid. Review the questionnaire.",
     INVALID_PLAN_INPUT: "We couldn't build the plan from this data. Review your answers and try again.",
     INVALID_PROGRESS_INPUT: "We couldn't work out your progress from this data. Try again.",
+    INVALID_REMINDER_INPUT: "Couldn't work out the reminders. Try again.",
     UNKNOWN: "Something went wrong.",
   },
 };
