@@ -6,6 +6,7 @@ import {
   ADVANCE_HOLDS,
   type AmountUnit,
   ATTRIBUTES,
+  CALENDAR_DAY_STATUSES,
   ENERGY_LEVELS,
   PILLARS,
   RESET_TYPES,
@@ -106,6 +107,10 @@ describe("chaves de i18n do motor", () => {
 
   it("toda explicação de avanço parado tem texto", () => {
     expect(missing(ADVANCE_HOLDS.map((hold) => `review.holds.${hold}`))).toEqual([]);
+  });
+
+  it("todo estado do calendário de quest tem legenda", () => {
+    expect(missing(CALENDAR_DAY_STATUSES.map((status) => `insight.history.legend.${status}`))).toEqual([]);
   });
 
   it("toda unidade de meta do catálogo tem texto no singular e no plural", () => {
