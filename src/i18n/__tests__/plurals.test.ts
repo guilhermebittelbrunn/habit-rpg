@@ -5,6 +5,11 @@ import ptBR from "@/i18n/pt-BR";
 
 const STREAK_KEYS = ["today.header.streakValue", "today.quest.streak", "profile.streak.value"] as const;
 const SCHEDULED_KEY = "settings.reminders.status.scheduled";
+const BACKUP_KEYS = [
+  "settings.backup.summary.completions",
+  "settings.backup.summary.cycles",
+  "today.backupReminder.since",
+] as const;
 
 async function translator(lng: "pt-BR" | "en") {
   const instance = i18next.createInstance();
@@ -13,8 +18,10 @@ async function translator(lng: "pt-BR" | "en") {
     lng,
     interpolation: { escapeValue: false },
   });
-  return (key: (typeof STREAK_KEYS)[number] | typeof SCHEDULED_KEY, count: number) =>
-    instance.t(key, { count });
+  return (
+    key: (typeof STREAK_KEYS)[number] | typeof SCHEDULED_KEY | (typeof BACKUP_KEYS)[number],
+    count: number,
+  ) => instance.t(key, { count });
 }
 
 describe("plural das sequências", () => {
@@ -53,6 +60,24 @@ describe("plural dos lembretes agendados", () => {
       "Reminders on. None scheduled right now.",
       "Reminders on: 1 scheduled.",
       "Reminders on: 37 scheduled.",
+    ]);
+  });
+});
+
+describe("plural do backup", () => {
+  it("conclusões, ciclos e dias desde o último backup têm 0, 1 e N nos dois idiomas", async () => {
+    const pt = await translator("pt-BR");
+    const en = await translator("en");
+
+    expect(BACKUP_KEYS.map((key) => [0, 1, 8].map((count) => pt(key, count)))).toEqual([
+      ["Nenhuma conclusão", "1 conclusão", "8 conclusões"],
+      ["Nenhum ciclo", "1 ciclo", "8 ciclos"],
+      ["Último backup há 0 dia.", "Último backup há 1 dia.", "Último backup há 8 dias."],
+    ]);
+    expect(BACKUP_KEYS.map((key) => [0, 1, 8].map((count) => en(key, count)))).toEqual([
+      ["No completions", "1 completion", "8 completions"],
+      ["No cycles", "1 cycle", "8 cycles"],
+      ["Last backup 0 days ago.", "Last backup 1 day ago.", "Last backup 8 days ago."],
     ]);
   });
 });
