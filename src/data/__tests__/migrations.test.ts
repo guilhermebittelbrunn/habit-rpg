@@ -476,7 +476,7 @@ describe("runMigrations", () => {
     ]);
     const programId = await seedProgram(db);
 
-    const version = await runMigrations(db);
+    const version = await runMigrations(db, MIGRATIONS.slice(0, 5));
 
     expect(version).toBe(5);
     expect(await db.all("SELECT payload, is_draft FROM answers ORDER BY id")).toEqual([
@@ -488,6 +488,63 @@ describe("runMigrations", () => {
     ).toEqual({
       total: 2,
     });
+  });
+  it("a 0006 cria a tabela skips com motivo opcional e um pulo por quest e dia", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+
+    const columns = await db.all<{ name: string; notnull: number }>("PRAGMA table_info(skips)");
+
+    expect(columns.map((c) => c.name)).toEqual([
+      "id",
+      "program_id",
+      "quest_id",
+      "date",
+      "reason",
+      "created_at",
+    ]);
+    expect(columns.filter((c) => c.notnull === 0).map((c) => c.name)).toEqual(["id", "reason"]);
+    expect(await foreignKeys(db, "skips")).toEqual([
+      expect.objectContaining({ table: "programs", from: "program_id", on_delete: "CASCADE" }),
+    ]);
+    expect(await uniqueColumns(db, "skips")).toEqual([["program_id", "quest_id", "date"]]);
+    expect(await indexNames(db, "skips")).toContain("skips_program_date");
+  });
+
+  it("aplica a 0006 sobre um banco na versão 5 com programa gravado sem mexer nele", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db, MIGRATIONS.slice(0, 5));
+    const programId = await seedProgram(db);
+    await db.run(
+      "INSERT INTO completions (program_id, quest_id, date, minimal, created_at) VALUES (?, 'water', '2026-11-09', 0, ?)",
+      [programId, "2026-11-09T20:00:00.000Z"],
+    );
+
+    const version = await runMigrations(db);
+
+    expect(version).toBe(6);
+    expect(
+      await db.get("SELECT COUNT(*) AS total FROM quests_state WHERE program_id = ?", [programId]),
+    ).toEqual({
+      total: 2,
+    });
+    expect(await db.get("SELECT COUNT(*) AS total FROM completions")).toEqual({ total: 1 });
+    expect(await db.get("SELECT COUNT(*) AS total FROM skips")).toEqual({ total: 0 });
+  });
+
+  it("apagar o programa leva os pulos junto", async () => {
+    const db = createMemoryAdapter();
+    await db.exec("PRAGMA foreign_keys = ON");
+    await runMigrations(db);
+    const programId = await seedProgram(db);
+    await db.run(
+      "INSERT INTO skips (program_id, quest_id, date, reason, created_at) VALUES (?, 'water', '2026-11-09', NULL, ?)",
+      [programId, "2026-11-09T20:00:00.000Z"],
+    );
+
+    await db.run("DELETE FROM programs WHERE id = ?", [programId]);
+
+    expect(await db.get("SELECT COUNT(*) AS total FROM skips")).toEqual({ total: 0 });
   });
 });
 

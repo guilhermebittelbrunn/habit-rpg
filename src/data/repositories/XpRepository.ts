@@ -36,4 +36,14 @@ export class XpRepository {
     );
     return rows.map((row) => row.streak_days);
   }
+
+  /** Streak milestones paid on days before `date`; every day from `date` on is about to be recomputed. */
+  async paidMilestonesBefore(programId: number, date: LocalDate): Promise<number[]> {
+    const rows = await this.db.all<{ streak_days: number }>(
+      `SELECT streak_days FROM xp_ledger
+        WHERE program_id = ? AND kind = 'streak_milestone' AND date < ? ORDER BY streak_days`,
+      [programId, date],
+    );
+    return rows.map((row) => row.streak_days);
+  }
 }

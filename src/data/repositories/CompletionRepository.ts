@@ -1,4 +1,4 @@
-import type { LocalDate, QuestId, XpEntry } from "@/engine/types";
+import type { CompletionDayXp, DayXp, LocalDate, QuestId, XpEntry } from "@/engine/types";
 import type { DbAdapter } from "../adapter";
 import { DataError } from "../errors";
 import {
@@ -21,6 +21,10 @@ export interface CompleteQuestInput {
   questXp: readonly XpEntry[];
   /** `dayBonusXp` for the day, already counting this completion. */
   dayXp: readonly XpEntry[];
+  /** Bonuses of each later day up to today, recomputed because this day changed. */
+  laterDays?: readonly DayXp[];
+  /** XP of this quest's completions on later days, recomputed because the start bonus follows the days. */
+  laterQuestXp?: readonly CompletionDayXp[];
 }
 
 export interface UndoCompletionInput {
@@ -29,32 +33,71 @@ export interface UndoCompletionInput {
   date: LocalDate;
   /** `dayBonusXp` for the day, without the undone completion. */
   dayXp: readonly XpEntry[];
+  /** Bonuses of each later day up to today, recomputed because this day changed. */
+  laterDays?: readonly DayXp[];
+  /** XP of this quest's completions on later days, recomputed because the start bonus follows the days. */
+  laterQuestXp?: readonly CompletionDayXp[];
 }
 
 const INSERT_COMPLETION = `INSERT INTO completions (program_id, quest_id, date, minimal, created_at)
   VALUES (?, ?, ?, ?, ?)
   ON CONFLICT (program_id, quest_id, date) DO NOTHING`;
+const DELETE_SKIP = "DELETE FROM skips WHERE program_id = ? AND quest_id = ? AND date = ?";
 const DELETE_DAY_XP = `DELETE FROM xp_ledger
   WHERE program_id = ? AND date = ? AND kind IN ('full_day', 'streak_milestone')`;
 
-async function replaceDayXp(
+// Every day is cleared before any is written: a milestone may move from today to yesterday, and the
+// once-per-milestone index would reject it while today's row still exists.
+async function replaceDaysXp(
   tx: DbAdapter,
   programId: number,
-  date: LocalDate,
-  dayXp: readonly XpEntry[],
+  days: readonly DayXp[],
   createdAt: string,
 ): Promise<void> {
-  await tx.run(DELETE_DAY_XP, [programId, date]);
-  for (const entry of dayXp)
-    await tx.run(INSERT_XP_ENTRY, xpEntryToParams(programId, entry, null, createdAt));
+  for (const day of days) await tx.run(DELETE_DAY_XP, [programId, day.date]);
+  for (const day of days) {
+    for (const entry of day.entries) {
+      await tx.run(INSERT_XP_ENTRY, xpEntryToParams(programId, entry, null, createdAt));
+    }
+  }
+}
+
+const DELETE_COMPLETION_XP = `DELETE FROM xp_ledger
+  WHERE completion_id = ? AND kind IN ('quest', 'start_bonus')`;
+
+async function replaceQuestXp(
+  tx: DbAdapter,
+  input: { programId: number; questId: QuestId; laterQuestXp?: readonly CompletionDayXp[] },
+  createdAt: string,
+): Promise<void> {
+  for (const day of input.laterQuestXp ?? []) {
+    const completion = await tx.get<{ id: number }>(
+      "SELECT id FROM completions WHERE program_id = ? AND quest_id = ? AND date = ?",
+      [input.programId, input.questId, day.date],
+    );
+    if (!completion) continue;
+    await tx.run(DELETE_COMPLETION_XP, [completion.id]);
+    for (const entry of day.entries) {
+      await tx.run(INSERT_XP_ENTRY, xpEntryToParams(input.programId, entry, completion.id, createdAt));
+    }
+  }
+}
+
+function editedDays(input: {
+  date: LocalDate;
+  dayXp: readonly XpEntry[];
+  laterDays?: readonly DayXp[];
+}): DayXp[] {
+  return [{ date: input.date, entries: input.dayXp }, ...(input.laterDays ?? [])];
 }
 
 export class CompletionRepository {
   constructor(private readonly db: DbAdapter) {}
 
   /**
-   * Records a completion with its XP and rewrites the day's bonuses, in one transaction. A second tap on the
-   * same quest and day writes nothing and returns the existing completion.
+   * Records a completion with its XP, drops a skip of the same quest and day and rewrites the bonuses of the
+   * day and of `laterDays` and the XP of `laterQuestXp`, in one transaction. A second tap on the same quest and day writes nothing and
+   * returns the existing completion.
    */
   async complete(input: CompleteQuestInput, now: Date): Promise<{ completionId: number; created: boolean }> {
     const createdAt = now.toISOString();
@@ -79,7 +122,9 @@ export class CompletionRepository {
         for (const entry of input.questXp) {
           await tx.run(INSERT_XP_ENTRY, xpEntryToParams(input.programId, entry, completionId, createdAt));
         }
-        await replaceDayXp(tx, input.programId, input.date, input.dayXp, createdAt);
+        await tx.run(DELETE_SKIP, [input.programId, input.questId, input.date]);
+        await replaceDaysXp(tx, input.programId, editedDays(input), createdAt);
+        await replaceQuestXp(tx, input, createdAt);
         return { completionId, created: true };
       });
     } catch (cause) {
@@ -87,7 +132,10 @@ export class CompletionRepository {
     }
   }
 
-  /** Deletes a completion (its XP goes with it) and rewrites the day's bonuses. False when there was none. */
+  /**
+   * Deletes a completion (its XP goes with it) and rewrites the bonuses of the day and of `laterDays` and the
+   * XP of `laterQuestXp`. False when there was none.
+   */
   async undo(input: UndoCompletionInput, now: Date): Promise<boolean> {
     try {
       return await this.db.transaction(async (tx) => {
@@ -96,7 +144,8 @@ export class CompletionRepository {
           [input.programId, input.questId, input.date],
         );
         if (deleted.changes === 0) return false;
-        await replaceDayXp(tx, input.programId, input.date, input.dayXp, now.toISOString());
+        await replaceDaysXp(tx, input.programId, editedDays(input), now.toISOString());
+        await replaceQuestXp(tx, input, now.toISOString());
         return true;
       });
     } catch (cause) {

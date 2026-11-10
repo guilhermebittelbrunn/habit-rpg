@@ -76,4 +76,12 @@ describe("XpRepository", () => {
       insert(programId, "streak_milestone", 50, "2026-11-20", { streakDays: 7 }),
     ).rejects.toThrow();
   });
+  it("paidMilestonesBefore devolve só marcos de dias anteriores", async () => {
+    await insert(programId, "streak_milestone", 50, "2026-11-15", { streakDays: 7 });
+    await insert(programId, "streak_milestone", 100, "2026-11-22", { streakDays: 14 });
+
+    expect(await repo.paidMilestonesBefore(programId, "2026-11-22")).toEqual([7]);
+    expect(await repo.paidMilestonesBefore(programId, "2026-11-15")).toEqual([]);
+    expect(await repo.paidMilestonesBefore(programId, "2026-11-23")).toEqual([7, 14]);
+  });
 });
