@@ -1,4 +1,4 @@
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -7,6 +7,8 @@ import { type BoardQuest, QUEST_DAY_STATUSES, type QuestDayStatus, type QuestId 
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
+import { ReviewReminder } from "@/features/review/ReviewReminder";
+import { useReviewGate } from "@/features/review/useReviewGate";
 import { DayNavigator } from "@/features/today/DayNavigator";
 import { EnergyCheckin } from "@/features/today/EnergyCheckin";
 import { SkipReasonPicker } from "@/features/today/SkipReasonPicker";
@@ -32,10 +34,12 @@ export default function TodayScreen() {
   const text = useQuestText();
   const [tab, setTab] = useState<QuestDayStatus>("todo");
   const [skipping, setSkipping] = useState<QuestId | null>(null);
+  const reviewGate = useReviewGate(data.status === "ready" ? data.review : null);
 
   if (data.status === "loading") return <BootLoading />;
   if (data.status === "error") return <BootError errorCode={data.errorCode} onRetry={data.reload} />;
   if (data.status === "no_program") return <Redirect href="/questions" />;
+  if (reviewGate.mustReview) return <Redirect href="/review" />;
 
   const { board, selected, counts, editable } = data;
   const total = counts.todo + counts.done + counts.skipped;
@@ -133,6 +137,13 @@ export default function TodayScreen() {
         onNext={leaveDay(selected.next)}
         onBackToToday={leaveDay(selected.backToToday)}
       />
+      {data.review && reviewGate.showReminder ? (
+        <ReviewReminder
+          weekNumber={data.review.weekNumber}
+          canDefer={data.review.canDefer}
+          onOpen={() => router.replace("/review")}
+        />
+      ) : null}
       {data.canCheckIn ? (
         <EnergyCheckin
           energy={data.energy}

@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { formatClock } from "@/engine/calendar";
 import { MINIMAL_VERSION_WEEKS } from "@/engine/constants";
 import type { BoardQuest } from "@/engine/types";
 import type { QuestCardStatus } from "@/ui/components/QuestCard";
 import { usePlanText } from "../onboarding/usePlanText";
+import { useGoalText } from "./useGoalText";
 
 export interface QuestText {
   name(quest: BoardQuest): string;
@@ -21,22 +21,7 @@ export interface QuestText {
 export function useQuestText(): QuestText {
   const { t } = useTranslation();
   const planText = usePlanText();
-
-  function goalValue(quest: BoardQuest, value: number): string | null {
-    const display = quest.goalDisplay;
-    switch (display.kind) {
-      case "check":
-        return null;
-      case "clock":
-        return t("today.goal.clock", { time: formatClock(value) });
-      case "steps":
-        return t("today.goal.steps", { count: value });
-      case "amount": {
-        const amount = t(`today.goal.units.${display.unit}`, { count: value });
-        return display.limit ? t("today.goal.limit", { value: amount }) : amount;
-      }
-    }
-  }
+  const goalText = useGoalText();
 
   return {
     name: (quest) => planText.questName(quest.questId),
@@ -50,7 +35,7 @@ export function useQuestText(): QuestText {
       if (quest.minimalPhase || quest.difficultMinimal) {
         return t("today.quest.minimal", { minimal: t(`quests.${quest.questId}.minimal`) });
       }
-      const value = quest.dayGoal === null ? null : goalValue(quest, quest.dayGoal);
+      const value = quest.dayGoal === null ? null : goalText(quest.goalDisplay, quest.dayGoal);
       return value === null ? null : t("today.quest.goal", { goal: value });
     },
     caption: (quest) =>

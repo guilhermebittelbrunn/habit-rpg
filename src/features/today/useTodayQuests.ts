@@ -2,10 +2,11 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { CheckinRepository } from "@/data/repositories/CheckinRepository";
+import { ReviewRepository } from "@/data/repositories/ReviewRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
-import { buildDayBoard, canCheckIn, isEditableDay } from "@/engine/progression";
-import type { AnchorGroup, DayBoard, Energy, LocalDate, QuestDayStatus } from "@/engine/types";
+import { buildDayBoard, canCheckIn, isEditableDay, pendingReview } from "@/engine/progression";
+import type { AnchorGroup, DayBoard, Energy, LocalDate, PendingReview, QuestDayStatus } from "@/engine/types";
 import { type ProgramSummary, programSummary } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
 import { toErrorCode } from "../app/toErrorCode";
@@ -24,6 +25,8 @@ export interface TodayData {
   /** The energy check-in is open on the selected day. */
   canCheckIn: boolean;
   counts: Readonly<Record<QuestDayStatus, number>>;
+  /** Weekly review waiting for the person; null when there is none. */
+  review: PendingReview | null;
 }
 
 type LoadState =
@@ -43,10 +46,11 @@ async function loadDay(date: LocalDate, today: LocalDate): Promise<TodayData | n
   const loaded = await loadProgramState(db);
   if (!loaded) return null;
   const { program, quests, weeks, completions } = loaded;
-  const [skips, energy, totalXp] = await Promise.all([
+  const [skips, energy, totalXp, lastReviewedWeek] = await Promise.all([
     new SkipRepository(db).listOn(program.id, date),
     new CheckinRepository(db).get(date),
     new XpRepository(db).total(),
+    new ReviewRepository(db).getLastReviewedWeek(program.id),
   ]);
   const board = buildDayBoard({ program, quests, weeks, date, today, energy, completions, skips });
   return {
@@ -62,6 +66,7 @@ async function loadDay(date: LocalDate, today: LocalDate): Promise<TodayData | n
       done: countQuests(board.done),
       skipped: countQuests(board.skipped),
     },
+    review: pendingReview({ program, weeks, quests, today, lastReviewedWeek }),
   };
 }
 
