@@ -1,0 +1,208 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { DbAdapter } from "@/data/adapter";
+import { runMigrations } from "@/data/db";
+import { AnswersRepository } from "@/data/repositories/AnswersRepository";
+import { ProfileRepository } from "@/data/repositories/ProfileRepository";
+import { ProgramRepository } from "@/data/repositories/ProgramRepository";
+import { buildPlan } from "@/engine/planner";
+import type { Answers, Plan, Profile } from "@/engine/types";
+import { createMemoryAdapter } from "./memoryAdapter";
+
+const NOW = new Date("2026-11-09T10:00:00.000Z");
+
+const ANSWERS: Answers = {
+  A1: "neutral",
+  A2: ["career"],
+  F1: "organization",
+  V1: ["alcohol"],
+  S1: "good",
+  S2: "wake_earlier",
+  S3: "between_6_7",
+  S4: "healthy",
+  S5: "very",
+  S6: "high_performance",
+  S7: 10,
+  S8: "max",
+  S9: "min_60_plus",
+  S10: "morning",
+  S11: ["wake_up", "breakfast", "dinner"],
+};
+
+const PROFILE: Profile = {
+  pillars: { body: 60, mind: 60, rest: 60, fuel: 60, drive: 45, connection: 60, purpose: 60 },
+  focus: "drive",
+  resetType: "challenger",
+  day1Attributes: { CON: 50, FOC: 46, DIS: 48, STR: 50, WIS: 50 },
+};
+
+const PLAN: Plan = buildPlan({
+  signals: {
+    lifeState: "neutral",
+    areas: [{ area: "career", weight: 3 }],
+    healthGoal: null,
+    fitnessLevel: null,
+    obstacle: null,
+    restrictions: [],
+    equipment: [],
+    mindIssue: null,
+    coping: null,
+    vices: ["alcohol"],
+    relapseTrigger: "stress",
+    crisisPhase: null,
+    crisisNeed: null,
+    workFocus: "organization",
+    socialFocus: null,
+    purposeFocus: null,
+    sleepQuality: "good",
+    sleepHelp: "wake_earlier",
+    wakeTarget: "between_6_7",
+    diet: "healthy",
+    rhythm: "very",
+    discipline: "high_performance",
+    confidence: 10,
+    challenge: "max",
+    dailyMinutes: 60,
+    preferredTime: "morning",
+    anchors: ["wake_up", "breakfast", "dinner"],
+  },
+  profile: PROFILE,
+  baseline: null,
+  medianWakeTime: "07:30",
+  startDate: "2026-11-09",
+});
+
+describe("ProgramRepository", () => {
+  let db: DbAdapter;
+  let repo: ProgramRepository;
+  let profileId: number;
+
+  beforeEach(async () => {
+    db = createMemoryAdapter();
+    await runMigrations(db);
+    const answersId = await new AnswersRepository(db).save(ANSWERS, NOW);
+    profileId = await new ProfileRepository(db).save({ answersId, profile: PROFILE, baseline: null }, NOW);
+    repo = new ProgramRepository(db);
+  });
+
+  it("o plano de referência tem abstinência com substituto, quest sim/não e horário de sono", () => {
+    expect(PLAN.quests.map((quest) => quest.questId)).toEqual(
+      expect.arrayContaining(["no_alcohol", "environment", "wake_on_time"]),
+    );
+  });
+
+  it("devolve null quando não há programa gravado", async () => {
+    expect(await repo.getLatest()).toBeNull();
+  });
+
+  it("grava o programa, uma linha por quest e a semana 1", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+
+    expect(await repo.getLatest()).toEqual({
+      id,
+      profileId,
+      startDate: "2026-11-09",
+      endDate: "2027-01-13",
+      doseLevel: PLAN.doseLevel,
+      createdAt: "2026-11-09T10:00:00.000Z",
+    });
+    expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: PLAN.quests.length });
+    expect(await db.get("SELECT COUNT(*) AS total FROM plan_weeks")).toEqual({ total: 1 });
+  });
+
+  it("lê de volta a âncora, a faixa da meta, o substituto e o início de cada quest", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+
+    const states = await repo.getQuestStates(id);
+
+    expect(
+      states.map(({ questId, anchor, goal, substitute, startDate }) => ({
+        questId,
+        anchor,
+        goal,
+        substitute,
+        startDate,
+      })),
+    ).toEqual(
+      PLAN.quests.map(({ questId, anchor, goal, substitute }) => ({
+        questId,
+        anchor,
+        goal,
+        substitute,
+        startDate: "2026-11-09",
+      })),
+    );
+    expect(states.find((state) => state.questId === "no_alcohol")?.substitute).toBe("guided_breathing");
+    expect(states.find((state) => state.questId === "water")?.substitute).toBeNull();
+    expect(states.find((state) => state.questId === "wake_on_time")?.goal).toEqual({
+      kind: "wake_time",
+      start: 450,
+      target: 420,
+    });
+  });
+
+  it("grava na semana 1 a meta inicial, a frequência, os dias e se a quest é flexível", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+
+    const week = await repo.getWeek(id, 1);
+
+    expect(week).toMatchObject({ programId: id, weekNumber: 1, startDate: "2026-11-09" });
+    expect(week?.items).toEqual(
+      PLAN.quests.map((quest) => ({
+        questId: quest.questId,
+        goal: quest.goal.kind === "yes_no" ? null : quest.goal.start,
+        frequency: quest.frequency,
+        days: quest.days,
+        flexible: quest.flexible,
+      })),
+    );
+    expect(week?.items.find((item) => item.questId === "environment")?.goal).toBeNull();
+    expect(week?.items.find((item) => item.questId === "wake_on_time")?.goal).toBe(450);
+  });
+
+  it("devolve null para uma semana que ainda não foi gravada", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+    expect(await repo.getWeek(id, 2)).toBeNull();
+  });
+
+  it("getLatest devolve o último programa gravado", async () => {
+    await repo.create({ profileId, plan: PLAN }, NOW);
+    const latestId = await repo.create(
+      { profileId, plan: { ...PLAN, startDate: "2026-11-16", endDate: "2027-01-20" } },
+      new Date("2026-11-16T10:00:00.000Z"),
+    );
+
+    expect((await repo.getLatest())?.id).toBe(latestId);
+    expect((await repo.getLatest())?.startDate).toBe("2026-11-16");
+  });
+
+  it("lança DB_WRITE_FAILED quando profile_id não existe e não grava nada", async () => {
+    await expect(repo.create({ profileId: 999, plan: PLAN }, NOW)).rejects.toMatchObject({
+      code: "DB_WRITE_FAILED",
+    });
+    expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: 0 });
+  });
+
+  it("quest repetida no plano falha na UNIQUE e desfaz o programa inteiro", async () => {
+    const [first] = PLAN.quests;
+    if (!first) throw new Error("reference plan is empty");
+    const duplicated: Plan = { ...PLAN, quests: [...PLAN.quests, first] };
+
+    await expect(repo.create({ profileId, plan: duplicated }, NOW)).rejects.toMatchObject({
+      code: "DB_WRITE_FAILED",
+    });
+
+    expect(await repo.getLatest()).toBeNull();
+    expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: 0 });
+    expect(await db.get("SELECT COUNT(*) AS total FROM plan_weeks")).toEqual({ total: 0 });
+  });
+
+  it("apagar o perfil apaga o programa, os estados das quests e as semanas", async () => {
+    await repo.create({ profileId, plan: PLAN }, NOW);
+
+    await db.run("DELETE FROM profiles WHERE id = ?", [profileId]);
+
+    expect(await repo.getLatest()).toBeNull();
+    expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: 0 });
+    expect(await db.get("SELECT COUNT(*) AS total FROM plan_weeks")).toEqual({ total: 0 });
+  });
+});

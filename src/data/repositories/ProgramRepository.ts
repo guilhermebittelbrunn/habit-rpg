@@ -1,0 +1,102 @@
+import type { Plan } from "@/engine/types";
+import type { DbAdapter } from "../adapter";
+import { DataError } from "../errors";
+import {
+  type PlanWeekRow,
+  type ProgramRow,
+  plannedQuestToWeekItem,
+  type QuestStateRow,
+  rowToStoredPlanWeek,
+  rowToStoredProgram,
+  rowToStoredQuestState,
+  type StoredPlanWeek,
+  type StoredProgram,
+  type StoredQuestState,
+} from "../mappers/programMapper";
+
+export type {
+  PlanWeekItem,
+  StoredPlanWeek,
+  StoredProgram,
+  StoredQuestState,
+} from "../mappers/programMapper";
+
+export interface CreateProgramInput {
+  profileId: number;
+  plan: Plan;
+}
+
+const FIRST_WEEK = 1;
+
+const INSERT_PROGRAM = `INSERT INTO programs (profile_id, start_date, end_date, dose_level, created_at)
+  VALUES (?, ?, ?, ?, ?)`;
+const INSERT_QUEST_STATE = `INSERT INTO quests_state (program_id, quest_id, anchor, goal, substitute, start_date)
+  VALUES (?, ?, ?, ?, ?, ?)`;
+const INSERT_PLAN_WEEK = `INSERT INTO plan_weeks (program_id, week_number, start_date, items, created_at)
+  VALUES (?, ?, ?, ?, ?)`;
+
+export class ProgramRepository {
+  constructor(private readonly db: DbAdapter) {}
+
+  /** Writes the program, one state row per quest and week 1 in a single transaction. */
+  async create({ profileId, plan }: CreateProgramInput, now: Date): Promise<number> {
+    const createdAt = now.toISOString();
+    try {
+      return await this.db.transaction(async (tx) => {
+        const { lastInsertRowId: programId } = await tx.run(INSERT_PROGRAM, [
+          profileId,
+          plan.startDate,
+          plan.endDate,
+          plan.doseLevel,
+          createdAt,
+        ]);
+        for (const quest of plan.quests) {
+          await tx.run(INSERT_QUEST_STATE, [
+            programId,
+            quest.questId,
+            quest.anchor,
+            JSON.stringify(quest.goal),
+            quest.substitute,
+            plan.startDate,
+          ]);
+        }
+        await tx.run(INSERT_PLAN_WEEK, [
+          programId,
+          FIRST_WEEK,
+          plan.startDate,
+          JSON.stringify(plan.quests.map(plannedQuestToWeekItem)),
+          createdAt,
+        ]);
+        return programId;
+      });
+    } catch (cause) {
+      throw new DataError("DB_WRITE_FAILED", { cause });
+    }
+  }
+
+  async getLatest(): Promise<StoredProgram | null> {
+    const row = await this.db.get<ProgramRow>(
+      `SELECT id, profile_id, start_date, end_date, dose_level, created_at
+        FROM programs ORDER BY id DESC LIMIT 1`,
+    );
+    return row ? rowToStoredProgram(row) : null;
+  }
+
+  async getQuestStates(programId: number): Promise<StoredQuestState[]> {
+    const rows = await this.db.all<QuestStateRow>(
+      `SELECT id, program_id, quest_id, anchor, goal, substitute, start_date
+        FROM quests_state WHERE program_id = ? ORDER BY id`,
+      [programId],
+    );
+    return rows.map(rowToStoredQuestState);
+  }
+
+  async getWeek(programId: number, weekNumber: number): Promise<StoredPlanWeek | null> {
+    const row = await this.db.get<PlanWeekRow>(
+      `SELECT id, program_id, week_number, start_date, items, created_at
+        FROM plan_weeks WHERE program_id = ? AND week_number = ?`,
+      [programId, weekNumber],
+    );
+    return row ? rowToStoredPlanWeek(row) : null;
+  }
+}
