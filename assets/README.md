@@ -3,7 +3,10 @@
 Ícones do app (`icon.png`, `favicon.png`) e as ilustrações. As fontes vêm dos pacotes `@expo-google-fonts`, não
 desta pasta. Este arquivo trata das ilustrações: como gerar cada imagem, em que formato salvar e como ligar no app. A regra de onde elas vêm está no `docs/PRODUCT-SPEC.md`, § Ilustrações.
 
-Hoje nenhuma imagem foi gerada. As pastas existem vazias e o registro em `src/features/illustrations/scenes.ts` tem
+As 32 cenas de quest e as 4 telas do onboarding já existem em `docs/design/scenes/`, junto da folha do personagem. Elas entram
+nesta pasta pela spec `quest-card-scenes`, que também troca o formato do card de 2,5:1 para a cena 3:2 com ponto
+de foco. Os prompts usados para gerar as cenas estão em `docs/design/art-prompts.md`. Até essa spec, nenhuma imagem
+está ligada ao app. As pastas existem vazias e o registro em `src/features/illustrations/scenes.ts` tem
 todas as entradas em `null`. Sem imagem, o card da quest fica liso, sem faixa, e as telas do onboarding ficam com o
 fundo escuro de sempre. Cada imagem que entrar aparece sozinha, sem mexer em tela.
 
