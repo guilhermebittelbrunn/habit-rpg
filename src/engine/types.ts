@@ -635,3 +635,17 @@ export interface ReminderItem {
   /** Time the sleep quests ask for that week; null for the others. */
   clock: ClockMinutes | null;
 }
+
+export interface BackupReminderInput {
+  /** Local day of the last export or import; null when this device never had one. */
+  lastBackupOn: LocalDate | null;
+  /** Day 1 of the first program on the device; null before any program. */
+  firstProgramStart: LocalDate | null;
+  today: LocalDate;
+}
+
+export interface BackupReminder {
+  lastBackupOn: LocalDate | null;
+  /** Days from the last backup (or, without one, from the first Day 1) to today. */
+  daysSince: number;
+}

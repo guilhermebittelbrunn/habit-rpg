@@ -256,3 +256,5 @@ export const STREAK_FORGIVE_AFTER = 3;
 export const DIFFICULT_DAY_ENERGY: Energy = "low";
 
 export const EDITABLE_PAST_DAYS = 1;
+
+export const BACKUP_REMINDER_DAYS = 7;
