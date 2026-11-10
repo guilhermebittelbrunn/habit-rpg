@@ -58,6 +58,13 @@ casos de referência gravados do Life Reset.
    próximos. A sincronização cancela tudo e reagenda ao abrir o app, ao voltar do segundo plano e depois de toda
    gravação que muda o plano, as conclusões, os pulos, os horários das âncoras ou o idioma. Um erro ao agendar
    nunca desfaz a gravação que o disparou.
+10. **Backup e ajustes** (`app/settings`, `src/features/backup`). Exportar grava as 11 tabelas num JSON
+    versionado (`schemaVersion`, sem o rascunho do questionário, com só o idioma e os horários dos ajustes) e
+    abre a folha de compartilhamento do iOS. Importar valida o arquivo inteiro antes de gravar
+    (`src/data/backup`), mostra um resumo e só então substitui tudo numa transação. "Apagar tudo" pede duas
+    confirmações e mantém só o idioma. Refazer o questionário grava um rascunho com o programa existente; ao
+    confirmar, nasce um programa novo e os anteriores ficam como estavam. A Hoje lembra de exportar quando o
+    último backup passa de 7 dias.
 
 ## Modelo de dados (resumo)
 
@@ -73,7 +80,7 @@ casos de referência gravados do Life Reset.
 | `checkins` | Check-in de energia, um por dia |
 | `skips` | Quests puladas, uma por quest e dia, com motivo opcional; para streak e dia completo, a pulada conta como não feita |
 | `xp_ledger` | Lançamentos de XP (quest, bônus de início, dia completo, semana, graduação, marco de streak); o XP de uma conclusão sai junto com ela |
-| `settings` | Idioma (`language`) e horários das âncoras ajustados nos Ajustes (`anchor_times`, JSON `{"wake_up":"07:15"}`; âncora ausente usa o padrão) |
+| `settings` | Idioma (`language`), horários das âncoras ajustados nos Ajustes (`anchor_times`, JSON `{"wake_up":"07:15"}`; âncora ausente usa o padrão) e instante do último backup exportado ou importado neste aparelho (`last_backup_at`, fora do arquivo de backup) |
 
 O schema exato nasce nas specs `rules-engine` e `foundation` e evolui só por migration.
 

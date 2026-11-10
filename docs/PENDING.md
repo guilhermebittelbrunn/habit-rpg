@@ -32,10 +32,11 @@ Formato de cada item:
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
   já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
-- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da próxima tela nova (F7)
+- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F8 (ilustrações)
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
   (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`), a F3 (`today-screen`), a F4 (`weekly-review`)
-  e a F5 (`insight-profile`) foram desenhadas sem elas, só com os tokens e os componentes do repo. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
+  e a F5 (`insight-profile`) foram desenhadas sem elas, só com os tokens e os componentes do repo; os cards da
+  F7 (`backup-settings`) também. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -127,6 +128,31 @@ Formato de cada item:
   faz o lembrete dela não chegar. O aviso amarelo "`expo-notifications` functionality is not fully supported
   in Expo Go" no terminal do Metro é esperado. Não precisa de backup nem de reinstalar o Expo Go: a F6 não tem
   migration e o módulo já vem no Expo Go.
+- [ ] **Exportar um backup no iPhone e conferir o arquivo no app Arquivos** — origem: `backup-settings` · quando: depois do merge da F7 (depois do item acima)
+  Por quê: a folha de compartilhamento, o nome com que o iOS salva o arquivo e o conteúdo gravado pelo
+  `expo-file-system` só existem no aparelho; no navegador o app usa uma porta em memória. Como: rodar
+  `pnpm install` depois do merge (a F7 traz `expo-file-system`, `expo-sharing` e `expo-document-picker`) e
+  `pnpm start`; ler o QR com a câmera; Perfil → Ajustes → "Exportar backup"; na folha, "Salvar em Arquivos" →
+  "No Meu iPhone"; abrir o app Arquivos, conferir o nome `habit-rpg-AAAA-MM-DD.habitrpg.json` (sem
+  `.json.json`), tocar no arquivo e ver o JSON com `"format": "habit-rpg-backup"`. Para conferir: de volta ao
+  app, os Ajustes mostram "Último backup exportado em <hoje>" e o card de backup some da Hoje. Não precisa de
+  backup nem de reinstalar o Expo Go: a F7 não tem migration e os três módulos já vêm no Expo Go.
+  Regra de uso, a partir daqui: exporte um backup antes de apagar o app, antes de reinstalar um build vencido
+  (7 dias na conta gratuita) e antes de instalar uma versão com migration nova. Nunca ponha um backup real no
+  repositório: ele carrega o baseline de saúde (o `.gitignore` já ignora `*.habitrpg.json` e `backups/`).
+- [ ] **Apagar tudo e importar o backup no iPhone** — origem: `backup-settings` · quando: logo depois do item acima, com o arquivo já salvo no Arquivos
+  Por quê: o seletor de documentos do iOS, a leitura do arquivo escolhido e a gravação no SQLite nativo só
+  existem no aparelho. Como: anotar o Dia N, o XP e a sequência do cabeçalho da Hoje; Ajustes → "Apagar tudo" →
+  "Sim, quero apagar" → "Apagar definitivamente"; na primeira pergunta, tocar em "Já usou o app? Restaurar um
+  backup"; "Importar backup" e escolher no Arquivos o arquivo do item acima; conferir o resumo e tocar em
+  "Substituir tudo". Só apague depois de ver o arquivo no Arquivos. Sem isso: a volta dos dados nunca foi feita
+  no aparelho, e um erro só apareceria no dia em que o backup fosse necessário. Para conferir: a Hoje volta com o
+  mesmo Dia N, XP e sequência, e os Ajustes mostram "Lembretes ativos: N agendados.".
+- [ ] **Levar os dados do Expo Go para o build de desenvolvimento pelo backup** — origem: `backup-settings` · quando: antes de abrir pela primeira vez o build da F9
+  Por quê: o banco do Expo Go fica dentro do Expo Go; o build de desenvolvimento é outro app no iPhone e começa
+  vazio. Como: no Expo Go, Ajustes → "Exportar backup" → salvar no Arquivos; instalar o build da F9; na primeira
+  pergunta, "Já usou o app? Restaurar um backup" e importar o arquivo. Para conferir: o build abre na Hoje com o
+  mesmo Dia N, XP e sequência do Expo Go.
 
 ## Feito
 
