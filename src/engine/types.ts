@@ -268,3 +268,159 @@ export interface Plan {
   doseLevel: DoseLevel;
   quests: readonly PlannedQuest[];
 }
+
+export const ENERGY_LEVELS = ["low", "normal", "high"] as const;
+export type Energy = (typeof ENERGY_LEVELS)[number];
+
+export const QUEST_STATUSES = ["active", "graduated", "paused", "removed", "finished"] as const;
+export type QuestStatus = (typeof QUEST_STATUSES)[number];
+
+export const QUEST_ORIGINS = ["plan", "suggestion", "swap"] as const;
+export type QuestOrigin = (typeof QUEST_ORIGINS)[number];
+
+export const PROGRAM_PHASES = ["foundation", "building", "consolidation", "after"] as const;
+export type ProgramPhase = (typeof PROGRAM_PHASES)[number];
+
+export const STREAK_CONTRACTS = [7, 14, 30, 50] as const;
+export type StreakContract = (typeof STREAK_CONTRACTS)[number];
+
+/** One quest in one week of the program. `goal` is the ramp value; the minimal phase is derived, not stored. */
+export interface WeekItem {
+  questId: QuestId;
+  /** Number in the goal's unit or minutes since 00:00; null for yes/no quests. */
+  goal: number | null;
+  frequency: number;
+  /** Ascending offsets from the program's start weekday. */
+  days: readonly DayOffset[];
+  flexible: boolean;
+  /** Approved steps of the goal ramp. */
+  rampSteps: number;
+}
+
+export interface WeekPlan {
+  weekNumber: number;
+  startDate: LocalDate;
+  items: readonly WeekItem[];
+}
+
+export interface ProgramInfo {
+  startDate: LocalDate;
+  endDate: LocalDate;
+  doseLevel: DoseLevel;
+  streakContract: StreakContract | null;
+}
+
+export interface ProgramQuest {
+  questId: QuestId;
+  anchor: Anchor;
+  goal: PlanGoal;
+  substitute: SubstituteAction | null;
+  /** First day of the quest's week 1. */
+  startDate: LocalDate;
+  status: QuestStatus;
+  /** Day of the last status change; for graduated quests, the graduation date. */
+  statusSince: LocalDate | null;
+  origin: QuestOrigin;
+}
+
+export interface CompletionRecord {
+  questId: QuestId;
+  date: LocalDate;
+  /** Done as the minimal version on a difficult day. */
+  minimal: boolean;
+}
+
+export interface QuestNotes {
+  automaticity: number | null;
+  liking: number | null;
+}
+
+export interface PastQuestReview extends QuestNotes {
+  done: number;
+  scheduled: number;
+}
+
+export const REVIEW_OUTCOMES = ["graduate", "advance", "hold", "step_back", "finished"] as const;
+export type ReviewOutcome = (typeof REVIEW_OUTCOMES)[number];
+
+export interface QuestReview extends QuestNotes {
+  questId: QuestId;
+  done: number;
+  scheduled: number;
+  /** null when nothing was scheduled. */
+  rate: number | null;
+  outcome: ReviewOutcome;
+  /** Advanced without moving because of the sleep limit. */
+  sleepLimited: boolean;
+  /** At least 95% for two weeks: triggers a new-quest suggestion. */
+  suggestsNewQuest: boolean;
+  /** Under 25% for two weeks: ask to pause, swap or remove. */
+  askToChange: boolean;
+  /** Liking at most 2 for two weeks: same-pillar swap options. */
+  swapOptions: readonly QuestId[];
+}
+
+export const XP_KINDS = [
+  "quest",
+  "start_bonus",
+  "full_day",
+  "week",
+  "graduation",
+  "streak_milestone",
+] as const;
+export type XpKind = (typeof XP_KINDS)[number];
+
+export interface XpEntry {
+  kind: XpKind;
+  amount: number;
+  date: LocalDate;
+  questId: QuestId | null;
+  weekNumber: number | null;
+  streakDays: number | null;
+}
+
+export interface QuestStatusChange {
+  questId: QuestId;
+  status: Exclude<QuestStatus, "active">;
+  date: LocalDate;
+}
+
+export interface WeekReviewResult {
+  weekNumber: number;
+  done: number;
+  scheduled: number;
+  quests: readonly QuestReview[];
+  statusChanges: readonly QuestStatusChange[];
+  /** null when the next week would start after Day 66. */
+  nextWeek: WeekPlan | null;
+  /** At most one per review. */
+  suggestion: QuestId | null;
+  /** Week bonus and graduation XP. */
+  xp: readonly XpEntry[];
+  /** Quests that join the program in the next week (empty until choices are applied). */
+  addedQuests: readonly ProgramQuest[];
+}
+
+export interface QuestSwap {
+  from: QuestId;
+  to: QuestId;
+}
+
+export interface ReviewChoices {
+  acceptSuggestion: boolean;
+  swaps: readonly QuestSwap[];
+  pause: readonly QuestId[];
+  remove: readonly QuestId[];
+}
+
+export interface DayQuest {
+  questId: QuestId;
+  anchor: Anchor;
+  /** Value the day asks for: the minimal version in weeks 1 to 3 and on difficult days, else the week's goal. */
+  dayGoal: number | null;
+  weekGoal: number | null;
+  minimalPhase: boolean;
+  /** Week of the quest, from 1. Reminders read it for the three daily-reminder weeks. */
+  questWeek: number;
+  flexible: boolean;
+}

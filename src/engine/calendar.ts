@@ -4,6 +4,7 @@ import type { ClockMinutes, LocalDate } from "./types";
 const LOCAL_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const CLOCK_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const ISO_DATE_LENGTH = "YYYY-MM-DD".length;
+const MS_PER_DAY = 86_400_000;
 
 // Calendar math runs on UTC midnight of the given day, so the device time zone and DST never shift it.
 function toUtc(date: LocalDate): Date | null {
@@ -31,6 +32,11 @@ export function addDays(date: LocalDate, amount: number): LocalDate {
   const utc = requireUtc(date);
   utc.setUTCDate(utc.getUTCDate() + amount);
   return utc.toISOString().slice(0, ISO_DATE_LENGTH);
+}
+
+/** Calendar days from `from` to `to`; negative when `to` comes first. */
+export function daysBetween(from: LocalDate, to: LocalDate): number {
+  return Math.round((requireUtc(to).getTime() - requireUtc(from).getTime()) / MS_PER_DAY);
 }
 
 /** 0 = Sunday … 6 = Saturday. */

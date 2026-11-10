@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, isLocalDate, parseClock, weekdayOf } from "@/engine/calendar";
+import { addDays, daysBetween, isLocalDate, parseClock, weekdayOf } from "@/engine/calendar";
 
 describe("calendário", () => {
   it("aceita uma data YYYY-MM-DD que existe", () => {
@@ -25,6 +25,21 @@ describe("calendário", () => {
 
   it("lança erro ao fazer conta com data inválida", () => {
     expect(() => addDays("2026-02-30", 1)).toThrow(RangeError);
+    expect(() => daysBetween("2026-11-09", "2026-02-30")).toThrow(RangeError);
+  });
+
+  it("conta 0 dias entre um dia e ele mesmo", () => {
+    expect(daysBetween("2026-11-09", "2026-11-09")).toBe(0);
+  });
+
+  it("conta dias atravessando a virada do mês e do ano", () => {
+    expect(daysBetween("2026-11-30", "2026-12-01")).toBe(1);
+    expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
+    expect(daysBetween("2026-11-09", "2027-01-13")).toBe(65);
+  });
+
+  it("dá número negativo quando a segunda data vem antes", () => {
+    expect(daysBetween("2026-11-16", "2026-11-09")).toBe(-7);
   });
 
   it("converte HH:mm em minutos desde a meia-noite", () => {

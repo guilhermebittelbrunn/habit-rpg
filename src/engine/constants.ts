@@ -18,10 +18,12 @@ import {
   type Attribute,
   type ClockMinutes,
   type DoseLevel,
+  type Energy,
   PILLARS,
   type Pillar,
   type QuestId,
   type ResetType,
+  type StreakContract,
 } from "./types";
 
 export const MAX_AREAS = 3;
@@ -178,3 +180,54 @@ export const PREFERRED_TIME_ANCHOR: Readonly<Record<PreferredTime, Anchor>> = {
 export const WORKING_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5];
 export const FLEXIBLE_RHYTHMS: readonly Rhythm[] = ["shifts", "chaotic"];
 export const PLAN_ALTERNATIVES = 2;
+
+export const MINIMAL_VERSION_WEEKS = 3;
+export const RAMP_START_QUEST_WEEK = 4;
+export const RAMP_TARGET_WEEK_BY_DOSE: Readonly<Record<DoseLevel, number>> = { 1: 10, 2: 9, 3: 8, 4: 6 };
+export const BASE_QUEST_RAMP_DOSE: DoseLevel = 2;
+export const RAMP_STEP_MINUTES = 15;
+export const SLEEP_RAMP_MIN_HOURS = 7;
+
+export const FOUNDATION_LAST_DAY = 21;
+export const BUILDING_LAST_DAY = 44;
+export const MAX_NEW_QUESTS = 2;
+export const SUGGESTIONS_PER_REVIEW = 1;
+
+export const ADVANCE_MIN_RATE = 0.8;
+export const HOLD_MIN_RATE = 0.5;
+export const SUGGEST_MIN_RATE = 0.95;
+export const SUGGEST_WEEKS = 2;
+export const ASK_MAX_RATE = 0.25;
+export const ASK_WEEKS = 2;
+export const GRADUATION_MIN_AUTOMATICITY = 8;
+export const GRADUATION_WEEKS = 2;
+export const SWAP_MAX_LIKING = 2;
+export const SWAP_WEEKS = 2;
+export const AUTOMATICITY_MIN = 1;
+export const AUTOMATICITY_MAX = 10;
+export const LIKING_MIN = 1;
+export const LIKING_MAX = 5;
+
+export const RESCUE_AFTER_MISSES = 2;
+
+export const QUEST_XP = 25;
+export const START_BONUS_XP = 10;
+export const START_BONUS_COMPLETIONS = 21;
+export const MINIMAL_COMPLETION_XP_DIVISOR = 2;
+export const FULL_DAY_XP = 25;
+export const WEEK_BONUS_XP = 100;
+export const GRADUATION_XP = 200;
+export const STREAK_MILESTONE_XP: Readonly<Record<StreakContract, number>> = {
+  7: 50,
+  14: 100,
+  30: 200,
+  50: 300,
+};
+export const LEVEL_XP_FACTOR = 40;
+export const LEVEL_MIN = 1;
+export const ATTRIBUTE_POINTS_PER_COMPLETION = 1;
+
+export const DAY_STREAK_MIN_RATE = 0.8;
+export const STREAK_FORGIVE_AFTER = 3;
+
+export const DIFFICULT_DAY_ENERGY: Energy = "low";
