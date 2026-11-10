@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { MockHealthProvider } from "@/health/MockHealthProvider";
+import {
+  MOCK_HEALTH_SCENARIOS,
+  MockHealthProvider,
+  parseMockHealthScenario,
+} from "@/health/MockHealthProvider";
 
 const DAY = "2026-11-09";
 
@@ -37,6 +41,7 @@ describe("MockHealthProvider", () => {
       until: DAY,
       avgDailySteps: null,
       workoutsPerWeek: null,
+      avgSleepHours: null,
       sleep: null,
     });
   });
@@ -86,6 +91,7 @@ describe("MockHealthProvider", () => {
       until: DAY,
       avgDailySteps: null,
       workoutsPerWeek: null,
+      avgSleepHours: null,
       sleep: null,
     });
     expect(await provider.getSleep({ from: "2026-11-01", to: DAY })).toEqual([]);
@@ -116,5 +122,44 @@ describe("MockHealthProvider", () => {
     provider.simulateChange();
 
     expect(calls).toBe(1);
+  });
+
+  it("R140: a média de sono fica entre 6 e 10 h no cenário typical, com 1 casa", async () => {
+    const baseline = await new MockHealthProvider("typical").getBaseline(30, DAY);
+
+    expect(baseline.avgSleepHours).toBeGreaterThanOrEqual(6);
+    expect(baseline.avgSleepHours).toBeLessThanOrEqual(10);
+    expect(Number.isInteger((baseline.avgSleepHours ?? 0) * 10)).toBe(true);
+  });
+
+  it("R140: typical devolve a mesma média de sono para a mesma janela", async () => {
+    const provider = new MockHealthProvider("typical");
+
+    expect((await provider.getBaseline(30, DAY)).avgSleepHours).toBe(
+      (await new MockHealthProvider("typical").getBaseline(30, DAY)).avgSleepHours,
+    );
+  });
+
+  it("R140: a média de sono de 1 dia é a duração da sessão daquela noite", async () => {
+    const provider = new MockHealthProvider("typical");
+    const [session] = await provider.getSleep({ from: DAY, to: DAY });
+    if (!session) throw new Error("expected a sleep session");
+    const hours = (Date.parse(session.end) - Date.parse(session.start)) / 3_600_000;
+
+    expect((await provider.getBaseline(1, DAY)).avgSleepHours).toBe(Math.round(hours * 10) / 10);
+  });
+
+  it.each(["noSleep", "noData", "denied"] as const)(
+    "R140: %s devolve avgSleepHours nulo",
+    async (scenario) => {
+      expect((await new MockHealthProvider(scenario).getBaseline(30, DAY)).avgSleepHours).toBeNull();
+    },
+  );
+
+  it("parseMockHealthScenario aceita os 4 cenários e cai em typical com valor desconhecido", () => {
+    for (const scenario of MOCK_HEALTH_SCENARIOS) expect(parseMockHealthScenario(scenario)).toBe(scenario);
+    expect(parseMockHealthScenario(undefined)).toBe("typical");
+    expect(parseMockHealthScenario("")).toBe("typical");
+    expect(parseMockHealthScenario("NODATA")).toBe("typical");
   });
 });

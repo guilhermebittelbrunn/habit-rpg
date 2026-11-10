@@ -6,6 +6,8 @@ export interface HealthBaseline {
   until: LocalDate;
   avgDailySteps: number | null;
   workoutsPerWeek: number | null;
+  /** Mean nightly sleep in hours, one decimal; null without sleep data. */
+  avgSleepHours: number | null;
   /** Median times formatted `HH:mm`; null when there is no sleep data (no Apple Watch or sleep app). */
   sleep: { medianBedtime: string; medianWakeTime: string } | null;
 }

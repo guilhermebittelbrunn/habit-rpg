@@ -8,7 +8,13 @@ import type {
   Workout,
 } from "./types";
 
-export type MockHealthScenario = "typical" | "noSleep" | "noData" | "denied";
+export const MOCK_HEALTH_SCENARIOS = ["typical", "noSleep", "noData", "denied"] as const;
+export type MockHealthScenario = (typeof MOCK_HEALTH_SCENARIOS)[number];
+
+/** Scenario named by a build-time variable; anything unknown falls back to `typical`. */
+export function parseMockHealthScenario(value: string | undefined): MockHealthScenario {
+  return MOCK_HEALTH_SCENARIOS.find((scenario) => scenario === value) ?? "typical";
+}
 
 const STEPS_MIN = 3000;
 const STEPS_SPREAD = 9000;
@@ -26,6 +32,9 @@ const BEDTIME_SPREAD_MINUTES = 89;
 const WAKE_EARLIEST_MINUTES = 6 * 60;
 const WAKE_SPREAD_MINUTES = 90;
 const DAYS_PER_WEEK = 7;
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const ONE_DECIMAL = 10;
 
 /** FNV-1a over the text, mapped to [0, 1). Same input, same value, on every platform. */
 export function seededValue(date: LocalDate, salt: string): number {
@@ -81,6 +90,15 @@ function wakeMinutes(wakeDate: LocalDate): number {
   return WAKE_EARLIEST_MINUTES + Math.floor(seededValue(wakeDate, "wake") * WAKE_SPREAD_MINUTES);
 }
 
+// Each night starts the evening before the wake date and ends on the wake date.
+function averageSleepHours(wakeDates: readonly LocalDate[]): number {
+  const totalMinutes = wakeDates.reduce(
+    (sum, date) => sum + (MINUTES_PER_DAY - bedtimeMinutes(date)) + wakeMinutes(date),
+    0,
+  );
+  return Math.round((totalMinutes / wakeDates.length / MINUTES_PER_HOUR) * ONE_DECIMAL) / ONE_DECIMAL;
+}
+
 function typicalWorkouts(date: LocalDate): Workout[] {
   if (seededValue(date, "workout") >= WORKOUT_CHANCE) return [];
   const typeIndex = Math.floor(seededValue(date, "workoutType") * WORKOUT_TYPES.length);
@@ -133,7 +151,7 @@ export class MockHealthProvider implements HealthProvider {
   async getBaseline(days: number, until: LocalDate): Promise<HealthBaseline> {
     const range = days > 0 ? daysBetween(addDays(until, -(days - 1)), until) : [];
     if (!this.hasActivity || range.length === 0) {
-      return { days, until, avgDailySteps: null, workoutsPerWeek: null, sleep: null };
+      return { days, until, avgDailySteps: null, workoutsPerWeek: null, avgSleepHours: null, sleep: null };
     }
 
     const summaries = range.map(typicalSummary);
@@ -144,7 +162,8 @@ export class MockHealthProvider implements HealthProvider {
       days,
       until,
       avgDailySteps: Math.round(totalSteps / range.length),
-      workoutsPerWeek: Math.round((totalWorkouts / range.length) * DAYS_PER_WEEK * 10) / 10,
+      workoutsPerWeek: Math.round((totalWorkouts / range.length) * DAYS_PER_WEEK * ONE_DECIMAL) / ONE_DECIMAL,
+      avgSleepHours: this.hasSleep ? averageSleepHours(range) : null,
       sleep: this.hasSleep
         ? {
             medianBedtime: formatClock(median(range.map(bedtimeMinutes))),
