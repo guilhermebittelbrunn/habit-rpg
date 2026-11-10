@@ -32,11 +32,11 @@ Formato de cada item:
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
   já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
-- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F8 (ilustrações)
+- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes de gerar as ilustrações (item "Gerar as ilustrações", abaixo)
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
   (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`), a F3 (`today-screen`), a F4 (`weekly-review`)
   e a F5 (`insight-profile`) foram desenhadas sem elas, só com os tokens e os componentes do repo; os cards da
-  F7 (`backup-settings`) também. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
+  F7 (`backup-settings`) e o encaixe das imagens e os ícones dos pilares da F8 (`illustrations`) também. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -153,6 +153,49 @@ Formato de cada item:
   vazio. Como: no Expo Go, Ajustes → "Exportar backup" → salvar no Arquivos; instalar o build da F9; na primeira
   pergunta, "Já usou o app? Restaurar um backup" e importar o arquivo. Para conferir: o build abre na Hoje com o
   mesmo Dia N, XP e sequência do Expo Go.
+- [ ] **Gerar as ilustrações e ligar cada uma no registro** — origem: `illustrations` · quando: depois do merge da F8
+  Por quê: a F8 entregou o encaixe (componentes de cena, registro, ícones dos pilares e o guia em
+  `assets/README.md`), mas nenhuma imagem, porque o ciclo não tinha gerador de imagem autorizado. Sem isso, os
+  cards da Hoje continuam lisos, as telas do onboarding ficam com o fundo escuro de sempre e o sinal de pronto da
+  spec `illustrations` ("todos os cards da Hoje têm cena; texto legível no iPhone SE") fica aberto. Como:
+  1. Escolha o gerador de imagem e confira que a licença permite uso pessoal do que ele gera.
+  2. Gere a folha do avatar com o prompt do `assets/README.md` e escolha uma. Reescreva o `[AVATAR]` do README
+     para descrever o personagem escolhido e salve a folha em 1024 × 1024 como
+     `assets/illustrations/reference/avatar.webp`.
+  3. Para cada uma das 32 quests e das 4 telas, junte o prompt base, o `[AVATAR]`, a cena da tabela e o
+     complemento do formato. Se a ferramenta aceitar, mande a folha do avatar como imagem de referência. Recorte
+     o resultado para 2,5:1 (quest) ou 9:16 (tela) antes de converter.
+  4. Converta e confira o peso. O `brew install webp` só na primeira vez; troque `<id>` e `<tela>` pelo nome da
+     tabela do README:
+
+     ```sh
+     brew install webp
+     cwebp -q 75 -resize 1200 480 entrada.png -o assets/illustrations/quests/<id>.webp
+     cwebp -q 75 -resize 1080 1920 entrada.png -o assets/illustrations/onboarding/<tela>.webp
+     ls -l assets/illustrations/quests assets/illustrations/onboarding
+     ```
+
+     Arquivo acima de 100 000 bytes (quest) ou 250 000 bytes (tela): refaça com `-q 65`.
+  5. Ligue cada arquivo em `src/features/illustrations/scenes.ts`: um `import` no topo e o nome no lugar do
+     `null` (as telas vão em `ONBOARDING_SCENES`):
+
+     ```ts
+     import waterScene from "../../../assets/illustrations/quests/water.webp";
+     ```
+
+     e, dentro de `QUEST_SCENES`, `water: waterScene,` no lugar de `water: null,`.
+  6. Rode `pnpm test`. Os testes do registro apontam arquivo com nome errado, acima do limite ou sem linha no
+     registro, e entrada ligada sem arquivo.
+  7. Rode `pnpm web` e abra a Hoje e as telas do onboarding em pt-BR e en.
+  8. No Expo Go (`pnpm start`, QR pela câmera): role a Hoje inteira, confira que todo card tem cena e que a rolagem
+     não engasga; em Ajustes, "Refazer o questionário", percorra até a revisão do plano para ver as 4 telas, não
+     confirme o plano e, de volta aos Ajustes, toque em "Descartar respostas novas" (confirmar abre um ciclo
+     novo no Dia 1).
+
+  Para conferir: `pnpm test` verde, nenhum card da Hoje sem cena e o nome da quest legível sobre a imagem no
+  menor iPhone que você tiver, sob luz do dia. Se o véu escurecer demais as imagens reais, anote e leve ao próximo
+  `/cycle` (a opacidade é provisória). Não precisa de backup nem de reinstalar o Expo Go: a F8 não tem migration
+  nem módulo novo. Os arquivos entram num commit `feat(assets)` e o registro num `feat(app)`.
 
 ## Feito
 
