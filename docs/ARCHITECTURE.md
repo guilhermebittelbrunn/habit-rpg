@@ -49,7 +49,7 @@ casos de referência gravados do Life Reset.
 
 | Tabela | Conteúdo |
 |--------|----------|
-| `answers` | Respostas do questionário (JSON versionado) |
+| `answers` | Respostas do questionário (JSON versionado) e um rascunho em andamento (`is_draft`) |
 | `profiles` | Pilares, foco, tipo de reset, atributos do Dia 1 e o baseline de saúde usado no cálculo; uma linha por conjunto de respostas |
 | `programs` | Início, Dia 66, nível de dose e contrato de streak (vazio até alguém escolher); um por questionário confirmado ou ciclo novo |
 | `plan_weeks` | Uma linha por semana do programa: quests ativas, metas, dias e passo da rampa (JSON) |

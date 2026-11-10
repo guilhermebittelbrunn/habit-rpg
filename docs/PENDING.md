@@ -32,9 +32,10 @@ Formato de cada item:
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
   já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
-- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F2
+- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da próxima tela nova (F3)
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
-  (conferido em 2026-11-09). Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
+  (conferido em 2026-11-09). A F2 (`onboarding-questionnaire`) foi desenhada sem elas, só com os tokens e os
+  componentes do repo. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -42,7 +43,8 @@ Formato de cada item:
   sem dado de saúde real; se a gravação mostrar a semana 2 em diante ou o XP do dia, anotar também (metas,
   XP por conclusão, bônus). Salvar o texto em `specs/research/` e avisar no próximo `/cycle`. Sem isso: o
   planner e a progressão continuam testados só contra casos montados à mão, e o primeiro "sinal de pronto"
-  da spec `rules-engine` fica aberto. Para conferir: `ls src/engine/__tests__/fixtures/` mostra
+  da spec `rules-engine` fica aberto, assim como o da `onboarding-questionnaire` ("responder as duas
+  sequências das gravações gera os planos esperados"). Para conferir: `ls src/engine/__tests__/fixtures/` mostra
   `life-reset-run-1` e `life-reset-run-2` depois que a tarefa que usar a transcrição terminar.
 - [ ] **Abrir o app no Expo Go depois do motor (subtarefa 1)** — origem: `rules-engine-profile-catalog` · quando: depois do merge (opcional)
   Por quê: a migration `0002` (tabelas `answers` e `profiles`) roda no primeiro boot sobre o banco que a F0 criou
@@ -66,6 +68,19 @@ Formato de cada item:
   testada no aparelho, misturado com o questionário. Para conferir: a aba Hoje abre sem a tela de erro de boot
   ("Não foi possível atualizar os dados do app."), e o idioma salvo antes continua aplicado. Não precisa de
   backup: a migration cria tabelas e acrescenta colunas com valor padrão, sem alterar dado existente.
+- [ ] **Fazer o onboarding no Expo Go** — origem: `onboarding-questionnaire` · quando: depois do merge da F2 (cobre também os três itens acima)
+  Por quê: a migration `0005` (coluna `answers.is_draft` e o índice `answers_single_draft`) roda pela primeira
+  vez no SQLite nativo, e a F2 é a primeira tela que grava programa no iPhone. Safe area, gesto de voltar do
+  iOS, radar no `react-native-svg` nativo, fontes nas telas novas e "fechar o app no meio do questionário" só
+  dão para conferir no aparelho. Depois do merge da F2, o primeiro boot sem programa abre o questionário na A1,
+  não a aba Hoje: para os três itens acima, o "para conferir" passa a ser a A1 abrir sem a tela de erro de
+  boot. Como: `pnpm start`, ler o QR com a câmera; responder até a S5; fechar o Expo Go pelo seletor de apps
+  (deslizar para cima); reabrir e conferir que o app volta na pergunta seguinte à última respondida, com as
+  respostas anteriores; terminar o questionário, trocar uma quest na revisão e tocar em "Começar o
+  programa"; fechar e reabrir o app. Sem isso: um erro da `0005` ou da gravação no SQLite nativo só aparece
+  no uso real, depois que o programa já deveria ter começado. Para conferir: a retomada abre na pergunta
+  certa; depois de confirmar, a aba Hoje abre e reabrir o app não leva de volta ao questionário. Não precisa
+  de backup: a `0005` só acrescenta uma coluna com valor padrão e um índice.
 
 ## Feito
 
