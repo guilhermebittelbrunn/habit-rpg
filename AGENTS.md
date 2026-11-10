@@ -44,6 +44,7 @@ src/engine/
   insight/              # agregações do Insight e do Perfil: taxas por semana e pilar, calendário por quest,
                         # atributos, hábitos formados
   reminders/            # agenda de lembretes: dias, horários das âncoras, resgate, limite de 64
+  backup/               # lembrete de backup na Hoje
   __tests__/            # Vitest, um arquivo por módulo + fixtures/
 ```
 
@@ -75,6 +76,7 @@ src/data/
   migrations/           # 0001_init.ts, 0002_… — numeradas, imutáveis depois de commitadas
   repositories/         # ProfileRepository, PlanRepository, CompletionRepository, …
   mappers/              # linha do banco ↔ tipo do motor
+  backup/               # formato do export: tabelas, validação, subida de versão, resumo
   __tests__/            # Vitest com adapter em memória
 ```
 
@@ -84,7 +86,13 @@ src/data/
   transforma dado existente diz no plano como reverter ou exige backup antes (vira pendência em
   `docs/PENDING.md`).
 - **Transação** para escrita que toca mais de uma tabela (ex.: concluir quest + somar XP).
-- **Backup**: o formato do export JSON (F7) é versionado (`schemaVersion`); import valida antes de gravar.
+- **Backup**: o formato do export JSON é versionado (`schemaVersion` = `PRAGMA user_version`) e espelha as
+  tabelas descritas em `BACKUP_TABLES` (`src/data/backup/schema.ts`). O import valida o arquivo inteiro antes de
+  gravar e recusa o que não reconhece (`BACKUP_NOT_JSON`, `BACKUP_INVALID`, `BACKUP_FROM_NEWER_APP`). Toda
+  migration nova vem junto com a atualização de `BACKUP_TABLES` e um passo em `BACKUP_UPGRADES` (versão n → n+1);
+  os testes de deriva do schema e de passos de subida falham se faltar um deles. Para conferir o idioma do
+  arquivo, `src/data/backup/validate.ts` lê `src/i18n/languages.ts` (só constantes, sem i18next); é o único
+  import de `src/i18n` dentro de `src/data`.
 
 ## Saúde (`src/health`)
 
@@ -106,6 +114,16 @@ src/data/
 - Toda gravação que muda o plano, as conclusões, os pulos, os horários das âncoras ou o idioma chama
   `requestReminderSync()` depois de gravar, sem esperar. A sincronização roda em fila e nunca lança: um erro
   ao agendar não bloqueia a gravação que o disparou.
+
+## Backup (`src/features/backup`)
+
+- `BackupFiles` (`files/types.ts`) é a porta para os arquivos do aparelho. Só `files/ExpoBackupFiles.ts`
+  importa `expo-file-system`, `expo-sharing` e `expo-document-picker`; o web usa o `MemoryBackupFiles`, com a
+  falha simulada por `EXPO_PUBLIC_MOCK_BACKUP_SCENARIO` (`ok`, `shareError`, `pickError`).
+- Importar e apagar tudo chamam `afterDataReplaced()` depois de gravar: zera as sessões em memória, reaplica o
+  idioma gravado e pede `requestReminderSync()`. A tela volta para a rota de entrada.
+- Uma operação de backup por vez (`backupLock.ts`): exportar no meio de uma importação leria um banco pela
+  metade.
 
 ## Telas (`app/`) e features (`src/features`)
 
