@@ -23,6 +23,7 @@ import {
   PILLARS,
   type Pillar,
   type QuestId,
+  type ReminderKind,
   type ResetType,
   type StreakContract,
 } from "./types";
@@ -215,6 +216,22 @@ export const LIKING_MIN = 1;
 export const LIKING_MAX = 5;
 
 export const RESCUE_AFTER_MISSES = 2;
+
+export const DAILY_REMINDER_WEEKS = 3;
+// iOS keeps at most 64 pending local notifications per app and drops the rest.
+export const MAX_SCHEDULED_REMINDERS = 64;
+export const REMINDER_PRIORITY: readonly ReminderKind[] = ["rescue", "daily"];
+export const ANCHOR_TIME_STEP_MINUTES = 15;
+export const ANCHOR_DEFAULT_TIMES: Readonly<Record<Anchor, ClockMinutes>> = {
+  wake_up: 420,
+  breakfast: 450,
+  arrive_work: 540,
+  lunch: 750,
+  arrive_home: 1110,
+  dinner: 1200,
+  brush_teeth_night: 1320,
+  bedtime: 1350,
+};
 
 export const QUEST_XP = 25;
 export const START_BONUS_XP = 10;

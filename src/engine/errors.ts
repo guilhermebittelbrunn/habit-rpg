@@ -1,6 +1,10 @@
 import type { QuestionId } from "./types";
 
-export type EngineErrorCode = "INVALID_ANSWERS" | "INVALID_PLAN_INPUT" | "INVALID_PROGRESS_INPUT";
+export type EngineErrorCode =
+  | "INVALID_ANSWERS"
+  | "INVALID_PLAN_INPUT"
+  | "INVALID_PROGRESS_INPUT"
+  | "INVALID_REMINDER_INPUT";
 
 export type InvalidAnswerReason =
   | "missing"
@@ -21,10 +25,12 @@ export type InvalidProgressInputField =
   | "sleepHours"
   | "quest";
 
+export type InvalidReminderInputField = "today" | "nowMinutes" | "anchorTime";
+
 export interface EngineErrorDetails {
   question?: QuestionId;
   reason?: InvalidAnswerReason;
-  field?: InvalidPlanInputField | InvalidProgressInputField;
+  field?: InvalidPlanInputField | InvalidProgressInputField | InvalidReminderInputField;
 }
 
 export class EngineError extends Error {

@@ -617,3 +617,21 @@ export interface FormedHabit {
   /** Last day of the reviewed week in which the quest graduated. */
   graduatedOn: LocalDate;
 }
+
+export const REMINDER_KINDS = ["daily", "rescue"] as const;
+export type ReminderKind = (typeof REMINDER_KINDS)[number];
+
+export type AnchorTimes = Readonly<Record<Anchor, ClockMinutes>>;
+/** Times the person changed; the other anchors use the default. */
+export type AnchorTimeOverrides = Readonly<Partial<Record<Anchor, ClockMinutes>>>;
+
+export interface ReminderItem {
+  kind: ReminderKind;
+  questId: QuestId;
+  anchor: Anchor;
+  date: LocalDate;
+  /** Minutes since 00:00 on `date`. */
+  minutes: ClockMinutes;
+  /** Time the sleep quests ask for that week; null for the others. */
+  clock: ClockMinutes | null;
+}
