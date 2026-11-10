@@ -1,0 +1,353 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { DbAdapter } from "@/data/adapter";
+import {
+  BACKUP_TABLE_NAMES,
+  BACKUP_TABLES,
+  CURRENT_SCHEMA_VERSION,
+  parseBackup,
+  serializeBackup,
+} from "@/data/backup";
+import { runMigrations } from "@/data/db";
+import { AnswersRepository } from "@/data/repositories/AnswersRepository";
+import { BackupRepository } from "@/data/repositories/BackupRepository";
+import { CompletionRepository } from "@/data/repositories/CompletionRepository";
+import { ProgramRepository } from "@/data/repositories/ProgramRepository";
+import { ReviewRepository } from "@/data/repositories/ReviewRepository";
+import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
+import { XpRepository } from "@/data/repositories/XpRepository";
+import type { WeekReviewResult } from "@/engine/types";
+import { programSummary } from "@/engine/xp";
+import { backupDocumentFixture, backupTablesFixture } from "./backupFixtures";
+import { createMemoryAdapter } from "./memoryAdapter";
+import { countRows, SEED_CREATED_AT, seedProgram } from "./programSeed";
+
+const NOW = new Date("2026-11-12T18:00:00.000Z");
+const TODAY = "2026-11-12";
+
+async function seedHistory(db: DbAdapter): Promise<number> {
+  const programId = await seedProgram(db);
+  const days = ["2026-11-09", "2026-11-10", "2026-11-11"];
+  for (const questId of ["water", "reading"]) {
+    for (const date of days) {
+      const { lastInsertRowId: completionId } = await db.run(
+        "INSERT INTO completions (program_id, quest_id, date, minimal, created_at) VALUES (?, ?, ?, 0, ?)",
+        [programId, questId, date, SEED_CREATED_AT],
+      );
+      await db.run(
+        `INSERT INTO xp_ledger (program_id, kind, amount, date, quest_id, completion_id, created_at)
+          VALUES (?, 'quest', 25, ?, ?, ?, ?)`,
+        [programId, date, questId, completionId, SEED_CREATED_AT],
+      );
+    }
+  }
+  await db.run("INSERT INTO checkins (date, energy, updated_at) VALUES ('2026-11-10', 'high', ?)", [
+    SEED_CREATED_AT,
+  ]);
+  await db.run(
+    "INSERT INTO skips (program_id, quest_id, date, reason, created_at) VALUES (?, 'reading', '2026-11-09', 'away', ?)",
+    [programId, SEED_CREATED_AT],
+  );
+  const settings = new SettingsRepository(db);
+  await settings.set(SETTINGS_KEYS.language, "en", NOW);
+  await settings.set(SETTINGS_KEYS.anchorTimes, '{"wake_up":"07:15"}', NOW);
+  return programId;
+}
+
+async function counts(db: DbAdapter): Promise<Record<string, number>> {
+  const result: Record<string, number> = {};
+  for (const table of BACKUP_TABLE_NAMES) result[table] = await countRows(db, table);
+  return result;
+}
+
+/** Day N, level and XP and the overall streak of the latest program, as Today's header shows them. */
+async function headerOf(db: DbAdapter) {
+  const programs = new ProgramRepository(db);
+  const program = await programs.getLatest();
+  if (!program) return null;
+  const [quests, weeks, completions, totalXp] = await Promise.all([
+    programs.getQuestStates(program.id),
+    programs.getWeeks(program.id),
+    new CompletionRepository(db).listBetween(program.id, program.startDate, program.endDate),
+    new XpRepository(db).total(),
+  ]);
+  return programSummary({ program, quests, weeks, completions, today: TODAY, totalXp });
+}
+
+const WEEK_1_REVIEW: WeekReviewResult = {
+  weekNumber: 1,
+  done: 9,
+  scheduled: 12,
+  quests: [
+    {
+      questId: "water",
+      done: 6,
+      scheduled: 7,
+      rate: 6 / 7,
+      automaticity: 5,
+      liking: 4,
+      outcome: "advance",
+      sleepLimited: false,
+      suggestsNewQuest: false,
+      askToChange: false,
+      swapOptions: [],
+    },
+  ],
+  statusChanges: [],
+  nextWeek: {
+    weekNumber: 2,
+    startDate: "2026-11-16",
+    items: [
+      { questId: "water", goal: 2, frequency: 7, days: [0, 1, 2, 3, 4, 5, 6], flexible: false, rampSteps: 1 },
+      { questId: "reading", goal: 5, frequency: 5, days: [0, 1, 2, 4, 5], flexible: false, rampSteps: 0 },
+    ],
+  },
+  suggestion: null,
+  xp: [{ kind: "week", amount: 100, date: "2026-11-15", questId: null, weekNumber: 1, streakDays: null }],
+  addedQuests: [],
+};
+
+describe("BackupRepository", () => {
+  let db: DbAdapter;
+  let repo: BackupRepository;
+
+  beforeEach(async () => {
+    db = createMemoryAdapter();
+    await runMigrations(db);
+    repo = new BackupRepository(db);
+  });
+
+  describe("export", () => {
+    it("grava a versão do schema e o instante recebido", async () => {
+      const document = await repo.export(NOW);
+
+      expect(document.format).toBe("habit-rpg-backup");
+      expect(document.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+      expect(document.exportedAt).toBe(NOW.toISOString());
+    });
+
+    it("exporta todas as tabelas sem o rascunho", async () => {
+      await seedHistory(db);
+      await new AnswersRepository(db).saveDraft({ A1: "neutral" }, NOW);
+
+      const { tables } = await repo.export(NOW);
+
+      expect(Object.keys(tables)).toEqual([...BACKUP_TABLE_NAMES]);
+      expect(tables.answers).toHaveLength(1);
+      expect(tables.answers.every((row) => row.is_draft === 0)).toBe(true);
+      expect(tables.completions).toHaveLength(6);
+      expect(tables.xp_ledger).toHaveLength(6);
+      expect(tables.checkins).toHaveLength(1);
+      expect(tables.skips).toHaveLength(1);
+      expect(tables.quests_state).toHaveLength(2);
+    });
+
+    it("exporta só idioma e horários dos ajustes", async () => {
+      await seedHistory(db);
+      await new SettingsRepository(db).set(SETTINGS_KEYS.lastBackupAt, NOW.toISOString(), NOW);
+
+      const { tables } = await repo.export(NOW);
+
+      expect(tables.settings.map((row) => row.key)).toEqual(["anchor_times", "language"]);
+    });
+
+    it("o que o app exporta passa na validação do import", async () => {
+      await seedHistory(db);
+
+      const text = serializeBackup(await repo.export(NOW));
+
+      expect(parseBackup(text).tables).toEqual(await repo.read());
+    });
+  });
+
+  describe("replaceAll", () => {
+    it("exportar, apagar tudo e importar devolve o mesmo banco", async () => {
+      await seedHistory(db);
+      const before = await repo.read();
+      const text = serializeBackup(await repo.export(NOW));
+
+      await repo.eraseAll();
+      await repo.replaceAll(parseBackup(text), NOW);
+
+      expect(await repo.read()).toEqual(before);
+    });
+
+    it("uma semana gravada pela revisão semanal volta igual pelo backup", async () => {
+      const programId = await seedHistory(db);
+      await new ReviewRepository(db).save({ programId, result: WEEK_1_REVIEW }, NOW);
+      const before = await repo.read();
+      const text = serializeBackup(await repo.export(NOW));
+
+      await repo.eraseAll();
+      await repo.replaceAll(parseBackup(text), NOW);
+
+      expect(before.plan_weeks).toHaveLength(2);
+      expect(await repo.read()).toEqual(before);
+      expect((await new ProgramRepository(db).getWeeks(programId)).map((week) => week.weekNumber)).toEqual([
+        1, 2,
+      ]);
+    });
+
+    it("devolve o mesmo Dia N, XP e sequência", async () => {
+      await seedHistory(db);
+      const header = await headerOf(db);
+      const text = serializeBackup(await repo.export(NOW));
+
+      await repo.eraseAll();
+      expect(await headerOf(db)).toBeNull();
+      await repo.replaceAll(parseBackup(text), NOW);
+
+      expect(header).toMatchObject({ dayNumber: 4, overallStreak: 3, level: { levelXp: 150 } });
+      expect(await headerOf(db)).toEqual(header);
+    });
+
+    it("troca o conteúdo atual pelo do arquivo, rascunho incluído", async () => {
+      await seedHistory(db);
+      await new AnswersRepository(db).saveDraft({ A1: "neutral" }, NOW);
+
+      await repo.replaceAll(backupDocumentFixture(), NOW);
+
+      expect(await repo.read()).toEqual(backupTablesFixture());
+      expect(await new AnswersRepository(db).getDraft()).toBeNull();
+      expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBe("en");
+    });
+
+    it("importar grava a data do último backup", async () => {
+      await repo.replaceAll(backupDocumentFixture(), NOW);
+
+      expect(await new SettingsRepository(db).get(SETTINGS_KEYS.lastBackupAt)).toBe(NOW.toISOString());
+    });
+
+    it("um novo registro depois do import não colide com os ids importados", async () => {
+      await repo.replaceAll(backupDocumentFixture(), NOW);
+
+      const { lastInsertRowId } = await db.run(
+        "INSERT INTO checkins (date, energy, updated_at) VALUES ('2026-10-12', 'normal', ?)",
+        [NOW.toISOString()],
+      );
+      const completion = await db.run(
+        "INSERT INTO completions (program_id, quest_id, date, minimal, created_at) VALUES (2, 'water', '2026-10-12', 0, ?)",
+        [NOW.toISOString()],
+      );
+
+      expect(lastInsertRowId).toBeGreaterThan(0);
+      expect(completion.lastInsertRowId).toBe(5);
+    });
+
+    it("falha no meio da gravação desfaz tudo", async () => {
+      await seedHistory(db);
+      const before = await repo.read();
+      const countsBefore = await counts(db);
+      await db.exec(
+        "CREATE TRIGGER fail_xp BEFORE INSERT ON xp_ledger BEGIN SELECT RAISE(ABORT, 'simulated'); END",
+      );
+
+      await expect(repo.replaceAll(backupDocumentFixture(), NOW)).rejects.toMatchObject({
+        code: "DB_WRITE_FAILED",
+      });
+
+      expect(await repo.read()).toEqual(before);
+      expect(await counts(db)).toEqual(countsBefore);
+      expect(await new SettingsRepository(db).get(SETTINGS_KEYS.lastBackupAt)).toBeNull();
+    });
+
+    it("tabela que falta no banco desfaz tudo", async () => {
+      await seedHistory(db);
+      const before = await repo.read();
+      await db.exec("ALTER TABLE skips RENAME TO skips_off");
+
+      await expect(repo.replaceAll(backupDocumentFixture(), NOW)).rejects.toMatchObject({
+        code: "DB_WRITE_FAILED",
+      });
+
+      await db.exec("ALTER TABLE skips_off RENAME TO skips");
+      expect(await repo.read()).toEqual(before);
+    });
+
+    it("import recusado não muda o banco", async () => {
+      await seedHistory(db);
+      const before = await repo.read();
+      const text = serializeBackup(backupDocumentFixture());
+
+      for (const broken of [text.slice(0, 100), JSON.stringify({ format: "other" })]) {
+        expect(() => parseBackup(broken)).toThrow();
+      }
+
+      expect(await repo.read()).toEqual(before);
+    });
+
+    it("documento de outra versão do schema não é gravado", async () => {
+      await seedHistory(db);
+      const before = await repo.read();
+
+      await expect(
+        repo.replaceAll({ ...backupDocumentFixture(), schemaVersion: CURRENT_SCHEMA_VERSION + 1 }, NOW),
+      ).rejects.toMatchObject({ code: "BACKUP_INVALID" });
+
+      expect(await repo.read()).toEqual(before);
+    });
+  });
+
+  describe("eraseAll", () => {
+    it("apagar tudo esvazia as tabelas e mantém o idioma", async () => {
+      await seedHistory(db);
+      await new AnswersRepository(db).saveDraft({ A1: "neutral" }, NOW);
+      await new SettingsRepository(db).set(SETTINGS_KEYS.lastBackupAt, NOW.toISOString(), NOW);
+
+      await repo.eraseAll();
+
+      const remaining = await counts(db);
+      expect(remaining).toEqual({
+        ...Object.fromEntries(BACKUP_TABLE_NAMES.map((t) => [t, 0])),
+        settings: 1,
+      });
+      expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBe("en");
+    });
+
+    it("falha ao apagar desfaz tudo", async () => {
+      await seedHistory(db);
+      const countsBefore = await counts(db);
+      await db.exec("ALTER TABLE checkins RENAME TO checkins_off");
+
+      await expect(repo.eraseAll()).rejects.toMatchObject({ code: "DB_WRITE_FAILED" });
+
+      await db.exec("ALTER TABLE checkins_off RENAME TO checkins");
+      expect(await counts(db)).toEqual(countsBefore);
+    });
+  });
+
+  describe("deriva do schema", () => {
+    it("as colunas de BACKUP_TABLES batem com as tabelas depois de todas as migrations", async () => {
+      const schema: Record<string, { name: string; type: string; nullable: boolean }[]> = {};
+      for (const spec of BACKUP_TABLES) {
+        const info = await db.all<{ name: string; type: string; notnull: number; pk: number }>(
+          `PRAGMA table_info(${spec.name})`,
+        );
+        schema[spec.name] = info
+          .map((column) => ({
+            name: column.name,
+            type: column.type.toLowerCase(),
+            nullable: column.notnull === 0 && column.pk === 0,
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+      }
+      const declared = Object.fromEntries(
+        BACKUP_TABLES.map((spec) => [
+          spec.name,
+          spec.columns
+            .map(({ name, type, nullable }) => ({ name, type, nullable }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        ]),
+      );
+
+      expect(declared).toEqual(schema);
+    });
+
+    it("toda tabela do banco está no backup", async () => {
+      const tables = await db.all<{ name: string }>(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+      );
+
+      expect(tables.map((table) => table.name)).toEqual([...BACKUP_TABLE_NAMES].sort());
+    });
+  });
+});

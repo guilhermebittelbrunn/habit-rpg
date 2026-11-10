@@ -1,0 +1,490 @@
+import { describe, expect, it } from "vitest";
+import {
+  BACKUP_MIN_SCHEMA_VERSION,
+  BACKUP_UPGRADES,
+  type BackupUpgrade,
+  backupFileName,
+  CURRENT_SCHEMA_VERSION,
+  parseBackup,
+  serializeBackup,
+  summarizeBackup,
+  upgradeTables,
+  validateTables,
+} from "@/data/backup";
+import { MIGRATIONS } from "@/data/migrations";
+import {
+  backupDocumentFixture,
+  backupTablesFixture,
+  backupTextWith,
+  FIXTURE_EXPORTED_AT,
+} from "./backupFixtures";
+
+type Edit = Parameters<typeof backupTextWith>[0];
+
+function refusal(text: string): string | undefined {
+  try {
+    parseBackup(text);
+  } catch (error) {
+    return (error as { code?: string }).code;
+  }
+  return undefined;
+}
+
+function refusalOf(change: Edit): string | undefined {
+  return refusal(backupTextWith(change));
+}
+
+function firstRow(tables: Record<string, Record<string, unknown>[]>, table: string): Record<string, unknown> {
+  const row = tables[table]?.[0];
+  if (!row) throw new Error(`fixture without ${table}`);
+  return row;
+}
+
+function editFirstWeekItem(
+  tables: Record<string, Record<string, unknown>[]>,
+  edit: (item: Record<string, unknown>) => void,
+): void {
+  const week = firstRow(tables, "plan_weeks");
+  const items = JSON.parse(week.items as string) as Record<string, unknown>[];
+  const [item] = items;
+  if (!item) throw new Error("fixture week without items");
+  edit(item);
+  week.items = JSON.stringify(items);
+}
+
+function setAnchorTimes(tables: Record<string, Record<string, unknown>[]>, value: string): void {
+  const row = tables.settings?.find((setting) => setting.key === "anchor_times");
+  if (!row) throw new Error("fixture without anchor_times");
+  row.value = value;
+}
+
+describe("parseBackup — arquivo que não é JSON", () => {
+  it("arquivo truncado é recusado como corrompido", () => {
+    const text = serializeBackup(backupDocumentFixture());
+
+    expect(refusal(text.slice(0, 200))).toBe("BACKUP_NOT_JSON");
+    expect(refusal("")).toBe("BACKUP_NOT_JSON");
+  });
+});
+
+describe("parseBackup — envelope", () => {
+  it("aceita o backup do app e devolve o mesmo documento", () => {
+    const document = backupDocumentFixture();
+
+    expect(parseBackup(serializeBackup(document))).toEqual(document);
+  });
+
+  it("formato diferente é recusado", () => {
+    expect(refusal(JSON.stringify({ format: "other" }))).toBe("BACKUP_INVALID");
+    expect(
+      refusalOf((document) => {
+        document.format = "other";
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
+  it("JSON que não é objeto é recusado", () => {
+    expect(refusal("[]")).toBe("BACKUP_INVALID");
+    expect(refusal("42")).toBe("BACKUP_INVALID");
+    expect(refusal("null")).toBe("BACKUP_INVALID");
+  });
+
+  it("chave de topo a mais ou a menos é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        document.extra = true;
+      }),
+    ).toBe("BACKUP_INVALID");
+    expect(
+      refusalOf((document) => {
+        delete document.exportedAt;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
+  it("data de exportação inválida é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        document.exportedAt = "ontem";
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+});
+
+describe("parseBackup — versão", () => {
+  it("versão futura é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        document.schemaVersion = 99;
+      }),
+    ).toBe("BACKUP_FROM_NEWER_APP");
+    expect(
+      refusalOf((document) => {
+        document.schemaVersion = CURRENT_SCHEMA_VERSION + 1;
+      }),
+    ).toBe("BACKUP_FROM_NEWER_APP");
+  });
+
+  it("versão abaixo da mínima é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        document.schemaVersion = BACKUP_MIN_SCHEMA_VERSION - 1;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
+  it("versão que não é inteiro é recusada", () => {
+    for (const version of ["6", 6.5, null]) {
+      expect(
+        refusalOf((document) => {
+          document.schemaVersion = version;
+        }),
+      ).toBe("BACKUP_INVALID");
+    }
+  });
+
+  it("toda versão entre a mínima e a atual tem passo de subida", () => {
+    expect(BACKUP_MIN_SCHEMA_VERSION).toBeLessThanOrEqual(CURRENT_SCHEMA_VERSION);
+    for (let version = BACKUP_MIN_SCHEMA_VERSION; version < CURRENT_SCHEMA_VERSION; version += 1) {
+      expect(BACKUP_UPGRADES[version], `step ${version} → ${version + 1}`).toBeTypeOf("function");
+    }
+  });
+
+  it("a versão atual do backup é a da última migration", () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(MIGRATIONS[MIGRATIONS.length - 1]?.version);
+  });
+
+  it("a subida roda em ordem", () => {
+    const calls: number[] = [];
+    const step =
+      (version: number): BackupUpgrade =>
+      (tables) => {
+        calls.push(version);
+        return { ...tables, trail: [...((tables.trail as number[]) ?? []), version] };
+      };
+    const upgrades = { 3: step(3), 4: step(4), 5: step(5) };
+
+    expect(upgradeTables({}, 3, 6, upgrades)).toEqual({ trail: [3, 4, 5] });
+    expect(calls).toEqual([3, 4, 5]);
+    expect(upgradeTables({ kept: true }, 6, 6, upgrades)).toEqual({ kept: true });
+  });
+
+  it("falta de um passo de subida recusa o arquivo", () => {
+    expect(() => upgradeTables({}, 3, 6, { 3: (tables) => tables })).toThrow(
+      expect.objectContaining({ code: "BACKUP_INVALID" }),
+    );
+  });
+});
+
+describe("parseBackup — tabelas", () => {
+  const refusals: [string, Edit][] = [
+    [
+      "tabela a mais",
+      (document) => {
+        document.tables.extra = [];
+      },
+    ],
+    [
+      "tabela faltando",
+      (document) => {
+        delete document.tables.skips;
+      },
+    ],
+    [
+      "tabela que não é lista",
+      (document) => {
+        (document.tables as Record<string, unknown>).checkins = {};
+      },
+    ],
+    [
+      "linha que não é objeto",
+      (document) => {
+        (document.tables.completions as unknown[]).push("row");
+      },
+    ],
+    [
+      "coluna a mais",
+      (document) => {
+        firstRow(document.tables, "completions").note = "x";
+      },
+    ],
+    [
+      "coluna faltando",
+      (document) => {
+        delete firstRow(document.tables, "completions").minimal;
+      },
+    ],
+    [
+      "inteiro gravado como texto",
+      (document) => {
+        firstRow(document.tables, "programs").id = "1";
+      },
+    ],
+    [
+      "texto gravado como número",
+      (document) => {
+        firstRow(document.tables, "completions").date = 20261010;
+      },
+    ],
+    [
+      "nulo em coluna obrigatória",
+      (document) => {
+        firstRow(document.tables, "xp_ledger").amount = null;
+      },
+    ],
+    [
+      "booleano no lugar de 0 ou 1",
+      (document) => {
+        firstRow(document.tables, "completions").minimal = false;
+      },
+    ],
+    [
+      "inteiro com casa decimal",
+      (document) => {
+        firstRow(document.tables, "xp_ledger").amount = 12.5;
+      },
+    ],
+    [
+      "valor fora das listas do motor",
+      (document) => {
+        firstRow(document.tables, "profiles").focus = "wizard";
+      },
+    ],
+    [
+      "quest fora do catálogo",
+      (document) => {
+        firstRow(document.tables, "completions").quest_id = "fly";
+      },
+    ],
+    [
+      "nível de dose desconhecido",
+      (document) => {
+        firstRow(document.tables, "programs").dose_level = 9;
+      },
+    ],
+    [
+      "dia inválido",
+      (document) => {
+        firstRow(document.tables, "completions").date = "2026-02-30";
+      },
+    ],
+    [
+      "instante inválido",
+      (document) => {
+        firstRow(document.tables, "skips").created_at = "ontem";
+      },
+    ],
+    [
+      "JSON interno que não abre",
+      (document) => {
+        firstRow(document.tables, "answers").payload = "{";
+      },
+    ],
+    [
+      "meta sem kind",
+      (document) => {
+        firstRow(document.tables, "quests_state").goal = '{"start":1}';
+      },
+    ],
+    [
+      "semana com quest fora do catálogo",
+      (document) => {
+        firstRow(document.tables, "plan_weeks").items = '[{"questId":"fly"}]';
+      },
+    ],
+    [
+      "chave de ajuste desconhecida",
+      (document) => {
+        (document.tables.settings as unknown[]).push({
+          key: "last_backup_at",
+          value: FIXTURE_EXPORTED_AT,
+          updated_at: FIXTURE_EXPORTED_AT,
+        });
+      },
+    ],
+    [
+      "idioma que o app não tem",
+      (document) => {
+        const language = document.tables.settings?.find((row) => row.key === "language");
+        if (language) language.value = "fr";
+      },
+    ],
+    [
+      "rascunho do questionário",
+      (document) => {
+        firstRow(document.tables, "answers").is_draft = 1;
+      },
+    ],
+    [
+      "id repetido",
+      (document) => {
+        const [first, second] = document.tables.completions ?? [];
+        if (first && second) second.id = first.id;
+      },
+    ],
+    [
+      "dia de check-in repetido",
+      (document) => {
+        (document.tables.checkins as unknown[]).push({ ...firstRow(document.tables, "checkins") });
+      },
+    ],
+    [
+      "conclusão de um programa que não está no arquivo",
+      (document) => {
+        firstRow(document.tables, "completions").program_id = 999;
+      },
+    ],
+    [
+      "XP de uma conclusão que não está no arquivo",
+      (document) => {
+        firstRow(document.tables, "xp_ledger").completion_id = 999;
+      },
+    ],
+    [
+      "perfil de respostas que não estão no arquivo",
+      (document) => {
+        firstRow(document.tables, "profiles").answers_id = 2;
+      },
+    ],
+    [
+      "item de semana sem days",
+      (document) => {
+        editFirstWeekItem(document.tables, (item) => {
+          delete item.days;
+        });
+      },
+    ],
+    [
+      "item de semana com dia 7",
+      (document) => {
+        editFirstWeekItem(document.tables, (item) => {
+          item.days = [7];
+        });
+      },
+    ],
+    [
+      "item de semana com chave a mais",
+      (document) => {
+        editFirstWeekItem(document.tables, (item) => {
+          item.note = "x";
+        });
+      },
+    ],
+    [
+      "item de semana com frequência 8",
+      (document) => {
+        editFirstWeekItem(document.tables, (item) => {
+          item.frequency = 8;
+        });
+      },
+    ],
+    [
+      "item de semana com flexible fora de booleano",
+      (document) => {
+        editFirstWeekItem(document.tables, (item) => {
+          item.flexible = 0;
+        });
+      },
+    ],
+    [
+      "item de semana com meta em texto",
+      (document) => {
+        editFirstWeekItem(document.tables, (item) => {
+          item.goal = "2";
+        });
+      },
+    ],
+    [
+      "horário de âncora que o app não tem",
+      (document) => {
+        setAnchorTimes(document.tables, '{"brunch":"12:00"}');
+      },
+    ],
+    [
+      "horário de âncora fora do formato HH:mm",
+      (document) => {
+        setAnchorTimes(document.tables, '{"wake_up":"7h"}');
+      },
+    ],
+    [
+      "horários de âncora que não são objeto",
+      (document) => {
+        setAnchorTimes(document.tables, '["wake_up"]');
+      },
+    ],
+  ];
+
+  it.each(refusals)("%s é recusado como BACKUP_INVALID", (_name, change) => {
+    expect(refusalOf(change)).toBe("BACKUP_INVALID");
+  });
+
+  it("aceita nulo nas colunas opcionais", () => {
+    const text = backupTextWith((document) => {
+      firstRow(document.tables, "xp_ledger").completion_id = null;
+      firstRow(document.tables, "skips").reason = null;
+      firstRow(document.tables, "programs").streak_contract = null;
+    });
+
+    expect(() => parseBackup(text)).not.toThrow();
+  });
+
+  it("aceita item de semana sem rampSteps, gravado antes da rampa de metas", () => {
+    const text = backupTextWith((document) => {
+      editFirstWeekItem(document.tables, (item) => {
+        delete item.rampSteps;
+      });
+    });
+
+    expect(() => parseBackup(text)).not.toThrow();
+  });
+
+  it("aceita horário de qualquer âncora do questionário", () => {
+    const text = backupTextWith((document) => {
+      setAnchorTimes(document.tables, '{"lunch":"12:00","bedtime":"23:45"}');
+    });
+
+    expect(() => parseBackup(text)).not.toThrow();
+  });
+
+  it("validateTables devolve as mesmas tabelas", () => {
+    expect(validateTables(backupTablesFixture())).toEqual(backupTablesFixture());
+  });
+});
+
+describe("summarizeBackup", () => {
+  it("resumo de um backup com dois ciclos", () => {
+    expect(summarizeBackup(backupTablesFixture())).toEqual({
+      cycles: 2,
+      current: { startDate: "2026-10-10", endDate: "2026-12-14" },
+      completions: 3,
+      lastCompletionOn: "2026-10-11",
+      totalXp: 162,
+    });
+  });
+
+  it("resumo sem programa", () => {
+    const empty = { ...backupTablesFixture(), programs: [], completions: [], xp_ledger: [] };
+
+    expect(summarizeBackup(empty)).toEqual({
+      cycles: 0,
+      current: null,
+      completions: 0,
+      lastCompletionOn: null,
+      totalXp: 0,
+    });
+  });
+});
+
+describe("arquivo do backup", () => {
+  it("o nome leva o dia e o sufixo do app", () => {
+    expect(backupFileName("2026-11-10")).toBe("habit-rpg-2026-11-10.habitrpg.json");
+  });
+
+  it("o texto sai indentado e abre de volta no mesmo documento", () => {
+    const document = backupDocumentFixture();
+    const text = serializeBackup(document);
+
+    expect(text.split("\n")[1]).toBe('  "format": "habit-rpg-backup",');
+    expect(JSON.parse(text)).toEqual(document);
+  });
+});

@@ -1,4 +1,4 @@
-import type { Plan, StreakContract } from "@/engine/types";
+import type { LocalDate, Plan, StreakContract } from "@/engine/types";
 import type { DbAdapter } from "../adapter";
 import { DataError } from "../errors";
 import {
@@ -89,6 +89,14 @@ export class ProgramRepository {
         FROM programs ORDER BY id DESC LIMIT 1`,
     );
     return row ? rowToStoredProgram(row) : null;
+  }
+
+  /** Day 1 of the first program saved on the device; null before any program. */
+  async getFirstStartDate(): Promise<LocalDate | null> {
+    const row = await this.db.get<{ start_date: string }>(
+      "SELECT start_date FROM programs ORDER BY id LIMIT 1",
+    );
+    return row?.start_date ?? null;
   }
 
   async getQuestStates(programId: number): Promise<StoredQuestState[]> {

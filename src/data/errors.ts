@@ -1,4 +1,10 @@
-export type DataErrorCode = "DB_OPEN_FAILED" | "DB_MIGRATION_FAILED" | "DB_WRITE_FAILED";
+export type DataErrorCode =
+  | "DB_OPEN_FAILED"
+  | "DB_MIGRATION_FAILED"
+  | "DB_WRITE_FAILED"
+  | "BACKUP_NOT_JSON"
+  | "BACKUP_INVALID"
+  | "BACKUP_FROM_NEWER_APP";
 
 export class DataError extends Error {
   constructor(

@@ -5,6 +5,7 @@ import { AnswersRepository } from "@/data/repositories/AnswersRepository";
 import { type CompleteOnboardingInput, OnboardingRepository } from "@/data/repositories/OnboardingRepository";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
 import { ProgramRepository } from "@/data/repositories/ProgramRepository";
+import { XpRepository } from "@/data/repositories/XpRepository";
 import { composePlan, type PlannerInput, questAlternatives, selectQuests, swapQuest } from "@/engine/planner";
 import { buildProfile } from "@/engine/profile";
 import { deriveSignals, pruneHiddenAnswers } from "@/engine/questionnaire";
@@ -103,6 +104,40 @@ describe("OnboardingRepository", () => {
     expect(states.map((state) => state.questId)).toContain(swappedIn);
     expect(states.map((state) => state.questId)).not.toContain("reading");
     expect(states.find((state) => state.questId === swappedIn)?.origin).toBe("plan");
+  });
+
+  it("confirmar com programa existente cria outro e mantém o anterior", async () => {
+    const { input } = onboardingInput();
+    const { programId: firstId } = await repo.complete(input, NOW);
+    await db.run(
+      "INSERT INTO completions (program_id, quest_id, date, minimal, created_at) VALUES (?, ?, ?, 0, ?)",
+      [firstId, input.plan.quests[0]?.questId ?? "water", input.plan.startDate, NOW.toISOString()],
+    );
+    await db.run(
+      "INSERT INTO xp_ledger (program_id, kind, amount, date, created_at) VALUES (?, 'full_day', 25, ?, ?)",
+      [firstId, input.plan.startDate, NOW.toISOString()],
+    );
+    await answers.saveDraft({}, NOW);
+    const later = new Date("2026-12-01T10:00:00.000Z");
+
+    const { programId: secondId } = await repo.complete(
+      { ...input, plan: { ...input.plan, startDate: "2026-12-01", endDate: "2027-02-04" } },
+      later,
+    );
+
+    const programs = new ProgramRepository(db);
+    expect(secondId).not.toBe(firstId);
+    expect((await programs.getLatest())?.id).toBe(secondId);
+    expect(await programs.getFirstStartDate()).toBe(input.plan.startDate);
+    expect(await programs.getQuestStates(firstId)).toHaveLength(input.plan.quests.length);
+    expect(await db.get("SELECT COUNT(*) AS total FROM completions WHERE program_id = ?", [firstId])).toEqual(
+      {
+        total: 1,
+      },
+    );
+    expect(await new XpRepository(db).total()).toBe(25);
+    expect(await answers.getDraft()).toBeNull();
+    expect(await db.get("SELECT COUNT(*) AS total FROM answers WHERE is_draft = 0")).toEqual({ total: 2 });
   });
 
   it("com quest repetida no plano a transação desfaz tudo e o rascunho continua", async () => {

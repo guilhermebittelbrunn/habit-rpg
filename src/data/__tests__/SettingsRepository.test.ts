@@ -42,6 +42,18 @@ describe("SettingsRepository", () => {
     expect(await repo.get(SETTINGS_KEYS.language)).toBeNull();
   });
 
+  it("grava e lê a data do último backup sem mexer nos outros ajustes", async () => {
+    await repo.set(SETTINGS_KEYS.language, "en", new Date("2026-11-09T10:00:00.000Z"));
+    await repo.set(
+      SETTINGS_KEYS.lastBackupAt,
+      "2026-11-10T08:30:00.000Z",
+      new Date("2026-11-10T08:30:00.000Z"),
+    );
+
+    expect(await repo.get(SETTINGS_KEYS.lastBackupAt)).toBe("2026-11-10T08:30:00.000Z");
+    expect(await repo.get(SETTINGS_KEYS.language)).toBe("en");
+  });
+
   it("lança DB_WRITE_FAILED quando a gravação falha", async () => {
     await db.exec("DROP TABLE settings");
 

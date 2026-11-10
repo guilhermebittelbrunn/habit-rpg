@@ -233,6 +233,18 @@ describe("ProgramRepository", () => {
     expect((await repo.getLatest())?.startDate).toBe("2026-11-16");
   });
 
+  it("getFirstStartDate devolve o Dia 1 do primeiro programa do aparelho", async () => {
+    expect(await repo.getFirstStartDate()).toBeNull();
+
+    await repo.create({ profileId, plan: PLAN }, NOW);
+    await repo.create(
+      { profileId, plan: { ...PLAN, startDate: "2026-11-16", endDate: "2027-01-20" } },
+      new Date("2026-11-16T10:00:00.000Z"),
+    );
+
+    expect(await repo.getFirstStartDate()).toBe(PLAN.startDate);
+  });
+
   it("lança DB_WRITE_FAILED quando profile_id não existe e não grava nada", async () => {
     await expect(repo.create({ profileId: 999, plan: PLAN }, NOW)).rejects.toMatchObject({
       code: "DB_WRITE_FAILED",
