@@ -3,11 +3,13 @@ import { QUEST_CATALOG, SUBSTITUTE_BY_TRIGGER } from "@/engine/catalog";
 import type { EngineErrorCode } from "@/engine/errors";
 import { ANCHORS, OBSTACLES, QUESTIONS, RELAPSE_TRIGGERS } from "@/engine/questionnaire";
 import {
+  ADVANCE_HOLDS,
   type AmountUnit,
   ATTRIBUTES,
   ENERGY_LEVELS,
   PILLARS,
   RESET_TYPES,
+  REVIEW_OUTCOMES,
   SKIP_REASONS,
 } from "@/engine/types";
 import ptBR from "@/i18n/pt-BR";
@@ -96,6 +98,14 @@ describe("chaves de i18n do motor", () => {
 
   it("todo nível de energia tem texto", () => {
     expect(missing(ENERGY_LEVELS.map((energy) => `today.checkin.levels.${energy}`))).toEqual([]);
+  });
+
+  it("todo resultado da revisão tem rótulo", () => {
+    expect(missing(REVIEW_OUTCOMES.map((outcome) => `review.outcomes.${outcome}`))).toEqual([]);
+  });
+
+  it("toda explicação de avanço parado tem texto", () => {
+    expect(missing(ADVANCE_HOLDS.map((hold) => `review.holds.${hold}`))).toEqual([]);
   });
 
   it("toda unidade de meta do catálogo tem texto no singular e no plural", () => {
