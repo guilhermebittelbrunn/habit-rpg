@@ -1,6 +1,7 @@
 import { migration0001 } from "./0001_init";
 import { migration0002 } from "./0002_answers_profiles";
 import { migration0003 } from "./0003_program_plan";
+import { migration0004 } from "./0004_progress";
 import type { Migration } from "./types";
 
-export const MIGRATIONS: readonly Migration[] = [migration0001, migration0002, migration0003];
+export const MIGRATIONS: readonly Migration[] = [migration0001, migration0002, migration0003, migration0004];

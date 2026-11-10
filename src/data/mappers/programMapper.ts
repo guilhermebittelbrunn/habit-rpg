@@ -1,13 +1,19 @@
 import type { Anchor } from "@/engine/questionnaire";
 import type {
-  DayOffset,
   DoseLevel,
-  LocalDate,
   PlanGoal,
   PlannedQuest,
+  ProgramInfo,
+  ProgramQuest,
   QuestId,
+  QuestOrigin,
+  QuestStatus,
+  StreakContract,
   SubstituteAction,
+  WeekItem,
+  WeekPlan,
 } from "@/engine/types";
+import type { SqlValue } from "../adapter";
 
 export interface ProgramRow {
   id: number;
@@ -15,6 +21,7 @@ export interface ProgramRow {
   start_date: string;
   end_date: string;
   dose_level: number;
+  streak_contract: number | null;
   created_at: string;
 }
 
@@ -26,6 +33,9 @@ export interface QuestStateRow {
   goal: string;
   substitute: string | null;
   start_date: string;
+  status: string;
+  status_since: string | null;
+  origin: string;
 }
 
 export interface PlanWeekRow {
@@ -38,40 +48,22 @@ export interface PlanWeekRow {
 }
 
 /** What one quest asks for in a given week. */
-export interface PlanWeekItem {
-  questId: QuestId;
-  /** Number in the goal's unit or minutes since 00:00; null for yes/no quests. */
-  goal: number | null;
-  frequency: number;
-  days: readonly DayOffset[];
-  flexible: boolean;
-}
+export type PlanWeekItem = WeekItem;
 
-export interface StoredProgram {
+export interface StoredProgram extends ProgramInfo {
   id: number;
   profileId: number;
-  startDate: LocalDate;
-  endDate: LocalDate;
-  doseLevel: DoseLevel;
   createdAt: string;
 }
 
-export interface StoredQuestState {
+export interface StoredQuestState extends ProgramQuest {
   id: number;
   programId: number;
-  questId: QuestId;
-  anchor: Anchor;
-  goal: PlanGoal;
-  substitute: SubstituteAction | null;
-  startDate: LocalDate;
 }
 
-export interface StoredPlanWeek {
+export interface StoredPlanWeek extends WeekPlan {
   id: number;
   programId: number;
-  weekNumber: number;
-  startDate: LocalDate;
-  items: readonly PlanWeekItem[];
   createdAt: string;
 }
 
@@ -82,7 +74,23 @@ export function plannedQuestToWeekItem(quest: PlannedQuest): PlanWeekItem {
     frequency: quest.frequency,
     days: quest.days,
     flexible: quest.flexible,
+    rampSteps: 0,
   };
+}
+
+/** Parameters for `INSERT INTO quests_state`, in the column order the repositories use. */
+export function programQuestToParams(programId: number, quest: ProgramQuest): SqlValue[] {
+  return [
+    programId,
+    quest.questId,
+    quest.anchor,
+    JSON.stringify(quest.goal),
+    quest.substitute,
+    quest.startDate,
+    quest.status,
+    quest.statusSince,
+    quest.origin,
+  ];
 }
 
 export function rowToStoredProgram(row: ProgramRow): StoredProgram {
@@ -92,6 +100,7 @@ export function rowToStoredProgram(row: ProgramRow): StoredProgram {
     startDate: row.start_date,
     endDate: row.end_date,
     doseLevel: row.dose_level as DoseLevel,
+    streakContract: row.streak_contract as StreakContract | null,
     createdAt: row.created_at,
   };
 }
@@ -105,6 +114,9 @@ export function rowToStoredQuestState(row: QuestStateRow): StoredQuestState {
     goal: JSON.parse(row.goal) as PlanGoal,
     substitute: row.substitute as SubstituteAction | null,
     startDate: row.start_date,
+    status: row.status as QuestStatus,
+    statusSince: row.status_since,
+    origin: row.origin as QuestOrigin,
   };
 }
 

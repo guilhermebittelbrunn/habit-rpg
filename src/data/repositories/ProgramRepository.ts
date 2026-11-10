@@ -1,4 +1,4 @@
-import type { Plan } from "@/engine/types";
+import type { Plan, StreakContract } from "@/engine/types";
 import type { DbAdapter } from "../adapter";
 import { DataError } from "../errors";
 import {
@@ -76,7 +76,7 @@ export class ProgramRepository {
 
   async getLatest(): Promise<StoredProgram | null> {
     const row = await this.db.get<ProgramRow>(
-      `SELECT id, profile_id, start_date, end_date, dose_level, created_at
+      `SELECT id, profile_id, start_date, end_date, dose_level, streak_contract, created_at
         FROM programs ORDER BY id DESC LIMIT 1`,
     );
     return row ? rowToStoredProgram(row) : null;
@@ -84,7 +84,7 @@ export class ProgramRepository {
 
   async getQuestStates(programId: number): Promise<StoredQuestState[]> {
     const rows = await this.db.all<QuestStateRow>(
-      `SELECT id, program_id, quest_id, anchor, goal, substitute, start_date
+      `SELECT id, program_id, quest_id, anchor, goal, substitute, start_date, status, status_since, origin
         FROM quests_state WHERE program_id = ? ORDER BY id`,
       [programId],
     );
@@ -98,5 +98,22 @@ export class ProgramRepository {
       [programId, weekNumber],
     );
     return row ? rowToStoredPlanWeek(row) : null;
+  }
+
+  async getWeeks(programId: number): Promise<StoredPlanWeek[]> {
+    const rows = await this.db.all<PlanWeekRow>(
+      `SELECT id, program_id, week_number, start_date, items, created_at
+        FROM plan_weeks WHERE program_id = ? ORDER BY week_number`,
+      [programId],
+    );
+    return rows.map(rowToStoredPlanWeek);
+  }
+
+  async setStreakContract(programId: number, contract: StreakContract): Promise<void> {
+    try {
+      await this.db.run("UPDATE programs SET streak_contract = ? WHERE id = ?", [contract, programId]);
+    } catch (cause) {
+      throw new DataError("DB_WRITE_FAILED", { cause });
+    }
   }
 }

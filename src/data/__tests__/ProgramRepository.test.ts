@@ -103,6 +103,7 @@ describe("ProgramRepository", () => {
       startDate: "2026-11-09",
       endDate: "2027-01-13",
       doseLevel: PLAN.doseLevel,
+      streakContract: null,
       createdAt: "2026-11-09T10:00:00.000Z",
     });
     expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: PLAN.quests.length });
@@ -153,10 +154,50 @@ describe("ProgramRepository", () => {
         frequency: quest.frequency,
         days: quest.days,
         flexible: quest.flexible,
+        rampSteps: 0,
       })),
     );
     expect(week?.items.find((item) => item.questId === "environment")?.goal).toBeNull();
     expect(week?.items.find((item) => item.questId === "wake_on_time")?.goal).toBe(450);
+  });
+
+  it("toda quest do plano começa ativa, sem data de status e com origem no plano", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+
+    const states = await repo.getQuestStates(id);
+
+    expect(states.map(({ status, statusSince, origin }) => ({ status, statusSince, origin }))).toEqual(
+      PLAN.quests.map(() => ({ status: "active", statusSince: null, origin: "plan" })),
+    );
+  });
+
+  it("getWeeks devolve as semanas do programa em ordem", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+    await db.run(
+      "INSERT INTO plan_weeks (program_id, week_number, start_date, items, created_at) VALUES (?, ?, ?, ?, ?)",
+      [id, 3, "2026-11-23", "[]", NOW.toISOString()],
+    );
+    await db.run(
+      "INSERT INTO plan_weeks (program_id, week_number, start_date, items, created_at) VALUES (?, ?, ?, ?, ?)",
+      [id, 2, "2026-11-16", "[]", NOW.toISOString()],
+    );
+
+    const weeks = await repo.getWeeks(id);
+
+    expect(weeks.map(({ weekNumber, startDate }) => ({ weekNumber, startDate }))).toEqual([
+      { weekNumber: 1, startDate: "2026-11-09" },
+      { weekNumber: 2, startDate: "2026-11-16" },
+      { weekNumber: 3, startDate: "2026-11-23" },
+    ]);
+    expect(weeks[0]?.items.every((item) => item.rampSteps === 0)).toBe(true);
+  });
+
+  it("setStreakContract grava o contrato de streak do programa", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+
+    await repo.setStreakContract(id, 14);
+
+    expect((await repo.getLatest())?.streakContract).toBe(14);
   });
 
   it("devolve null para uma semana que ainda não foi gravada", async () => {
