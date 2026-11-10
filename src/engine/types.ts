@@ -555,3 +555,65 @@ export interface CompletionDayXp {
   date: LocalDate;
   entries: readonly XpEntry[];
 }
+
+export interface CompletionRate {
+  done: number;
+  scheduled: number;
+  /** Whole percent rounded down; null when nothing was scheduled. */
+  percent: number | null;
+}
+
+export interface WeekCompletion extends CompletionRate {
+  weekNumber: number;
+  /** The week still has today or later days in the program. */
+  inProgress: boolean;
+}
+
+export interface PillarCompletion extends CompletionRate {
+  pillar: Pillar;
+}
+
+/** Rates over the closed days of the program: Day 1 up to yesterday, capped at Day 66. */
+export interface CompletionHistory {
+  /** Weeks with at least one closed day, ascending. */
+  weeks: readonly WeekCompletion[];
+  /** Every pillar, in `PILLARS` order. */
+  pillars: readonly PillarCompletion[];
+}
+
+export const CALENDAR_DAY_STATUSES = ["done", "missed", "today", "future", "off"] as const;
+export type CalendarDayStatus = (typeof CALENDAR_DAY_STATUSES)[number];
+
+export interface CalendarDay {
+  date: LocalDate;
+  dayNumber: number;
+  status: CalendarDayStatus;
+}
+
+export interface CalendarWeek {
+  weekNumber: number;
+  /** Up to 7 days; the last week stops at Day 66. */
+  days: readonly CalendarDay[];
+  done: number;
+  missed: number;
+}
+
+export interface QuestCalendar {
+  questId: QuestId;
+  weeks: readonly CalendarWeek[];
+  done: number;
+  missed: number;
+}
+
+export interface AttributeInsight {
+  day1: AttributeScores;
+  current: AttributeScores;
+  /** null after Day 66. */
+  projection: AttributeScores | null;
+}
+
+export interface FormedHabit {
+  questId: QuestId;
+  /** Last day of the reviewed week in which the quest graduated. */
+  graduatedOn: LocalDate;
+}
