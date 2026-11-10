@@ -438,4 +438,68 @@ export interface DayQuest {
   /** Week of the quest, from 1. Reminders read it for the three daily-reminder weeks. */
   questWeek: number;
   flexible: boolean;
+  /** The minimal version is asked only because the day is difficult; completing it is a minimal completion. */
+  difficultMinimal: boolean;
+}
+
+export const SKIP_REASONS = ["no_time", "unwell", "away", "other"] as const;
+export type SkipReason = (typeof SKIP_REASONS)[number];
+
+export interface SkipRecord {
+  questId: QuestId;
+  date: LocalDate;
+  reason: SkipReason | null;
+}
+
+export const DAY_ACCESSES = ["today", "yesterday", "past", "future", "outside"] as const;
+export type DayAccess = (typeof DAY_ACCESSES)[number];
+
+export const QUEST_DAY_STATUSES = ["todo", "done", "skipped"] as const;
+export type QuestDayStatus = (typeof QUEST_DAY_STATUSES)[number];
+
+export type GoalDisplay =
+  | { kind: "amount"; unit: AmountUnit; limit: boolean }
+  | { kind: "steps" }
+  | { kind: "clock" }
+  | { kind: "check" };
+
+export interface BoardQuest extends DayQuest {
+  status: QuestDayStatus;
+  /** Completed as the minimal version on a difficult day. */
+  doneMinimal: boolean;
+  skipReason: SkipReason | null;
+  attributes: readonly [Attribute, Attribute];
+  goalDisplay: GoalDisplay;
+  /** Streak of the quest as of today. */
+  streak: number;
+}
+
+export interface AnchorGroup {
+  anchor: Anchor;
+  quests: readonly BoardQuest[];
+}
+
+export interface DayBoard {
+  date: LocalDate;
+  /** null outside the program. */
+  dayNumber: number | null;
+  access: DayAccess;
+  difficult: boolean;
+  /** Every quest of the day is done. */
+  fullDay: boolean;
+  todo: readonly AnchorGroup[];
+  done: readonly AnchorGroup[];
+  skipped: readonly AnchorGroup[];
+}
+
+/** Day bonuses (full day and streak milestone) of one day. */
+export interface DayXp {
+  date: LocalDate;
+  entries: readonly XpEntry[];
+}
+
+/** Quest XP and start bonus of a quest's completion on one day. */
+export interface CompletionDayXp {
+  date: LocalDate;
+  entries: readonly XpEntry[];
 }

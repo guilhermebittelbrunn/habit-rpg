@@ -237,3 +237,5 @@ export const DAY_STREAK_MIN_RATE = 0.8;
 export const STREAK_FORGIVE_AFTER = 3;
 
 export const DIFFICULT_DAY_ENERGY: Energy = "low";
+
+export const EDITABLE_PAST_DAYS = 1;

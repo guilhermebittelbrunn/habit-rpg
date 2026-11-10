@@ -1,3 +1,5 @@
+export { canCheckIn, dayAccess, isEditableDay, requireEditableDay } from "./access";
+export { buildDayBoard, type DayBoardInput, goalDisplay, groupByAnchor } from "./board";
 export {
   type DayInput,
   isDifficultDay,

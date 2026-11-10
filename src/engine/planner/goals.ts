@@ -103,7 +103,8 @@ export function weekFrequency(quest: Quest, dose: DoseLevel, availableDays: numb
   return Math.max(MIN_WEEKLY_FREQUENCY, Math.min(ceiling, adjusted));
 }
 
-function isUsageLimit(goal: PlanGoal): boolean {
+/** A goal that goes down in its own unit, such as screen time: the day asks for at most the value. */
+export function isUsageLimit(goal: PlanGoal): boolean {
   return goal.kind === "amount" && goal.targetUnit === undefined && goal.target < goal.start;
 }
 

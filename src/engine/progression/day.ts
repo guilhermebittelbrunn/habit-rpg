@@ -106,6 +106,7 @@ export function questsForDay(input: DayInput): DayQuest[] {
       minimalPhase,
       questWeek: questWeekNumber(input.program, quest, scheduled.weekNumber),
       flexible: item.flexible,
+      difficultMinimal: difficult && minimalVersion !== null && !minimalPhase,
     };
   });
 }

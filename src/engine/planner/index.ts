@@ -19,7 +19,14 @@ export { questAlternatives } from "./alternatives";
 export type { PlannerInput } from "./context";
 export { clampDoseLevel, computeDoseLevel, confidenceToDoseScale } from "./dose";
 export { anchorOptions, canRemoveQuest, removeQuest, setQuestAnchor, swapQuest } from "./edit";
-export { planGoal, questMinutes, roundTowardStart, wakeWindow, weekFrequency } from "./goals";
+export {
+  isUsageLimit,
+  planGoal,
+  questMinutes,
+  roundTowardStart,
+  wakeWindow,
+  weekFrequency,
+} from "./goals";
 export { obstaclePlan } from "./obstacles";
 export { availableDays, spreadDays } from "./schedule";
 export { type ScoreContext, scoreQuest } from "./score";
