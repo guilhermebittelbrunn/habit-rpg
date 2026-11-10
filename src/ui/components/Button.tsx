@@ -2,10 +2,18 @@ import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
 import { colors, DISABLED_OPACITY, MIN_TOUCH_SIZE, PRESSED_OPACITY, radius, space } from "../tokens";
 import { AppText } from "./AppText";
 
+type ButtonVariant = "primary" | "secondary" | "danger";
+
+const CONTENT_COLOR: Readonly<Record<ButtonVariant, { text: string; spinner: string }>> = {
+  primary: { text: colors.background, spinner: colors.background },
+  secondary: { text: colors.text, spinner: colors.accent },
+  danger: { text: colors.danger, spinner: colors.danger },
+};
+
 export interface ButtonProps {
   label: string;
   onPress: () => void;
-  variant?: "primary" | "secondary";
+  variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
   accessibilityLabel?: string;
@@ -19,8 +27,8 @@ export function Button({
   loading = false,
   accessibilityLabel,
 }: ButtonProps) {
-  const isPrimary = variant === "primary";
   const inactive = disabled || loading;
+  const content = CONTENT_COLOR[variant];
 
   return (
     <Pressable
@@ -31,15 +39,15 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       style={({ pressed }) => [
         styles.base,
-        isPrimary ? styles.primary : styles.secondary,
+        styles[variant],
         pressed && styles.pressed,
         inactive && styles.disabled,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? colors.background : colors.accent} />
+        <ActivityIndicator color={content.spinner} />
       ) : (
-        <AppText variant="bodyStrong" style={{ color: isPrimary ? colors.background : colors.text }}>
+        <AppText variant="bodyStrong" style={{ color: content.text }}>
           {label}
         </AppText>
       )}
@@ -57,6 +65,7 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: colors.accent },
   secondary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+  danger: { backgroundColor: colors.surface, borderColor: colors.danger, borderWidth: 1 },
   pressed: { opacity: PRESSED_OPACITY },
   disabled: { opacity: DISABLED_OPACITY },
 });
