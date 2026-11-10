@@ -48,7 +48,10 @@ casos de referência gravados do Life Reset.
    continuam com o plano que valeu nelas. A tela lê a taxa de conclusão, pede as notas opcionais de
    automaticidade e gosto, mostra o resultado de cada quest (avança, mantém, recua, gradua, pergunta) e a
    sugestão, e grava a revisão, as escolhas, a semana seguinte e o XP numa transação.
-8. **Lembretes** (`expo-notifications`) são reagendados a cada mudança de plano.
+8. **Insight e Perfil** (`app/(tabs)/insight`, `profile`) só leem. O motor (`src/engine/insight`) agrega a taxa
+   de conclusão por semana e por pilar, o calendário de cada quest, os atributos (Dia 1, hoje e projeção do
+   Dia 66) e os hábitos formados a partir das conclusões e do plano gravados.
+9. **Lembretes** (`expo-notifications`) são reagendados a cada mudança de plano.
 
 ## Modelo de dados (resumo)
 

@@ -32,10 +32,10 @@ Formato de cada item:
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
   já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
-- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F5 (insight e perfil)
+- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da próxima tela nova (F7)
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
-  (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`), a F3 (`today-screen`) e a F4 (`weekly-review`)
-  foram desenhadas sem elas, só com os tokens e os componentes do repo. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
+  (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`), a F3 (`today-screen`), a F4 (`weekly-review`)
+  e a F5 (`insight-profile`) foram desenhadas sem elas, só com os tokens e os componentes do repo. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -99,6 +99,17 @@ Formato de cada item:
   do iOS e conferir que as notas continuam marcadas; confirmar. Para conferir: a Hoje mostra a semana 2 com as
   metas novas, e o XP do cabeçalho sobe 100 se a semana teve 80% ou mais. Não precisa de backup nem de
   reinstalar: a F4 não tem migration.
+- [ ] **Abrir Insight e Perfil no Expo Go** — origem: `insight-profile` · quando: depois do merge da F5 (depois do item acima)
+  Por quê: a linha tracejada e o contorno do radar no `react-native-svg` nativo, os dias da semana e as datas
+  formatados pelo `Intl` do Hermes, a forma `_zero` do plural no Hermes, o toque com o dedo nos chips do
+  histórico e a rolagem com a barra de abas só existem no aparelho. Como: `pnpm start`, ler o QR com a câmera;
+  na aba Insight, conferir o radar dos pilares igual ao do resultado do questionário, o radar dos atributos com
+  o Dia 1 em contorno e a projeção tracejada em dourado, as colunas do calendário com os dias da semana no
+  idioma escolhido, e trocar de quest pelos chips; concluir uma quest na Hoje e voltar ao Insight (os dois
+  atributos dela sobem 1); na aba Perfil, conferir nível, XP total, sequência ("0 dias" num dia sem sequência),
+  tipo de reset, foco e o botão "Ajustes". Para conferir: nenhum texto cortado nos três quadros do Perfil e
+  nenhuma rolagem horizontal no calendário. Não precisa de backup nem de reinstalar: a F5 não tem migration e
+  não grava nada.
 
 ## Feito
 
