@@ -110,7 +110,8 @@ src/data/
   tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
 - Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal), `Card`, `QuestCard`, `Chip`,
   `Button`, `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar`,
-  `SegmentBar`, `RadarChart` (7 eixos), `StatTile`, `SectionLabel`.
+  `SegmentBar`, `RadarChart` (7 eixos), `StatTile`, `SectionLabel`, `IconButton` (ícone com área de toque de
+  44 pt).
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
 
