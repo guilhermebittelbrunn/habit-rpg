@@ -1,0 +1,144 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { openDatabase } from "@/data/openDatabase";
+import { AnswersRepository } from "@/data/repositories/AnswersRepository";
+import {
+  findQuestion,
+  isAnswerValid,
+  nextQuestion,
+  previousQuestion,
+  type Question,
+  questionProgress,
+  resumeQuestion,
+  toggleOption,
+} from "@/engine/questionnaire";
+import type { Answers, QuestionId, QuestionProgress } from "@/engine/types";
+import type { ErrorCode } from "@/i18n/errors";
+import { useOnboardingSession } from "@/state/onboarding";
+import { toErrorCode } from "../app/toErrorCode";
+
+type LoadState =
+  | { status: "loading" }
+  | { status: "ready"; answers: Answers; cursor: QuestionId }
+  | { status: "error"; errorCode: ErrorCode };
+
+export type ContinueResult = "moved" | "finished" | "failed";
+
+export interface QuestionnaireStep {
+  question: Question;
+  value: unknown;
+  progress: QuestionProgress;
+  canGoBack: boolean;
+  canContinue: boolean;
+}
+
+export interface Questionnaire {
+  status: LoadState["status"];
+  loadErrorCode: ErrorCode | null;
+  step: QuestionnaireStep | null;
+  isSaving: boolean;
+  saveErrorCode: ErrorCode | null;
+  choose(option: string | number): void;
+  /** Saves the draft and moves on; "finished" after the last visible question. */
+  next(): Promise<ContinueResult>;
+  back(): Promise<void>;
+  retry(): void;
+}
+
+function withAnswer(answers: Answers, question: Question, option: string | number): Answers {
+  const current = answers[question.id];
+  let value: unknown = option;
+  if (question.kind === "multiple" && typeof option === "string") {
+    value = toggleOption(question, Array.isArray(current) ? current : [], option);
+  }
+  return { ...answers, [question.id]: value };
+}
+
+export function useQuestionnaire(): Questionnaire {
+  const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveErrorCode, setSaveErrorCode] = useState<ErrorCode | null>(null);
+  const savingRef = useRef(false);
+
+  const load = useCallback(() => {
+    setState({ status: "loading" });
+    openDatabase()
+      .then((db) => new AnswersRepository(db).getDraft())
+      .then(
+        (draft) => {
+          const answers = draft ?? {};
+          setState({ status: "ready", answers, cursor: resumeQuestion(answers) });
+        },
+        (error: unknown) => setState({ status: "error", errorCode: toErrorCode(error) }),
+      );
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const ready = state.status === "ready" ? state : null;
+  const question = ready ? findQuestion(ready.cursor) : undefined;
+  const step: QuestionnaireStep | null =
+    ready && question
+      ? {
+          question,
+          value: ready.answers[question.id],
+          progress: questionProgress(ready.answers, question.id),
+          canGoBack: previousQuestion(ready.answers, question.id) !== null,
+          canContinue: isAnswerValid(question, ready.answers[question.id]),
+        }
+      : null;
+
+  function choose(option: string | number): void {
+    if (!ready || !question || savingRef.current) return;
+    setSaveErrorCode(null);
+    setState({ ...ready, answers: withAnswer(ready.answers, question, option) });
+  }
+
+  async function saveDraft(answers: Answers): Promise<boolean> {
+    savingRef.current = true;
+    setIsSaving(true);
+    setSaveErrorCode(null);
+    try {
+      const db = await openDatabase();
+      await new AnswersRepository(db).saveDraft(answers, new Date());
+      // Changed answers can invalidate quests picked in review, so the edited plan starts over.
+      useOnboardingSession.getState().setSelection(null);
+      return true;
+    } catch (error) {
+      setSaveErrorCode(toErrorCode(error));
+      return false;
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+  }
+
+  async function next(): Promise<ContinueResult> {
+    if (!ready || !step?.canContinue || savingRef.current) return "failed";
+    if (!(await saveDraft(ready.answers))) return "failed";
+    const following = nextQuestion(ready.answers, ready.cursor);
+    if (!following) return "finished";
+    setState({ ...ready, cursor: following });
+    return "moved";
+  }
+
+  async function back(): Promise<void> {
+    if (!ready || savingRef.current) return;
+    const previous = previousQuestion(ready.answers, ready.cursor);
+    if (!previous) return;
+    if (await saveDraft(ready.answers)) setState({ ...ready, cursor: previous });
+  }
+
+  return {
+    status: state.status,
+    loadErrorCode: state.status === "error" ? state.errorCode : null,
+    step,
+    isSaving,
+    saveErrorCode,
+    choose,
+    next,
+    back,
+    retry: load,
+  };
+}

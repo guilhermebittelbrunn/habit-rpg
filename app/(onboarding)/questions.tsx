@@ -1,0 +1,113 @@
+import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { StyleSheet, View } from "react-native";
+import { BootError } from "@/features/app/BootError";
+import { BootLoading } from "@/features/app/BootLoading";
+import { questionOptions } from "@/features/onboarding/questionOptions";
+import { useQuestionnaire } from "@/features/onboarding/useQuestionnaire";
+import { AppText } from "@/ui/components/AppText";
+import { Button } from "@/ui/components/Button";
+import { ChoiceList } from "@/ui/components/ChoiceList";
+import { ProgressBar } from "@/ui/components/ProgressBar";
+import { ScaleSelector } from "@/ui/components/ScaleSelector";
+import { Screen } from "@/ui/components/Screen";
+import { space } from "@/ui/tokens";
+
+export default function QuestionsScreen() {
+  const { t } = useTranslation();
+  const questionnaire = useQuestionnaire();
+  const { step } = questionnaire;
+
+  if (questionnaire.loadErrorCode) {
+    return <BootError errorCode={questionnaire.loadErrorCode} onRetry={questionnaire.retry} />;
+  }
+  if (!step) return <BootLoading />;
+
+  const { question, value, progress } = step;
+  const counter = { current: progress.position, total: progress.total };
+
+  async function handleNext() {
+    if ((await questionnaire.next()) === "finished") router.push("/health");
+  }
+
+  const footer = (
+    <>
+      {questionnaire.saveErrorCode ? (
+        <AppText tone="danger" accessibilityRole="alert">
+          {t(`errors.${questionnaire.saveErrorCode}`)}
+        </AppText>
+      ) : null}
+      <View style={styles.buttons}>
+        {step.canGoBack ? (
+          <View style={styles.button}>
+            <Button
+              variant="secondary"
+              label={t("common.back")}
+              disabled={questionnaire.isSaving}
+              onPress={questionnaire.back}
+            />
+          </View>
+        ) : null}
+        <View style={styles.button}>
+          <Button
+            label={t("questionnaire.next")}
+            disabled={!step.canContinue}
+            loading={questionnaire.isSaving}
+            onPress={handleNext}
+          />
+        </View>
+      </View>
+    </>
+  );
+
+  return (
+    <Screen key={question.id} scroll footer={footer}>
+      <View style={styles.progress}>
+        <AppText variant="label" tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
+          {t("questionnaire.progress", counter)}
+        </AppText>
+        <ProgressBar
+          value={progress.position / progress.total}
+          accessibilityLabel={t("questionnaire.progressA11y", counter)}
+        />
+      </View>
+      <AppText variant="heading" accessibilityRole="header">
+        {t(`onboarding.${question.id}.title`)}
+      </AppText>
+      {question.id === "A2" ? (
+        <AppText tone="muted">{t("onboarding.A2.hint")}</AppText>
+      ) : question.kind === "multiple" ? (
+        <AppText tone="muted">{t("questionnaire.multipleHint")}</AppText>
+      ) : null}
+      {question.kind === "scale" ? (
+        <ScaleSelector
+          min={question.min}
+          max={question.max}
+          value={typeof value === "number" ? value : null}
+          minLabel={t("questionnaire.scale.min", { value: question.min })}
+          maxLabel={t("questionnaire.scale.max", { value: question.max })}
+          optionLabel={(option) => t("questionnaire.scale.optionA11y", { value: option, max: question.max })}
+          disabled={questionnaire.isSaving}
+          onSelect={questionnaire.choose}
+        />
+      ) : (
+        <ChoiceList
+          key={question.id}
+          mode={question.kind}
+          options={questionOptions(t, question)}
+          selected={Array.isArray(value) ? value : typeof value === "string" ? [value] : []}
+          ordered={question.kind === "multiple" && question.ordered === true}
+          disabled={questionnaire.isSaving}
+          onToggle={questionnaire.choose}
+          rankLabel={(option, rank) => t("questionnaire.rankA11y", { option, rank })}
+        />
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  progress: { gap: space[2] },
+  buttons: { flexDirection: "row", gap: space[3] },
+  button: { flex: 1 },
+});
