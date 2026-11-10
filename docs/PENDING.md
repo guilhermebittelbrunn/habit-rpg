@@ -29,20 +29,33 @@ Formato de cada item:
 - [ ] **Trocar o pnpm x86_64 pelo arm64** — origem: `foundation` · quando: quando for conveniente
   Por quê: `~/.local/bin/pnpm` é um binário x86_64 que roda sob Rosetta e vem antes do `/opt/homebrew/bin/pnpm`
   no `PATH`; por causa dele o `package.json` precisa de `pnpm.supportedArchitectures`. Como: apagar ou renomear
-  `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`.
+  `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
+  2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
+  já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
 - [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F2
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
   (conferido em 2026-11-09). Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
-- [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: antes do `/analyze` da subtarefa 2 (`rules-engine-planner`)
+- [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: antes de fechar o épico `rules-engine` (a subtarefa 2, `rules-engine-planner`, já saiu sem elas)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
-  observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta e a
-  lista de quests da semana 1 com metas e horários, sem dado de saúde real.
+  observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
+  a S11, com a ordem dos toques em V1) e a lista de quests da semana 1 com metas, frequência, dias e horários,
+  sem dado de saúde real; salvar o texto em `specs/research/` e avisar no próximo `/cycle`. Sem isso: o
+  planner continua testado só contra casos montados à mão, e o primeiro "sinal de pronto" da spec
+  `rules-engine` fica aberto. Para conferir: `ls src/engine/__tests__/fixtures/` mostra
+  `life-reset-run-1` e `life-reset-run-2` depois que a tarefa que usar a transcrição terminar.
 - [ ] **Abrir o app no Expo Go depois do motor (subtarefa 1)** — origem: `rules-engine-profile-catalog` · quando: depois do merge (opcional)
   Por quê: a migration `0002` (tabelas `answers` e `profiles`) roda no primeiro boot sobre o banco que a F0 criou
   no iPhone. Ela foi medida no `node:sqlite` e no `expo-sqlite` do navegador, mas não no SQLite nativo. Como:
   `pnpm start`, abrir pelo QR e ver a aba Hoje sem tela de erro; o roteiro completo (com o idioma salvo antes)
   está em `docs/features/rules-engine-profile-catalog/test/report.md`. Não precisa de backup: a migration só
   cria tabelas.
+- [ ] **Abrir o app no Expo Go depois do planner (subtarefa 2)** — origem: `rules-engine-planner` · quando: depois do merge (opcional; dá para fazer junto com o item acima)
+  Por quê: a migration `0003` (tabelas `programs`, `quests_state` e `plan_weeks`) roda no primeiro boot sobre o
+  banco que a F0 e a `0002` criaram no iPhone, e até agora só rodou no `node:sqlite` dos testes. Como:
+  `pnpm start`, ler o QR com a câmera, esperar a aba Hoje carregar. Sem isso: um erro da `0003` no SQLite
+  nativo só aparece quando a F2 for testada no aparelho, misturado com o questionário. Para conferir: a aba
+  Hoje abre sem a tela de erro de boot ("Não foi possível atualizar os dados do app."), e o idioma salvo antes
+  continua aplicado. Não precisa de backup: a migration só cria tabelas.
 
 ## Feito
 
