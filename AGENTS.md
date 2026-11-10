@@ -145,7 +145,12 @@ src/data/
   `Button`, `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar`,
   `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada), `StatTile`,
   `SectionLabel`, `IconButton` (ícone com área de toque de 44 pt), `CalendarGrid` (grade de dias por semana,
-  com um estado por célula).
+  com um estado por célula), `SceneBanner` e `SceneBackdrop` (`Scene.tsx`: imagem com véu e vinheta, no
+  card e no fundo da tela), `IllustratedScreen` (`Screen` com fundo ilustrado) e os ícones dos 7 pilares
+  (`icons/PillarIcons.tsx`).
+- Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
+  `src/features/illustrations/scenes.ts` por `import` estático; sem imagem, o card e a tela ficam sem faixa
+  nem fundo.
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
 
