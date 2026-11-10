@@ -1,6 +1,6 @@
 import type { QuestionId } from "./types";
 
-export type EngineErrorCode = "INVALID_ANSWERS";
+export type EngineErrorCode = "INVALID_ANSWERS" | "INVALID_PLAN_INPUT";
 
 export type InvalidAnswerReason =
   | "missing"
@@ -11,9 +11,12 @@ export type InvalidAnswerReason =
   | "exclusive_combined"
   | "out_of_range";
 
+export type InvalidPlanInputField = "startDate" | "medianWakeTime" | "selection";
+
 export interface EngineErrorDetails {
   question?: QuestionId;
   reason?: InvalidAnswerReason;
+  field?: InvalidPlanInputField;
 }
 
 export class EngineError extends Error {

@@ -1,6 +1,13 @@
 import { AREA_WEIGHTS_BY_RANK } from "@/engine/constants";
+import type { PlannerInput } from "@/engine/planner";
 import type { Area } from "@/engine/questionnaire";
-import type { Answers, HealthBaselineInput, QuestionnaireSignals, WeightedArea } from "@/engine/types";
+import type {
+  Answers,
+  HealthBaselineInput,
+  Profile,
+  QuestionnaireSignals,
+  WeightedArea,
+} from "@/engine/types";
 
 /** Complete, valid answers with a single area (Career) and neutral choices everywhere else. */
 export function answersBuilder(overrides: Answers = {}): Answers {
@@ -63,4 +70,27 @@ export function signalsBuilder(overrides: Partial<QuestionnaireSignals> = {}): Q
 
 export function baselineBuilder(overrides: Partial<HealthBaselineInput> = {}): HealthBaselineInput {
   return { avgDailySteps: 8000, workoutsPerWeek: 2, avgSleepHours: 7.5, ...overrides };
+}
+
+/** Every pillar at its starting value, focus on Drive, a reset type with no dose adjustment. */
+export function profileBuilder(overrides: Partial<Profile> = {}): Profile {
+  return {
+    pillars: { body: 60, mind: 60, rest: 60, fuel: 60, drive: 60, connection: 60, purpose: 60 },
+    focus: "drive",
+    resetType: "challenger",
+    day1Attributes: { CON: 50, FOC: 50, DIS: 50, STR: 50, WIS: 50 },
+    ...overrides,
+  };
+}
+
+/** Planner input with no health data, starting on Monday 2026-11-09. */
+export function plannerInputBuilder(overrides: Partial<PlannerInput> = {}): PlannerInput {
+  return {
+    signals: signalsBuilder(),
+    profile: profileBuilder(),
+    baseline: null,
+    medianWakeTime: null,
+    startDate: "2026-11-09",
+    ...overrides,
+  };
 }

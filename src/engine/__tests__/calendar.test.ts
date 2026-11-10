@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { addDays, isLocalDate, parseClock, weekdayOf } from "@/engine/calendar";
+
+describe("calendário", () => {
+  it("aceita uma data YYYY-MM-DD que existe", () => {
+    expect(isLocalDate("2026-11-09")).toBe(true);
+    expect(isLocalDate("2028-02-29")).toBe(true);
+  });
+
+  it.each(["2026-02-30", "2026-11-9", "2026-13-01", "09/11/2026", ""])("recusa %s como data", (value) => {
+    expect(isLocalDate(value)).toBe(false);
+  });
+
+  it("soma dias atravessando a virada do mês e do ano", () => {
+    expect(addDays("2026-11-30", 1)).toBe("2026-12-01");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-11-09", 65)).toBe("2027-01-13");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+
+  it("2026-11-09 é segunda-feira", () => {
+    expect(weekdayOf("2026-11-09")).toBe(1);
+    expect(weekdayOf("2026-11-15")).toBe(0);
+  });
+
+  it("lança erro ao fazer conta com data inválida", () => {
+    expect(() => addDays("2026-02-30", 1)).toThrow(RangeError);
+  });
+
+  it("converte HH:mm em minutos desde a meia-noite", () => {
+    expect(parseClock("07:15")).toBe(435);
+    expect(parseClock("00:00")).toBe(0);
+    expect(parseClock("23:59")).toBe(1439);
+  });
+
+  it.each(["24:00", "7:5", "07:60", "0715", ""])("recusa %s como horário", (value) => {
+    expect(parseClock(value)).toBeNull();
+  });
+});

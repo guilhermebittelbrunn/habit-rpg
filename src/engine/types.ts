@@ -215,3 +215,56 @@ export interface Quest {
   health?: HealthLink;
   filters: QuestFilters;
 }
+
+/** Calendar day in the device time zone, formatted `YYYY-MM-DD`. */
+export type LocalDate = string;
+/** Minutes since 00:00, from 0 to 1439. */
+export type ClockMinutes = number;
+/** Day of the program week, from 0 (the start day) to 6. */
+export type DayOffset = number;
+
+export const DOSE_LEVELS = [1, 2, 3, 4] as const;
+export type DoseLevel = (typeof DOSE_LEVELS)[number];
+
+export const PLAN_STEPS = ["base", "sleep", "focus", "area", "vice", "environment"] as const;
+export type PlanStep = (typeof PLAN_STEPS)[number];
+
+/** The quest's range for this program: `start` already carries the dose adjustment. */
+export type PlanGoal =
+  | { kind: "amount"; unit: AmountUnit; start: number; target: number; targetUnit?: AmountUnit }
+  | { kind: "steps"; start: number; target: number }
+  | { kind: "wake_time"; start: ClockMinutes; target: ClockMinutes }
+  | { kind: "bedtime"; start: ClockMinutes; target: ClockMinutes }
+  | { kind: "yes_no" };
+
+export interface QuestSelection {
+  questId: QuestId;
+  step: PlanStep;
+  /** null for base and sleep quests, which are never cut, and for quests swapped in during review. */
+  score: number | null;
+  /** Anchor picked by the person during review; wins over the anchor rule. */
+  anchor?: Anchor;
+}
+
+export interface PlannedQuest {
+  questId: QuestId;
+  step: PlanStep;
+  score: number | null;
+  anchor: Anchor;
+  goal: PlanGoal;
+  /** Times in week 1. */
+  frequency: number;
+  /** Ascending. */
+  days: readonly DayOffset[];
+  flexible: boolean;
+  substitute: SubstituteAction | null;
+  minutes: number;
+}
+
+export interface Plan {
+  startDate: LocalDate;
+  /** Day 66. */
+  endDate: LocalDate;
+  doseLevel: DoseLevel;
+  quests: readonly PlannedQuest[];
+}

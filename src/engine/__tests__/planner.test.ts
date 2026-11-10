@@ -1,0 +1,870 @@
+import { describe, expect, it } from "vitest";
+import { QUEST_CATALOG } from "@/engine/catalog";
+import { EngineError } from "@/engine/errors";
+import {
+  buildPlan,
+  composePlan,
+  computeDoseLevel,
+  confidenceToDoseScale,
+  type PlannerInput,
+  planGoal,
+  questAlternatives,
+  questMinutes,
+  scoreQuest,
+  selectQuests,
+  spreadDays,
+  weekFrequency,
+} from "@/engine/planner";
+import { buildProfile } from "@/engine/profile";
+import { deriveSignals } from "@/engine/questionnaire";
+import type {
+  DoseLevel,
+  Plan,
+  PlannedQuest,
+  PlanStep,
+  Quest,
+  QuestId,
+  QuestionnaireSignals,
+  QuestSelection,
+} from "@/engine/types";
+import {
+  answersBuilder,
+  baselineBuilder,
+  plannerInputBuilder,
+  profileBuilder,
+  signalsBuilder,
+  weightedAreas,
+} from "./fixtures/builders";
+
+function quest(id: QuestId): Quest {
+  const found = QUEST_CATALOG.find((candidate) => candidate.id === id);
+  if (!found) throw new Error(`unknown quest ${id}`);
+  return found;
+}
+
+/** Dose 4 (limit of 7 quests) and a budget no plan reaches: only the selection steps decide. */
+const NO_LIMITS: Partial<QuestionnaireSignals> = {
+  challenge: "max",
+  discipline: "high_performance",
+  confidence: 10,
+  dailyMinutes: 1000,
+};
+
+function input(signals: Partial<QuestionnaireSignals> = {}, rest: Partial<PlannerInput> = {}): PlannerInput {
+  return plannerInputBuilder({ signals: signalsBuilder(signals), ...rest });
+}
+
+function ids(selection: readonly { questId: QuestId }[]): QuestId[] {
+  return selection.map((item) => item.questId);
+}
+
+function idsAt(selection: readonly { questId: QuestId; step: PlanStep }[], step: PlanStep): QuestId[] {
+  return ids(selection.filter((item) => item.step === step));
+}
+
+function planned(plan: Plan, id: QuestId): PlannedQuest {
+  const found = plan.quests.find((item) => item.questId === id);
+  if (!found) throw new Error(`quest ${id} not in plan`);
+  return found;
+}
+
+function select(id: QuestId, step: PlanStep = "focus", extra: Partial<QuestSelection> = {}): QuestSelection {
+  return { questId: id, step, score: null, ...extra };
+}
+
+function thrown(run: () => unknown): unknown {
+  try {
+    run();
+  } catch (error) {
+    return error;
+  }
+  throw new Error("expected an error");
+}
+
+describe("nível de dose", () => {
+  it("converte confiança 1, 7 e 10 em 1, 3 e 4 na escala de dose", () => {
+    expect(confidenceToDoseScale(1)).toBe(1);
+    expect(confidenceToDoseScale(7)).toBe(3);
+    expect(confidenceToDoseScale(10)).toBe(4);
+  });
+
+  it("Gradual, Preciso de estrutura e confiança 7 dão nível 2", () => {
+    expect(computeDoseLevel(signalsBuilder(), "challenger")).toBe(2);
+  });
+
+  it("o nível nunca passa de 4", () => {
+    const signals = signalsBuilder({ challenge: "max", discipline: "disciplined", confidence: 10 });
+    expect(computeDoseLevel(signals, "disciplined")).toBe(4);
+  });
+
+  it("o nível nunca fica abaixo de 1", () => {
+    const signals = signalsBuilder({ challenge: "light", discipline: "stuck_on_basics", confidence: 1 });
+    expect(computeDoseLevel(signals, "starter")).toBe(1);
+  });
+
+  it.each([
+    ["rebuilder", 1],
+    ["starter", 1],
+    ["disciplined", 3],
+    ["optimizer", 3],
+  ] as const)("o tipo %s ajusta o nível 2 para %i", (resetType, level) => {
+    expect(computeDoseLevel(signalsBuilder(), resetType)).toBe(level);
+  });
+
+  it.each(["fighter", "striver", "seeker", "challenger"] as const)(
+    "o tipo %s não ajusta o nível",
+    (resetType) => {
+      expect(computeDoseLevel(signalsBuilder(), resetType)).toBe(2);
+    },
+  );
+
+  it("arredonda a média antes de somar o ajuste do tipo", () => {
+    const signals = signalsBuilder({ challenge: "hard", discipline: "need_structure", confidence: 7 });
+
+    expect(computeDoseLevel(signals, "challenger")).toBe(3);
+    expect(computeDoseLevel(signals, "rebuilder")).toBe(2);
+  });
+});
+
+describe("tabela do nível de dose", () => {
+  const crowded = {
+    ...NO_LIMITS,
+    areas: weightedAreas("career", "health", "relationships"),
+    vices: ["porn", "alcohol"],
+  } as const;
+
+  it("o nível 1 corta o plano para 4 quests", () => {
+    const signals = { ...crowded, challenge: "light", discipline: "stuck_on_basics", confidence: 1 } as const;
+    expect(selectQuests(input(signals))).toHaveLength(4);
+  });
+
+  it("o nível 4 corta o plano para 7 quests", () => {
+    expect(selectQuests(input(crowded))).toHaveLength(7);
+  });
+
+  it("os níveis 1 e 2 começam as flexões no início da faixa", () => {
+    expect(planGoal(quest("push_ups"), 1, input())).toMatchObject({ start: 10, target: 30 });
+    expect(planGoal(quest("push_ups"), 2, input())).toMatchObject({ start: 10, target: 30 });
+  });
+
+  it("o nível 3 começa as flexões em 14", () => {
+    expect(planGoal(quest("push_ups"), 3, input())).toMatchObject({ start: 14, target: 30 });
+  });
+
+  it("o nível 4 começa a caminhada em 2,4 km", () => {
+    expect(planGoal(quest("walk_run"), 4, input())).toMatchObject({ unit: "km", start: 2.4, target: 5 });
+  });
+
+  it("o nível 4 começa o limite de games em 99 minutos", () => {
+    expect(planGoal(quest("gaming_limit"), 4, input())).toMatchObject({ start: 99, target: 60 });
+  });
+
+  it("arredonda a meta para o lado do início", () => {
+    expect(planGoal(quest("meditate"), 3, input())).toMatchObject({ start: 13 });
+    expect(planGoal(quest("strength_training"), 4, input())).toMatchObject({ start: 37 });
+  });
+
+  it("o nível 1 tira um dia das flexões", () => {
+    expect(weekFrequency(quest("push_ups"), 1, 7)).toBe(1);
+  });
+
+  it("o nível 3 põe um dia a mais nas flexões", () => {
+    expect(weekFrequency(quest("push_ups"), 3, 7)).toBe(3);
+  });
+
+  it("o nível 4 não leva a leitura acima de 5×", () => {
+    expect(weekFrequency(quest("reading"), 4, 7)).toBe(5);
+  });
+
+  it("a frequência nunca fica abaixo de 1×", () => {
+    expect(weekFrequency(quest("sit_ups"), 1, 7)).toBe(1);
+  });
+
+  it("a frequência nunca passa dos dias disponíveis", () => {
+    expect(weekFrequency(quest("focus_block"), 4, 4)).toBe(4);
+  });
+
+  it("a base universal fica 7× e na meta do catálogo no nível 4", () => {
+    expect(weekFrequency(quest("water"), 4, 7)).toBe(7);
+    expect(weekFrequency(quest("social_media"), 1, 7)).toBe(7);
+    expect(planGoal(quest("water"), 4, input())).toMatchObject({ start: 2, target: 2.5 });
+    expect(planGoal(quest("social_media"), 4, input())).toMatchObject({ start: 240, target: 120 });
+  });
+
+  it.each([1, 2, 3, 4] as const)(
+    "abstinência começa em 3× por semana em qualquer nível (mantido do original), nível %i",
+    (dose: DoseLevel) => {
+      for (const id of ["no_porn", "no_alcohol", "no_smoking"] as const) {
+        expect(weekFrequency(quest(id), dose, 7)).toBe(3);
+      }
+    },
+  );
+
+  it("o nível 4 não adianta o horário de acordar da semana 1", () => {
+    const sleepInput = input(
+      { sleepHelp: "wake_earlier", wakeTarget: "between_7_8" },
+      { medianWakeTime: "09:30" },
+    );
+
+    expect(planGoal(quest("wake_on_time"), 4, sleepInput)).toEqual({
+      kind: "wake_time",
+      start: 570,
+      target: 480,
+    });
+  });
+
+  it("o Diário começa em 3 linhas no nível 4", () => {
+    expect(planGoal(quest("journal"), 4, input())).toEqual({
+      kind: "amount",
+      unit: "lines",
+      start: 3,
+      target: 1,
+      targetUnit: "pages",
+    });
+  });
+
+  it("meta sem faixa, como 3 gratidões, fica no início do catálogo no nível 4", () => {
+    expect(planGoal(quest("gratitude"), 4, input())).toMatchObject({ start: 3, target: 3 });
+  });
+});
+
+describe("seleção (passos 1 a 6)", () => {
+  it.each([
+    ["perfil padrão", {}],
+    ["nível 1 com 15 minutos", { challenge: "light", confidence: 1, dailyMinutes: 15 }],
+    ["vícios e sono", { vices: ["porn", "alcohol"], sleepHelp: "sleep_more", wakeTarget: "between_6_7" }],
+  ] as const)("todo plano tem água e limite de redes (mantido do original): %s", (_, signals) => {
+    const plan = buildPlan(input(signals));
+
+    expect(ids(plan.quests).slice(0, 2)).toEqual(["water", "social_media"]);
+    expect(planned(plan, "water").frequency).toBe(7);
+    expect(planned(plan, "social_media").frequency).toBe(7);
+  });
+
+  it("S2 Acordar mais cedo põe só o acordar", () => {
+    const selection = selectQuests(
+      input({ ...NO_LIMITS, sleepHelp: "wake_earlier", wakeTarget: "between_6_7" }),
+    );
+    expect(idsAt(selection, "sleep")).toEqual(["wake_on_time"]);
+  });
+
+  it("S2 Dormir mais horas põe acordar e dormir", () => {
+    const selection = selectQuests(
+      input({ ...NO_LIMITS, sleepHelp: "sleep_more", wakeTarget: "between_6_7" }),
+    );
+    expect(idsAt(selection, "sleep")).toEqual(["wake_on_time", "in_bed_on_time"]);
+  });
+
+  it("S2 Não deixa o sono fora", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, sleepHelp: "no" }));
+    expect(ids(selection)).not.toContain("wake_on_time");
+    expect(ids(selection)).not.toContain("in_bed_on_time");
+  });
+
+  describe("horário de acordar", () => {
+    const wakeInput = (wakeTarget: QuestionnaireSignals["wakeTarget"], medianWakeTime: string | null) =>
+      input({ sleepHelp: "wake_earlier", wakeTarget }, { medianWakeTime });
+
+    it("com mediana 09:30 e alvo 7–8 h o acordar vai de 09:30 a 08:00", () => {
+      expect(planGoal(quest("wake_on_time"), 2, wakeInput("between_7_8", "09:30"))).toEqual({
+        kind: "wake_time",
+        start: 570,
+        target: 480,
+      });
+    });
+
+    it("sem dados de sono o acordar começa e termina às 08:00 para 7–8 h", () => {
+      expect(planGoal(quest("wake_on_time"), 2, wakeInput("between_7_8", null))).toEqual({
+        kind: "wake_time",
+        start: 480,
+        target: 480,
+      });
+    });
+
+    it("quem acorda às 06:15 com alvo 6–7 h mantém 06:15", () => {
+      expect(planGoal(quest("wake_on_time"), 2, wakeInput("between_6_7", "06:15"))).toEqual({
+        kind: "wake_time",
+        start: 375,
+        target: 375,
+      });
+    });
+
+    it("8 h ou mais não puxa quem acorda às 09:30", () => {
+      expect(planGoal(quest("wake_on_time"), 2, wakeInput("after_8", "09:30"))).toEqual({
+        kind: "wake_time",
+        start: 570,
+        target: 570,
+      });
+    });
+
+    it("sem dados de sono, 8 h ou mais começa e termina às 08:00", () => {
+      expect(planGoal(quest("wake_on_time"), 2, wakeInput("after_8", null))).toEqual({
+        kind: "wake_time",
+        start: 480,
+        target: 480,
+      });
+    });
+
+    it("com acordar às 07:00 o dormir fica às 23:00", () => {
+      expect(planGoal(quest("in_bed_on_time"), 2, wakeInput("between_6_7", null))).toEqual({
+        kind: "bedtime",
+        start: 1380,
+        target: 1380,
+      });
+    });
+
+    it("o dormir acompanha o início e o alvo do acordar", () => {
+      expect(planGoal(quest("in_bed_on_time"), 2, wakeInput("between_7_8", "09:30"))).toEqual({
+        kind: "bedtime",
+        start: 90,
+        target: 0,
+      });
+    });
+  });
+
+  describe("pontuação", () => {
+    const base = { areaPillars: new Set<never>(), covered: new Set<never>() };
+
+    it("quest do foco com pilar 40 e atributo novo vale 0,88", () => {
+      const profile = profileBuilder({ pillars: { ...profileBuilder().pillars, drive: 40 } });
+      expect(scoreQuest(quest("reading"), { ...base, profile })).toBeCloseTo(0.88, 10);
+    });
+
+    it("quest fora do foco e das áreas perde os 0,5", () => {
+      expect(scoreQuest(quest("stretching"), { ...base, profile: profileBuilder() })).toBeCloseTo(0.32, 10);
+    });
+
+    it("quest do pilar de uma área de A2 ganha os 0,5", () => {
+      const context = { ...base, profile: profileBuilder(), areaPillars: new Set(["body"] as const) };
+      expect(scoreQuest(quest("stretching"), context)).toBeCloseTo(0.82, 10);
+    });
+
+    it("quest com os dois atributos já cobertos perde os 0,2", () => {
+      const context = { ...base, profile: profileBuilder(), covered: new Set(["WIS", "FOC"] as const) };
+      expect(scoreQuest(quest("reading"), context)).toBeCloseTo(0.62, 10);
+    });
+  });
+
+  it("foco em Drive escolhe Leitura e depois Bloco de foco", () => {
+    expect(idsAt(selectQuests(input(NO_LIMITS)), "focus")).toEqual(["reading", "focus_block"]);
+  });
+
+  it("foco em Fuel com uma candidata só põe uma quest", () => {
+    const selection = selectQuests(input(NO_LIMITS, { profile: profileBuilder({ focus: "fuel" }) }));
+    expect(idsAt(selection, "focus")).toEqual(["balanced_meal"]);
+  });
+
+  it("Saúde e Relacionamentos depois de Carreira põem uma quest de Body e uma de Connection, nessa ordem", () => {
+    const signals = { ...NO_LIMITS, areas: weightedAreas("career", "health", "relationships") };
+    const areaQuests = idsAt(selectQuests(input(signals)), "area");
+
+    expect(areaQuests.map((id) => quest(id).pillar)).toEqual(["body", "connection"]);
+    expect(areaQuests).toEqual(["push_ups", "reach_out"]);
+  });
+
+  it("a área do foco não ganha quest extra", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, areas: weightedAreas("career", "study") }));
+    expect(idsAt(selection, "area")).toEqual([]);
+    expect(idsAt(selection, "focus")).toHaveLength(2);
+  });
+
+  it("três vícios geram só 2 quests, na ordem de V1", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, vices: ["alcohol", "porn", "smoking"] }));
+    expect(idsAt(selection, "vice")).toEqual(["no_alcohol", "no_porn"]);
+  });
+
+  it("junk food vira refeição e procrastinação vira bloco de foco", () => {
+    const selection = selectQuests(
+      input(
+        { ...NO_LIMITS, vices: ["junk_food", "procrastination"] },
+        { profile: profileBuilder({ focus: "body" }) },
+      ),
+    );
+    expect(idsAt(selection, "vice")).toEqual(["balanced_meal", "focus_block"]);
+  });
+
+  it("redes sociais como vício não duplica a quest da base", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, vices: ["social_media", "porn"] }));
+
+    expect(ids(selection).filter((id) => id === "social_media")).toHaveLength(1);
+    expect(idsAt(selection, "vice")).toEqual(["no_porn"]);
+  });
+
+  it("vício cuja quest já entrou pelo foco não ocupa vaga de vício", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, vices: ["procrastination", "porn", "alcohol"] }));
+    expect(idsAt(selection, "vice")).toEqual(["no_porn", "no_alcohol"]);
+  });
+
+  it("Sem álcool com gatilho Tarde da noite leva Ler 10 minutos", () => {
+    const plan = buildPlan(input({ ...NO_LIMITS, vices: ["alcohol"], relapseTrigger: "late_night" }));
+    expect(planned(plan, "no_alcohol").substitute).toBe("read_10_min");
+  });
+
+  it("sem D2 a abstinência sai sem substituto", () => {
+    const plan = buildPlan(input({ ...NO_LIMITS, vices: ["alcohol"], relapseTrigger: null }));
+    expect(planned(plan, "no_alcohol").substitute).toBeNull();
+  });
+
+  it("quest que não é de abstinência não leva substituto", () => {
+    const plan = buildPlan(input({ ...NO_LIMITS, vices: ["alcohol"], relapseTrigger: "stress" }));
+    expect(planned(plan, "reading").substitute).toBeNull();
+  });
+
+  it("um vício põe o Ajustar o ambiente", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, vices: ["porn"] }));
+    expect(idsAt(selection, "environment")).toEqual(["environment"]);
+  });
+
+  it("sem vício não há Ajustar o ambiente", () => {
+    expect(ids(selectQuests(input(NO_LIMITS)))).not.toContain("environment");
+  });
+
+  it("só redes sociais como vício não põe o Ajustar o ambiente", () => {
+    expect(ids(selectQuests(input({ ...NO_LIMITS, vices: ["social_media"] })))).not.toContain("environment");
+  });
+
+  it("Ajustar o ambiente fica fora do limite de 2 quests de vício", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, vices: ["porn", "alcohol"] }));
+    expect(idsAt(selection, "vice")).toHaveLength(2);
+    expect(idsAt(selection, "environment")).toEqual(["environment"]);
+  });
+
+  it("foco em Drive sem vícios não sugere Sem pornografia", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, areas: weightedAreas("discipline", "career") }));
+    for (const restricted of [
+      "no_porn",
+      "no_alcohol",
+      "no_smoking",
+      "gaming_limit",
+      "environment",
+    ] as const) {
+      expect(ids(selection)).not.toContain(restricted);
+    }
+  });
+
+  it("foco em Rest sem ajuda de sono não sugere o acordar", () => {
+    const selection = selectQuests(input(NO_LIMITS, { profile: profileBuilder({ focus: "rest" }) }));
+
+    expect(idsAt(selection, "focus")).toEqual(["phone_out_of_bedroom", "morning_sunlight"]);
+    expect(ids(selection)).not.toContain("wake_on_time");
+    expect(ids(selection)).not.toContain("in_bed_on_time");
+  });
+
+  it("joelho em B4 tira Caminhada ou corrida do foco em Body", () => {
+    const body = { profile: profileBuilder({ focus: "body" }) };
+    const without = selectQuests(input({ ...NO_LIMITS, restrictions: ["shoulder", "back"] }, body));
+    const withKnee = selectQuests(input({ ...NO_LIMITS, restrictions: ["shoulder", "back", "knee"] }, body));
+
+    expect(idsAt(without, "focus")).toContain("walk_run");
+    expect(idsAt(withKnee, "focus")).not.toContain("walk_run");
+  });
+
+  it("sem média de passos o Caminhar não concorre", () => {
+    const selection = selectQuests(
+      input(NO_LIMITS, { profile: profileBuilder({ focus: "body" }), baseline: null }),
+    );
+    expect(ids(selection)).not.toContain("steps");
+  });
+
+  it("com média de passos o Caminhar concorre", () => {
+    const selection = selectQuests(
+      input(NO_LIMITS, { profile: profileBuilder({ focus: "body" }), baseline: baselineBuilder() }),
+    );
+    expect(idsAt(selection, "focus")).toContain("steps");
+  });
+
+  it("média de 9.500 passos começa em 10.000", () => {
+    const steps = input({}, { baseline: baselineBuilder({ avgDailySteps: 9500 }) });
+    expect(planGoal(quest("steps"), 2, steps)).toEqual({ kind: "steps", start: 10000, target: 10000 });
+  });
+
+  it("média de 4.000 passos começa em 5.000 no nível 2 e em 6.000 no nível 3", () => {
+    const steps = input({}, { baseline: baselineBuilder({ avgDailySteps: 4000 }) });
+
+    expect(planGoal(quest("steps"), 2, steps)).toEqual({ kind: "steps", start: 5000, target: 10000 });
+    expect(planGoal(quest("steps"), 3, steps)).toEqual({ kind: "steps", start: 6000, target: 10000 });
+  });
+
+  describe("corte", () => {
+    const sixCandidates = {
+      dailyMinutes: 1000,
+      areas: weightedAreas("career", "health", "relationships"),
+    } as const;
+
+    it("corta a candidata de menor pontuação", () => {
+      const profile = profileBuilder({ pillars: { ...profileBuilder().pillars, body: 90 } });
+      const selection = selectQuests(input(sixCandidates, { profile }));
+
+      expect(ids(selection)).toEqual(["water", "social_media", "reading", "focus_block", "reach_out"]);
+    });
+
+    it("no empate corta a que entrou por último", () => {
+      const selection = selectQuests(input(sixCandidates));
+      expect(ids(selection)).toEqual(["water", "social_media", "reading", "focus_block", "push_ups"]);
+    });
+
+    it("base e sono ficam quando o limite de quests corta todo o resto", () => {
+      const signals = {
+        challenge: "light",
+        discipline: "stuck_on_basics",
+        confidence: 1,
+        sleepHelp: "sleep_more",
+        wakeTarget: "between_6_7",
+      } as const;
+      const selection = selectQuests(input(signals, { profile: profileBuilder({ resetType: "starter" }) }));
+
+      expect(ids(selection)).toEqual(["water", "social_media", "wake_on_time", "in_bed_on_time"]);
+    });
+
+    it("base e sono ficam mesmo acima do orçamento de minutos", () => {
+      const selection = selectQuests(
+        input({ dailyMinutes: 0, sleepHelp: "wake_earlier", wakeTarget: "between_6_7" }),
+      );
+      expect(ids(selection)).toEqual(["water", "social_media", "wake_on_time"]);
+    });
+
+    it("plano com uma área só fica abaixo do limite sem completar", () => {
+      const selection = selectQuests(input({ dailyMinutes: 1000, areas: weightedAreas("career") }));
+
+      expect(computeDoseLevel(signalsBuilder(), "challenger")).toBe(2);
+      expect(ids(selection)).toEqual(["water", "social_media", "reading", "focus_block"]);
+    });
+
+    it("orçamento de 30 minutos corta o bloco de foco do perfil padrão", () => {
+      expect(ids(selectQuests(input({ dailyMinutes: 30 })))).toEqual(["water", "social_media", "reading"]);
+    });
+
+    it("orçamento de 45 minutos mantém o bloco de foco do perfil padrão", () => {
+      expect(ids(selectQuests(input({ dailyMinutes: 45 })))).toEqual([
+        "water",
+        "social_media",
+        "reading",
+        "focus_block",
+      ]);
+    });
+
+    it("o corte tira o Ajustar o ambiente junto com a última quest de vício", () => {
+      expect(ids(selectQuests(input({ vices: ["junk_food"], dailyMinutes: 45 })))).toEqual([
+        "water",
+        "social_media",
+        "reading",
+        "focus_block",
+      ]);
+    });
+
+    it("o Ajustar o ambiente fica quando o corte deixa outra quest de vício", () => {
+      const selection = selectQuests(
+        input({ challenge: "hard", vices: ["junk_food", "porn"], dailyMinutes: 1000 }),
+      );
+
+      expect(ids(selection)).not.toContain("balanced_meal");
+      expect(idsAt(selection, "vice")).toEqual(["no_porn"]);
+      expect(idsAt(selection, "environment")).toEqual(["environment"]);
+    });
+  });
+
+  describe("minutos de cada quest", () => {
+    const minutes = (id: QuestId, dose: DoseLevel = 2) => questMinutes(planGoal(quest(id), dose, input()));
+
+    it("treino de força nível 2 custa 30 minutos", () => {
+      expect(minutes("strength_training")).toBe(30);
+    });
+
+    it("bloco de foco custa 25 minutos por bloco", () => {
+      expect(minutes("focus_block")).toBe(25);
+      expect(questMinutes({ kind: "amount", unit: "focus_blocks", start: 2, target: 3 })).toBe(50);
+    });
+
+    it("limite de redes não gasta minutos", () => {
+      expect(minutes("social_media")).toBe(0);
+      expect(minutes("gaming_limit", 4)).toBe(0);
+    });
+
+    it("horários de sono não gastam minutos", () => {
+      expect(questMinutes({ kind: "wake_time", start: 570, target: 480 })).toBe(0);
+      expect(questMinutes({ kind: "bedtime", start: 90, target: 0 })).toBe(0);
+    });
+
+    it("quest sem tempo na meta custa 5 minutos", () => {
+      expect(minutes("reading")).toBe(5);
+      expect(minutes("plan_day")).toBe(5);
+      expect(minutes("water")).toBe(5);
+    });
+
+    it("o Diário custa 5 minutos e não conta como limite de uso", () => {
+      expect(minutes("journal")).toBe(5);
+    });
+  });
+});
+
+describe("âncora (passo 7)", () => {
+  const anchorsOf = (plan: Plan) => plan.quests.map((item) => item.anchor);
+
+  it("Meditar fica no café da manhã quando ele foi marcado", () => {
+    const plan = composePlan(input({ anchors: ["wake_up", "breakfast"] }), [select("meditate")]);
+    expect(anchorsOf(plan)).toEqual(["breakfast"]);
+  });
+
+  it("a terceira quest da mesma âncora vai para a vizinha", () => {
+    const plan = composePlan(input({ anchors: ["wake_up", "breakfast", "lunch"] }), [
+      select("water", "base"),
+      select("stretching"),
+      select("push_ups"),
+    ]);
+    expect(anchorsOf(plan)).toEqual(["wake_up", "wake_up", "breakfast"]);
+  });
+
+  it("com uma âncora só marcada as quests passam de 2 nela", () => {
+    const plan = composePlan(input({ anchors: ["lunch"] }), [
+      select("water", "base"),
+      select("stretching"),
+      select("push_ups"),
+    ]);
+    expect(anchorsOf(plan)).toEqual(["lunch", "lunch", "lunch"]);
+  });
+
+  it("âncora padrão não marcada leva a quest para a marcada mais próxima do horário preferido", () => {
+    const plan = composePlan(input({ preferredTime: "afternoon", anchors: ["wake_up", "arrive_home"] }), [
+      select("reading"),
+    ]);
+    expect(anchorsOf(plan)).toEqual(["arrive_home"]);
+  });
+
+  it("no empate de distância a quest vai para a âncora mais cedo", () => {
+    const plan = composePlan(
+      input({ preferredTime: "evening", anchors: ["arrive_home", "brush_teeth_night"] }),
+      [select("reading")],
+    );
+    expect(anchorsOf(plan)).toEqual(["arrive_home"]);
+  });
+
+  it("Tanto faz manda a quest sem âncora padrão marcada para a âncora mais cedo", () => {
+    const plan = composePlan(input({ preferredTime: "any", anchors: ["lunch", "dinner"] }), [
+      select("reading"),
+    ]);
+    expect(anchorsOf(plan)).toEqual(["lunch"]);
+  });
+
+  it("âncora escolhida na revisão é mantida no composePlan", () => {
+    const plan = composePlan(input({ anchors: ["wake_up"] }), [
+      select("reading", "focus", { anchor: "dinner" }),
+    ]);
+    expect(anchorsOf(plan)).toEqual(["dinner"]);
+  });
+
+  it("âncora escolhida na revisão ocupa vaga", () => {
+    const plan = composePlan(input({ anchors: ["wake_up", "breakfast"] }), [
+      select("reading", "focus", { anchor: "wake_up" }),
+      select("water", "base"),
+      select("stretching"),
+    ]);
+    expect(anchorsOf(plan)).toEqual(["wake_up", "wake_up", "breakfast"]);
+  });
+});
+
+describe("distribuição na semana", () => {
+  it("programa que começa em 2026-11-09 termina em 2027-01-13", () => {
+    const plan = buildPlan(input());
+
+    expect(plan.startDate).toBe("2026-11-09");
+    expect(plan.endDate).toBe("2027-01-13");
+  });
+
+  it("quest de 3× fica nos dias 0, 2 e 4", () => {
+    expect(spreadDays([0, 1, 2, 3, 4, 5, 6], 3, 0)).toEqual([0, 2, 4]);
+  });
+
+  it("duas quests de 3× não caem nos mesmos dias", () => {
+    const plan = composePlan(input(), [select("meditate"), select("morning_sunlight", "area")]);
+
+    expect(planned(plan, "meditate").days).toEqual([0, 2, 4]);
+    expect(planned(plan, "morning_sunlight").days).toEqual([1, 3, 5]);
+  });
+
+  it("quest diária ocupa os 7 dias e não desloca as outras", () => {
+    const plan = composePlan(input(), [select("water", "base"), select("meditate")]);
+
+    expect(planned(plan, "water").days).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(planned(plan, "meditate").days).toEqual([0, 2, 4]);
+  });
+
+  it.each([
+    ["nível 1", { challenge: "light", discipline: "stuck_on_basics", confidence: 1 }],
+    ["nível 2", {}],
+  ] as const)("o acordar nunca cai no Dia 1 (%s)", (_, dose) => {
+    const plan = buildPlan(input({ ...dose, sleepHelp: "wake_earlier", wakeTarget: "between_6_7" }));
+    const wake = planned(plan, "wake_on_time");
+
+    expect(wake.days).not.toContain(0);
+    expect(wake.days).toHaveLength(wake.frequency);
+  });
+
+  it("bloco de foco num programa que começa na quarta fica nos deslocamentos 0, 1, 2, 5 e 6", () => {
+    const plan = composePlan(input({}, { startDate: "2026-11-11" }), [select("focus_block")]);
+    expect(planned(plan, "focus_block").days).toEqual([0, 1, 2, 5, 6]);
+  });
+
+  it.each(["shifts", "chaotic"] as const)("ritmo %s deixa as quests flexíveis", (rhythm) => {
+    const plan = buildPlan(input({ rhythm }));
+
+    expect(plan.quests.every((item) => item.flexible)).toBe(true);
+    expect(planned(plan, "reading").days).toEqual([0, 1, 2, 4, 5]);
+  });
+
+  it.each(["very", "mostly", "weekly_changes"] as const)("ritmo %s deixa as quests fixas", (rhythm) => {
+    expect(buildPlan(input({ rhythm })).quests.every((item) => !item.flexible)).toBe(true);
+  });
+
+  it("o mesmo input gera o mesmo plano", () => {
+    const signals = {
+      ...NO_LIMITS,
+      vices: ["porn"],
+      relapseTrigger: "stress",
+      areas: weightedAreas("health"),
+    } as const;
+
+    expect(buildPlan(input(signals))).toEqual(buildPlan(input(signals)));
+  });
+});
+
+describe("revisão (passo 8)", () => {
+  const w1Selection = [select("water", "base"), select("social_media", "base"), select("reading")];
+
+  it("Leitura tem como alternativas duas quests de Drive que não estão no plano", () => {
+    const alternatives = questAlternatives(input(), w1Selection, "reading");
+
+    expect(alternatives).toEqual(["plan_day", "prepare_tomorrow"]);
+    expect(alternatives.every((id) => quest(id).pillar === "drive")).toBe(true);
+  });
+
+  it("alternativa nunca é quest de vício nem quest barrada pelos filtros", () => {
+    const body = input({ restrictions: ["knee", "shoulder", "back"] });
+    const alternatives = questAlternatives(body, [select("stretching")], "stretching");
+
+    expect(alternatives).not.toContain("walk_run");
+    expect(alternatives).not.toContain("push_ups");
+    expect(questAlternatives(input(), w1Selection, "social_media")).not.toContain("no_porn");
+  });
+
+  it("quest sem alternativa no pilar devolve lista vazia", () => {
+    expect(questAlternatives(input(), [select("reach_out")], "reach_out")).toEqual([]);
+  });
+
+  it("trocar uma quest mantém as outras com os mesmos dias", () => {
+    const original = [select("water", "base"), select("meditate"), select("morning_sunlight", "area")];
+    const swapped = [select("water", "base"), select("journal"), select("morning_sunlight", "area")];
+
+    const before = composePlan(input(), original);
+    const after = composePlan(input(), swapped);
+
+    expect(planned(after, "water").days).toEqual(planned(before, "water").days);
+    expect(planned(after, "morning_sunlight").days).toEqual(planned(before, "morning_sunlight").days);
+    expect(planned(after, "journal").days).toEqual(planned(before, "meditate").days);
+  });
+
+  it("composePlan da seleção do próprio planner dá o mesmo plano do buildPlan", () => {
+    const plannerInput = input({ ...NO_LIMITS, vices: ["alcohol"], areas: weightedAreas("health") });
+    expect(composePlan(plannerInput, selectQuests(plannerInput))).toEqual(buildPlan(plannerInput));
+  });
+
+  it("remover uma quest monta o plano sem ela", () => {
+    const plan = composePlan(input(), w1Selection.slice(0, 2));
+    expect(ids(plan.quests)).toEqual(["water", "social_media"]);
+  });
+});
+
+describe("entrada inválida", () => {
+  it("recusa startDate 2026-02-30", () => {
+    const error = thrown(() => buildPlan(input({}, { startDate: "2026-02-30" })));
+
+    expect(error).toBeInstanceOf(EngineError);
+    expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "startDate" } });
+  });
+
+  it("recusa medianWakeTime 25:00", () => {
+    const error = thrown(() => buildPlan(input({}, { medianWakeTime: "25:00" })));
+    expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "medianWakeTime" } });
+  });
+
+  it("recusa quest repetida na seleção", () => {
+    const error = thrown(() => composePlan(input(), [select("reading"), select("reading", "area")]));
+    expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "selection" } });
+  });
+
+  it("recusa Caminhada ou corrida com joelho na seleção", () => {
+    const error = thrown(() => composePlan(input({ restrictions: ["knee"] }), [select("walk_run")]));
+    expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "selection" } });
+  });
+
+  it("recusa o acordar na seleção sem horário-alvo de S3", () => {
+    const error = thrown(() => composePlan(input({ wakeTarget: null }), [select("wake_on_time", "sleep")]));
+    expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "selection" } });
+  });
+
+  it("recusa o Caminhar na seleção sem média de passos", () => {
+    const error = thrown(() =>
+      composePlan(input({}, { baseline: baselineBuilder({ avgDailySteps: null }) }), [select("steps")]),
+    );
+    expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "selection" } });
+  });
+});
+
+describe("sem dados de saúde", () => {
+  it("monta o plano com sono e foco em Body sem baseline nem horário medido", () => {
+    const plan = buildPlan(
+      input(
+        { ...NO_LIMITS, sleepHelp: "sleep_more", wakeTarget: "between_6_7" },
+        { profile: profileBuilder({ focus: "body" }), baseline: null, medianWakeTime: null },
+      ),
+    );
+
+    expect(planned(plan, "wake_on_time").goal).toEqual({ kind: "wake_time", start: 420, target: 420 });
+    expect(planned(plan, "in_bed_on_time").goal).toEqual({ kind: "bedtime", start: 1380, target: 1380 });
+    expect(ids(plan.quests)).not.toContain("steps");
+    expect(idsAt(plan.quests, "focus")).toHaveLength(2);
+  });
+
+  it("baseline com passos e sem sono usa a média de passos e o alvo de S3", () => {
+    const plan = buildPlan(
+      input(
+        { ...NO_LIMITS, sleepHelp: "wake_earlier", wakeTarget: "between_7_8" },
+        {
+          profile: profileBuilder({ focus: "body" }),
+          baseline: baselineBuilder({ avgDailySteps: 4000, avgSleepHours: null }),
+          medianWakeTime: null,
+        },
+      ),
+    );
+
+    expect(planned(plan, "steps").goal).toEqual({ kind: "steps", start: 6750, target: 10000 });
+    expect(planned(plan, "wake_on_time").goal).toEqual({ kind: "wake_time", start: 480, target: 480 });
+  });
+});
+
+describe("caso trabalhado W1 (perfil padrão do questionário)", () => {
+  const signals = deriveSignals(answersBuilder());
+  const profile = buildProfile({ signals, baseline: null });
+  const plan = buildPlan({ signals, profile, baseline: null, medianWakeTime: null, startDate: "2026-11-09" });
+
+  it("perfil com foco em Drive, tipo Challenger e nível de dose 2", () => {
+    expect(profile.focus).toBe("drive");
+    expect(profile.resetType).toBe("challenger");
+    expect(plan.doseLevel).toBe(2);
+  });
+
+  it("sai com água, limite de redes e leitura; o bloco de foco não cabe nos 30 minutos", () => {
+    expect(
+      plan.quests.map(({ questId, anchor, frequency, days }) => ({ questId, anchor, frequency, days })),
+    ).toEqual([
+      { questId: "water", anchor: "wake_up", frequency: 7, days: [0, 1, 2, 3, 4, 5, 6] },
+      { questId: "social_media", anchor: "wake_up", frequency: 7, days: [0, 1, 2, 3, 4, 5, 6] },
+      { questId: "reading", anchor: "breakfast", frequency: 5, days: [0, 1, 2, 4, 5] },
+    ]);
+    expect(planned(plan, "reading").score).toBeCloseTo(0.865, 10);
+    expect(plan.quests.reduce((sum, item) => sum + item.minutes, 0)).toBe(10);
+  });
+
+  it("começa em 2026-11-09 e termina no Dia 66, 2027-01-13", () => {
+    expect(plan).toMatchObject({ startDate: "2026-11-09", endDate: "2027-01-13" });
+  });
+});

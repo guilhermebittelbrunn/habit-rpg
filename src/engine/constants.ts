@@ -1,4 +1,5 @@
 import type {
+  Anchor,
   Area,
   Coping,
   DailyMinutesOption,
@@ -6,9 +7,22 @@ import type {
   DisciplineLevel,
   FitnessLevel,
   LifeState,
+  PreferredTime,
+  Rhythm,
   SleepQuality,
+  Vice,
+  WakeTarget,
 } from "./questionnaire/options";
-import { type Attribute, PILLARS, type Pillar } from "./types";
+import {
+  type AmountUnit,
+  type Attribute,
+  type ClockMinutes,
+  type DoseLevel,
+  PILLARS,
+  type Pillar,
+  type QuestId,
+  type ResetType,
+} from "./types";
 
 export const MAX_AREAS = 3;
 export const AREA_WEIGHTS_BY_RANK = [3, 2, 1] as const;
@@ -84,3 +98,83 @@ export const ATTRIBUTE_SOURCE_PILLARS: Readonly<Record<Attribute, readonly Pilla
   WIS: ["mind", "purpose"],
   CON: ["mind", "connection"],
 };
+
+export const DOSE_LEVEL_MIN = 1;
+export const DOSE_LEVEL_MAX = 4;
+export const RESET_TYPE_DOSE_ADJUSTMENT: Readonly<Record<ResetType, number>> = {
+  rebuilder: -1,
+  starter: -1,
+  fighter: 0,
+  striver: 0,
+  disciplined: 1,
+  optimizer: 1,
+  seeker: 0,
+  challenger: 0,
+};
+export const QUEST_LIMIT_BY_DOSE: Readonly<Record<DoseLevel, number>> = { 1: 4, 2: 5, 3: 6, 4: 7 };
+export const DOSE_START_FRACTION: Readonly<Record<DoseLevel, number>> = { 1: 0, 2: 0, 3: 0.2, 4: 0.35 };
+export const DOSE_FREQUENCY_DELTA: Readonly<Record<DoseLevel, number>> = { 1: -1, 2: 0, 3: 1, 4: 2 };
+export const MIN_WEEKLY_FREQUENCY = 1;
+export const DAYS_PER_WEEK = 7;
+export const PROGRAM_DAYS = 66;
+export const DECIMAL_GOAL_UNITS: readonly AmountUnit[] = ["liters", "km"];
+export const GOAL_DECIMAL_FACTOR = 10;
+export const GOAL_ROUNDING_TOLERANCE = 1e-9;
+
+export const BASE_QUESTS: readonly QuestId[] = ["water", "social_media"];
+export const WAKE_QUEST: QuestId = "wake_on_time";
+export const BEDTIME_QUEST: QuestId = "in_bed_on_time";
+export const ENVIRONMENT_QUEST: QuestId = "environment";
+export const STEPS_QUEST: QuestId = "steps";
+export const STEP_RESTRICTED_QUESTS: readonly QuestId[] = [
+  "wake_on_time",
+  "in_bed_on_time",
+  "environment",
+  "no_porn",
+  "no_alcohol",
+  "no_smoking",
+  "gaming_limit",
+];
+export const FOCUS_QUEST_COUNT = 2;
+export const QUESTS_PER_AREA = 1;
+export const VICE_QUEST_LIMIT = 2;
+export const QUEST_BY_VICE: Readonly<Record<Vice, QuestId>> = {
+  social_media: "social_media",
+  porn: "no_porn",
+  smoking: "no_smoking",
+  gaming: "gaming_limit",
+  junk_food: "balanced_meal",
+  alcohol: "no_alcohol",
+  procrastination: "focus_block",
+};
+
+export const SCORE_WEIGHT_MATCH = 0.5;
+export const SCORE_WEIGHT_PILLAR_GAP = 0.3;
+export const SCORE_WEIGHT_NEW_ATTRIBUTE = 0.2;
+export const PILLAR_SCALE = 100;
+
+export const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_DAY = 1440;
+export const WAKE_WINDOW_BY_TARGET: Readonly<
+  Record<WakeTarget, { earliest: ClockMinutes; latest: ClockMinutes | null }>
+> = {
+  between_5_6: { earliest: 300, latest: 360 },
+  between_6_7: { earliest: 360, latest: 420 },
+  between_7_8: { earliest: 420, latest: 480 },
+  after_8: { earliest: 480, latest: null },
+};
+
+export const FOCUS_BLOCK_MINUTES = 25;
+export const UNTIMED_QUEST_MINUTES = 5;
+
+export const MAX_QUESTS_PER_ANCHOR = 2;
+export const PREFERRED_TIME_ANCHOR: Readonly<Record<PreferredTime, Anchor>> = {
+  morning: "wake_up",
+  afternoon: "lunch",
+  evening: "dinner",
+  any: "wake_up",
+};
+
+export const WORKING_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5];
+export const FLEXIBLE_RHYTHMS: readonly Rhythm[] = ["shifts", "chaotic"];
+export const PLAN_ALTERNATIVES = 2;
