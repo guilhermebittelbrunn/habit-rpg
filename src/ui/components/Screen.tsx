@@ -10,9 +10,11 @@ export interface ScreenProps {
   scroll?: boolean;
   /** Pinned below the content, above the bottom safe area: keeps the main action visible while the list scrolls. */
   footer?: ReactNode;
+  /** Drawn behind the content and the footer, filling the screen. */
+  backdrop?: ReactNode;
 }
 
-export function Screen({ children, title, scroll = false, footer }: ScreenProps) {
+export function Screen({ children, title, scroll = false, footer, backdrop }: ScreenProps) {
   const content = (
     <>
       {title ? (
@@ -29,6 +31,7 @@ export function Screen({ children, title, scroll = false, footer }: ScreenProps)
       style={styles.safeArea}
       edges={footer ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}
     >
+      {backdrop ? <View style={[StyleSheet.absoluteFill, styles.backdrop]}>{backdrop}</View> : null}
       {scroll ? (
         <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
           {content}
@@ -44,6 +47,7 @@ export function Screen({ children, title, scroll = false, footer }: ScreenProps)
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
+  backdrop: { pointerEvents: "none" },
   content: { padding: space[4], gap: space[4] },
   title: { marginBottom: space[2] },
   footer: {

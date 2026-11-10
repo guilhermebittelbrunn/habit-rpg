@@ -72,3 +72,19 @@ export const LEGEND_SWATCH_SIZE = 12;
 export const RANK_BADGE_SIZE = 24;
 
 export const SCALE_COLUMNS = 5;
+
+export const QUEST_SCENE_ASPECT_RATIO = 2.5;
+
+export const ONBOARDING_SCENE_ASPECT_RATIO = 9 / 16;
+
+/** Veil behind text laid over an illustration: keeps cream text above 4.5:1 even over a white image. */
+export const SCENE_SCRIM_OPACITY = 0.85;
+
+export const SCREEN_SCRIM_OPACITY = 0.85;
+
+export const SCENE_VIGNETTE_OPACITY = 0.35;
+
+/** Height of the ramp from the visible image to the veil behind the title. */
+export const SCENE_FADE_HEIGHT = 24;
+
+export const PILLAR_ICON_SIZE = 20;

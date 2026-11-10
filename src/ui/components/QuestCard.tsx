@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { type ReactNode, useState } from "react";
+import { type ImageSourcePropType, StyleSheet, View } from "react-native";
 import { colors, space } from "../tokens";
 import { AppText } from "./AppText";
 import { Card } from "./Card";
+import { SceneBanner } from "./Scene";
 
 export interface QuestCardStatus {
   label: string;
@@ -17,6 +18,8 @@ export interface QuestCardProps {
   attributes: string;
   streak?: string;
   status?: QuestCardStatus;
+  /** Without an image, or when it fails to load, the card has no banner. */
+  scene?: ImageSourcePropType | null;
   /** Actions of the card, such as complete and skip. */
   children?: ReactNode;
 }
@@ -29,11 +32,21 @@ export function QuestCard({
   attributes,
   streak,
   status,
+  scene,
   children,
 }: QuestCardProps) {
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const showScene = scene != null && !sceneFailed;
+
   return (
-    <Card>
-      <AppText variant="heading">{name}</AppText>
+    <Card style={showScene ? styles.illustrated : undefined}>
+      {showScene ? (
+        <SceneBanner source={scene} onFailed={() => setSceneFailed(true)}>
+          <AppText variant="heading">{name}</AppText>
+        </SceneBanner>
+      ) : (
+        <AppText variant="heading">{name}</AppText>
+      )}
       <AppText>{sentence}</AppText>
       {goal ? <AppText variant="bodyStrong">{goal}</AppText> : null}
       {caption ? (
@@ -65,6 +78,7 @@ export function QuestCard({
 }
 
 const styles = StyleSheet.create({
+  illustrated: { overflow: "hidden" },
   meta: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: space[2] },
   attributes: { flexShrink: 1 },
   actions: { gap: space[2], marginTop: space[2] },
