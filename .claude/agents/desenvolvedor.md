@@ -31,6 +31,9 @@ Regra completa em [`.claude/rules/writing-skills.md`](../rules/writing-skills.md
   bloqueio.
 - Leia o código existente da seção 0 do [`feature-analysis-guide.md`](../../docs/feature-analysis-guide.md)
   e copie o padrão.
+- Tela: monte a partir do artboard que o plano cita (`docs/design/prototype/<Artboard>.dc.html`), seguindo
+  o [`docs/design/README.md`](../../docs/design/README.md): hex vira token, texto vira chave de i18n, número
+  de exemplo vem do motor. Diferença deliberada do artboard vai para o `handoff.md`.
 
 ## Ordem de implementação
 

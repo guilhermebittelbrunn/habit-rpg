@@ -135,6 +135,9 @@ src/data/
 - Estados de tela obrigatórios: carregando, vazio, erro (com `code` traduzido) e conteúdo.
 - Acessibilidade: todo `Pressable` tem `accessibilityRole` e `accessibilityLabel` traduzido; área de toque
   ≥ 44 pt.
+- Referência visual: toda tela tem um artboard no [`docs/SCREENS.md`](docs/SCREENS.md), com o desenho em
+  `docs/design/prototype/`. Como ler e traduzir para React Native: [`docs/design/README.md`](docs/design/README.md).
+  Tela nova ou mudança de fluxo atualiza o `SCREENS.md` no mesmo commit.
 
 ## Design system (`src/ui`)
 

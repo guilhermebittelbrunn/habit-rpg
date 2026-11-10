@@ -36,6 +36,8 @@ O app é de **uma pessoa, num aparelho**. Uma spec só é legítima se:
   não sei qual quest fazer primeiro");
 - **cabe nas camadas do repo** (`engine` → `data` → `health` → `ui` → `app` → `i18n`);
 - **roda no Expo Go** até a F9, ou diz no risco que exige build de desenvolvimento;
+- **aponta as telas**: se a spec tem tela, lista os artboards do [`docs/SCREENS.md`](../../docs/SCREENS.md);
+  tela sem desenho vira pergunta em aberto, e tela nova entra no `SCREENS.md` junto da spec;
 - **não duplica** o que já está no código ou noutra spec;
 - **não copia** arte, texto ou marca do app de referência.
 

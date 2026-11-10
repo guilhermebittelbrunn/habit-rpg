@@ -110,6 +110,9 @@ Build e typecheck provam que o bundle resolve, não que o fluxo funciona.
 4. **Dirija o app de fato**: responda o questionário, conclua quests, abra a revisão. Leia o resultado e
    confirme o comportamento, não só o boot.
 5. **Os 2 idiomas**: troque pela bandeira nos ajustes e repasse as telas do diff.
+5.1. **Contra o protótipo**: para cada tela do diff, compare com o artboard citado no plano
+   (`docs/design/prototype/`, procedimento em `docs/design/README.md`). Diferença de layout, hierarquia ou
+   estado vai para o `report.md` como achado, com o artboard e o que divergiu.
 6. **Estados**: produza vazio, erro e "sem dados de saúde" pelo caminho que o plano indicou (fixture,
    `now` simulado, mock configurado).
 7. **Screenshot é instrumento**: salve em `docs/features/<slug>/test/e2e/` (`01-hoje.png`…), sabendo que o

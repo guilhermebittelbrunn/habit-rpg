@@ -42,8 +42,13 @@ Regra completa em [`.claude/rules/writing-skills.md`](../rules/writing-skills.md
 3. [`AGENTS.md`](../../AGENTS.md) (convenções por camada) e [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
 4. O `STATE.md` das features de que esta depende: estão `done`? O que elas deixaram (tipos, tabelas,
    componentes)?
+5. Se a tarefa toca tela: o [`docs/SCREENS.md`](../../docs/SCREENS.md) (artboard, estados, para onde leva)
+   e o artboard em `docs/design/prototype/`, lido pelo procedimento do
+   [`docs/design/README.md`](../../docs/design/README.md). O blueprint de `ui` e `app` diz, bloco a bloco,
+   qual componente atende cada parte do artboard e qual falta.
 
-Prints das gravações do app de referência definem **quais informações aparecem e onde**, não o visual.
+Prints das gravações do app de referência definem **quais informações aparecem e onde**, não o visual. O
+visual vem do protótipo em `docs/design/` e dos tokens.
 Nunca proponha copiar arte, ícone ou texto dele. Referência inacessível vai para **"Referências não
 lidas"**; nunca infira o conteúdo.
 
