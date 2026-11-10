@@ -371,7 +371,7 @@ export interface QuestReview extends QuestNotes {
   suggestsNewQuest: boolean;
   /** Under 25% for two weeks: ask to pause, swap or remove. */
   askToChange: boolean;
-  /** Liking at most 2 for two weeks: same-pillar swap options. */
+  /** Same-pillar swap options, offered with liking at most 2 for two weeks or with `askToChange`. */
   swapOptions: readonly QuestId[];
 }
 
@@ -427,6 +427,58 @@ export interface ReviewChoices {
   pause: readonly QuestId[];
   remove: readonly QuestId[];
 }
+
+/** Reasons an advance left the goal and the frequency where they were. */
+export const ADVANCE_HOLDS = ["ramp_not_started", "sleep_limit", "at_target"] as const;
+export type AdvanceHold = (typeof ADVANCE_HOLDS)[number];
+
+/** A week waiting for its review. */
+export interface PendingReview {
+  weekNumber: number;
+  /** Items in force during the reviewed week, numbered and dated as that week. */
+  week: WeekPlan;
+  lastDay: LocalDate;
+  /** "Not now" is open while the last day of the week still accepts changes. */
+  canDefer: boolean;
+}
+
+export interface WeekGoalView {
+  goal: number | null;
+  frequency: number;
+  /** The week asks for the minimal version (weeks 1 to 3 of the quest). */
+  minimalPhase: boolean;
+}
+
+/** What the result card of a quest shows after the review. */
+export interface ReviewCard {
+  questId: QuestId;
+  outcome: ReviewOutcome;
+  done: number;
+  scheduled: number;
+  /** Rounded down; null when nothing was scheduled. */
+  percent: number | null;
+  goalDisplay: GoalDisplay;
+  current: WeekGoalView;
+  /** null when the quest leaves the plan or the program ends. */
+  next: WeekGoalView | null;
+  /** Why an advance changed nothing; null otherwise. */
+  advanceHold: AdvanceHold | null;
+  askToChange: boolean;
+  swapOptions: readonly QuestId[];
+}
+
+/** What the suggested quest asks in its first week, if accepted. */
+export interface SuggestionStart {
+  questId: QuestId;
+  goalDisplay: GoalDisplay;
+  start: WeekGoalView;
+}
+
+export type QuestDecision =
+  | { kind: "keep" }
+  | { kind: "swap"; to: QuestId }
+  | { kind: "pause" }
+  | { kind: "remove" };
 
 export interface DayQuest {
   questId: QuestId;

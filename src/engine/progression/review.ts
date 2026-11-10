@@ -59,7 +59,7 @@ import {
   programPhase,
   questWeekNumber,
   validateWeekNumber,
-  weekDates,
+  weekLastDay,
   weekStartDate,
 } from "./weeks";
 
@@ -90,11 +90,6 @@ function validateReviewInput(input: WeekReviewInput): void {
   }
   for (const notes of Object.values(input.notes)) if (notes) validateNotes(notes);
   validateSleepHours(input.sleepHours);
-}
-
-function lastDayOf(program: ProgramInfo, weekNumber: number): LocalDate {
-  const dates = weekDates(program, weekNumber);
-  return dates[dates.length - 1] ?? weekStartDate(program.startDate, weekNumber);
 }
 
 function rateOf(review: PastQuestReview | undefined): number | null {
@@ -198,7 +193,7 @@ export function reviewWeek(input: WeekReviewInput): WeekReviewResult {
   const nextNumber = week.weekNumber + 1;
   const nextStart = weekStartDate(program.startDate, nextNumber);
   const hasNext = nextStart <= program.endDate;
-  const lastDay = lastDayOf(program, week.weekNumber);
+  const lastDay = weekLastDay(program, week.weekNumber);
   const programSelection = input.quests.map((quest) => ({
     questId: quest.questId,
     step: "area" as const,
@@ -260,15 +255,19 @@ export function reviewWeek(input: WeekReviewInput): WeekReviewResult {
       return score <= SWAP_MAX_LIKING;
     });
 
+    const askToChange = sustained(rates, ASK_WEEKS, (value) => value < ASK_MAX_RATE);
+
     reviews.push({
       ...base,
       outcome,
       sleepLimited,
       suggestsNewQuest:
         outcome === "advance" && sustained(rates, SUGGEST_WEEKS, (value) => value >= SUGGEST_MIN_RATE),
-      askToChange: sustained(rates, ASK_WEEKS, (value) => value < ASK_MAX_RATE),
+      askToChange,
       swapOptions:
-        hasNext && likesLittle ? questAlternatives(input.planner, programSelection, item.questId) : [],
+        hasNext && (likesLittle || askToChange)
+          ? questAlternatives(input.planner, programSelection, item.questId)
+          : [],
     });
     nextItems.push(
       nextItemFor(input, item, state, quest, {
@@ -306,7 +305,7 @@ export function applyReviewChoices(
 ): WeekReviewResult {
   validateReviewInput(input);
   const { program, planner } = input;
-  const lastDay = lastDayOf(program, input.week.weekNumber);
+  const lastDay = weekLastDay(program, input.week.weekNumber);
   const inProgram = new Set(input.quests.map((quest) => quest.questId));
   const leaving = new Map<QuestId, QuestStatusChange>();
   const incoming: { questId: QuestId; origin: QuestOrigin }[] = [];

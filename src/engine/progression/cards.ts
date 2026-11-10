@@ -1,0 +1,107 @@
+import { RAMP_START_QUEST_WEEK } from "../constants";
+import type {
+  AdvanceHold,
+  ProgramQuest,
+  QuestReview,
+  ReviewCard,
+  SuggestionStart,
+  WeekGoalView,
+  WeekItem,
+  WeekReviewResult,
+} from "../types";
+import { goalDisplay } from "./board";
+import { isMinimalPhase, type ProgramState, programQuestOf } from "./day";
+import { isSleepGoal } from "./ramp";
+import { applyReviewChoices, type WeekReviewInput } from "./review";
+import { invalidProgress } from "./validate";
+import { questWeekNumber } from "./weeks";
+
+/** Whole percent, rounded down so a week under the advance band never shows the band's number. */
+export function ratePercent(done: number, scheduled: number): number | null {
+  return scheduled > 0 ? Math.floor((done * 100) / scheduled) : null;
+}
+
+function goalView(
+  state: ProgramState,
+  item: WeekItem,
+  quest: ProgramQuest,
+  weekNumber: number,
+): WeekGoalView {
+  return {
+    goal: item.goal,
+    frequency: item.frequency,
+    minimalPhase: isMinimalPhase(state, { item, quest, weekNumber }),
+  };
+}
+
+function advanceHold(
+  input: WeekReviewInput,
+  review: QuestReview,
+  quest: ProgramQuest,
+  current: WeekGoalView,
+  next: WeekGoalView | null,
+): AdvanceHold | null {
+  if (review.outcome !== "advance" || next === null) return null;
+  if (
+    next.goal !== current.goal ||
+    next.frequency !== current.frequency ||
+    next.minimalPhase !== current.minimalPhase
+  ) {
+    return null;
+  }
+  if (review.sleepLimited) return "sleep_limit";
+  const rampClosed =
+    !isSleepGoal(quest.goal) &&
+    questWeekNumber(input.program, quest, input.week.weekNumber) < RAMP_START_QUEST_WEEK;
+  return rampClosed ? "ramp_not_started" : "at_target";
+}
+
+/** What each quest's result card shows: the week that ended, the next one and why an advance held. */
+export function reviewCards(input: WeekReviewInput, result: WeekReviewResult): ReviewCard[] {
+  const state: ProgramState = { program: input.program, weeks: [input.week], quests: input.quests };
+  const weekNumber = input.week.weekNumber;
+
+  return result.quests.map((review) => {
+    const item = input.week.items.find((candidate) => candidate.questId === review.questId);
+    if (!item) throw invalidProgress("quest");
+    const quest = programQuestOf(input.quests, review.questId);
+    const nextItem = result.nextWeek?.items.find((candidate) => candidate.questId === review.questId);
+    const current = goalView(state, item, quest, weekNumber);
+    const next = nextItem ? goalView(state, nextItem, quest, weekNumber + 1) : null;
+
+    return {
+      questId: review.questId,
+      outcome: review.outcome,
+      done: review.done,
+      scheduled: review.scheduled,
+      percent: ratePercent(review.done, review.scheduled),
+      goalDisplay: goalDisplay(quest.goal),
+      current,
+      next,
+      advanceHold: advanceHold(input, review, quest, current, next),
+      askToChange: review.askToChange,
+      swapOptions: review.swapOptions,
+    };
+  });
+}
+
+/** The suggested quest's first week as accepting it would plan it; null without a suggestion. */
+export function suggestionStart(input: WeekReviewInput, result: WeekReviewResult): SuggestionStart | null {
+  const questId = result.suggestion;
+  if (questId === null || result.nextWeek === null) return null;
+  const accepted = applyReviewChoices(input, result, {
+    acceptSuggestion: true,
+    swaps: [],
+    pause: [],
+    remove: [],
+  });
+  const item = accepted.nextWeek?.items.find((candidate) => candidate.questId === questId);
+  const quest = accepted.addedQuests.find((candidate) => candidate.questId === questId);
+  if (!item || !quest) throw invalidProgress("quest");
+  const state: ProgramState = { program: input.program, weeks: [], quests: [quest] };
+  return {
+    questId,
+    goalDisplay: goalDisplay(quest.goal),
+    start: goalView(state, item, quest, result.nextWeek.weekNumber),
+  };
+}

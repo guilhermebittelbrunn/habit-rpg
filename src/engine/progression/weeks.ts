@@ -45,6 +45,12 @@ export function weekDates(program: ProgramInfo, weekNumber: number): LocalDate[]
   );
 }
 
+/** Last day of a week, cut at Day 66. */
+export function weekLastDay(program: ProgramInfo, weekNumber: number): LocalDate {
+  const dates = weekDates(program, weekNumber);
+  return dates[dates.length - 1] ?? weekStartDate(program.startDate, weekNumber);
+}
+
 /** Week offset of a date, counted from the program's start weekday. */
 export function dayOffsetOf(program: ProgramInfo, date: LocalDate): DayOffset {
   return ((daysBetween(program.startDate, date) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK;
