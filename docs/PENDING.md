@@ -32,10 +32,10 @@ Formato de cada item:
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
   já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
-- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F4 (revisão semanal)
+- [ ] **Copiar as skills globais `brainstorming`, `frontend-design` e `ui-ux-pro-max`** — origem: workflow · quando: antes da F5 (insight e perfil)
   Por quê: os agents as citam ao desenhar telas; não são versionadas neste repo e faltam em `~/.claude/skills`
-  (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`) e a F3 (`today-screen`) foram desenhadas sem
-  elas, só com os tokens e os componentes do repo. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
+  (conferido em 2026-11-10). A F2 (`onboarding-questionnaire`), a F3 (`today-screen`) e a F4 (`weekly-review`)
+  foram desenhadas sem elas, só com os tokens e os componentes do repo. Como: `cp -R ~/next-boilerplate/.claude/skills/{brainstorming,frontend-design,ui-ux-pro-max} ~/.claude/skills/`.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -90,6 +90,15 @@ Formato de cada item:
   ainda com os botões de Concluir. Sem isso: um erro da `0006` ou da virada de dia só aparece no uso real. Para
   conferir: o Dia N do cabeçalho sobe sem fechar o app, e "3 dias" / "1 dia" e a data do navegador aparecem
   formatados no idioma escolhido. Não precisa de backup: a `0006` só cria uma tabela.
+- [ ] **Fazer a primeira revisão semanal no Expo Go** — origem: `weekly-review` · quando: no Dia 8 do programa no iPhone, depois do merge da F4 (depois do item acima)
+  Por quê: o toque com o dedo nas escalas e nos chips, o rodapé fixo com a safe area, o gesto de voltar do iOS
+  entre as notas e o resultado, as datas e o plural no Hermes e a revisão aparecendo ao voltar do segundo plano
+  depois da virada da semana só existem no aparelho. Como: `pnpm start`, ler o QR com a câmera; no Dia 8, abrir
+  o app e conferir que a revisão da semana 1 aparece antes da Hoje; tocar em "Agora não", marcar algo de ontem
+  na Hoje e voltar pelo lembrete ("Revisar agora"); dar as notas, tocar em "Ver resultado", voltar com o gesto
+  do iOS e conferir que as notas continuam marcadas; confirmar. Para conferir: a Hoje mostra a semana 2 com as
+  metas novas, e o XP do cabeçalho sobe 100 se a semana teve 80% ou mais. Não precisa de backup nem de
+  reinstalar: a F4 não tem migration.
 
 ## Feito
 

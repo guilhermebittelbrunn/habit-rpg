@@ -43,8 +43,11 @@ casos de referência gravados do Life Reset.
    XP dela e recalcula o bônus do dia (e dos dias seguintes, quando a edição é de ontem) numa transação.
    Pular grava o motivo opcional; o check-in de energia baixa liga o dia difícil. Só hoje e ontem aceitam
    mudança.
-7. **Revisão semanal** (`src/engine/progression`) lê a taxa de conclusão e as notas de automaticidade e
-   gosto, e gera a semana seguinte (avança, mantém, recua, gradua, sugere).
+7. **Revisão semanal** (`app/review`) abre antes da Hoje no dia seguinte ao fim da semana. O motor
+   (`src/engine/progression`) revisa só a última semana terminada; as anteriores que ficaram sem revisão
+   continuam com o plano que valeu nelas. A tela lê a taxa de conclusão, pede as notas opcionais de
+   automaticidade e gosto, mostra o resultado de cada quest (avança, mantém, recua, gradua, pergunta) e a
+   sugestão, e grava a revisão, as escolhas, a semana seguinte e o XP numa transação.
 8. **Lembretes** (`expo-notifications`) são reagendados a cada mudança de plano.
 
 ## Modelo de dados (resumo)
