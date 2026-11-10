@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG, SUBSTITUTE_BY_TRIGGER } from "@/engine/catalog";
 import type { EngineErrorCode } from "@/engine/errors";
 import { ANCHORS, OBSTACLES, QUESTIONS, RELAPSE_TRIGGERS } from "@/engine/questionnaire";
-import { ATTRIBUTES, PILLARS, RESET_TYPES } from "@/engine/types";
+import {
+  type AmountUnit,
+  ATTRIBUTES,
+  ENERGY_LEVELS,
+  PILLARS,
+  RESET_TYPES,
+  SKIP_REASONS,
+} from "@/engine/types";
 import ptBR from "@/i18n/pt-BR";
 
 const ENGINE_ERROR_CODES: Record<EngineErrorCode, true> = {
@@ -79,6 +86,28 @@ describe("chaves de i18n do motor", () => {
 
   it("todo código de EngineError tem mensagem", () => {
     const paths = Object.keys(ENGINE_ERROR_CODES).map((code) => `errors.${code}`);
+
+    expect(missing(paths)).toEqual([]);
+  });
+
+  it("todo motivo de pulo tem texto", () => {
+    expect(missing(SKIP_REASONS.map((reason) => `today.skipReasons.${reason}`))).toEqual([]);
+  });
+
+  it("todo nível de energia tem texto", () => {
+    expect(missing(ENERGY_LEVELS.map((energy) => `today.checkin.levels.${energy}`))).toEqual([]);
+  });
+
+  it("toda unidade de meta do catálogo tem texto no singular e no plural", () => {
+    const units = new Set<AmountUnit>(
+      QUEST_CATALOG.flatMap(({ goal }) =>
+        goal.kind === "amount" ? [goal.unit, ...(goal.targetUnit ? [goal.targetUnit] : [])] : [],
+      ),
+    );
+    const paths = [...units].flatMap((unit) => [
+      `today.goal.units.${unit}_one`,
+      `today.goal.units.${unit}_other`,
+    ]);
 
     expect(missing(paths)).toEqual([]);
   });
