@@ -36,7 +36,11 @@ export interface MindfulSession {
   minutes: number;
 }
 
+/** Where the health data comes from: the simulated provider until the HealthKit build. */
+export type HealthSource = "simulated" | "appleHealth";
+
 export interface HealthProvider {
+  readonly source: HealthSource;
   getBaseline(days: number, until: LocalDate): Promise<HealthBaseline>;
   getDailySummary(date: LocalDate): Promise<DailyHealthSummary>;
   getSleep(range: { from: LocalDate; to: LocalDate }): Promise<SleepSession[]>;

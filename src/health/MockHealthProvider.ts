@@ -2,6 +2,7 @@ import type {
   DailyHealthSummary,
   HealthBaseline,
   HealthProvider,
+  HealthSource,
   LocalDate,
   MindfulSession,
   SleepSession,
@@ -142,6 +143,7 @@ function sleepSession(wakeDate: LocalDate, delay: number): SleepSession {
 }
 
 export class MockHealthProvider implements HealthProvider {
+  readonly source: HealthSource = "simulated";
   private readonly listeners = new Set<() => void>();
 
   constructor(private readonly scenario: MockHealthScenario = "typical") {}
