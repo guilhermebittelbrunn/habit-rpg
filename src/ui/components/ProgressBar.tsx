@@ -6,9 +6,11 @@ const PERCENT = 100;
 export interface ProgressBarProps {
   value: number;
   accessibilityLabel: string;
+  /** Gold fill, for levels. */
+  tone?: "accent" | "gold";
 }
 
-export function ProgressBar({ value, accessibilityLabel }: ProgressBarProps) {
+export function ProgressBar({ value, accessibilityLabel, tone = "accent" }: ProgressBarProps) {
   const clamped = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
   const percent = Math.round(clamped * PERCENT);
 
@@ -19,7 +21,7 @@ export function ProgressBar({ value, accessibilityLabel }: ProgressBarProps) {
       accessibilityValue={{ min: 0, max: PERCENT, now: percent }}
       style={styles.track}
     >
-      <View style={[styles.fill, { width: `${percent}%` }]} />
+      <View style={[styles.fill, tone === "gold" && styles.gold, { width: `${percent}%` }]} />
     </View>
   );
 }
@@ -32,4 +34,5 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   fill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.accent },
+  gold: { backgroundColor: colors.gold },
 });
