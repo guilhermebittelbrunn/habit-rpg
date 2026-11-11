@@ -11,6 +11,7 @@ import {
   MIN_WEEKLY_FREQUENCY,
   MINUTES_PER_DAY,
   MINUTES_PER_HOUR,
+  TRAINING_QUESTS,
   UNTIMED_QUEST_MINUTES,
   WAKE_WINDOW_BY_TARGET,
 } from "../constants";
@@ -95,10 +96,17 @@ export function planGoal(quest: Quest, dose: DoseLevel, input: PlannerInput): Pl
   }
 }
 
-export function weekFrequency(quest: Quest, dose: DoseLevel, availableDays: number): number {
+/** Week-1 times: the catalog start moved by the dose, raised to the days already trained for workouts. */
+export function weekFrequency(
+  quest: Quest,
+  dose: DoseLevel,
+  availableDays: number,
+  trainingDays: number,
+): number {
   if (isBaseQuest(quest)) return DAYS_PER_WEEK;
   if (quest.substitute) return quest.frequency.start;
-  const adjusted = quest.frequency.start + DOSE_FREQUENCY_DELTA[dose];
+  const byDose = quest.frequency.start + DOSE_FREQUENCY_DELTA[dose];
+  const adjusted = TRAINING_QUESTS.includes(quest.id) ? Math.max(byDose, trainingDays) : byDose;
   const ceiling = Math.min(quest.frequency.target, availableDays);
   return Math.max(MIN_WEEKLY_FREQUENCY, Math.min(ceiling, adjusted));
 }

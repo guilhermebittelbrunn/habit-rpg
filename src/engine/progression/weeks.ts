@@ -27,6 +27,11 @@ export function lastWeekNumber(program: ProgramInfo): number {
   return programWeekOf(program.startDate, program.endDate);
 }
 
+/** Days left before Day 1; 0 on Day 1 and after. */
+export function daysUntilStart(program: ProgramInfo, today: LocalDate): number {
+  return Math.max(0, daysBetween(today, program.startDate));
+}
+
 export function isInProgram(program: ProgramInfo, date: LocalDate): boolean {
   return date >= program.startDate && date <= program.endDate;
 }

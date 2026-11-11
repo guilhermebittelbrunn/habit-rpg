@@ -3,6 +3,7 @@ import {
   ASK_MAX_RATE,
   ASK_WEEKS,
   BASE_QUESTS,
+  DAYS_RAMP_START_QUEST_WEEK,
   FLEXIBLE_RHYTHMS,
   GRADUATION_MIN_AUTOMATICITY,
   GRADUATION_WEEKS,
@@ -23,6 +24,7 @@ import { areaPillarsOf, coveredAttributes, eligibleQuests, type PlannerInput } f
 import { planGoal, questMinutes, weekFrequency } from "../planner/goals";
 import { availableDays, spreadDays } from "../planner/schedule";
 import { scoreQuest } from "../planner/score";
+import { currentTrainingDays } from "../planner/training";
 import type {
   CompletionRecord,
   LocalDate,
@@ -117,12 +119,14 @@ function nextItemFor(
   item: WeekItem,
   state: ProgramQuest,
   quest: Quest,
-  move: { advance: boolean; stepBack: boolean },
+  move: { goalUp: boolean; dayUp: boolean; stepBack: boolean },
 ): WeekItem {
   const available = availableDays(quest, input.program.startDate);
   let { rampSteps, frequency, days } = item;
-  if (move.advance) {
+  if (move.goalUp) {
     rampSteps = Math.min(rampSteps + 1, rampLength(quest, state.goal, input.program.doseLevel));
+  }
+  if (move.dayUp) {
     const raised = nextFrequency(quest, frequency, available.length, 1);
     if (raised > frequency) {
       days = addWeekDay(days, available);
@@ -245,7 +249,9 @@ export function reviewWeek(input: WeekReviewInput): WeekReviewResult {
 
     const outcome = outcomeFor(rate);
     const sleepGoal = isSleepGoal(state.goal);
-    const rampOpen = sleepGoal || questWeekNumber(program, state, week.weekNumber) >= RAMP_START_QUEST_WEEK;
+    const questWeek = questWeekNumber(program, state, week.weekNumber);
+    const rampOpen = sleepGoal || questWeek >= RAMP_START_QUEST_WEEK;
+    const daysOpen = questWeek >= DAYS_RAMP_START_QUEST_WEEK;
     const sleepLimited =
       outcome === "advance" &&
       sleepGoal &&
@@ -256,6 +262,7 @@ export function reviewWeek(input: WeekReviewInput): WeekReviewResult {
     });
 
     const askToChange = sustained(rates, ASK_WEEKS, (value) => value < ASK_MAX_RATE);
+    const advances = outcome === "advance" && !sleepLimited;
 
     reviews.push({
       ...base,
@@ -271,7 +278,8 @@ export function reviewWeek(input: WeekReviewInput): WeekReviewResult {
     });
     nextItems.push(
       nextItemFor(input, item, state, quest, {
-        advance: outcome === "advance" && rampOpen && !sleepLimited,
+        goalUp: advances && rampOpen,
+        dayUp: advances && daysOpen,
         stepBack: outcome === "step_back",
       }),
     );
@@ -358,12 +366,13 @@ export function applyReviewChoices(
     (item) => item.frequency < availableDays(catalogQuest(item.questId), program.startDate).length,
   ).length;
   const flexible = FLEXIBLE_RHYTHMS.includes(planner.signals.rhythm);
+  const trainingDays = currentTrainingDays(planner);
 
   const added = incoming.map(({ questId, origin }) => {
     const quest = catalogQuest(questId);
     const goal = planGoal(quest, program.doseLevel, planner);
     const available = availableDays(quest, program.startDate);
-    const frequency = weekFrequency(quest, program.doseLevel, available.length);
+    const frequency = weekFrequency(quest, program.doseLevel, available.length, trainingDays);
     const shift = frequency < available.length ? spreadShift++ : 0;
     const programQuest: ProgramQuest = {
       questId,

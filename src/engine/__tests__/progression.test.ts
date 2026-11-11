@@ -6,8 +6,11 @@ import { planGoal } from "@/engine/planner";
 import {
   addWeekDay,
   applyReviewChoices,
+  dayAccess,
+  daysUntilStart,
   goalAt,
   nextFrequency,
+  pendingReview,
   programDayNumber,
   programPhase,
   programWeekOf,
@@ -16,6 +19,7 @@ import {
   questWeekNumber,
   rampLength,
   removeWeekDay,
+  requireEditableDay,
   rescueQuests,
   reviewWeek,
   type WeekReviewInput,
@@ -36,6 +40,7 @@ import type {
   WeekPlan,
   WeekReviewResult,
 } from "@/engine/types";
+import { overallStreak } from "@/engine/xp";
 import {
   plannerInputBuilder,
   programInfoBuilder,
@@ -219,7 +224,7 @@ describe("rampa (R90 a R99)", () => {
     expect(day).toMatchObject({ dayGoal: 0.25, weekGoal: 2, minimalPhase: true });
   });
 
-  it("revisão com 100% na semana 3 da quest não aprova passo", () => {
+  it("revisão com 100% na semana 3 da quest ganha um dia e não aprova passo da meta", () => {
     const result = reviewWeek(
       reviewCase("push_ups", { weekNumber: 3, item: PUSH_UPS_WEEK, doneOffsets: [0, 3] }),
     );
@@ -228,9 +233,48 @@ describe("rampa (R90 a R99)", () => {
     expect(nextItemOf(result, "push_ups")).toMatchObject({
       rampSteps: 0,
       goal: 10,
-      frequency: 2,
-      days: [0, 3],
+      frequency: 3,
+      days: [0, 3, 5],
     });
+  });
+
+  it("flexões em 2× com 100% na semana 1 passam a 3× com a meta ainda mínima", () => {
+    const result = reviewWeek(
+      reviewCase("push_ups", { weekNumber: 1, item: PUSH_UPS_WEEK, doneOffsets: [0, 3] }),
+    );
+    const next = nextItemOf(result, "push_ups");
+
+    expect(next).toMatchObject({ rampSteps: 0, goal: 10, frequency: 3, days: [0, 3, 5] });
+    const [day] = questsForDay({
+      program: PROGRAM,
+      weeks: result.nextWeek ? [result.nextWeek] : [],
+      quests: [programQuestBuilder("push_ups")],
+      date: dateIn(2, 5),
+      energy: null,
+    });
+    expect(day).toMatchObject({ dayGoal: 1, minimalPhase: true, frequency: 3 });
+  });
+
+  it("semana 2 com 75% não ganha dia", () => {
+    const result = reviewWeek(
+      reviewCase("push_ups", {
+        weekNumber: 2,
+        item: { goal: 10, frequency: 4, days: [0, 2, 4, 6] },
+        doneOffsets: [0, 2, 4],
+      }),
+    );
+
+    expect(reviewOf(result, "push_ups").outcome).toBe("hold");
+    expect(nextItemOf(result, "push_ups")).toMatchObject({ rampSteps: 0, frequency: 4, days: [0, 2, 4, 6] });
+  });
+
+  it("semana 2 com 50% não ganha dia nem perde", () => {
+    const result = reviewWeek(
+      reviewCase("push_ups", { weekNumber: 2, item: PUSH_UPS_WEEK, doneOffsets: [0] }),
+    );
+
+    expect(reviewOf(result, "push_ups").outcome).toBe("hold");
+    expect(nextItemOf(result, "push_ups")).toMatchObject({ frequency: 2, days: [0, 3] });
   });
 
   it("revisão com 100% na semana 4 da quest aprova o primeiro passo", () => {
@@ -402,7 +446,7 @@ describe("rampa (R90 a R99)", () => {
     expect(nextItemOf(result, "no_alcohol")).toMatchObject({ frequency: 4, days: [0, 2, 4, 5] });
   });
 
-  it("Sem álcool fica em 3× nas semanas 1 a 3 da quest", () => {
+  it("Sem álcool ganha um dia na semana 3 da quest", () => {
     const result = reviewWeek(
       reviewCase("no_alcohol", {
         weekNumber: 3,
@@ -411,7 +455,20 @@ describe("rampa (R90 a R99)", () => {
       }),
     );
 
-    expect(nextItemOf(result, "no_alcohol")).toMatchObject({ frequency: 3, days: [0, 2, 4] });
+    expect(nextItemOf(result, "no_alcohol")).toMatchObject({ frequency: 4, days: [0, 2, 4, 5] });
+  });
+
+  it("Sem álcool em 3× aprovada na semana 1 passa a 4× na semana 2", () => {
+    const result = reviewWeek(
+      reviewCase("no_alcohol", {
+        weekNumber: 1,
+        item: { frequency: 3, days: [0, 2, 4] },
+        doneOffsets: [0, 2, 4],
+      }),
+    );
+
+    expect(result.nextWeek?.weekNumber).toBe(2);
+    expect(nextItemOf(result, "no_alcohol")).toMatchObject({ frequency: 4, days: [0, 2, 4, 5] });
   });
 
   it("a frequência para no alvo do catálogo", () => {
@@ -1169,7 +1226,7 @@ describe("caso trabalhado W2: rampa e revisão das flexões", () => {
       energy: null,
     })[0]?.dayGoal;
 
-  it("pede 1 flexão nas semanas 1 a 3, 10 na semana 4, sobe para 12 em 3× e recua com 1 de 3", () => {
+  it("pede 1 flexão nas semanas 1 a 3 enquanto ganha dias até 4×, 10 na semana 4, 12 na semana 5 e recua com 1 de 4", () => {
     expect(W2_STATE.goal).toEqual({ kind: "amount", unit: "count", start: 10, target: 30 });
     const weeks = [firstWeek];
     for (const weekNumber of [1, 2, 3]) {
@@ -1178,15 +1235,17 @@ describe("caso trabalhado W2: rampa e revisão das flexões", () => {
       if (!current) throw new Error("no week");
       weeks.push(review(current, current.items[0]?.days ?? []));
     }
+    expect(weeks[1]?.items[0]).toMatchObject({ goal: 10, frequency: 3, days: [0, 3, 5], rampSteps: 0 });
+    expect(weeks[2]?.items[0]).toMatchObject({ goal: 10, frequency: 4, days: [0, 1, 3, 5], rampSteps: 0 });
     const week4 = weeks[3];
-    expect(week4?.items[0]).toMatchObject({ goal: 10, frequency: 2, days: [0, 3], rampSteps: 0 });
+    expect(week4?.items[0]).toMatchObject({ goal: 10, frequency: 4, days: [0, 1, 3, 5], rampSteps: 0 });
     expect(dayGoal(weeks, 4)).toBe(10);
 
-    const week5 = review(week4 as WeekPlan, [0, 3]);
-    expect(week5.items[0]).toMatchObject({ goal: 12, frequency: 3, days: [0, 3, 5], rampSteps: 1 });
+    const week5 = review(week4 as WeekPlan, [0, 1, 3, 5]);
+    expect(week5.items[0]).toMatchObject({ goal: 12, frequency: 4, days: [0, 1, 3, 5], rampSteps: 1 });
 
     const week6 = review(week5, [0]);
-    expect(week6.items[0]).toMatchObject({ goal: 10, frequency: 2, days: [0, 3], rampSteps: 0 });
+    expect(week6.items[0]).toMatchObject({ goal: 10, frequency: 3, days: [0, 3, 5], rampSteps: 0 });
   });
 
   it("com 100% desde a semana 4, as flexões ficam em 25 na semana 10 e não chegam a 30 no Dia 66", () => {
@@ -1273,5 +1332,40 @@ describe("determinismo do dia (R130)", () => {
     };
 
     expect(questsForDay(input)).toEqual(questsForDay(input));
+  });
+});
+
+describe("antes do Dia 1 (R6)", () => {
+  const SATURDAY_BEFORE = addDays(START, -2);
+  const state = {
+    program: PROGRAM,
+    weeks: [weekPlanBuilder(1, [weekItemBuilder("water")])],
+    quests: [programQuestBuilder("water")],
+  };
+
+  it("faltam 2 dias no sábado para um início na segunda", () => {
+    expect(daysUntilStart(PROGRAM, SATURDAY_BEFORE)).toBe(2);
+  });
+
+  it("no Dia 1 e depois dele não falta nenhum dia", () => {
+    expect(daysUntilStart(PROGRAM, START)).toBe(0);
+    expect(daysUntilStart(PROGRAM, addDays(START, 10))).toBe(0);
+  });
+
+  it("antes do Dia 1 o dia de hoje fica fora do programa e não aceita conclusão", () => {
+    expect(dayAccess(PROGRAM, SATURDAY_BEFORE, SATURDAY_BEFORE)).toBe("outside");
+    expect(dayAccess(PROGRAM, SATURDAY_BEFORE, START)).toBe("future");
+    expect(thrown(() => requireEditableDay(PROGRAM, SATURDAY_BEFORE, SATURDAY_BEFORE))).toMatchObject({
+      code: "INVALID_PROGRESS_INPUT",
+      details: { field: "date" },
+    });
+  });
+
+  it("antes do Dia 1 não há revisão pendente", () => {
+    expect(pendingReview({ ...state, today: SATURDAY_BEFORE, lastReviewedWeek: null })).toBeNull();
+  });
+
+  it("antes do Dia 1 o streak geral é 0", () => {
+    expect(overallStreak({ ...state, completions: [], today: SATURDAY_BEFORE })).toBe(0);
   });
 });

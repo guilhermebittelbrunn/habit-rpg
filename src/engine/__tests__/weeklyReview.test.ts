@@ -31,9 +31,11 @@ import type {
   WeekReviewResult,
 } from "@/engine/types";
 import {
+  plannerInputBuilder,
   programInfoBuilder,
   programQuestBuilder,
   reviewInputBuilder,
+  signalsBuilder,
   weekItemBuilder,
   weekPlanBuilder,
 } from "./fixtures/builders";
@@ -273,6 +275,8 @@ describe("card de resultado (R169)", () => {
       next: { goal: 15, frequency: 3, minimalPhase: false },
       advanceHold: null,
       goalDisplay: { kind: "amount", unit: "count", limit: false },
+      newDay: "2026-12-19",
+      goalRaised: true,
     });
   });
 
@@ -332,6 +336,93 @@ describe("card de resultado (R169)", () => {
     expect(card.current.minimalPhase).toBe(true);
     expect(card.next?.minimalPhase).toBe(false);
     expect(card.advanceHold).toBeNull();
+    expect(card.newDay).toBe("2026-12-05");
+  });
+
+  it("flexões na semana 1 com 100%: dia novo no sábado 2026-11-21, sem meta nova", () => {
+    const card = cardOf(
+      cardInput("push_ups", { weekNumber: 1, item: PUSH_UPS_WEEK, doneOffsets: [0, 3] }),
+      "push_ups",
+    );
+
+    expect(card).toMatchObject({
+      outcome: "advance",
+      current: { goal: 10, frequency: 2, minimalPhase: true },
+      next: { goal: 10, frequency: 3, minimalPhase: true },
+      advanceHold: null,
+      newDay: "2026-11-21",
+      goalRaised: false,
+    });
+  });
+
+  it("flexões no alvo de frequência na semana 6 com 100%: só meta nova", () => {
+    const card = cardOf(
+      cardInput("push_ups", {
+        weekNumber: 6,
+        item: { goal: 12, frequency: 4, days: [0, 2, 4, 6], rampSteps: 1 },
+        doneOffsets: [0, 2, 4, 6],
+      }),
+      "push_ups",
+    );
+
+    expect(card).toMatchObject({ next: { goal: 15, frequency: 4 }, newDay: null, goalRaised: true });
+  });
+
+  it("passo da rampa que o arredondamento deixa na mesma meta não mostra meta nova", () => {
+    const card = cardOf(
+      cardInput("balanced_meal", {
+        weekNumber: 5,
+        item: { goal: 1, rampSteps: 1 },
+        doneOffsets: [0, 1, 2, 3, 4, 5, 6],
+      }),
+      "balanced_meal",
+    );
+
+    expect(card).toMatchObject({
+      outcome: "advance",
+      current: { goal: 1, frequency: 7 },
+      next: { goal: 1, frequency: 7 },
+      newDay: null,
+      goalRaised: false,
+    });
+  });
+
+  it("acordar que anda 15 minutos: meta nova sem dia", () => {
+    const card = cardOf(cardInput("wake_on_time", { ...wakeWeek, sleepHours: 7 }), "wake_on_time");
+
+    expect(card).toMatchObject({ newDay: null, goalRaised: true });
+  });
+
+  it("força em 4× com 100% na semana 1: nada sobe e a meta começa na semana 4", () => {
+    const card = cardOf(
+      cardInput("strength_training", {
+        weekNumber: 1,
+        item: { goal: 30, frequency: 4, days: [0, 2, 4, 6] },
+        doneOffsets: [0, 2, 4, 6],
+      }),
+      "strength_training",
+    );
+
+    expect(card).toMatchObject({
+      outcome: "advance",
+      advanceHold: "ramp_not_started",
+      newDay: null,
+      goalRaised: false,
+    });
+    expect(card.next).toEqual(card.current);
+  });
+
+  it("recuo não mostra dia novo nem meta nova", () => {
+    const card = cardOf(
+      cardInput("push_ups", {
+        weekNumber: 6,
+        item: { goal: 12, frequency: 3, days: [0, 3, 5], rampSteps: 1 },
+        doneOffsets: [0],
+      }),
+      "push_ups",
+    );
+
+    expect(card).toMatchObject({ outcome: "step_back", newDay: null, goalRaised: false });
   });
 
   it("mantém sem explicação de avanço", () => {
@@ -344,7 +435,13 @@ describe("card de resultado (R169)", () => {
       "push_ups",
     );
 
-    expect(card).toMatchObject({ outcome: "hold", percent: 50, advanceHold: null });
+    expect(card).toMatchObject({
+      outcome: "hold",
+      percent: 50,
+      advanceHold: null,
+      newDay: null,
+      goalRaised: false,
+    });
     expect(card.next).toEqual(card.current);
   });
 
@@ -426,6 +523,23 @@ describe("início da quest sugerida (R169)", () => {
     expect(suggestionStart(input, result)?.start).toMatchObject({
       goal: item?.goal,
       frequency: item?.frequency,
+    });
+  });
+
+  it("flexões sugeridas a quem treina 4 dias começam em 4×", () => {
+    const planner = plannerInputBuilder({ signals: signalsBuilder({ trainingDays: "days_4_plus" }) });
+    const input = reviewInputBuilder({ program: PROGRAM, planner });
+    const result = { ...reviewWeek(input), suggestion: "push_ups" as const };
+    const accepted = applyReviewChoices(input, result, {
+      acceptSuggestion: true,
+      swaps: [],
+      pause: [],
+      remove: [],
+    });
+
+    expect(accepted.nextWeek?.items.find((item) => item.questId === "push_ups")).toMatchObject({
+      frequency: 4,
+      rampSteps: 0,
     });
   });
 

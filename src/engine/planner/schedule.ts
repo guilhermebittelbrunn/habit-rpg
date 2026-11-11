@@ -1,6 +1,6 @@
-import { weekdayOf } from "../calendar";
+import { addDays, weekdayOf } from "../calendar";
 import { DAYS_PER_WEEK, WAKE_QUEST, WORKING_WEEKDAYS } from "../constants";
-import type { DayOffset, LocalDate, Quest } from "../types";
+import type { DayOffset, LocalDate, Quest, WeekOneDay } from "../types";
 
 const WEEK_OFFSETS: readonly DayOffset[] = Array.from({ length: DAYS_PER_WEEK }, (_, offset) => offset);
 
@@ -29,4 +29,12 @@ export function spreadDays(available: readonly DayOffset[], frequency: number, s
     if (day !== undefined) days.add(day);
   }
   return [...days].sort((a, b) => a - b);
+}
+
+/** The seven days of week 1 from `startDate`, with the quest's days marked. */
+export function weekOneDays(startDate: LocalDate, days: readonly DayOffset[]): WeekOneDay[] {
+  return WEEK_OFFSETS.map((offset) => ({
+    date: addDays(startDate, offset),
+    scheduled: days.includes(offset),
+  }));
 }
