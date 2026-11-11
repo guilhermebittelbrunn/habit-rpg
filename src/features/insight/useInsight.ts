@@ -2,15 +2,14 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
-import { attributeInsight, completionHistory, questCalendar } from "@/engine/insight";
+import { attributeInsight, dailyConsistency, weekBreakdown } from "@/engine/insight";
 import {
   ATTRIBUTES,
   type AttributeInsight,
-  type CompletionHistory,
+  type DailyConsistency,
   type LocalDate,
-  type Profile,
-  type QuestCalendar,
   type QuestId,
+  type WeekBreakdown,
 } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { CHART_SCALE_STEP } from "@/ui/tokens";
@@ -18,15 +17,14 @@ import { toErrorCode } from "../app/toErrorCode";
 import { loadProgramState } from "../today/loadProgramState";
 
 export interface InsightData {
-  profile: Profile;
   attributes: AttributeInsight;
   /** Outer ring of the attribute radar. */
   attributeMax: number;
-  history: CompletionHistory;
-  /** Program quests in plan order, for the history picker. */
+  consistency: DailyConsistency;
+  /** null on Day 1, before any day is over. */
+  week: WeekBreakdown | null;
+  /** Program quests in plan order, each one linking to its history. */
   questIds: readonly QuestId[];
-  startDate: LocalDate;
-  calendars: ReadonlyMap<QuestId, QuestCalendar>;
 }
 
 type InsightState =
@@ -58,15 +56,11 @@ async function loadInsight(today: LocalDate): Promise<InsightData | null> {
   };
   const attributes = attributeInsight({ ...state, day1: stored.profile.day1Attributes });
   return {
-    profile: stored.profile,
     attributes,
     attributeMax: attributeScale(attributes),
-    history: completionHistory(state),
+    consistency: dailyConsistency(state),
+    week: weekBreakdown(state),
     questIds: loaded.quests.map((quest) => quest.questId),
-    startDate: loaded.program.startDate,
-    calendars: new Map(
-      loaded.quests.map(({ questId }) => [questId, questCalendar({ ...state, questId })] as const),
-    ),
   };
 }
 

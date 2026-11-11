@@ -1,22 +1,30 @@
-import { useState } from "react";
+import { type Href, router } from "expo-router";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { QuestId } from "@/engine/types";
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
 import { AttributeCard } from "@/features/insight/AttributeCard";
-import { PillarRadarCard } from "@/features/insight/PillarRadarCard";
-import { QuestHistory } from "@/features/insight/QuestHistory";
-import { RateList } from "@/features/insight/RateList";
+import { ConsistencyCard } from "@/features/insight/ConsistencyCard";
+import { QuestHistoryLinks } from "@/features/insight/QuestHistoryLinks";
 import { useInsight } from "@/features/insight/useInsight";
+import { WeekRatesCard } from "@/features/insight/WeekRatesCard";
 import { AppText } from "@/ui/components/AppText";
 import { Screen } from "@/ui/components/Screen";
+import { REPEAT_PRESS_GUARD_MS } from "@/ui/tokens";
 
 export default function InsightScreen() {
   const { t } = useTranslation();
   const today = useCurrentDate();
   const data = useInsight(today);
-  const [questId, setQuestId] = useState<QuestId | null>(null);
+  const lastOpenAt = useRef(0);
+
+  function open(href: Href) {
+    const now = Date.now();
+    if (now - lastOpenAt.current < REPEAT_PRESS_GUARD_MS) return;
+    lastOpenAt.current = now;
+    router.push(href);
+  }
 
   if (data.status === "loading") return <BootLoading />;
   if (data.status === "error") return <BootError errorCode={data.errorCode} onRetry={data.reload} />;
@@ -27,22 +35,20 @@ export default function InsightScreen() {
       </Screen>
     );
 
-  const selected = questId !== null && data.questIds.includes(questId) ? questId : (data.questIds[0] ?? null);
-  const calendar = selected ? data.calendars.get(selected) : undefined;
-
   return (
     <Screen scroll title={t("insight.title")}>
-      <PillarRadarCard profile={data.profile} />
       <AttributeCard attributes={data.attributes} max={data.attributeMax} />
-      <RateList kind="weeks" history={data.history} />
-      <RateList kind="pillars" history={data.history} focus={data.profile.focus} />
-      {selected && calendar ? (
-        <QuestHistory
+      <ConsistencyCard consistency={data.consistency} />
+      <WeekRatesCard
+        kind="quests"
+        week={data.week}
+        onOpenQuest={(questId) => open({ pathname: "/quest/[questId]", params: { questId } })}
+      />
+      <WeekRatesCard kind="pillars" week={data.week} />
+      {data.questIds.length > 0 ? (
+        <QuestHistoryLinks
           questIds={data.questIds}
-          selected={selected}
-          onSelect={setQuestId}
-          calendar={calendar}
-          startDate={data.startDate}
+          onOpen={(questId) => open({ pathname: "/quest/[questId]/history", params: { questId } })}
         />
       ) : null}
     </Screen>
