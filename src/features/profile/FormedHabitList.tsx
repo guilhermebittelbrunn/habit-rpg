@@ -13,14 +13,23 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short"
 
 export interface FormedHabitListProps {
   formed: readonly FormedHabit[];
+  /** Short line beside the title, like the reset type and focus. */
+  meta?: string;
 }
 
-export function FormedHabitList({ formed }: FormedHabitListProps) {
+export function FormedHabitList({ formed, meta }: FormedHabitListProps) {
   const { t } = useTranslation();
 
   return (
     <Card style={styles.card}>
-      <SectionLabel>{t("profile.formed.label")}</SectionLabel>
+      <View style={styles.header}>
+        <SectionLabel>{t("profile.formed.label")}</SectionLabel>
+        {meta ? (
+          <AppText variant="label" tone="muted" style={styles.meta}>
+            {meta}
+          </AppText>
+        ) : null}
+      </View>
       {formed.length === 0 ? (
         <AppText tone="muted">
           {t("profile.formed.empty", {
@@ -54,5 +63,14 @@ export function FormedHabitList({ formed }: FormedHabitListProps) {
 
 const styles = StyleSheet.create({
   card: { borderColor: colors.gold },
+  header: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "center",
+    columnGap: space[2],
+    rowGap: space[1],
+  },
+  meta: { textTransform: "uppercase" },
   item: { gap: space[1] },
 });

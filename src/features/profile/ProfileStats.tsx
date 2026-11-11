@@ -1,44 +1,40 @@
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { DAY_STREAK_MIN_RATE } from "@/engine/constants";
+import type { ProfileProgress } from "@/engine/types";
 import type { ProgramSummary } from "@/engine/xp";
 import { AppText } from "@/ui/components/AppText";
-import { ProgressBar } from "@/ui/components/ProgressBar";
 import { StatTile } from "@/ui/components/StatTile";
 import { space } from "@/ui/tokens";
+import { useProfileText } from "./useProfileText";
 
 const PERCENT = 100;
 
 export interface ProfileStatsProps {
   summary: ProgramSummary;
-  totalXp: number;
+  progress: ProfileProgress;
 }
 
-export function ProfileStats({ summary, totalXp }: ProfileStatsProps) {
+export function ProfileStats({ summary, progress }: ProfileStatsProps) {
   const { t } = useTranslation();
-  const { level, overallStreak } = summary;
-  const xp = { level: level.level, current: level.levelXp, next: level.nextLevelXp };
+  const text = useProfileText();
 
   return (
     <View style={styles.stats}>
       <View style={styles.row}>
         <StatTile
-          label={t("profile.level.label")}
-          value={String(level.level)}
-          accessibilityLabel={t("profile.level.a11y", { level: level.level })}
-        >
-          <ProgressBar
-            value={xp.current / xp.next}
-            accessibilityLabel={t("profile.level.progressA11y", xp)}
-          />
-          <AppText variant="label" tone="muted" numberOfLines={2}>
-            {t("profile.level.progress", xp)}
-          </AppText>
-        </StatTile>
-        <StatTile label={t("profile.totalXp.label")} value={t("profile.totalXp.value", { xp: totalXp })} />
-        <StatTile
           label={t("profile.streak.label")}
-          value={t("profile.streak.value", { count: overallStreak })}
+          value={t("profile.streak.value", { count: summary.overallStreak })}
+        />
+        <StatTile
+          label={text.dayLabel}
+          value={text.dayValue(progress)}
+          accessibilityLabel={text.dayA11y(progress)}
+        />
+        <StatTile
+          label={text.doneLabel}
+          value={text.doneValue(progress)}
+          accessibilityLabel={text.doneA11y(progress)}
         />
       </View>
       <AppText variant="label" tone="muted">
