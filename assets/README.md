@@ -3,12 +3,10 @@
 Ícones do app (`icon.png`, `favicon.png`) e as ilustrações. As fontes vêm dos pacotes `@expo-google-fonts`, não
 desta pasta. Este arquivo trata das ilustrações: como gerar cada imagem, em que formato salvar e como ligar no app. A regra de onde elas vêm está no `docs/PRODUCT-SPEC.md`, § Ilustrações.
 
-As 32 cenas de quest e as 4 telas do onboarding já existem em `docs/design/scenes/`, junto da folha do personagem. Elas entram
-nesta pasta pela spec `quest-card-scenes`, que também troca o formato do card de 2,5:1 para a cena 3:2 com ponto
-de foco. Os prompts usados para gerar as cenas estão em `docs/design/art-prompts.md`. Até essa spec, nenhuma imagem
-está ligada ao app. As pastas existem vazias e o registro em `src/features/illustrations/scenes.ts` tem
-todas as entradas em `null`. Sem imagem, o card da quest fica liso, sem faixa, e as telas do onboarding ficam com o
-fundo escuro de sempre. Cada imagem que entrar aparece sozinha, sem mexer em tela.
+As 32 cenas de quest, as 4 telas do onboarding, a cena de celebração e a folha do personagem estão nesta pasta e
+ligadas no registro `src/features/illustrations/scenes.ts`. Os originais ficam em `docs/design/scenes/`, e os prompts usados para gerá-los em `docs/design/art-prompts.md`. A cena de quest é 3:2: o card da Hoje a recorta em volta
+de um ponto de foco por quest, definido em `QUEST_SCENE_FOCUS` no mesmo registro. Quest sem imagem, ou com imagem que
+não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o fundo escuro de sempre.
 
 ## Guia de estilo
 
@@ -28,23 +26,32 @@ fundo escuro de sempre. Cada imagem que entrar aparece sozinha, sem mexer em tel
 
 | O quê | Proporção | Tamanho | Formato | Limite | Caminho |
 |-------|-----------|---------|---------|--------|---------|
-| Cena de quest (32) | 2,5:1 | 1200 × 480 px | WebP | 100 KB | `assets/illustrations/quests/<id>.webp` |
+| Cena de quest (32) | 3:2 | 1200 × 800 px (`walk_run` tem 1200 × 800; as outras 31, cerca de 760 × 505) | WebP | 100 KB | `assets/illustrations/quests/<id>.webp` |
 | Tela do onboarding (4) | 9:16 | 1080 × 1920 px | WebP | 250 KB | `assets/illustrations/onboarding/<tela>.webp` |
+| Cena de celebração (1) | 3:2 | cerca de 760 × 505 px | WebP | 100 KB | `assets/illustrations/extras/celebration.webp` |
+| Folha do personagem (1) | 1:1 | 1024 × 1024 px | WebP | 100 KB | `assets/illustrations/extras/character_sheet.webp` |
+| Retrato de faixa de nível (4, ainda não gerados) | 1:1 | 1024 × 1024 px | WebP | 100 KB | `assets/illustrations/extras/tier_<n>.webp` |
 | Avatar (1) | 1:1 | 1024 × 1024 px | WebP | sem limite | `assets/illustrations/reference/avatar.webp` |
 
 O nome do arquivo é o id da quest como está no catálogo (`src/engine/catalog/quests.ts`), por exemplo
 `phone_out_of_bedroom.webp`. O `pnpm test` reprova arquivo com nome desconhecido, extensão diferente de `.webp`, peso
 acima do limite ou sem linha no registro.
 
-O avatar fica fora do app: nenhum código importa esse arquivo. Ele serve de referência para gerar as cenas com o mesmo
-personagem.
+O avatar em `reference/` fica fora do app: nenhum código importa esse arquivo. Ele serve de referência para gerar as
+cenas com o mesmo personagem. A folha do personagem entra no app por `extras/character_sheet.webp`: a tela "Subiu de
+nível" recorta dela o rosto sorrindo (`CHARACTER_FACE_CROP`, no registro) e o Perfil, o rosto calmo do canto superior
+direito (`AVATAR_FACE_CROP`), enquanto os retratos de faixa não existem. Os arquivos de `extras/` ficam no registro
+`EXTRA_ART`, com os retratos `tier_1` a `tier_4` em `null` até serem gerados; ao gerar um, ligue a linha dele e a tela
+de nível e o Perfil passam a mostrá-lo no lugar do rosto.
 
-Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. No pior caso, as 36 imagens somam cerca de 4,2 MB.
+Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 38 imagens somam cerca de 1,87 MB; no
+limite de peso, chegariam a cerca de 4,6 MB.
 
 ## Composição
 
-- Cena de quest: o assunto fica na parte de cima. Os 40% de baixo ficam escuros e com pouco detalhe, porque o nome da
-  quest vai ali, sobre um véu da cor do card.
+- Cena de quest: o personagem e a ação ficam na metade direita. A metade esquerda e o terço de baixo ficam escuros e
+  com pouco detalhe, porque o selo, o nome, a frase e o botão vão ali, sobre um véu escuro que vem da esquerda e da
+  base. O card mostra só uma faixa da cena, e o ponto de foco escolhe qual.
 - Tela do onboarding: o assunto fica na metade de cima. A imagem entra bem escurecida, como atmosfera atrás do texto e
   dos cards.
 
@@ -88,7 +95,7 @@ proportions and outfit, square format.
 
 ### Cenas de quest
 
-Complemento do formato: `wide 2.5:1 frame, subject in the upper part, lower 40% dark and low-detail`.
+Complemento do formato: `wide 3:2 frame, character and action in the right half, left side and bottom third dark and low-detail`.
 
 | id | Arquivo | Cena |
 |----|---------|------|
@@ -142,8 +149,8 @@ As rotas `if-then` e `plan-review` usam a mesma imagem: as duas são o fechament
 
 1. Instale o conversor uma vez: `brew install webp`.
 2. Converta e reduza. O `-resize` estica a imagem para o tamanho pedido, então recorte antes a imagem que o gerador
-   não entregou exatamente em 2,5:1 ou 9:16.
-   - quest: `cwebp -q 75 -resize 1200 480 entrada.png -o assets/illustrations/quests/<id>.webp`
+   não entregou exatamente em 3:2 ou 9:16.
+   - quest: `cwebp -q 75 -resize 1200 800 entrada.png -o assets/illustrations/quests/<id>.webp`
    - tela: `cwebp -q 75 -resize 1080 1920 entrada.png -o assets/illustrations/onboarding/<tela>.webp`
 3. Confira o peso com `ls -l`, que mostra bytes. Acima de 100 000 (quest) ou 250 000 (tela), repita com `-q 65`.
 4. Ligue no registro, em `src/features/illustrations/scenes.ts`. O Metro só empacota imagem importada de forma
@@ -153,8 +160,11 @@ As rotas `if-then` e `plan-review` usam a mesma imagem: as duas são o fechament
    import waterScene from "../../../assets/illustrations/quests/water.webp";
    ```
 
-   e, no `QUEST_SCENES`, `water: waterScene` no lugar de `water: null`. As telas entram do mesmo jeito em
-   `ONBOARDING_SCENES`.
+   e a linha `water: waterScene` no `QUEST_SCENES`, que é um `Record` com todas as quests do catálogo: quest nova sem
+   linha ali não passa no `pnpm typecheck`. As telas entram do mesmo jeito em `ONBOARDING_SCENES`.
+5. Quest nova também ganha uma linha em `QUEST_SCENE_FOCUS`, no mesmo arquivo. Comece em `DEFAULT_SCENE_FOCUS`
+   (centro, 30% da altura) e ajuste olhando o card: `x` e `y` vão de 0 a 1 e funcionam como o `background-position` em
+   porcentagem do CSS.
 
 ## Conferir
 
