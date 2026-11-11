@@ -1,9 +1,10 @@
 import { router } from "expo-router";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { BootError } from "@/features/app/BootError";
-import { BootLoading } from "@/features/app/BootLoading";
 import { onboardingScene } from "@/features/illustrations/scenes";
+import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { questionOptions } from "@/features/onboarding/questionOptions";
 import { useQuestionnaire } from "@/features/onboarding/useQuestionnaire";
 import { AppText } from "@/ui/components/AppText";
@@ -12,20 +13,27 @@ import { ChoiceList } from "@/ui/components/ChoiceList";
 import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
 import { ProgressBar } from "@/ui/components/ProgressBar";
 import { ScaleSelector } from "@/ui/components/ScaleSelector";
-import { space } from "@/ui/tokens";
+import { REPEAT_PRESS_GUARD_MS, space } from "@/ui/tokens";
 
 export default function QuestionsScreen() {
   const { t } = useTranslation();
   const questionnaire = useQuestionnaire();
   const { step } = questionnaire;
+  const mountedAt = useRef(Date.now());
 
   if (questionnaire.loadErrorCode) {
     return <BootError errorCode={questionnaire.loadErrorCode} onRetry={questionnaire.retry} />;
   }
-  if (!step) return <BootLoading />;
+  if (!step) return <OnboardingLoading scene="questionnaire" />;
 
   const { question, value, progress } = step;
   const counter = { current: progress.position, total: progress.total };
+
+  function openRestore() {
+    // This button sits where the welcome's "Start" was; the second tap of a double tap must not open Settings.
+    if (Date.now() - mountedAt.current < REPEAT_PRESS_GUARD_MS) return;
+    router.push("/settings");
+  }
 
   async function handleNext() {
     if ((await questionnaire.next()) === "finished") router.push("/health");
@@ -63,14 +71,19 @@ export default function QuestionsScreen() {
           variant="secondary"
           label={t("questionnaire.restoreBackup")}
           disabled={questionnaire.isSaving}
-          onPress={() => router.push("/settings")}
+          onPress={openRestore}
         />
       )}
     </>
   );
 
   return (
-    <IllustratedScreen key={question.id} scene={onboardingScene("questionnaire")} scroll footer={footer}>
+    <IllustratedScreen
+      contentKey={question.id}
+      scene={onboardingScene("questionnaire")}
+      scroll
+      footer={footer}
+    >
       <View style={styles.progress}>
         <AppText variant="label" tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
           {t("questionnaire.progress", counter)}

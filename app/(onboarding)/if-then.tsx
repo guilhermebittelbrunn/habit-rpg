@@ -2,10 +2,10 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { QuestId } from "@/engine/types";
-import { BootLoading } from "@/features/app/BootLoading";
 import { onboardingScene } from "@/features/illustrations/scenes";
 import { AnchorPicker } from "@/features/onboarding/AnchorPicker";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
+import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { PlanQuestCard } from "@/features/onboarding/PlanQuestCard";
 import { usePlanDraft } from "@/features/onboarding/usePlanDraft";
 import { usePlanText } from "@/features/onboarding/usePlanText";
@@ -19,7 +19,7 @@ export default function IfThenScreen() {
   const draft = usePlanDraft();
   const [editing, setEditing] = useState<QuestId | null>(null);
 
-  if (draft.status === "loading") return <BootLoading />;
+  if (draft.status === "loading") return <OnboardingLoading scene="plan" />;
   if (draft.status === "error") return <OnboardingError errorCode={draft.errorCode} onRetry={draft.retry} />;
 
   const canChangeAnchor = draft.anchorOptions.length > 1;

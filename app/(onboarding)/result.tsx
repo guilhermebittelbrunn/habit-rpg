@@ -1,10 +1,10 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { BootLoading } from "@/features/app/BootLoading";
 import { PillarIcon } from "@/features/illustrations/PillarIcon";
 import { onboardingScene } from "@/features/illustrations/scenes";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
+import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { useProfileResult } from "@/features/onboarding/useProfileResult";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
@@ -20,7 +20,7 @@ export default function ResultScreen() {
   const { width } = useWindowDimensions();
   const result = useProfileResult();
 
-  if (result.status === "loading") return <BootLoading />;
+  if (result.status === "loading") return <OnboardingLoading scene="result" />;
   if (result.status === "error")
     return <OnboardingError errorCode={result.errorCode} onRetry={result.retry} />;
 
