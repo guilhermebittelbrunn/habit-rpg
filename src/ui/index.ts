@@ -13,6 +13,7 @@ export * from "./components/ConfirmDialog";
 export * from "./components/ConsistencyBars";
 export * from "./components/CroppedImage";
 export * from "./components/HeroScreen";
+export * from "./components/HoldButton";
 export * from "./components/IconButton";
 export * from "./components/IconTile";
 export * from "./components/IllustratedScreen";
