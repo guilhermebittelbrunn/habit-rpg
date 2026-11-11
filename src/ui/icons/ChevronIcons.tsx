@@ -36,3 +36,17 @@ export function ChevronRightIcon({ color, size = TAB_ICON_SIZE }: ChevronIconPro
     </Svg>
   );
 }
+
+export function ChevronDownIcon({ color, size = TAB_ICON_SIZE }: ChevronIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M5 9l7 7 7-7"
+        stroke={color}
+        strokeWidth={STROKE_WIDTH}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}

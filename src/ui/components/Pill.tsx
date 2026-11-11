@@ -7,6 +7,8 @@ export interface PillProps {
   label: string;
   accessibilityLabel: string;
   icon?: ReactNode;
+  /** Drawn after the label, e.g. a chevron on a pill that opens a choice. */
+  trailing?: ReactNode;
   tone?: "default" | "accent";
   /** Turns the pill into a button. */
   onPress?: () => void;
@@ -20,6 +22,7 @@ export function Pill({
   label,
   accessibilityLabel,
   icon,
+  trailing,
   tone = "default",
   onPress,
   accessibilityHint,
@@ -30,6 +33,7 @@ export function Pill({
       <AppText variant="label" tone={tone === "accent" ? "accent" : "default"} numberOfLines={1}>
         {label}
       </AppText>
+      {trailing}
     </>
   );
 
