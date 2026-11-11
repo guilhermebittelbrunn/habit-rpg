@@ -1,6 +1,6 @@
 import { daysBetween } from "../calendar";
 import { EDITABLE_PAST_DAYS } from "../constants";
-import type { DayAccess, LocalDate, ProgramInfo } from "../types";
+import type { DayAccess, Energy, LocalDate, ProgramInfo } from "../types";
 import { invalidProgress, validateLocalDate, validateProgram } from "./validate";
 import { isInProgram } from "./weeks";
 
@@ -23,6 +23,31 @@ export function isEditableDay(access: DayAccess): boolean {
 
 export function canCheckIn(access: DayAccess): boolean {
   return access === "today";
+}
+
+export interface CheckinPromptInput {
+  access: DayAccess;
+  /** Energy checked in on the day. */
+  energy: Energy | null;
+  /** Last day the check-in was offered on its own; null when never. */
+  promptedOn: LocalDate | null;
+  today: LocalDate;
+  /** Quests still to do on the day. */
+  todoCount: number;
+}
+
+/**
+ * The check-in opens on its own once a day, on the first visit to today while it is still unanswered. Without a
+ * quest left to do the answer changes nothing, so it stays closed.
+ */
+export function checkinPromptDue(input: CheckinPromptInput): boolean {
+  validateLocalDate(input.today);
+  return (
+    canCheckIn(input.access) &&
+    input.energy === null &&
+    input.promptedOn !== input.today &&
+    input.todoCount > 0
+  );
 }
 
 /** Throws `INVALID_PROGRESS_INPUT` on `date` when the day no longer accepts changes, as at midnight. */

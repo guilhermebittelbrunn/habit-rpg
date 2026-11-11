@@ -486,6 +486,8 @@ export interface DayQuest {
   /** Value the day asks for: the minimal version in weeks 1 to 3 and on difficult days, else the week's goal. */
   dayGoal: number | null;
   weekGoal: number | null;
+  /** Times per week in the week in force. */
+  frequency: number;
   minimalPhase: boolean;
   /** Week of the quest, from 1. Reminders read it for the three daily-reminder weeks. */
   questWeek: number;
@@ -542,6 +544,8 @@ export interface DayBoard {
   todo: readonly AnchorGroup[];
   done: readonly AnchorGroup[];
   skipped: readonly AnchorGroup[];
+  /** Quests still to do that start a rescue today, in plan order; empty on any other day. */
+  rescue: readonly QuestId[];
 }
 
 /** Day bonuses (full day and streak milestone) of one day. */
@@ -581,6 +585,54 @@ export interface CompletionHistory {
   pillars: readonly PillarCompletion[];
 }
 
+/** One day of the consistency chart. */
+export interface ConsistencyDay extends CompletionRate {
+  date: LocalDate;
+  /** null before Day 1 or after Day 66. */
+  dayNumber: number | null;
+  /** Today, still open: its rate can still grow. */
+  open: boolean;
+}
+
+export interface DailyConsistency {
+  /** CONSISTENCY_DAYS days, oldest first, ending today (Day 66 once the program is over). */
+  days: readonly ConsistencyDay[];
+  /** Closed days of the window only, as the other Insight rates. */
+  rate: CompletionRate;
+}
+
+export const RATE_STANDINGS = ["advancing", "steady", "lowest"] as const;
+export type RateStanding = (typeof RATE_STANDINGS)[number];
+
+export interface QuestRateRow extends CompletionRate {
+  questId: QuestId;
+  standing: RateStanding;
+}
+
+export interface PillarRateRow extends CompletionRate {
+  pillar: Pillar;
+  standing: RateStanding;
+}
+
+/** Rates of the week of the last closed day, counting only its closed days. */
+export interface WeekBreakdown {
+  weekNumber: number;
+  /** Quests scheduled at least once in those days, in plan order. */
+  quests: readonly QuestRateRow[];
+  /** Pillars with at least one scheduled quest, in `PILLARS` order. */
+  pillars: readonly PillarRateRow[];
+  /** The quest with the lowest rate under ADVANCE_MIN_RATE; null when none is under it. */
+  lowestQuestId: QuestId | null;
+}
+
+export interface ProfileProgress {
+  /** Day of the program, from 1 to PROGRAM_DAYS. */
+  dayNumber: number;
+  totalDays: number;
+  /** Completions of the program up to today, minimal ones included. */
+  doneCount: number;
+}
+
 export const CALENDAR_DAY_STATUSES = ["done", "missed", "today", "future", "off"] as const;
 export type CalendarDayStatus = (typeof CALENDAR_DAY_STATUSES)[number];
 
@@ -603,6 +655,71 @@ export interface QuestCalendar {
   weeks: readonly CalendarWeek[];
   done: number;
   missed: number;
+}
+
+/** One of the last days up to a date on the quest screen. */
+export interface RecentQuestDay {
+  date: LocalDate;
+  /** null before Day 1 or after Day 66. */
+  status: CalendarDayStatus | null;
+}
+
+/** Done and scheduled in the program week of a date, as the weekly review counts them. */
+export interface QuestWeekProgress {
+  weekNumber: number;
+  done: number;
+  scheduled: number;
+}
+
+export interface QuestDetail {
+  questId: QuestId;
+  access: DayAccess;
+  /** The quest on the date's board; null when the date does not schedule it. */
+  day: BoardQuest | null;
+  /** null outside the program or when the week's plan has no item for the quest. */
+  week: QuestWeekProgress | null;
+  /** XP of a completion on the date, or of the one already there; null when `day` is null. */
+  xp: number | null;
+  /** RECENT_QUEST_DAYS days ending on the date, oldest first. */
+  recent: readonly RecentQuestDay[];
+  recentDone: number;
+  recentMissed: number;
+}
+
+export interface CalendarMonthDay {
+  date: LocalDate;
+  dayOfMonth: number;
+  /** Days outside the program are "off". */
+  status: CalendarDayStatus;
+}
+
+export interface CalendarMonth {
+  /** `YYYY-MM`. */
+  month: string;
+  /** First day of the first row: the Sunday on or before the 1st. */
+  firstRowStart: LocalDate;
+  /** Rows of 7 days from Sunday; null pads the days of the months around it. */
+  weeks: readonly (readonly (CalendarMonthDay | null)[])[];
+}
+
+export interface QuestWeekGoal extends WeekGoalView {
+  weekNumber: number;
+  done: number;
+  scheduled: number;
+  /** The week still has today or later days. */
+  inProgress: boolean;
+}
+
+export interface QuestHistory {
+  questId: QuestId;
+  calendar: QuestCalendar;
+  /** Every month the program touches, in order. */
+  months: readonly CalendarMonth[];
+  /** Closed days only, as the Insight rates. */
+  rate: CompletionRate;
+  streak: number;
+  /** From the quest's first week up to today's week, while the quest was live. */
+  weeks: readonly QuestWeekGoal[];
 }
 
 export interface AttributeInsight {

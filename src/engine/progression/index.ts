@@ -1,8 +1,18 @@
-export { canCheckIn, dayAccess, isEditableDay, requireEditableDay } from "./access";
+export {
+  type CheckinPromptInput,
+  canCheckIn,
+  checkinPromptDue,
+  dayAccess,
+  isEditableDay,
+  requireEditableDay,
+} from "./access";
 export { buildDayBoard, type DayBoardInput, goalDisplay, groupByAnchor } from "./board";
 export { ratePercent, reviewCards, suggestionStart } from "./cards";
 export {
   canAcceptSuggestion,
+  type DecisionPrompt,
+  type DecisionReason,
+  decisionPrompts,
   type ReviewDecisions,
   reviewChoicesOf,
   swapOptionsFor,
@@ -22,7 +32,7 @@ export {
 } from "./pending";
 export { addWeekDay, goalAt, nextFrequency, rampLength, rampTargetWeek, removeWeekDay } from "./ramp";
 export { type QuestWeekRate, questWeekRate, weekRate } from "./rates";
-export { questOccurrences, type RescueInput, rescueQuests } from "./rescue";
+export { questOccurrences, type RescueInput, rescueQuests, rescueStartsOn } from "./rescue";
 export { applyReviewChoices, reviewWeek, type WeekReviewInput } from "./review";
 export {
   lastWeekNumber,

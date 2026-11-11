@@ -103,6 +103,7 @@ export function questsForDay(input: DayInput): DayQuest[] {
       anchor: quest.anchor,
       dayGoal: asksMinimal ? minimalVersion : item.goal,
       weekGoal: item.goal,
+      frequency: item.frequency,
       minimalPhase,
       questWeek: questWeekNumber(input.program, quest, scheduled.weekNumber),
       flexible: item.flexible,

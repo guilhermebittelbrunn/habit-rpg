@@ -3,6 +3,7 @@ import { addDays } from "@/engine/calendar";
 import {
   buildDayBoard,
   canCheckIn,
+  checkinPromptDue,
   type DayBoardInput,
   dayAccess,
   goalDisplay,
@@ -10,6 +11,7 @@ import {
   isEditableDay,
   questsForDay,
   requireEditableDay,
+  rescueStartsOn,
 } from "@/engine/progression";
 import type {
   AnchorGroup,
@@ -278,6 +280,21 @@ describe("card da quest", () => {
     expect(result.done[0]?.quests.find((quest) => quest.questId === "water")?.streak).toBe(4);
   });
 
+  it("o dia traz a frequência da semana em vigor da quest", () => {
+    const pushUps = weekItemBuilder("push_ups", { goal: 10, frequency: 3, days: [0, 2, 4] });
+    const input = boardInput({ weeks: [weekPlanBuilder(1, [WATER, pushUps])], date: day(3), today: day(3) });
+
+    expect(questsForDay(input)).toEqual([
+      expect.objectContaining({ questId: "water", frequency: 7 }),
+      expect.objectContaining({ questId: "push_ups", frequency: 3 }),
+    ]);
+    expect(
+      buildDayBoard(input)
+        .todo.flatMap((group) => group.quests)
+        .find((quest) => quest.questId === "push_ups"),
+    ).toMatchObject({ frequency: 3 });
+  });
+
   it("o streak mostrado num dia antigo é o de hoje", () => {
     const result = board({ date: day(1), today: day(3), completions: doneOn("water", [1, 2, 3]) });
 
@@ -308,6 +325,122 @@ describe("pulo no motor (R161, provisória)", () => {
 
   it("dia sem quests não é dia completo", () => {
     expect(board({ date: day(67), today: day(67) })).toMatchObject({ fullDay: false, todo: [] });
+  });
+});
+
+describe("resgate no quadro (R209)", () => {
+  const waterOnly = (overrides: Partial<DayBoardInput> = {}) =>
+    board({
+      weeks: [weekPlanBuilder(1, [WATER])],
+      quests: [programQuestBuilder("water")],
+      ...overrides,
+    });
+
+  it("entra no dia seguinte às 2 faltas seguidas depois de uma feita", () => {
+    expect(waterOnly({ date: day(4), today: day(4), completions: doneOn("water", [1]) }).rescue).toEqual([
+      "water",
+    ]);
+  });
+
+  it("não volta na terceira falta seguida", () => {
+    expect(waterOnly({ date: day(5), today: day(5), completions: doneOn("water", [1]) }).rescue).toEqual([]);
+  });
+
+  it("sai ao concluir a quest hoje", () => {
+    expect(waterOnly({ date: day(4), today: day(4), completions: doneOn("water", [1, 4]) }).rescue).toEqual(
+      [],
+    );
+  });
+
+  it("sai ao pular a quest hoje", () => {
+    const skips: SkipRecord[] = [{ questId: "water", date: day(4), reason: null }];
+
+    expect(
+      waterOnly({ date: day(4), today: day(4), completions: doneOn("water", [1]), skips }).rescue,
+    ).toEqual([]);
+  });
+
+  it("fica vazio em ontem e amanhã", () => {
+    const completions = doneOn("water", [1]);
+
+    expect(waterOnly({ date: day(4), today: day(5), completions }).rescue).toEqual([]);
+    expect(waterOnly({ date: day(4), today: day(3), completions }).rescue).toEqual([]);
+  });
+
+  it("fica vazio com menos de 2 ocorrências antes de hoje", () => {
+    expect(waterOnly({ date: day(2), today: day(2) }).rescue).toEqual([]);
+  });
+
+  it("ocorrência pulada conta como falta (R161)", () => {
+    const pushUps = weekItemBuilder("push_ups", { goal: 10, frequency: 3, days: [0, 2, 4] });
+    const result = board({
+      weeks: [weekPlanBuilder(1, [pushUps])],
+      quests: [programQuestBuilder("push_ups")],
+      date: day(8),
+      today: day(8),
+      completions: doneOn("push_ups", [1]),
+      skips: [{ questId: "push_ups", date: day(3), reason: "no_time" }],
+    });
+
+    expect(result.rescue).toEqual(["push_ups"]);
+  });
+
+  it("bate com a regra do lembrete de resgate para o mesmo dia", () => {
+    const input = boardInput({
+      date: day(4),
+      today: day(4),
+      completions: [...doneOn("water", [1]), ...doneOn("push_ups", [3])],
+    });
+    const result = buildDayBoard(input);
+
+    for (const quest of result.todo.flatMap((group) => group.quests)) {
+      const programQuest = input.quests.find((candidate) => candidate.questId === quest.questId);
+      if (!programQuest) throw new Error(`missing ${quest.questId}`);
+      expect(result.rescue.includes(quest.questId)).toBe(
+        rescueStartsOn(input, input.completions, programQuest, input.date),
+      );
+    }
+    expect(result.rescue).toEqual(["water"]);
+  });
+});
+
+describe("convite ao check-in (R210)", () => {
+  const TODAY = day(5);
+  const due = (overrides: Partial<Parameters<typeof checkinPromptDue>[0]> = {}) =>
+    checkinPromptDue({
+      access: "today",
+      energy: null,
+      promptedOn: null,
+      today: TODAY,
+      todoCount: 3,
+      ...overrides,
+    });
+
+  it("abre sozinho em hoje, sem energia, sem convite e com quest a fazer", () => {
+    expect(due()).toBe(true);
+  });
+
+  it("não abre com a energia já registrada", () => {
+    expect(due({ energy: "normal" })).toBe(false);
+  });
+
+  it("não abre de novo no dia em que já foi oferecido", () => {
+    expect(due({ promptedOn: TODAY })).toBe(false);
+  });
+
+  it("não abre em ontem nem em outro dia", () => {
+    expect(due({ access: "yesterday" })).toBe(false);
+    expect(due({ access: "future" })).toBe(false);
+    expect(due({ access: "past" })).toBe(false);
+    expect(due({ access: "outside" })).toBe(false);
+  });
+
+  it("não abre sem quest a fazer", () => {
+    expect(due({ todoCount: 0 })).toBe(false);
+  });
+
+  it("abre quando o último convite foi ontem", () => {
+    expect(due({ promptedOn: day(4) })).toBe(true);
   });
 });
 
