@@ -44,7 +44,7 @@ export function useRedoQuestionnaire(onChange?: () => void): RedoQuestionnaire {
       if ((await answers.getDraft()) === null) await answers.saveDraft({}, new Date());
       // A review "not now" of the current program must not carry over to the new one.
       useReviewSession.getState().finish();
-      router.push("/questions");
+      router.push("/welcome");
     });
 
   const discard = () =>
