@@ -3,6 +3,7 @@ import { QUEST_CATALOG } from "@/engine/catalog";
 import {
   anchorOptions,
   canRemoveQuest,
+  clampStartDate,
   composePlan,
   obstaclePlan,
   questAlternatives,
@@ -12,10 +13,19 @@ import {
   swapQuest,
 } from "@/engine/planner";
 import type { Anchor } from "@/engine/questionnaire";
-import type { ObstaclePlan, Pillar, Plan, PlannedQuest, QuestId, QuestSelection } from "@/engine/types";
+import type {
+  LocalDate,
+  ObstaclePlan,
+  Pillar,
+  Plan,
+  PlannedQuest,
+  QuestId,
+  QuestSelection,
+} from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { useOnboardingSession } from "@/state/onboarding";
 import { toErrorCode } from "../app/toErrorCode";
+import { useCurrentDate } from "../app/useCurrentDate";
 import { type OnboardingInputs, useOnboardingInputs } from "./useOnboardingInputs";
 
 export interface PlanDraftQuest {
@@ -58,10 +68,18 @@ function pillarOf(questId: QuestId): Pillar {
   return quest.pillar;
 }
 
-function compose(inputs: OnboardingInputs, edited: readonly QuestSelection[] | null): Composed {
+function compose(
+  inputs: OnboardingInputs,
+  edited: readonly QuestSelection[] | null,
+  today: LocalDate,
+  startDate: LocalDate | null,
+): Composed {
   try {
     const selection = edited ?? selectQuests(inputs.planner);
-    const plan = composePlan(inputs.planner, selection);
+    const plan = composePlan(
+      { ...inputs.planner, startDate: clampStartDate(today, startDate ?? today) },
+      selection,
+    );
     const quests = plan.quests.map((planned) => ({
       planned,
       pillar: pillarOf(planned.questId),
@@ -75,14 +93,19 @@ function compose(inputs: OnboardingInputs, edited: readonly QuestSelection[] | n
   }
 }
 
-/** The plan shown in the if-then and review screens, with the review edits kept for the session. */
+/** The plan shown in the if-then and review screens, with the review edits and the picked Day 1 kept for the session. */
 export function usePlanDraft(): PlanDraft {
   const inputs = useOnboardingInputs();
   const edited = useOnboardingSession((state) => state.selection);
   const setSelection = useOnboardingSession((state) => state.setSelection);
+  const startDate = useOnboardingSession((state) => state.startDate);
+  const today = useCurrentDate();
   const [editErrorCode, setEditErrorCode] = useState<ErrorCode | null>(null);
   const ready = inputs.status === "ready" ? inputs : null;
-  const composed = useMemo(() => (ready ? compose(ready, edited) : null), [ready, edited]);
+  const composed = useMemo(
+    () => (ready ? compose(ready, edited, today, startDate) : null),
+    [ready, edited, today, startDate],
+  );
 
   if (inputs.status !== "ready" || !composed)
     return inputs.status === "error" ? inputs : { status: "loading" };

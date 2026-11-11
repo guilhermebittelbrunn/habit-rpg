@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { OnboardingRepository } from "@/data/repositories/OnboardingRepository";
-import { composePlan } from "@/engine/planner";
+import { clampStartDate, composePlan } from "@/engine/planner";
 import { pruneHiddenAnswers } from "@/engine/questionnaire";
-import type { QuestSelection } from "@/engine/types";
+import type { LocalDate, QuestSelection } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { toLocalDate } from "../app/localDate";
 import { toErrorCode } from "../app/toErrorCode";
@@ -14,7 +14,11 @@ export interface ConfirmOnboarding {
   isSaving: boolean;
   errorCode: ErrorCode | null;
   /** Resolves true once everything is saved; a second tap while saving does nothing. */
-  confirm(inputs: OnboardingInputs, selection: readonly QuestSelection[]): Promise<boolean>;
+  confirm(
+    inputs: OnboardingInputs,
+    selection: readonly QuestSelection[],
+    startDate: LocalDate,
+  ): Promise<boolean>;
 }
 
 export function useConfirmOnboarding(): ConfirmOnboarding {
@@ -22,7 +26,11 @@ export function useConfirmOnboarding(): ConfirmOnboarding {
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const savingRef = useRef(false);
 
-  async function confirm(inputs: OnboardingInputs, selection: readonly QuestSelection[]): Promise<boolean> {
+  async function confirm(
+    inputs: OnboardingInputs,
+    selection: readonly QuestSelection[],
+    startDate: LocalDate,
+  ): Promise<boolean> {
     if (savingRef.current) return false;
     savingRef.current = true;
     setIsSaving(true);
@@ -30,8 +38,11 @@ export function useConfirmOnboarding(): ConfirmOnboarding {
     let saved = false;
     try {
       const now = new Date();
-      // Day 1 is the day of the confirmation, even when the review started before midnight.
-      const plan = composePlan({ ...inputs.planner, startDate: toLocalDate(now) }, selection);
+      // A start picked before midnight may be in the past by now; it moves to today.
+      const plan = composePlan(
+        { ...inputs.planner, startDate: clampStartDate(toLocalDate(now), startDate) },
+        selection,
+      );
       const db = await openDatabase();
       await new OnboardingRepository(db).complete(
         {
