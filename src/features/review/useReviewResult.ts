@@ -2,6 +2,9 @@ import { router } from "expo-router";
 import { useMemo } from "react";
 import {
   canAcceptSuggestion,
+  type DecisionPrompt,
+  decisionPrompts,
+  lastWeekNumber,
   ratePercent,
   reviewCards,
   reviewChoicesOf,
@@ -13,6 +16,7 @@ import type {
   PendingReview,
   QuestDecision,
   QuestId,
+  QuestNotes,
   ReviewCard,
   ReviewChoices,
   SuggestionStart,
@@ -36,6 +40,11 @@ export type ReviewResult =
       result: WeekReviewResult;
       cards: readonly ReviewCard[];
       choices: ReviewChoices;
+      /** Quests the person is asked about, live with the ratings. */
+      prompts: readonly DecisionPrompt[];
+      /** Weeks in the program, for "week N of M". */
+      totalWeeks: number;
+      notes: Readonly<Partial<Record<QuestId, QuestNotes>>>;
       /** Whole-week percent; null when nothing was scheduled. */
       totalPercent: number | null;
       /** Week bonus earned by the reviewed week; 0 under the bonus band. */
@@ -47,6 +56,7 @@ export type ReviewResult =
       suggestionAvailable: boolean;
       /** First week of the suggested quest if accepted; null without a suggestion. */
       suggestionStart: SuggestionStart | null;
+      setNote(questId: QuestId, field: keyof QuestNotes, value: number): void;
       decide(questId: QuestId, decision: QuestDecision): void;
       setAcceptSuggestion(value: boolean): void;
     };
@@ -65,6 +75,7 @@ export function useReviewResult(): ReviewResult {
   const notes = useReviewSession((session) => session.notes);
   const decisions = useReviewSession((session) => session.decisions);
   const acceptSuggestion = useReviewSession((session) => session.acceptSuggestion);
+  const setNote = useReviewSession((session) => session.setNote);
   const decide = useReviewSession((session) => session.decide);
   const setAcceptSuggestion = useReviewSession((session) => session.setAcceptSuggestion);
   const defer = useReviewSession((session) => session.defer);
@@ -85,6 +96,9 @@ export function useReviewResult(): ReviewResult {
         result,
         cards: reviewCards(input, result),
         choices,
+        prompts: decisionPrompts(result),
+        totalWeeks: lastWeekNumber(loaded.input.program),
+        notes,
         totalPercent: ratePercent(result.done, result.scheduled),
         weekXp: xpOf("week", null),
         graduationXp: (questId) => xpOf("graduation", questId),
@@ -92,6 +106,7 @@ export function useReviewResult(): ReviewResult {
         swapOptions: (questId) => swapOptionsFor(result, choices, questId),
         suggestionAvailable: canAcceptSuggestion(result, choices),
         suggestionStart: suggestionStart(input, result),
+        setNote,
         decide,
         setAcceptSuggestion,
       };
@@ -106,5 +121,5 @@ export function useReviewResult(): ReviewResult {
         },
       };
     }
-  }, [loaded, notes, decisions, acceptSuggestion, decide, setAcceptSuggestion, defer]);
+  }, [loaded, notes, decisions, acceptSuggestion, setNote, decide, setAcceptSuggestion, defer]);
 }
