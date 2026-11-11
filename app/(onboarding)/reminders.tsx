@@ -1,0 +1,63 @@
+import { router } from "expo-router";
+import { useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { StyleSheet, View } from "react-native";
+import { ReminderIntroCard } from "@/features/reminders/ReminderIntroCard";
+import { useReminderPrompt } from "@/features/reminders/useReminderPrompt";
+import { AppText } from "@/ui/components/AppText";
+import { Button } from "@/ui/components/Button";
+import { IconTile } from "@/ui/components/IconTile";
+import { Screen } from "@/ui/components/Screen";
+import { BellIcon } from "@/ui/icons/OnboardingIcons";
+import { colors, space } from "@/ui/tokens";
+
+export default function ReminderPermissionScreen() {
+  const { t } = useTranslation();
+  const prompt = useReminderPrompt();
+  const leavingRef = useRef(false);
+
+  function goToToday() {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    if (router.canDismiss()) router.dismissAll();
+    router.replace("/today");
+  }
+
+  async function handleEnable() {
+    if ((await prompt.enable()) !== null) goToToday();
+  }
+
+  const footer = (
+    <>
+      <Button label={t("notifPermission.enable")} loading={prompt.isRequesting} onPress={handleEnable} />
+      <Button
+        variant="ghost"
+        label={t("notifPermission.skip")}
+        disabled={prompt.isRequesting}
+        onPress={goToToday}
+      />
+    </>
+  );
+
+  return (
+    <Screen scroll centerContent footer={footer}>
+      <View style={styles.content}>
+        <IconTile tone="accent">
+          <BellIcon color={colors.accent} />
+        </IconTile>
+        <View style={styles.text}>
+          <AppText variant="title" accessibilityRole="header">
+            {t("notifPermission.title")}
+          </AppText>
+          <AppText tone="muted">{t("notifPermission.body")}</AppText>
+        </View>
+        <ReminderIntroCard />
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { gap: space[6] },
+  text: { gap: space[2] },
+});

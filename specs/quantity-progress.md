@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [today-screen]
 contends_on: [src/engine/types.ts, src/data/migrations/index.ts, app/(tabs)/today.tsx]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Progresso parcial em quests de quantidade
@@ -24,13 +24,15 @@ que enche até a meta. A quest se conclui sozinha quando a barra chega ao fim.
 ## Origem
 
 - `PRODUCT-SPEC.md` § Catálogo de quests: metas em quantidade (`agua` 2 L → 2,5 L; `passos`; `leitura`
-  em páginas).
+  em páginas). No código os ids são `water`, `steps` e `reading`.
 - `PRODUCT-SPEC.md` § XP, atributos e níveis: 25 XP por quest concluída.
 
 ## O que já existe no repo
 
-- A conclusão é binária no motor e no banco: não há quantidade registrada por quest e dia.
-- O catálogo já tem a meta numérica de cada quest (`src/engine/catalog/quests.ts`).
+- A conclusão é binária no motor e no banco: `CompletionRecord` (`src/engine/types.ts:341`) e a tabela
+  `completions` (`src/data/migrations/0004_progress.ts:12`) só guardam se a conclusão foi a mínima.
+- O catálogo já tem a meta numérica de cada quest: `water` vai de 2 a 2,5 L, com versão mínima de 0,25 L
+  (`src/engine/catalog/quests.ts:7` a `:17`).
 - **Lacuna:** registro parcial, regra de conclusão por quantidade e a barra no card.
 
 ## Proposta — corte mínimo
@@ -60,9 +62,10 @@ que enche até a meta. A quest se conclui sozinha quando a barra chega ao fim.
 
 ## Riscos e trade-offs
 
-- Regra nova: o PRODUCT-SPEC não define incremento nem se a quantidade parcial vale algo. Precisa entrar
-  lá antes do `/analyze`.
-- O backup precisa levar a quantidade nova.
+- A regra entrou no PRODUCT-SPEC em 2026-11-11 (§ Catálogo de quests › Quests de quantidade). A spec pode
+  ir ao `/analyze`.
+- O backup precisa levar a quantidade nova, o que toca `src/data/backup/` (formato e validação) além das
+  três entradas do `contends_on`.
 
 ## Sinais de pronto
 
@@ -70,7 +73,9 @@ que enche até a meta. A quest se conclui sozinha quando a barra chega ao fim.
 
 ## Perguntas em aberto
 
-- Quantidade parcial vale XP proporcional? — **recomendação:** não; só a meta cheia conta, como hoje.
-- Qual incremento por quest? — **recomendação:** 250 ml na água; as demais ficam fora do corte.
-- A versão mínima da água (1 copo) conta como mínima no modo dia difícil? — **recomendação:** sim, um
-  incremento cumpre a mínima.
+Decidido em 2026-11-11 e escrito no PRODUCT-SPEC (§ Catálogo de quests › Quests de quantidade):
+
+- Quantidade parcial não vale XP; só a meta cheia conta.
+- Incremento de 250 ml só na água; as outras quests de quantidade ficam com conclusão única.
+- Um passo de 250 ml cumpre a versão mínima da água.
+- Na F9, vale o maior entre o total marcado à mão e o lido do Apple Health.

@@ -13,7 +13,7 @@ type GateState =
 export type OnboardingGate = GateState & { retry(): void };
 
 /**
- * First use goes to the questionnaire; once a program is saved, the app opens on Today. A draft next to a program is
+ * First use goes to the welcome; once a program is saved, the app opens on Today. A draft next to a program is
  * a retake of the questionnaire in progress.
  */
 export function useOnboardingGate(): OnboardingGate {

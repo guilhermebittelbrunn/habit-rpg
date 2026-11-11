@@ -23,13 +23,15 @@ export const typography = {
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   bodyStrong: { fontFamily: fonts.bodyStrong, fontSize: 15, lineHeight: 22 },
   label: { fontFamily: fonts.label, fontSize: 11, lineHeight: 14, letterSpacing: 1.2 },
+  display: { fontFamily: fonts.title, fontSize: 36, lineHeight: 40 },
+  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
 } as const;
 
 export type TypographyVariant = keyof typeof typography;
 
 export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
 
 export const MIN_TOUCH_SIZE = 44;
 
@@ -73,18 +75,300 @@ export const RANK_BADGE_SIZE = 24;
 
 export const SCALE_COLUMNS = 5;
 
-export const QUEST_SCENE_ASPECT_RATIO = 2.5;
+/** Width / height of a quest scene file; cards and the quest screen crop it around a focus point. */
+export const QUEST_SCENE_ASPECT_RATIO = 3 / 2;
 
 export const ONBOARDING_SCENE_ASPECT_RATIO = 9 / 16;
-
-/** Veil behind text laid over an illustration: keeps cream text above 4.5:1 even over a white image. */
-export const SCENE_SCRIM_OPACITY = 0.85;
 
 export const SCREEN_SCRIM_OPACITY = 0.85;
 
 export const SCENE_VIGNETTE_OPACITY = 0.35;
 
-/** Height of the ramp from the visible image to the veil behind the title. */
-export const SCENE_FADE_HEIGHT = 24;
+export const QUEST_CARD_MIN_HEIGHT = 156;
+
+export const QUEST_CHECK_SIZE = 48;
+
+export const QUEST_CHECK_ICON_SIZE = 22;
+
+export const QUEST_CHECK_FILL_OPACITY = 0.12;
+
+export const QUEST_CHECK_BORDER_OPACITY = 0.35;
+
+export const SCENE_BADGE_OPACITY = 0.7;
+
+export const SCENE_BADGE_ICON_SIZE = 12;
+
+/** Veil stops over a quest scene, [offset, opacity], from the left edge and from the bottom edge.
+ *  Strong enough to keep cream text above 4.5:1 over the brightest scenes. */
+export const QUEST_CARD_SIDE_VEIL = [
+  [0, 0.85],
+  [0.55, 0.6],
+  [0.85, 0],
+] as const;
+
+export const QUEST_CARD_BASE_VEIL = [
+  [0, 0.92],
+  [0.7, 0],
+] as const;
+
+/** A done or skipped quest fades its scene: grey blend on top, then a dark layer. */
+export const DONE_SCENE_DESATURATION = 0.7;
+
+export const DONE_SCENE_DIM_OPACITY = 0.4;
 
 export const PILLAR_ICON_SIZE = 20;
+
+export const PILL_HEIGHT = 28;
+
+export const PILL_ICON_SIZE = 13;
+
+/** Pop of the check: scale keyframes and total time; the peak lands at 60% of it. */
+export const CHECK_POP_SCALES = [0.85, 1.12, 1] as const;
+
+export const CHECK_POP_DURATION_MS = 300;
+
+export const CHECK_POP_PEAK_AT = 0.6;
+
+/** "+XP" rising over a completed quest: travel in pt (from below to above) and total time. */
+export const XP_RISE_FROM = 8;
+
+export const XP_RISE_TO = -22;
+
+export const XP_RISE_DURATION_MS = 700;
+
+export const XP_RISE_VISIBLE_AT = 0.25;
+
+export const SHEET_ENTER_OFFSET = 40;
+
+export const SHEET_ENTER_DURATION_MS = 350;
+
+export const SHEET_ENTER_EASING = [0.2, 0.8, 0.2, 1] as const;
+
+export const SHEET_SCRIM_OPACITY = 0.72;
+
+export const SHEET_HANDLE_WIDTH = 40;
+
+export const SHEET_HANDLE_HEIGHT = 5;
+
+/** Keeps the sheet's top clear of the status bar on small iPhones. */
+export const SHEET_MAX_HEIGHT_RATIO = 0.9;
+
+/** Corner of the centered confirmation dialog, as drawn in the prototype. */
+export const DIALOG_RADIUS = 20;
+
+export const OPTION_ROW_MIN_HEIGHT = 52;
+
+export const OPTION_SELECTED_FILL_OPACITY = 0.12;
+
+export const ENERGY_ICON_SIZE = 22;
+
+export const CHAIN_THUMB_SIZE = 40;
+
+export const CHAIN_CONNECTOR_WIDTH = 2;
+
+export const CHAIN_CONNECTOR_HEIGHT = 10;
+
+export const NOTICE_THUMB_SIZE = 56;
+
+/** Scene at the top of the quest screen; the content rises over its bottom edge. */
+export const QUEST_HERO_HEIGHT = 300;
+
+export const QUEST_HERO_OVERLAP = 40;
+
+/** Veil stops over the hero scene, [offset, opacity]: from the bottom edge, then from the top edge. */
+export const QUEST_HERO_BASE_VEIL = [
+  [0, 1],
+  [0.4, 0.35],
+  [0.7, 0],
+] as const;
+
+export const QUEST_HERO_TOP_VEIL = [
+  [0, 0.55],
+  [0.28, 0],
+] as const;
+
+/** Round buttons drawn over a scene. */
+export const BACKDROP_BUTTON_FILL_OPACITY = 0.6;
+
+export const BACKDROP_BUTTON_BORDER_OPACITY = 0.2;
+
+export const RECENT_DAY_CELL_SIZE = 28;
+
+export const CALENDAR_MONTH_CELL_MAX_SIZE = 44;
+
+/** A day without the quest: faint fill, faint number. */
+export const CALENDAR_OFF_FILL_OPACITY = 0.5;
+
+export const CALENDAR_OFF_TEXT_OPACITY = 0.4;
+
+/** Veil over a celebration scene, [offset from the bottom edge, opacity]: solid under the text, light at the top. */
+export const CELEBRATION_SCENE_VEIL = [
+  [0, 1],
+  [0.38, 1],
+  [0.62, 0.55],
+  [1, 0.15],
+] as const;
+
+export const GRADUATION_SCENE_VEIL = [
+  [0, 1],
+  [0.45, 1],
+  [0.75, 0.35],
+  [1, 0.1],
+] as const;
+
+/** Free space kept above a celebration's text for the face, the badge or the medal; below it the screen scrolls. */
+export const CELEBRATION_HERO_MIN_HEIGHT = 160;
+
+/** Level-up glow: accent at the center fading to gold, then to nothing. */
+export const CELEBRATION_GLOW_SIZE = 560;
+
+export const CELEBRATION_GLOW_ACCENT_OPACITY = 0.4;
+
+export const CELEBRATION_GLOW_GOLD_OPACITY = 0.12;
+
+export const CELEBRATION_GLOW_GOLD_AT = 0.35;
+
+export const CELEBRATION_GLOW_END_AT = 0.65;
+
+/** Gold rays behind the face: thin sectors that fade out from the center and turn slowly. */
+export const CELEBRATION_RAYS_SIZE = 620;
+
+export const CELEBRATION_RAYS = 24;
+
+export const CELEBRATION_RAY_DEGREES = 6;
+
+export const CELEBRATION_RAY_OPACITY = 0.1;
+
+export const CELEBRATION_RAYS_FADE_AT = 0.6;
+
+export const CELEBRATION_RAYS_TURN_MS = 30_000;
+
+export const CELEBRATION_FACE_SIZE = 220;
+
+export const CELEBRATION_FACE_RING = 3;
+
+export const CELEBRATION_FACE_HALO = 8;
+
+export const CELEBRATION_FACE_HALO_OPACITY = 0.15;
+
+export const LEVEL_BADGE_SIZE = 72;
+
+export const LEVEL_BADGE_BORDER = 4;
+
+/** The badge sits on the bottom edge of the face, centered on it. */
+export const LEVEL_BADGE_OVERLAP = 0.5;
+
+export const LEVEL_RING_SIZE = 44;
+
+export const LEVEL_RING_BORDER = 2;
+
+export const MEDAL_SIZE = 96;
+
+export const MEDAL_RADIUS = 28;
+
+export const MEDAL_ICON_SIZE = 52;
+
+export const MEDAL_HALO = 10;
+
+export const MEDAL_HALO_OPACITY = 0.18;
+
+/** Entry of the face, the badge and the medal: grows past full size, then settles. */
+export const POP_FROM_SCALE = 0.4;
+
+export const POP_EASING = [0.2, 1.4, 0.4, 1] as const;
+
+export const FACE_POP_DURATION_MS = 700;
+
+export const BADGE_POP_DURATION_MS = 600;
+
+export const BADGE_POP_DELAY_MS = 350;
+
+export const MEDAL_POP_DURATION_MS = 700;
+
+export const MEDAL_POP_FROM_DEGREES = -20;
+
+export const MEDAL_POP_FROM_SCALE = 0.3;
+
+/** Time a celebration ignores its button after it appears, longer than a quick double tap. */
+export const CELEBRATION_PRESS_GUARD_MS = 400;
+
+/** Time a screen ignores a repeated tap, longer than a quick double tap. */
+export const REPEAT_PRESS_GUARD_MS = 400;
+
+/** Scene band behind the top of the weekly review. */
+export const REVIEW_BAND_HEIGHT = 240;
+
+/** Minimum height of the scene strip across the top of a card. */
+export const SCENE_STRIP_HEIGHT = 72;
+
+/** Scene thumbnail at the head of the review decision sheet. */
+export const DECISION_THUMB_SIZE = 64;
+
+/** Dot that marks a review decision row. */
+export const DECISION_DOT_SIZE = 8;
+
+export const ATTRIBUTE_TILE_GAP = 6;
+
+/** Square tile with an icon at the top of an intro screen. */
+export const ICON_TILE_SIZE = 72;
+
+export const ICON_TILE_RADIUS = 20;
+
+export const ICON_TILE_ICON_SIZE = 34;
+
+export const ICON_TILE_FILL_OPACITY = 0.14;
+
+/** Welcome sky: share of the window height, and the bottom-up veil [offset from the bottom, opacity]. */
+export const WELCOME_SKY_HEIGHT_RATIO = 560 / 844;
+
+export const SKY_VEIL = [
+  [0, 1],
+  [0.35, 0.6],
+  [1, 0.25],
+] as const;
+
+/** Character figure cut from the sheet: soft side edges and a fading bottom. [offset, opacity]. */
+export const FIGURE_SIDE_FADE = [
+  [0, 0],
+  [0.08, 1],
+  [0.84, 1],
+  [1, 0],
+] as const;
+
+export const FIGURE_BOTTOM_FADE = [
+  [0, 0],
+  [0.22, 1],
+] as const;
+
+export const WELCOME_FIGURE_MAX_HEIGHT = 500;
+
+export const WELCOME_FIGURE_MIN_HEIGHT = 160;
+
+export const FIGURE_FLOAT_OFFSET = 6;
+
+export const FIGURE_FLOAT_DURATION_MS = 4000;
+
+/** Fully opaque in an SVG luminance mask; never painted on screen. */
+export const MASK_OPAQUE = "#FFFFFF";
+
+/** Height of the consistency chart in the Insight. */
+export const CONSISTENCY_CHART_HEIGHT = 96;
+
+export const CONSISTENCY_BAR_RADIUS = 4;
+
+/** Height of a closed day with nothing done, and the least a day with a share shows. */
+export const CONSISTENCY_BAR_MIN_HEIGHT = 4;
+
+/** Fixed width of the bar in a meter row. */
+export const METER_BAR_WIDTH = 96;
+
+export const METER_BAR_HEIGHT = 6;
+
+/** Column of the number at the end of a meter row. */
+export const METER_VALUE_WIDTH = 40;
+
+export const METER_ROW_MIN_HEIGHT = 32;
+
+export const PROFILE_AVATAR_SIZE = 96;
+
+export const PROFILE_AVATAR_RING = 2;

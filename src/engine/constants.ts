@@ -248,6 +248,8 @@ export const STREAK_MILESTONE_XP: Readonly<Record<StreakContract, number>> = {
 };
 export const LEVEL_XP_FACTOR = 40;
 export const LEVEL_MIN = 1;
+/** First level of each look of the character: tiers 1 to 4. */
+export const LEVEL_TIER_START_LEVELS = [1, 5, 9, 13] as const;
 export const ATTRIBUTE_POINTS_PER_COMPLETION = 1;
 
 export const DAY_STREAK_MIN_RATE = 0.8;
@@ -258,3 +260,11 @@ export const DIFFICULT_DAY_ENERGY: Energy = "low";
 export const EDITABLE_PAST_DAYS = 1;
 
 export const BACKUP_REMINDER_DAYS = 7;
+
+/** Days in the strip of the quest screen, ending on the day it shows. */
+export const RECENT_QUEST_DAYS = 7;
+/** First column of the month grid in the quest history: Sunday, as `weekdayOf` counts it. */
+export const MONTH_FIRST_WEEKDAY = 0;
+
+/** Days in the consistency chart of the Insight, ending today. */
+export const CONSISTENCY_DAYS = 14;

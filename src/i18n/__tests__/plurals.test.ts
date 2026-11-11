@@ -1,9 +1,10 @@
 import i18next from "i18next";
 import { describe, expect, it } from "vitest";
+import { RESCUE_AFTER_MISSES, STREAK_FORGIVE_AFTER } from "@/engine/constants";
 import en from "@/i18n/en";
 import ptBR from "@/i18n/pt-BR";
 
-const STREAK_KEYS = ["today.header.streakValue", "today.quest.streak", "profile.streak.value"] as const;
+const STREAK_KEYS = ["today.header.streakA11y", "today.quest.streak", "profile.streak.value"] as const;
 const SCHEDULED_KEY = "settings.reminders.status.scheduled";
 const BACKUP_KEYS = [
   "settings.backup.summary.completions",
@@ -29,7 +30,7 @@ describe("plural das sequências", () => {
     const t = await translator("pt-BR");
 
     expect(STREAK_KEYS.map((key) => [t(key, 0), t(key, 1), t(key, 2)])).toEqual([
-      ["0 dias", "1 dia", "2 dias"],
+      ["Sequência de 0 dias", "Sequência de 1 dia", "Sequência de 2 dias"],
       ["0 seguidas", "1 seguida", "2 seguidas"],
       ["0 dias", "1 dia", "2 dias"],
     ]);
@@ -39,7 +40,7 @@ describe("plural das sequências", () => {
     const t = await translator("en");
 
     expect(STREAK_KEYS.map((key) => [t(key, 0), t(key, 1), t(key, 2)])).toEqual([
-      ["0 days", "1 day", "2 days"],
+      ["0-day streak", "1-day streak", "2-day streak"],
       ["0 in a row", "1 in a row", "2 in a row"],
       ["0 days", "1 day", "2 days"],
     ]);
@@ -61,6 +62,46 @@ describe("plural dos lembretes agendados", () => {
       "Reminders on: 1 scheduled.",
       "Reminders on: 37 scheduled.",
     ]);
+  });
+});
+
+describe("plural dos avisos de resgate e de pular", () => {
+  async function noticeTranslator(lng: "pt-BR" | "en") {
+    const instance = i18next.createInstance();
+    await instance.init({
+      resources: { "pt-BR": { translation: ptBR }, en: { translation: en } },
+      lng,
+      interpolation: { escapeValue: false },
+    });
+    return (key: "today.rescue.body" | "today.skipSheet.rule", count: number) =>
+      instance.t(key, { count, minimal: "1 copo" });
+  }
+
+  it("o resgate concorda com o número de faltas seguidas", async () => {
+    const pt = await noticeTranslator("pt-BR");
+    const enT = await noticeTranslator("en");
+
+    expect([1, RESCUE_AFTER_MISSES].map((count) => pt("today.rescue.body", count))).toEqual([
+      "1 falta seguida. Hoje a versão mínima já basta: 1 copo.",
+      "2 faltas seguidas. Hoje a versão mínima já basta: 1 copo.",
+    ]);
+    expect([1, RESCUE_AFTER_MISSES].map((count) => enT("today.rescue.body", count))).toEqual([
+      "1 miss in a row. Today the minimal version is enough: 1 copo.",
+      "2 misses in a row. Today the minimal version is enough: 1 copo.",
+    ]);
+  });
+
+  it("a regra da falta isolada concorda com o número de vezes seguidas", async () => {
+    const pt = await noticeTranslator("pt-BR");
+    const enT = await noticeTranslator("en");
+
+    expect([1, STREAK_FORGIVE_AFTER].map((count) => pt("today.skipSheet.rule", count))).toEqual([
+      "Uma falta isolada, depois de 1 vez seguida, não zera o streak da quest.",
+      "Uma falta isolada, depois de 3 vezes seguidas, não zera o streak da quest.",
+    ]);
+    expect(enT("today.skipSheet.rule", STREAK_FORGIVE_AFTER)).toBe(
+      "A single miss after 3 in a row doesn't reset the quest's streak.",
+    );
   });
 });
 

@@ -8,10 +8,17 @@ import { requireEditableDay } from "@/engine/progression";
 import type { LocalDate, QuestId, SkipReason } from "@/engine/types";
 import { planCompletion, planUndo } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
+import { useReducedMotion } from "@/ui/motion";
+import { XP_RISE_DURATION_MS } from "@/ui/tokens";
 import { toLocalDate } from "../app/localDate";
 import { toErrorCode } from "../app/toErrorCode";
+import { celebrateCompletion } from "../celebrations/celebrateCompletion";
 import { requestReminderSync } from "../reminders/syncReminders";
 import { type LoadedProgram, loadProgramState } from "./loadProgramState";
+
+export type QuestSaved =
+  | { kind: "complete"; questId: QuestId; xp: number }
+  | { kind: "undo" | "skip" | "unskip"; questId: QuestId };
 
 export interface QuestActions {
   /** Quest whose action is being saved. */
@@ -35,12 +42,13 @@ interface ActionContext extends LoadedProgram {
  * Writes for the quests of a day. One lock covers every action: the day bonus is computed from the completions
  * read inside it, so two writes at once would save a stale bonus. A tap while another write runs does nothing.
  */
-export function useQuestActions(onSaved: () => void): QuestActions {
+export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActions {
+  const reducedMotion = useReducedMotion();
   const [pendingQuestId, setPendingQuestId] = useState<QuestId | null>(null);
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const savingRef = useRef(false);
 
-  async function run(questId: QuestId, work: (context: ActionContext) => Promise<void>): Promise<void> {
+  async function run(questId: QuestId, work: (context: ActionContext) => Promise<QuestSaved>): Promise<void> {
     if (savingRef.current) return;
     savingRef.current = true;
     setPendingQuestId(questId);
@@ -50,8 +58,8 @@ export function useQuestActions(onSaved: () => void): QuestActions {
       const db = await openDatabase();
       const loaded = await loadProgramState(db);
       if (!loaded) throw new Error("No program to change");
-      await work({ ...loaded, db, now, today: toLocalDate(now) });
-      onSaved();
+      const saved = await work({ ...loaded, db, now, today: toLocalDate(now) });
+      onSaved(saved);
       void requestReminderSync();
     } catch (error) {
       setErrorCode(toErrorCode(error));
@@ -64,10 +72,13 @@ export function useQuestActions(onSaved: () => void): QuestActions {
   const complete = (questId: QuestId, date: LocalDate) =>
     run(questId, async ({ db, now, today, program, quests, weeks, completions }) => {
       const completionRepository = new CompletionRepository(db);
-      const [energy, priorCompletions, paidMilestones] = await Promise.all([
+      const xpRepository = new XpRepository(db);
+      const [energy, priorCompletions, paidMilestones, totalXpBefore] = await Promise.all([
         new CheckinRepository(db).get(date),
         completionRepository.countBefore(questId, date),
-        new XpRepository(db).paidMilestonesBefore(program.id, date),
+        xpRepository.paidMilestonesBefore(program.id, date),
+        // Only the celebration needs the total before; without it the quest still completes.
+        xpRepository.total().catch(() => null),
       ]);
       const plan = planCompletion({
         program,
@@ -95,6 +106,24 @@ export function useQuestActions(onSaved: () => void): QuestActions {
         },
         now,
       );
+      if (totalXpBefore !== null) {
+        await celebrateCompletion({
+          db,
+          now,
+          date,
+          today,
+          questId,
+          minimal: plan.minimal,
+          program,
+          quests,
+          weeks,
+          completions,
+          totalXpBefore,
+          delayMs: reducedMotion ? 0 : XP_RISE_DURATION_MS,
+        });
+      }
+      const xp = plan.questXp.reduce((sum, entry) => sum + entry.amount, 0);
+      return { kind: "complete", questId, xp };
     });
 
   const undo = (questId: QuestId, date: LocalDate) =>
@@ -127,18 +156,21 @@ export function useQuestActions(onSaved: () => void): QuestActions {
         },
         now,
       );
+      return { kind: "undo", questId };
     });
 
   const skip = (questId: QuestId, date: LocalDate, reason: SkipReason | null) =>
     run(questId, async ({ db, now, today, program }) => {
       requireEditableDay(program, today, date);
       await new SkipRepository(db).skip({ programId: program.id, questId, date, reason }, now);
+      return { kind: "skip", questId };
     });
 
   const unskip = (questId: QuestId, date: LocalDate) =>
     run(questId, async ({ db, today, program }) => {
       requireEditableDay(program, today, date);
       await new SkipRepository(db).unskip(program.id, questId, date);
+      return { kind: "unskip", questId };
     });
 
   return {

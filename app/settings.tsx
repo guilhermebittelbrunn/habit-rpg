@@ -12,7 +12,9 @@ import { useRedoQuestionnaire } from "@/features/backup/useRedoQuestionnaire";
 import { AnchorTimeList } from "@/features/reminders/AnchorTimeList";
 import { ReminderPermissionCard } from "@/features/reminders/ReminderPermissionCard";
 import { useReminderSettings } from "@/features/reminders/useReminderSettings";
+import { HealthSourceCard } from "@/features/settings/HealthSourceCard";
 import { LanguagePicker } from "@/features/settings/LanguagePicker";
+import { useHealthSource } from "@/features/settings/useHealthSource";
 import { useLanguagePreference } from "@/features/settings/useLanguagePreference";
 import { AppText } from "@/ui/components/AppText";
 import { Card } from "@/ui/components/Card";
@@ -28,6 +30,7 @@ export default function SettingsScreen() {
   const importer = useImportBackup();
   const erase = useEraseAll();
   const redo = useRedoQuestionnaire(backup.reload);
+  const healthSource = useHealthSource();
   const busy =
     exporter.isExporting || importer.step === "picking" || importer.step === "replacing" || erase.isErasing;
   const dataReplaced = importer.step === "done" || erase.done;
@@ -71,6 +74,7 @@ export default function SettingsScreen() {
         errorCode={reminders.anchorErrorCode}
         onShift={reminders.shift}
       />
+      <HealthSourceCard source={healthSource} />
       <BackupCard
         lastBackupAt={backup.lastBackupAt}
         exporter={exporter}

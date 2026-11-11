@@ -1,5 +1,20 @@
 export { currentAttributes, type Day66ProjectionInput, projectDay66Attributes } from "./attributes";
 export {
+  type CelebrationEvent,
+  type CelebrationKind,
+  type CelebrationMarks,
+  type CompletionCelebrationInput,
+  completionCelebrations,
+  type DayCompleteSummary,
+  type DayCompleteSummaryInput,
+  dayCompleteSummary,
+  type GraduationSlot,
+  type LevelUpCelebration,
+  markCelebrations,
+  type ReviewCelebrationInput,
+  reviewCelebrations,
+} from "./celebrations";
+export {
   type CompletionPlan,
   type CompletionPlanInput,
   type DayBonusRebuildInput,
@@ -9,7 +24,14 @@ export {
   type UndoPlan,
   type UndoPlanInput,
 } from "./edit";
-export { type LevelProgress, levelForXp, levelProgress, xpForLevel } from "./level";
+export {
+  type LevelProgress,
+  type LevelTier,
+  levelForXp,
+  levelProgress,
+  levelTier,
+  xpForLevel,
+} from "./level";
 export { type OverallStreakInput, overallStreak, type QuestStreakInput, questStreak } from "./streaks";
 export { type ProgramSummary, type ProgramSummaryInput, programSummary } from "./summary";
 export {
@@ -17,6 +39,8 @@ export {
   completionXp,
   type DayBonusInput,
   dayBonusXp,
+  type FullDayInput,
   graduationXp,
+  isFullDay,
   weekBonusXp,
 } from "./xp";

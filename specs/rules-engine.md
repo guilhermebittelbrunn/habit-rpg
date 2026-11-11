@@ -9,8 +9,8 @@ area: [engine, data, i18n]
 expo_go: sim
 depends_on: [foundation]
 contends_on: [src/data/migrations/index.ts]
-feature: rules-engine-profile-catalog
-updated: 2026-11-09
+feature: rules-engine-progression-xp
+updated: 2026-11-11
 ---
 
 # Motor de regras
@@ -35,13 +35,15 @@ A spec virou épico com três subtarefas, sequenciais: o planner usa o perfil e 
 usa o planner. Os slugs vêm da §11 do plano da subtarefa 1
 (`docs/features/rules-engine-profile-catalog/analyze/plan.md`).
 
-| # | Subtarefa | Slug | Situação (medida em 2026-11-09) |
+| # | Subtarefa | Slug | Situação (medida em 2026-11-11) |
 |---|-----------|------|---------------------------------|
 | 1 | Perfil e catálogo | `rules-engine-profile-catalog` | entregue: PR #1, `origin/main` em `9dc814c` |
-| 2 | Planner da semana 1 | `rules-engine-planner` | não começou; migration 3 (`program`, `plan_weeks`, `quests_state`) |
-| 3 | Progressão e XP | `rules-engine-progression-xp` | não começou; migration 4 (`completions`, `weekly_reviews`, `checkins`, `xp_ledger`) |
+| 2 | Planner da semana 1 | `rules-engine-planner` | entregue: PR #2, `origin/main` em `9795a2a`; migration `0003` (`programs`, `quests_state`, `plan_weeks`) |
+| 3 | Progressão e XP | `rules-engine-progression-xp` | entregue: PR #2, `origin/main` em `9795a2a`; migration `0004` (`completions`, `weekly_reviews`, `checkins`, `xp_ledger`) |
 
-A spec só fecha (`done`) com as três em `main`.
+A spec só fecha (`done`) com as três em `main`. As três estão lá desde a PR #2. O que segura a spec em
+`in-progress` é o item das fixtures `life-reset-run-1/2`, que depende de você transcrever as gravações
+(`docs/PENDING.md`). Nenhuma feature trabalha nele agora.
 
 ## O que já existe no repo
 
@@ -73,8 +75,11 @@ Herdado da F0 e ainda válido: runner de migrations em `src/data/db.ts:11`; `Hea
 `src/health`; o `HealthBaselineInput` do motor tem `avgSleepHours`, que o `HealthBaseline` ainda não tem
 (Q11 do plano da subtarefa 1 deixa isso para a F2).
 
-**Lacuna:** planner, progressão, XP e as tabelas das subtarefas 2 e 3. Nenhum símbolo de planner, dose,
-rampa, XP ou streak existe em `src/`.
+As subtarefas 2 e 3 entraram em `main` na PR #2 (`9795a2a`). A lista acima é o retrato da subtarefa 1 e
+algumas linhas mudaram desde então; a evidência atual está na nota da auditoria, logo abaixo do corte.
+O `HealthBaseline` já tem `avgSleepHours` (`src/health/types.ts:10`), o que fecha a nota da Q11.
+
+**Lacuna:** só as fixtures `life-reset-run-1/2`.
 
 ## Proposta — corte mínimo
 
@@ -83,19 +88,37 @@ rampa, XP ou streak existe em `src/`.
 - [x] Perfil: 7 pilares (60 ± regras, limitado a 10–90), foco com desempate, tipo de reset, atributos do
       Dia 1. *(subtarefa 1)*
 - [x] Catálogo das 32 quests com filtros, `anchorDefault`, `minimalVersion` e `substitute`. *(subtarefa 1)*
-- [ ] Planner da semana 1 (8 passos), com nível de dose e limite de minutos. *(subtarefa 2)*
-- [ ] Progressão: rampa, revisão por faixa de conclusão, versão mínima nas semanas 1–3, graduação por
+- [x] Planner da semana 1 (8 passos), com nível de dose e limite de minutos. *(subtarefa 2)*
+- [x] Progressão: rampa, revisão por faixa de conclusão, versão mínima nas semanas 1–3, graduação por
       automaticidade, resgate após 2 faltas, limite de sono. *(subtarefa 3)*
-- [ ] XP, níveis (`40·n²`), bônus, streaks (falta isolada não zera) e projeção do Dia 66. *(subtarefa 3)*
+- [x] XP, níveis (`40·n²`), bônus, streaks (falta isolada não zera) e projeção do Dia 66. *(subtarefa 3)*
 - [ ] Fixtures `life-reset-run-1/2` passando no que o PRODUCT-SPEC manteve do original. *(subtarefa 2;
       depende da transcrição das gravações, em `docs/PENDING.md`)*
-- [ ] Persistência mínima: migrations e repositórios de `answers`, `profiles`, `program`, `plan_weeks`,
-      `quests_state`, `completions`, `weekly_reviews`, `checkins`, `xp_ledger`. *(parcial: `answers` e
-      `profiles` entregues; o resto nas subtarefas 2 e 3)*
+- [x] Persistência mínima: migrations e repositórios de `answers`, `profiles`, `program`, `plan_weeks`,
+      `quests_state`, `completions`, `weekly_reviews`, `checkins`, `xp_ledger`. *(subtarefas 1 a 3)*
 - [x] Textos do catálogo e das perguntas em pt-BR e en. *(subtarefa 1)*
 
 Nota da auditoria de 2026-11-09: a tabela é `profiles`, no plural (decisão D11 do plano da subtarefa 1,
 porque refazer o questionário gera mais de um perfil). A spec dizia `profile`.
+
+Nota da auditoria de 2026-11-11 (`origin/main` em `9795a2a`): nove dos dez itens estão no código. Evidência:
+planner em `src/engine/planner/index.ts:41` (`composePlan`), chamado em
+`src/features/onboarding/useConfirmOnboarding.ts:34`, com a dose em `src/engine/planner/dose.ts:23`; rampa em
+`src/engine/progression/ramp.ts:43`; revisão por faixa em `src/engine/progression/review.ts:109`; versão mínima
+em `src/engine/progression/day.ts:82`; graduação em `review.ts:237`; limite de sono em `review.ts:248`; resgate
+em `src/engine/reminders/rescue.ts:12`; nível em `src/engine/xp/level.ts:5`; bônus em `src/engine/xp/xp.ts:51`
+e `:73`; streak em `src/engine/xp/streaks.ts:57`; projeção do Dia 66 em `src/engine/xp/attributes.ts`, usada em
+`src/engine/insight/attributes.ts:20`; as nove tabelas nas migrations `0002` a `0004`, registradas em
+`src/data/migrations/index.ts`. Testes em `src/engine/__tests__/planner.test.ts`, `progression.test.ts` e
+`xp.test.ts`.
+
+Falta o item das fixtures: `src/engine/__tests__/fixtures/` só tem `builders.ts`. No lugar delas há casos
+montados à mão (`planner.test.ts:844` e `progression.test.ts:1147`).
+
+Deriva, toda ela registrada nos planos das subtarefas: a tabela do programa é `programs`, no plural; entraram
+`skips` (migration `0006`, F3) e `answers.is_draft` (migration `0005`, F2); `rescueQuests`
+(`src/engine/progression/rescue.ts:31`) só é chamada por teste, e a regra do resgate que o app usa é a dos
+lembretes (`src/engine/reminders/rescue.ts`).
 
 ### Fora do corte
 
@@ -125,7 +148,8 @@ porque refazer o questionário gera mais de um perfil). A spec dizia `profile`.
 - Dado o perfil da gravação 1, o plano da semana 1 sai com as mesmas quests-base e a rampa de sono do
   original.
 - Cada regra numerada do PRODUCT-SPEC e da KB tem teste com o nome da regra.
-- `pnpm test` roda o motor inteiro em segundos (hoje: 200 testes em menos de 1 s, só com a subtarefa 1).
+- `pnpm test` roda o motor inteiro em segundos (medido em 2026-11-11: 981 testes em 40 arquivos, 4,1 s, a
+  suíte inteira e não só o motor).
 
 ## Perguntas em aberto
 

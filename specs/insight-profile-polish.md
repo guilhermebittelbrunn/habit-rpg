@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [insight-profile, celebrations]
 contends_on: [src/ui/index.ts]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Insight e Perfil no visual do protótipo
@@ -32,10 +32,14 @@ personagem.
 ## O que já existe no repo
 
 - `app/(tabs)/insight.tsx`: `AttributeCard` (Dia 1, hoje e projeção; motor em
-  `src/engine/insight/attributes.ts:13`), `RateList` por semana e por pilar (`src/engine/insight/rates.ts:36`)
-  e `PillarRadarCard`.
-- `app/(tabs)/profile.tsx`: `ProfileStats` (nível, XP total, streak), `FormedHabitList` com data, tipo de
-  reset e foco.
+  `src/engine/insight/attributes.ts:13`), `RateList` por semana e por pilar (`src/engine/insight/rates.ts:36`;
+  o "por pilar" cobre o programa inteiro, e o artboard mostra a semana), `PillarRadarCard` e `QuestHistory`
+  (`insight.tsx:39`).
+- `app/(tabs)/profile.tsx`: `ProfileStats` (nível, XP total, streak), cards de tipo de reset e de foco
+  (`profile.tsx:41`, o foco em `gold`) e `FormedHabitList` com a data de graduação.
+- Folha do personagem: `docs/design/scenes/character-sheet.webp`. A pasta `assets/illustrations/reference/`
+  só tem `.gitkeep`; o `assets/README.md` prevê o arquivo como `reference/avatar.webp`. O recorte do rosto
+  em 96 pt está no artboard `Profile`.
 - **Lacuna:** constância diária de 14 dias, conclusão por quest, avatar, tile do dia e pilares no Perfil.
 
 ## Proposta — corte mínimo
@@ -62,7 +66,7 @@ personagem.
 
 | Camada | Impacto |
 |--------|---------|
-| `assets` | folha do personagem em `assets/illustrations/reference/` passa a ser usada no app |
+| `assets` | folha do personagem copiada de `docs/design/scenes/` para `assets/illustrations/reference/` e usada no app |
 | `ui` | barras de 14 dias, avatar redondo com recorte |
 | `app` | Insight e Perfil recompostos |
 | `i18n` | `insight.*`, `profile.*` |
@@ -71,7 +75,10 @@ personagem.
 
 - O `assets/README.md` diz que o avatar fica fora do app. Usar a folha do personagem no Perfil muda essa
   regra.
-- O link da lista por quest para o detalhe depende da `quest-detail`; sem ela, a lista só mostra.
+- O link da lista por quest para o detalhe depende da `quest-detail`; sem ela, a lista só mostra. Na fila
+  sequencial da auditoria de 2026-11-11, a `quest-detail` vem antes desta.
+- Os retratos de classe no Perfil (`docs/design/art-prompts.md`, lotes 9 e 10) ainda não foram gerados e
+  ficam fora deste corte.
 
 ## Sinais de pronto
 
@@ -80,5 +87,7 @@ personagem.
 
 ## Perguntas em aberto
 
-- Sem a arte das faixas, o avatar usa a folha do personagem ou uma imagem própria? — **recomendação:** a
-  folha, com recorte no rosto; uma imagem própria só se o recorte ficar ruim no tamanho de 96 pt.
+- Sem a arte das faixas, o avatar usa a folha do personagem ou uma imagem própria? Respondida pelo artboard
+  `Profile`: a folha, com recorte no rosto.
+- O `assets/README.md` diz que o avatar fica fora do app. Esta spec muda essa regra. — **recomendação:**
+  mudar o README junto com a spec.

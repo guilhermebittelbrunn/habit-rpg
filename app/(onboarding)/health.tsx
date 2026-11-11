@@ -8,6 +8,7 @@ import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { Card } from "@/ui/components/Card";
 import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
+import { SectionLabel } from "@/ui/components/SectionLabel";
 import { colors, space } from "@/ui/tokens";
 
 export default function HealthScreen() {
@@ -35,7 +36,10 @@ export default function HealthScreen() {
         </View>
       ) : health.status === "noData" ? (
         <Card>
-          <AppText variant="bodyStrong">{t("healthRead.noData.title")}</AppText>
+          <SectionLabel>{t("healthRead.noData.eyebrow")}</SectionLabel>
+          <AppText variant="heading" accessibilityRole="header">
+            {t("healthRead.noData.title")}
+          </AppText>
           <AppText tone="muted">{t("healthRead.noData.body")}</AppText>
         </Card>
       ) : (

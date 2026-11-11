@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { Key, ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, space } from "../tokens";
@@ -12,9 +12,21 @@ export interface ScreenProps {
   footer?: ReactNode;
   /** Drawn behind the content and the footer, filling the screen. */
   backdrop?: ReactNode;
+  /** Changing it remounts the content (and resets the scroll) while the backdrop and the footer stay. */
+  contentKey?: Key;
+  /** Centers the content vertically when it is shorter than the screen. */
+  centerContent?: boolean;
 }
 
-export function Screen({ children, title, scroll = false, footer, backdrop }: ScreenProps) {
+export function Screen({
+  children,
+  title,
+  scroll = false,
+  footer,
+  backdrop,
+  contentKey,
+  centerContent = false,
+}: ScreenProps) {
   const content = (
     <>
       {title ? (
@@ -33,11 +45,17 @@ export function Screen({ children, title, scroll = false, footer, backdrop }: Sc
     >
       {backdrop ? <View style={[StyleSheet.absoluteFill, styles.backdrop]}>{backdrop}</View> : null}
       {scroll ? (
-        <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
+        <ScrollView
+          key={contentKey}
+          style={styles.fill}
+          contentContainerStyle={[styles.content, centerContent && styles.centered]}
+        >
           {content}
         </ScrollView>
       ) : (
-        <View style={[styles.content, styles.fill]}>{content}</View>
+        <View key={contentKey} style={[styles.content, styles.fill, centerContent && styles.centeredFill]}>
+          {content}
+        </View>
       )}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </SafeAreaView>
@@ -49,6 +67,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   backdrop: { pointerEvents: "none" },
   content: { padding: space[4], gap: space[4] },
+  centered: { flexGrow: 1, justifyContent: "center" },
+  centeredFill: { justifyContent: "center" },
   title: { marginBottom: space[2] },
   footer: {
     paddingHorizontal: space[4],

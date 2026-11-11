@@ -1,22 +1,30 @@
 import { Redirect, router } from "expo-router";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { StyleSheet, View } from "react-native";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
+import { questScene, questSceneFocus } from "@/features/illustrations/scenes";
 import { ReviewError } from "@/features/review/ReviewError";
-import { ReviewNotesCard } from "@/features/review/ReviewNotesCard";
+import { REVIEW_SCENE_QUEST } from "@/features/review/reviewScene";
 import { useReviewText } from "@/features/review/useReviewText";
 import { useWeeklyReview } from "@/features/review/useWeeklyReview";
-import { AppText } from "@/ui/components/AppText";
-import { Button } from "@/ui/components/Button";
-import { Screen } from "@/ui/components/Screen";
+import {
+  AppText,
+  Button,
+  CelebrationBackdrop,
+  CelebrationScreen,
+  REPEAT_PRESS_GUARD_MS,
+  StatTile,
+  space,
+} from "@/ui";
 
-const NO_NOTES = { automaticity: null, liking: null };
-
-export default function ReviewNotesScreen() {
+export default function ReviewIntroScreen() {
   const { t } = useTranslation();
   const today = useCurrentDate();
   const review = useWeeklyReview(today);
   const text = useReviewText();
+  const lastStartAt = useRef(0);
 
   if (review.status === "loading") return <BootLoading />;
   if (review.status === "error") {
@@ -24,36 +32,59 @@ export default function ReviewNotesScreen() {
   }
   if (review.status === "none") return <Redirect href="/today" />;
 
-  const { pending, preview } = review;
+  const { pending, opening } = review;
+
+  function start() {
+    const now = Date.now();
+    if (now - lastStartAt.current < REPEAT_PRESS_GUARD_MS) return;
+    lastStartAt.current = now;
+    router.push("/review/result");
+  }
 
   return (
-    <Screen
-      scroll
-      footer={<Button label={t("review.showResult")} onPress={() => router.push("/review/result")} />}
-    >
-      <AppText variant="title" accessibilityRole="header">
-        {t("review.title", { week: pending.weekNumber })}
-      </AppText>
-      <AppText variant="label" tone="muted">
-        {text.range(pending.week.startDate, pending.lastDay)}
-      </AppText>
-      <AppText tone="muted">{t("review.intro")}</AppText>
-      {pending.canDefer ? (
-        <>
-          <AppText tone="muted">{t("review.laterHint")}</AppText>
-          <Button variant="secondary" label={t("review.later")} onPress={review.later} />
-        </>
-      ) : null}
-      {preview.quests.map((quest) => (
-        <ReviewNotesCard
-          key={quest.questId}
-          name={text.questName(quest.questId)}
-          rate={text.rate(quest.done, quest.scheduled)}
-          finished={quest.outcome === "finished"}
-          notes={review.notes[quest.questId] ?? NO_NOTES}
-          onNote={(field, value) => review.setNote(quest.questId, field, value)}
+    <CelebrationScreen
+      backdrop={
+        <CelebrationBackdrop
+          source={questScene(REVIEW_SCENE_QUEST)}
+          focus={questSceneFocus(REVIEW_SCENE_QUEST)}
+          veil="graduation"
         />
-      ))}
-    </Screen>
+      }
+      align="start"
+      eyebrow={t("review.opening.eyebrow", { week: pending.weekNumber })}
+      eyebrowTone="accent"
+      title={t("review.opening.title")}
+      body={
+        opening.nextWeekNumber === null
+          ? t("review.opening.bodyLast")
+          : t("review.opening.body", { week: opening.nextWeekNumber })
+      }
+      action={{ label: t("review.opening.start"), onPress: start }}
+      afterAction={
+        pending.canDefer ? (
+          <>
+            <Button variant="ghost" label={t("review.later")} onPress={review.later} />
+            <AppText variant="small" tone="muted" style={styles.hint}>
+              {t("review.laterHint")}
+            </AppText>
+          </>
+        ) : null
+      }
+    >
+      <View style={styles.tiles}>
+        <StatTile label={t("review.opening.quests")} value={String(opening.questCount)} />
+        <StatTile label={t("review.opening.rate")} value={text.percentValue(opening.percent)} />
+        <StatTile
+          label={t("review.opening.decisions")}
+          value={String(opening.decisionCount)}
+          tone={opening.decisionCount > 0 ? "accent" : "default"}
+        />
+      </View>
+    </CelebrationScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  tiles: { flexDirection: "row", gap: space[2] },
+  hint: { textAlign: "center" },
+});

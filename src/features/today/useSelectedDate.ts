@@ -20,7 +20,7 @@ export interface SelectedDate {
   backToToday(): void;
 }
 
-function relativeDay(date: LocalDate, today: LocalDate): RelativeDay | null {
+export function relativeDay(date: LocalDate, today: LocalDate): RelativeDay | null {
   if (date === today) return "today";
   if (date === addDays(today, -1)) return "yesterday";
   if (date === addDays(today, 1)) return "tomorrow";

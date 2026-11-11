@@ -9,6 +9,26 @@ import type {
 
 export type ReviewDecisions = Readonly<Partial<Record<QuestId, QuestDecision>>>;
 
+/** Why the review asks the person to decide about a quest. */
+export type DecisionReason = "low_rate" | "low_liking";
+
+export interface DecisionPrompt {
+  questId: QuestId;
+  reason: DecisionReason;
+}
+
+/**
+ * Quests the review asks about, in plan order: below the rate band for two weeks (pause, swap or remove), or a
+ * low liking for two weeks with an alternative to swap to. A quest under both counts once, for its rate.
+ */
+export function decisionPrompts(result: Pick<WeekReviewResult, "quests">): DecisionPrompt[] {
+  return result.quests.flatMap((review): DecisionPrompt[] => {
+    if (review.askToChange) return [{ questId: review.questId, reason: "low_rate" }];
+    if (review.swapOptions.length > 0) return [{ questId: review.questId, reason: "low_liking" }];
+    return [];
+  });
+}
+
 function reviewOf(result: WeekReviewResult, questId: QuestId): QuestReview | undefined {
   return result.quests.find((review) => review.questId === questId);
 }

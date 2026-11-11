@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getHealthProvider } from "@/health";
 import {
   MOCK_HEALTH_SCENARIOS,
   MockHealthProvider,
@@ -196,5 +197,15 @@ describe("MockHealthProvider", () => {
     expect(parseMockHealthScenario(undefined)).toBe("typical");
     expect(parseMockHealthScenario("")).toBe("typical");
     expect(parseMockHealthScenario("NODATA")).toBe("typical");
+  });
+
+  it("diz que os dados são simulados em todos os cenários", () => {
+    for (const scenario of MOCK_HEALTH_SCENARIOS) {
+      expect(new MockHealthProvider(scenario).source).toBe("simulated");
+    }
+  });
+
+  it("o provider padrão é o simulado", () => {
+    expect(getHealthProvider().source).toBe("simulated");
   });
 });

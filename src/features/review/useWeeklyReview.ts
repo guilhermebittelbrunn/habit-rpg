@@ -1,21 +1,38 @@
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { reviewWeek } from "@/engine/progression";
-import type { LocalDate, PendingReview, QuestId, QuestNotes, WeekReviewResult } from "@/engine/types";
+import { decisionPrompts, ratePercent, reviewWeek } from "@/engine/progression";
+import type { LocalDate, PendingReview, WeekReviewResult } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { useReviewSession } from "@/state/review";
 import { toErrorCode } from "../app/toErrorCode";
 import { loadReviewInput } from "./loadReviewInput";
 
+export interface ReviewOpening {
+  questCount: number;
+  /** Whole-week percent; null when nothing was scheduled. */
+  percent: number | null;
+  /** Quests below the rate band: the liking part needs this week's rating, which comes later. */
+  decisionCount: number;
+  /** null in the last week of the program. */
+  nextWeekNumber: number | null;
+}
+
 type LoadState =
   | { status: "loading" }
   | { status: "error"; errorCode: ErrorCode }
   | { status: "none" }
-  | { status: "ready"; pending: PendingReview; preview: WeekReviewResult };
+  | { status: "ready"; pending: PendingReview; opening: ReviewOpening };
+
+function openingOf(preview: WeekReviewResult): ReviewOpening {
+  return {
+    questCount: preview.quests.length,
+    percent: ratePercent(preview.done, preview.scheduled),
+    decisionCount: decisionPrompts(preview).length,
+    nextWeekNumber: preview.nextWeek?.weekNumber ?? null,
+  };
+}
 
 export type WeeklyReview = LoadState & {
-  notes: Readonly<Partial<Record<QuestId, QuestNotes>>>;
-  setNote(questId: QuestId, field: keyof QuestNotes, value: number): void;
   retry(): void;
   /** "Not now": back to Today while the week can still be deferred. */
   later(): void;
@@ -28,8 +45,6 @@ export function useWeeklyReview(today: LocalDate): WeeklyReview {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const start = useReviewSession((session) => session.start);
   const defer = useReviewSession((session) => session.defer);
-  const notes = useReviewSession((session) => session.notes);
-  const setNote = useReviewSession((session) => session.setNote);
   const pendingWeek = useRef<number | null>(null);
   const latestRequest = useRef(0);
 
@@ -50,7 +65,7 @@ export function useWeeklyReview(today: LocalDate): WeeklyReview {
           return;
         }
         start(data.loaded);
-        setState({ status: "ready", pending: data.loaded.pending, preview: data.preview });
+        setState({ status: "ready", pending: data.loaded.pending, opening: openingOf(data.preview) });
       },
       (error: unknown) => {
         if (request !== latestRequest.current) return;
@@ -78,5 +93,5 @@ export function useWeeklyReview(today: LocalDate): WeeklyReview {
     router.replace("/today");
   }, [defer]);
 
-  return { ...state, notes, setNote, retry, later, goToday };
+  return { ...state, retry, later, goToday };
 }

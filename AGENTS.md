@@ -97,7 +97,8 @@ src/data/
 ## Saúde (`src/health`)
 
 - `HealthProvider` é uma interface: `getBaseline(days, until)` (a data final vem por parâmetro; o provider não lê relógio), `getDailySummary(date)`, `getSleep(range)`,
-  `writeMindfulSession(session)`, `subscribe(onChange)`.
+  `writeMindfulSession(session)`, `subscribe(onChange)`, e o campo `source`, que diz de onde vêm os dados
+  (`simulated` no mock, `appleHealth` no HealthKit). Os Ajustes mostram essa fonte.
 - `MockHealthProvider` (padrão até a F9) devolve dados determinísticos configuráveis — inclusive o caso
   "sem dados de sono".
 - `HealthKitProvider` (F9) é a única que importa `@kingstinct/react-native-healthkit`.
@@ -144,16 +145,54 @@ src/data/
 - `tokens.ts`: cores (fundo `#0C0A08`, card `#1A1613`, laranja `#FC6A00`, creme `#EEE4D1`, dourado
   `#D9A43F`, verde `#629F3D`; provisórias: texto secundário `#A39A8C`, borda `#2B241E`, perigo `#D9534F`),
   tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
-- Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal), `Card`, `QuestCard`, `Chip`,
-  `Button`, `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar`,
-  `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada), `StatTile`,
-  `SectionLabel`, `IconButton` (ícone com área de toque de 44 pt), `CalendarGrid` (grade de dias por semana,
-  com um estado por célula), `SceneBanner` e `SceneBackdrop` (`Scene.tsx`: imagem com véu e vinheta, no
-  card e no fundo da tela), `IllustratedScreen` (`Screen` com fundo ilustrado) e os ícones dos 7 pilares
-  (`icons/PillarIcons.tsx`).
+- Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal; `contentKey` remonta só o
+  conteúdo e zera a rolagem, mantendo fundo e rodapé; `centerContent` centra o conteúdo curto), `Card`, `QuestCard` (cena
+  de fundo, selo de streak, botão de concluir de 48 pt e o "+XP" que sobe ao concluir), `Chip`, `Button`,
+  `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar` (preenchimento
+  dourado com `tone="gold"`), `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada),
+  `StatTile` (valor dourado com `tone="gold"`, laranja com `tone="accent"` para o que pede ação, ícone antes do
+  valor com `icon`), `SectionLabel`, `IconButton` (ícone com área de toque de 44 pt; com `backdrop`, fundo escuro e
+  borda fraca para ficar sobre uma cena), `CalendarGrid` (grade de dias, por semana ou por mês: um estado
+  por célula, número do dia opcional, célula vazia e coluna de rótulo opcional), `SceneImage`, `SceneCardVeil`,
+  `SceneHero` e `SceneBackdrop` (`Scene.tsx`: cena recortada por ponto de foco, véu do card, cena do topo da tela
+  com véu e fundo da tela), `SceneStrip` (faixa de cena no topo de um card, com o texto por cima à esquerda;
+  superfície lisa sem imagem), `HeroScreen` (tela com cena de 300 pt atrás da barra de status, conteúdo subindo 40 pt
+  sobre ela e rodapé fixo), `IllustratedScreen` (`Screen` com fundo ilustrado), os ícones dos 7 pilares
+  (`icons/PillarIcons.tsx`) e os do card de quest (`icons/QuestIcons.tsx`).
+- Componentes da Hoje, reaproveitáveis: `Sheet` (folha que sobe de baixo sobre um `Modal`, com véu e alça; fecha
+  no toque no véu, no Esc do navegador e no gesto de escape do VoiceOver), `ConfirmDialog` (caixa centrada sobre
+  o mesmo véu, com título, parágrafos, confirmar e cancelar; fecha sem confirmar no véu, no Esc e no escape do
+  VoiceOver; serve para ação que apaga ou substitui dado), `OptionRow` (opção de escolha única,
+  anunciada como rádio; `tone="danger"` deixa o rótulo vermelho, para a opção que tira algo do plano), `Pill`
+  (selo do cabeçalho, opcionalmente botão), `Notice` (aviso em card com borda laranja ou dourada e ação em link ou
+  botão), `ChainCard` (quests da mesma âncora num card só),
+  `QuestControls.tsx` (`QuestCheck` com o pop ao concluir e `QuestPressArea`, a área de texto do card: toque abre a
+  quest, toque longo abre o Pular), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
+  miniatura da cena e camadas da cena apagada) e os ícones de `icons/TodayIcons.tsx` (troféu, estrela, barras de
+  energia).
+- Celebrações (dia completo, nível, hábito formado; os marcos usam o mesmo padrão): `CelebrationScreen` (tela
+  cheia com a arte atrás, um herói que encolhe para caber no espaço livre de cima, texto embaixo e um único botão,
+  com `afterAction` para uma ação em texto ou uma nota logo abaixo dele; no mesmo arquivo, `CelebrationPortrait`, o rosto redondo com anel e halo dourados, e `CelebrationMedal`, a
+  medalha com o troféu), `CelebrationBackdrop` (`Scene.tsx`: cena de tela inteira com véu de baixo para cima),
+  `CelebrationGlow` (brilho e raios dourados girando), `CroppedImage` (recorte quadrado de uma imagem quadrada, como
+  o rosto na folha do personagem), `PopIn` (entrada em escala, com giro opcional), `LevelBar` e `LevelBadge` (barra
+  dourada de nível com dois rótulos e o número do nível em anel ou disco) e `Button variant="gold"`. As telas são
+  mostradas pela fila `src/state/celebrations.ts` e pelo `CelebrationHost`, montado em `app/_layout.tsx`.
+- Telas de apresentação (boas-vindas e pedido de lembretes): `SceneSky` (cena no topo da tela com véu de baixo para
+  cima, decorativa), `CharacterFigure` (recorte retangular da folha do personagem com as bordas e os pés esmaecidos
+  por máscara SVG e flutuação lenta, parada com "reduzir movimento"), `IconTile` (quadrado com ícone acima do
+  título) e `BellIcon` (`icons/OnboardingIcons.tsx`). As boas-vindas usam o layout do `CelebrationScreen`.
+- Animação: `Animated` do React Native, sem Reanimated. `motion.ts` traz `useReducedMotion()` (com "reduzir
+  movimento" ligado, a animação não roda e o estado muda direto) e `NATIVE_DRIVER` (desligado no web).
+- Gráficos e medidores do Insight e do Perfil: `MeterRow` (linha com rótulo que quebra, barra curta, número e,
+  opcionais, ícone antes e seta de link depois; lida inteira pelo leitor de tela) e `ConsistencyBars` (uma barra
+  por dia crescendo de baixo, o dia aberto tracejado, lida como uma imagem só).
+- Funções puras de apoio, com teste em `src/ui/__tests__`: `coverFrame` (`sceneFrame.ts`, recorte da cena pelo
+  ponto de foco), `withOpacity` (`color.ts`, token com canal alfa, no lugar de `rgba` escrito à mão) e `barHeight`
+  (`meter.ts`, altura da barra de um dia, com o traço mínimo para 0%).
 - Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
-  `src/features/illustrations/scenes.ts` por `import` estático; sem imagem, o card e a tela ficam sem faixa
-  nem fundo.
+  `src/features/illustrations/scenes.ts` por `import` estático, com o ponto de foco de cada cena em
+  `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo.
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
 

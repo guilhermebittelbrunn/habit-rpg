@@ -4,6 +4,7 @@ import { QUEST_CATALOG } from "@/engine/catalog";
 import {
   applyReviewChoices,
   canAcceptSuggestion,
+  decisionPrompts,
   type PendingReviewInput,
   pendingReview,
   ratePercent,
@@ -579,5 +580,95 @@ describe("escolhas da revisão (R171)", () => {
       reviewChoicesOf(result, true, { reading: { kind: "swap", to: "plan_day" } }).acceptSuggestion,
     ).toBe(false);
     expect(reviewChoicesOf(result, true, {}).acceptSuggestion).toBe(true);
+  });
+});
+
+describe("decisões da revisão (R224)", () => {
+  const LOW_WEEK: PastQuestReview = { done: 1, scheduled: 5, automaticity: null, liking: null };
+
+  interface DecisionCase {
+    weekNumber?: number;
+    readingDone?: "one" | "all" | "none";
+    notes?: WeekReviewInput["notes"];
+    previous?: WeekReviewInput["previous"];
+  }
+
+  /** The review fixture (water, social media, reading) in a given week, with reading done once, always or never. */
+  const decisionInput = ({
+    weekNumber = 6,
+    readingDone = "none",
+    notes = {},
+    previous = {},
+  }: DecisionCase): WeekReviewInput => {
+    const base = reviewInputBuilder({ program: PROGRAM });
+    const week = weekPlanBuilder(weekNumber, base.week.items);
+    const readingDays = week.items.find((item) => item.questId === "reading")?.days ?? [];
+    const offsets = { one: readingDays.slice(0, 1), all: readingDays, none: [] }[readingDone];
+    return { ...base, week, completions: doneOn("reading", weekNumber, offsets), notes, previous };
+  };
+
+  it("quest abaixo de 25% por 2 semanas pede decisão por taxa", () => {
+    const input = decisionInput({ readingDone: "one", previous: { reading: LOW_WEEK } });
+
+    expect(decisionPrompts(reviewWeek(input))).toEqual([{ questId: "reading", reason: "low_rate" }]);
+  });
+
+  it("gosto 2 ou menos por 2 semanas com alternativa pede decisão por gosto", () => {
+    const input = decisionInput({
+      readingDone: "all",
+      notes: { reading: { automaticity: null, liking: 2 } },
+      previous: { reading: { done: 5, scheduled: 5, automaticity: null, liking: 2 } },
+    });
+
+    expect(decisionPrompts(reviewWeek(input))).toEqual([{ questId: "reading", reason: "low_liking" }]);
+  });
+
+  it("taxa e gosto baixos juntos pedem uma decisão só, por taxa", () => {
+    const input = decisionInput({
+      readingDone: "one",
+      notes: { reading: { automaticity: null, liking: 1 } },
+      previous: { reading: { ...LOW_WEEK, liking: 2 } },
+    });
+
+    expect(decisionPrompts(reviewWeek(input))).toEqual([{ questId: "reading", reason: "low_rate" }]);
+  });
+
+  it("sem a nota desta semana o gosto baixo da anterior não pede decisão", () => {
+    const input = decisionInput({
+      readingDone: "all",
+      previous: { reading: { done: 5, scheduled: 5, automaticity: null, liking: 1 } },
+    });
+
+    expect(decisionPrompts(reviewWeek(input))).toEqual([]);
+  });
+
+  it("gosto baixo na última semana não pede decisão", () => {
+    const input = decisionInput({
+      weekNumber: 10,
+      readingDone: "all",
+      notes: { reading: { automaticity: null, liking: 1 } },
+      previous: { reading: { done: 5, scheduled: 5, automaticity: null, liking: 1 } },
+    });
+
+    expect(decisionPrompts(reviewWeek(input))).toEqual([]);
+  });
+
+  it("taxa baixa na última semana pede decisão", () => {
+    // Week 10 is cut short by the end of the program, so one done day there is already above 25%.
+    const input = decisionInput({ weekNumber: 10, previous: { reading: LOW_WEEK } });
+
+    expect(decisionPrompts(reviewWeek(input))).toEqual([{ questId: "reading", reason: "low_rate" }]);
+  });
+
+  it("decisões seguem a ordem do plano", () => {
+    const missed: PastQuestReview = { done: 0, scheduled: 7, automaticity: null, liking: null };
+    const result = reviewWeek(decisionInput({ previous: { water: missed, reading: LOW_WEEK } }));
+    const asked = result.quests.filter((review) => review.askToChange).map((review) => review.questId);
+
+    expect(asked).toEqual(["water", "reading"]);
+    expect(decisionPrompts(result).map((prompt) => prompt.questId)).toEqual(asked);
+    expect(decisionPrompts({ quests: [...result.quests].reverse() }).map((prompt) => prompt.questId)).toEqual(
+      ["reading", "water"],
+    );
   });
 });

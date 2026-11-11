@@ -8,9 +8,9 @@ effort: P
 area: [ui, app, i18n]
 expo_go: sim
 depends_on: [weekly-review]
-contends_on: []
+contends_on: [src/ui/index.ts]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Revisão semanal no visual do protótipo
@@ -32,7 +32,10 @@ quest em risco numa folha que explica o motivo.
 
 - `app/review/index.tsx`: abertura, "deixar para depois" (`:44`) e notas 1–10 e 1–5 (`ReviewNotesCard`).
 - `app/review/result.tsx` e `src/features/review/ReviewResultCard.tsx`: resultado por quest, chips de
-  pausar, trocar e remover; motor em `src/engine/progression/review.ts:254`.
+  manter, pausar, trocar e remover (`ReviewResultCard.tsx:51`); motor em
+  `src/engine/progression/review.ts:254` (nota de gosto) e `:258` (abaixo de 25%).
+- O registro de cenas está todo em `null` até a `quest-card-scenes`; sem ela, a faixa da cena não aparece e
+  o card fica liso.
 - **Lacuna:** abertura separada, cena por quest e a folha da quest em risco.
 
 ## Proposta — corte mínimo
@@ -62,7 +65,15 @@ quest em risco numa folha que explica o motivo.
 
 ## Riscos e trade-offs
 
-- A folha vem da `today-visual`. Se esta spec vier antes, a folha nasce aqui e a outra reaproveita.
+- A folha vem da `today-visual`. Se esta spec vier antes, a folha nasce aqui e a outra reaproveita; nesse
+  caso ela entra no barril `src/ui/index.ts`, por isso o `contends_on`.
+- A cena de cada quest depende da `quest-card-scenes`. Sem ela, o corte entrega tudo menos a faixa da cena.
+- O artboard `ReviewIntro` diz "Se deixar para depois, um aviso fica na Hoje até você revisar". O app só
+  deixa adiar no dia seguinte ao fim da semana, e só durante a sessão (`src/engine/progression/pending.ts:50`;
+  decisão provisória do plano da `weekly-review`). O texto da abertura segue o que o app faz, não o artboard,
+  até essa regra ser decidida (pergunta abaixo).
+- A contagem de decisões na abertura não fecha antes das notas: a regra do gosto (2 ou menos por duas
+  semanas) depende da nota desta semana. A abertura conta só as quests abaixo de 25%.
 
 ## Sinais de pronto
 
@@ -70,4 +81,7 @@ quest em risco numa folha que explica o motivo.
 
 ## Perguntas em aberto
 
-- Nenhuma.
+- A revisão pode ser adiada até você revisar, com aviso na Hoje, como no artboard `ReviewIntro`? Hoje o
+  adiamento vale só no dia seguinte ao fim da semana. É regra do motor e não está no PRODUCT-SPEC. —
+  **recomendação:** manter a regra atual nesta spec e decidir à parte; o texto da abertura acompanha o
+  código.

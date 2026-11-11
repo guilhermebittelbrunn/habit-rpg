@@ -97,7 +97,8 @@ Superficial de propósito: o app é pessoal e não tem marketing.
 
 ## 5. Mudanças propostas no PRODUCT-SPEC
 
-Os itens 3 e 8 foram aplicados, com aprovação em 10/11/2026. Os outros esperam aprovação explícita.
+Os itens 3 e 8 foram aplicados em 10/11/2026. Os itens 2, 4, 6 e 7 foram aplicados em 11/11/2026, junto do
+texto do lembrete diário. Os itens 1 e 5 continuam como proposta.
 
 1. **Fases:** escrever o que o usuário vê na troca de fase (hoje a seção só descreve a regra).
 2. **Dia 66:** listar o que continua e o que recomeça no ciclo seguinte.

@@ -201,6 +201,8 @@ O catálogo inicial tem 32 quests. Cada uma alimenta exatamente 2 atributos, tem
 
 Na v1, as quests de escrita ou de tempo (diário, gratidões, planejar, revisão de valores, foco e estudo) são concluídas com um toque, como as outras quests manuais. Escrever dentro do app e cronometrar ficam para a v2, junto das mini-ferramentas.
 
+**Quests de quantidade.** A água aceita registro parcial, em passos de 250 ml. A quest conta como concluída quando o total do dia chega à meta, com o XP normal; o parcial não vale XP. Um passo de 250 ml cumpre a versão mínima. Quando o Apple Health também informar a água (F9), vale o maior entre o total marcado à mão e o lido, para o mesmo copo não contar duas vezes. As outras quests de quantidade continuam com conclusão única.
+
 **Filtros:** `restricoes[]` remove quests de impacto (corrida com joelho, tornozelo ou quadril; flexões com ombro; abdominais com costas). `equipamentos[]` libera força e bike. Junk food e procrastinação não viram abstinência: entram como `refeicao` e `foco`.
 
 **Campos extras de cada quest** (vindos da Base de conhecimento)
@@ -277,7 +279,7 @@ Horários andam 15 minutos por passo (acordar 9:30 → 7:15 em 9 passos, como no
 
 **Resgate.** Duas ocorrências perdidas seguidas de uma mesma quest disparam um aviso com a versão mínima ("só 1 flexão hoje"). O tempo desde a última vez foi o melhor preditor de abandono em 76% das pessoas (Buyalskaya, 2023).
 
-**Lembretes.** Cada quest tem lembrete diário só nas suas 3 primeiras semanas; depois, apenas o aviso de resgate. Lembretes aumentam a repetição, mas atrapalham a automaticidade (Wood e Rünger, 2016); quem passa a disparar a quest é a âncora.
+**Lembretes.** Cada quest tem lembrete diário só nas suas 3 primeiras semanas; depois, apenas o aviso de resgate. Lembretes aumentam a repetição, mas atrapalham a automaticidade (Wood e Rünger, 2016); quem passa a disparar a quest é a âncora. O corpo do lembrete diário é a frase se–então com a meta do dia ("Depois de acordar, eu vou fazer 1 flexão").
 
 **Fases dos 66 dias**
 
@@ -285,6 +287,8 @@ Horários andam 15 minutos por passo (acordar 9:30 → 7:15 em 9 passos, como no
 - **Dias 22–44, construção:** até 2 quests novas, pelas sugestões aceitas ou pelas vagas abertas por graduação.
 - **Dias 45–66, consolidação:** sem quests novas; as metas chegam ao alvo.
 - **O Dia 66 não é a linha de chegada:** quests ainda não graduadas seguem para o ciclo seguinte, partindo das metas atingidas. As graduadas ficam em "Hábitos formados", com marcação diária opcional.
+- **Ciclo seguinte:** zeram o Dia N, a fase e o contrato; continuam XP, nível, atributos e hábitos formados.
+- **Troca de fase visível:** na primeira abertura do Dia 22 e do Dia 45, uma tela explica a fase que começa. A fase atual aparece no Insight, ao lado de "Dia N de 66".
 - **Mudança de vida** (casa nova, emprego novo, viagem longa): o app sugere refazer o questionário. As âncoras antigas somem, e é também uma janela para largar maus hábitos (Wood e Rünger, 2016).
 
 ## Recursos extras do motor
@@ -334,7 +338,7 @@ Cada quest concluída vale 25 XP e +1 ponto em cada um dos seus 2 atributos, a m
 
 - **Streak geral:** dias seguidos com pelo menos 80% das quests do dia.
 - **Streak por quest:** ocorrências agendadas seguidas concluídas (dias sem a quest não quebram). Uma falta isolada, depois de 3 cumprimentos seguidos, não zera o streak: faltar um dia não teve custo duradouro na formação do hábito (Lally, 2010).
-- **Contrato:** você escolhe uma meta de 7, 14, 30 ou 50 dias no início; ao atingi-la, recebe o bônus de marco.
+- **Contrato:** você escolhe uma meta de 7, 14, 30 ou 50 dias no fim do onboarding; ao atingi-la, recebe o bônus de marco. Só o marco do contrato paga bônus e abre a tela do marco, que aparece ao fechar o dia, depois de "Dia completo" e "Subiu de nível". Se o streak quebrar antes da meta, o app não avisa: o contrato continua valendo para o próximo streak.
 
 ## Integração com Apple Health
 
@@ -401,7 +405,7 @@ As imagens serão geradas por IA, originais, num estilo próximo ao do app de re
 **Regras**
 
 - Nunca usar imagens do Life Reset como referência direta, nem citar nos prompts obras, personagens, estúdios ou artistas.
-- Formatos: card de quest 2,5:1, telas do onboarding 9:16, avatar 1:1.
+- Formatos: cena de quest 3:2 (o card e o topo da tela da quest recortam o mesmo arquivo por um ponto de foco), telas do onboarding 9:16, avatar 1:1.
 
 **Lista da v1:** 32 cenas de quest (uma por quest do catálogo), 4 telas de onboarding e 1 avatar. Os ícones dos 7 pilares são vetoriais. Até a F8, os cards usam um gradiente escuro com o ícone da quest.
 

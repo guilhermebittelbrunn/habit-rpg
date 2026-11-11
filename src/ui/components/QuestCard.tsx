@@ -1,85 +1,135 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { type ImageSourcePropType, StyleSheet, View } from "react-native";
-import { colors, space } from "../tokens";
+import { withOpacity } from "../color";
+import { FlameIcon } from "../icons/QuestIcons";
+import type { SceneFocus } from "../sceneFrame";
+import {
+  colors,
+  QUEST_CARD_MIN_HEIGHT,
+  QUEST_CHECK_SIZE,
+  radius,
+  SCENE_BADGE_ICON_SIZE,
+  SCENE_BADGE_OPACITY,
+  space,
+} from "../tokens";
 import { AppText } from "./AppText";
-import { Card } from "./Card";
-import { SceneBanner } from "./Scene";
+import {
+  type QuestCardCheck,
+  type QuestCardLongPress,
+  type QuestCardOpen,
+  QuestCheck,
+  QuestPressArea,
+} from "./QuestControls";
+import { hiddenFromAccessibility, SceneCardVeil, SceneFade, SceneImage } from "./Scene";
+import { XpRise } from "./XpRise";
 
-export interface QuestCardStatus {
-  label: string;
-  tone: "success" | "muted";
-}
+export type QuestCardState = "todo" | "done" | "skipped";
 
 export interface QuestCardProps {
   name: string;
   sentence: string;
-  goal?: string;
-  caption?: string;
-  attributes: string;
-  streak?: string;
-  status?: QuestCardStatus;
-  /** Without an image, or when it fails to load, the card has no banner. */
+  /** Short facts in the mono line: the day's goal, the weekly frequency, the day's status. */
+  meta: readonly string[];
+  streak: string;
+  state: QuestCardState;
+  /** Without an image, or when it fails to load, the card is plain. */
   scene?: ImageSourcePropType | null;
-  /** Actions of the card, such as complete and skip. */
-  children?: ReactNode;
+  sceneFocus?: SceneFocus;
+  /** Without it the card has no button, as on days that can no longer change. */
+  check?: QuestCardCheck;
+  longPress?: QuestCardLongPress;
+  /** Tapping the text block opens the quest. */
+  open?: QuestCardOpen;
+  /** "+35 XP" while a just-completed quest celebrates: the check pops and the label rises. */
+  celebrate?: string;
 }
+
+const CENTER_FOCUS: SceneFocus = { x: 0.5, y: 0.5 };
 
 export function QuestCard({
   name,
   sentence,
-  goal,
-  caption,
-  attributes,
+  meta,
   streak,
-  status,
+  state,
   scene,
-  children,
+  sceneFocus,
+  check,
+  longPress,
+  open,
+  celebrate,
 }: QuestCardProps) {
   const [sceneFailed, setSceneFailed] = useState(false);
   const showScene = scene != null && !sceneFailed;
+  const faded = state !== "todo";
 
   return (
-    <Card style={showScene ? styles.illustrated : undefined}>
+    <View style={styles.card}>
       {showScene ? (
-        <SceneBanner source={scene} onFailed={() => setSceneFailed(true)}>
-          <AppText variant="heading">{name}</AppText>
-        </SceneBanner>
-      ) : (
-        <AppText variant="heading">{name}</AppText>
-      )}
-      <AppText>{sentence}</AppText>
-      {goal ? <AppText variant="bodyStrong">{goal}</AppText> : null}
-      {caption ? (
-        <AppText variant="label" tone="muted">
-          {caption}
-        </AppText>
+        <View style={[StyleSheet.absoluteFill, styles.scene]} {...hiddenFromAccessibility}>
+          <SceneImage
+            source={scene}
+            focus={sceneFocus ?? CENTER_FOCUS}
+            onFailed={() => setSceneFailed(true)}
+          />
+          {faded ? <SceneFade /> : null}
+          <SceneCardVeil />
+        </View>
       ) : null}
-      <View style={styles.meta}>
-        <AppText variant="label" tone="muted" style={styles.attributes}>
-          {attributes}
-        </AppText>
-        {streak ? (
-          <AppText variant="label" tone="muted">
-            {streak}
-          </AppText>
-        ) : null}
+      <View style={styles.badge}>
+        <FlameIcon color={colors.accent} size={SCENE_BADGE_ICON_SIZE} />
+        <AppText variant="label">{streak}</AppText>
       </View>
-      {status ? (
-        <AppText
-          variant="bodyStrong"
-          style={{ color: status.tone === "success" ? colors.success : colors.textMuted }}
-        >
-          {status.label}
-        </AppText>
-      ) : null}
-      {children ? <View style={styles.actions}>{children}</View> : null}
-    </Card>
+      <View style={styles.bottom}>
+        <QuestPressArea open={open} longPress={longPress} style={styles.info}>
+          <AppText variant="heading" tone={faded ? "muted" : "default"}>
+            {name}
+          </AppText>
+          <AppText>{sentence}</AppText>
+          {meta.length > 0 ? (
+            <View style={styles.meta}>
+              {meta.map((item) => (
+                <AppText key={item} variant="label">
+                  {item}
+                </AppText>
+              ))}
+            </View>
+          ) : null}
+        </QuestPressArea>
+        {check ? <QuestCheck check={check} popping={celebrate !== undefined} /> : null}
+      </View>
+      {celebrate ? <XpRise label={celebrate} style={styles.xp} /> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  illustrated: { overflow: "hidden" },
-  meta: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: space[2] },
-  attributes: { flexShrink: 1 },
-  actions: { gap: space[2], marginTop: space[2] },
+  card: {
+    minHeight: QUEST_CARD_MIN_HEIGHT,
+    padding: space[3],
+    gap: space[3],
+    justifyContent: "space-between",
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    overflow: "hidden",
+  },
+  scene: { isolation: "isolate", pointerEvents: "none" },
+  badge: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space[1],
+    paddingVertical: space[1],
+    paddingHorizontal: space[2],
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    backgroundColor: withOpacity(colors.background, SCENE_BADGE_OPACITY),
+  },
+  bottom: { flexDirection: "row", alignItems: "flex-end", gap: space[3] },
+  info: { flex: 1, gap: space[1], paddingLeft: space[1] },
+  meta: { flexDirection: "row", flexWrap: "wrap", columnGap: space[3], rowGap: space[1] },
+  xp: { right: space[3], bottom: space[3] + QUEST_CHECK_SIZE + space[1] },
 });

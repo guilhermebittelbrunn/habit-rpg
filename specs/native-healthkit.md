@@ -8,9 +8,9 @@ effort: G
 area: [config, health, app, i18n]
 expo_go: não
 depends_on: [onboarding-questionnaire, today-screen]
-contends_on: [app.json, package.json]
+contends_on: [app.json, package.json, app/settings.tsx]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Fase nativa com Apple Health
@@ -29,9 +29,13 @@ HealthKit.
 
 ## O que já existe no repo
 
-- F0: interface `HealthProvider` em `src/health/types.ts:37` e mock em `src/health/MockHealthProvider.ts:120`.
+- F0: interface `HealthProvider` em `src/health/types.ts:39` (o método de mudanças se chama `subscribe`,
+  na linha 45) e mock em `src/health/MockHealthProvider.ts:144`, com cenários em `:11`.
   A escolha do provider fica em `getHealthProvider()` (`src/health/index.ts:6`), que hoje devolve sempre o
   mock. F2/F3: telas que consomem o provider.
+- Nada de HealthKit, Nitro ou `expo-dev-client` no `package.json`, no `app.json` ou em `src/` (conferido em
+  2026-11-11). O `app.json` também não tem `ios.bundleIdentifier` nem `locales`, que os textos de permissão em
+  pt-BR e en vão pedir.
 - **Lacuna:** a implementação HealthKit e o build.
 
 ## Proposta — corte mínimo
@@ -40,7 +44,8 @@ HealthKit.
       entitlements e textos de permissão em pt-BR e en.
 - [ ] `HealthKitProvider` com leitura de passos, distância, treinos, sono e água; escrita de mindfulness.
 - [ ] Baseline de 30 dias no onboarding com dados reais.
-- [ ] Auto-conclusão pelas regras do PRODUCT-SPEC, ao abrir e em segundo plano (`subscribeToChanges`);
+- [ ] Auto-conclusão pelas regras do PRODUCT-SPEC, ao abrir e em segundo plano (`subscribeToChanges` da
+      biblioteca, atrás do `subscribe` do provider);
       marcação manual continua possível.
 - [ ] Quest concluída pelo Apple Health aparece já marcada na Hoje, com o selo "via Apple Health".
 - [ ] Build de desenvolvimento e build Release instalados no iPhone pela conta gratuita, com roteiro em
@@ -69,7 +74,10 @@ Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md):
 
 ## Riscos e trade-offs
 
-- Exige Xcode 26.4+ (hoje 26.2): pendência em `docs/PENDING.md`.
+- Exige Xcode 26.4+ (medido em 2026-11-11: 26.2): pendência em `docs/PENDING.md`. Não roda no Expo Go nem
+  no `pnpm web`, então o `/cycle` não consegue validar esta spec sozinho.
+- O artboard `Health` tem "Permitir acesso" e "Agora não"; hoje a tela só tem "Continuar". O pedido de
+  autorização e o que fazer com leitura negada, que o HealthKit não informa, não estão no PRODUCT-SPEC.
 - Build da conta gratuita expira em 7 dias; reinstalar preserva o banco se o app não for apagado.
 - Daqui em diante o `/test` no navegador continua com o mock; HealthKit só por roteiro manual.
 
@@ -81,4 +89,7 @@ Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md):
 
 ## Perguntas em aberto
 
-- Ler frequência cardíaca em repouso para o pilar Body? — **recomendação:** não na v1.
+- Ler frequência cardíaca em repouso para o pilar Body? Respondida: não. O PRODUCT-SPEC § Integração com
+  Apple Health lista 6 tipos, sem frequência cardíaca.
+- Como o provider pede autorização e trata leitura negada? — **recomendação:** pedir na tela `Health`
+  ("Permitir acesso") e tratar negado como "sem dados", que é o que o HealthKit deixa ver.

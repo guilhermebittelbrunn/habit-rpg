@@ -3,9 +3,9 @@ import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
-import { formedHabits } from "@/engine/insight";
-import type { FormedHabit, LocalDate, Profile } from "@/engine/types";
-import { type ProgramSummary, programSummary } from "@/engine/xp";
+import { formedHabits, profileProgress } from "@/engine/insight";
+import type { FormedHabit, LocalDate, Profile, ProfileProgress } from "@/engine/types";
+import { type LevelTier, levelTier, type ProgramSummary, programSummary } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
 import { toErrorCode } from "../app/toErrorCode";
 import { loadProgramState } from "../today/loadProgramState";
@@ -15,6 +15,9 @@ export interface ProfileOverview {
   summary: ProgramSummary;
   /** XP of every program. */
   totalXp: number;
+  progress: ProfileProgress;
+  /** The character's look for the current level. */
+  tier: LevelTier;
   formed: readonly FormedHabit[];
 }
 
@@ -35,15 +38,18 @@ async function loadOverview(today: LocalDate): Promise<ProfileOverview | null> {
   ]);
   if (!loaded || !stored) return null;
   const { program, quests, weeks, completions } = loaded;
+  const summary = programSummary({ program, quests, weeks, completions, today, totalXp });
   return {
     profile: stored.profile,
-    summary: programSummary({ program, quests, weeks, completions, today, totalXp }),
+    summary,
     totalXp,
+    progress: profileProgress({ program, quests, weeks, completions, today }),
+    tier: levelTier(summary.level.level),
     formed: formedHabits(quests),
   };
 }
 
-/** Level, streak and formed habits, read again when the screen gains focus, the day changes or `reload` runs. */
+/** Level, streak, program day, pillars and formed habits, read again when the screen gains focus, the day changes or `reload` runs. */
 export function useProfileOverview(today: LocalDate): ProfileOverviewState {
   const [state, setState] = useState<ProfileState>({ status: "loading" });
   const latestRequest = useRef(0);

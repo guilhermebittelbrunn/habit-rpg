@@ -115,7 +115,7 @@ describe("chaves de i18n do motor", () => {
   });
 
   it("todo estado do calendário de quest tem legenda", () => {
-    expect(missing(CALENDAR_DAY_STATUSES.map((status) => `insight.history.legend.${status}`))).toEqual([]);
+    expect(missing(CALENDAR_DAY_STATUSES.map((status) => `quest.history.legend.${status}`))).toEqual([]);
   });
 
   it("toda unidade de meta do catálogo tem texto no singular e no plural", () => {

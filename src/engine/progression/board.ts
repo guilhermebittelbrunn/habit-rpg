@@ -14,6 +14,7 @@ import type {
 import { questStreak } from "../xp/streaks";
 import { dayAccess } from "./access";
 import { isDifficultDay, type ProgramState, programQuestOf, questsForDay } from "./day";
+import { rescueStartsOn } from "./rescue";
 import { catalogQuest } from "./validate";
 import { programDayNumber } from "./weeks";
 
@@ -85,6 +86,15 @@ export function buildDayBoard(input: DayBoardInput): DayBoard {
   });
   const byStatus = (status: QuestDayStatus) =>
     groupByAnchor(quests.filter((quest) => quest.status === status));
+  const rescue =
+    access === "today"
+      ? quests
+          .filter((quest) => quest.status === "todo")
+          .filter((quest) =>
+            rescueStartsOn(input, input.completions, programQuestOf(input.quests, quest.questId), input.date),
+          )
+          .map((quest) => quest.questId)
+      : [];
 
   return {
     date: input.date,
@@ -95,5 +105,6 @@ export function buildDayBoard(input: DayBoardInput): DayBoard {
     todo: byStatus("todo"),
     done: byStatus("done"),
     skipped: byStatus("skipped"),
+    rescue,
   };
 }

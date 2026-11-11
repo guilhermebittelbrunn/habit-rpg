@@ -1,7 +1,7 @@
 ---
 id: illustrations
 title: Ilustrações
-status: approved
+status: in-progress
 roadmap: F8
 value: médio
 effort: M
@@ -9,8 +9,8 @@ area: [assets, ui]
 expo_go: sim
 depends_on: [today-screen]
 contends_on: [src/ui/index.ts]
-feature: -
-updated: 2026-11-09
+feature: illustrations
+updated: 2026-11-11
 ---
 
 # Ilustrações
@@ -26,17 +26,37 @@ O visual do app de referência depende muito das cenas ilustradas. Até aqui os 
 
 ## O que já existe no repo
 
-- F3: cards com gradiente. F2: telas do onboarding.
+- F3: cards da Hoje. F2: telas do onboarding.
 - **Lacuna:** as imagens e o componente que as aplica.
+
+A seção acima descreve o repositório antes da F8. O estado atual está na nota da auditoria, abaixo do corte.
 
 ## Proposta — corte mínimo
 
-- [ ] Folha de referência do avatar (1:1).
+- [ ] Folha de referência do avatar (1:1). *(gerada, mas fora do app: ver a nota)*
 - [ ] 32 cenas de quest (2,5:1) e 4 telas de onboarding (9:16), em WebP otimizado.
-- [ ] Ícones vetoriais dos 7 pilares.
-- [ ] Componente que aplica imagem + gradiente/vinheta mantendo a leitura do texto.
-- [ ] Registro dos prompts usados em `assets/README.md`, sem citar obras, personagens, estúdios ou
+- [x] Ícones vetoriais dos 7 pilares.
+- [x] Componente que aplica imagem + gradiente/vinheta mantendo a leitura do texto.
+- [x] Registro dos prompts usados em `assets/README.md`, sem citar obras, personagens, estúdios ou
       artistas.
+
+Nota da auditoria de 2026-11-11 (`origin/main` em `9795a2a`, PR #2): o encaixe está no código e as imagens
+não estão. Por isso a spec continua aberta.
+
+- Ícones dos pilares: `src/ui/icons/PillarIcons.tsx:46`, desenhados em `app/(onboarding)/result.tsx:71`.
+- Componente: `SceneBanner` e `SceneBackdrop` em `src/ui/components/Scene.tsx:71` e `:107`, usados por
+  `QuestCard` (`src/ui/components/QuestCard.tsx:39`) e pelas telas do onboarding. Teste do registro em
+  `src/features/illustrations/__tests__/scenes.test.ts`.
+- Prompts: `assets/README.md`, seção Prompts.
+- Cenas: as 36 entradas de `src/features/illustrations/scenes.ts:13` estão em `null`, e
+  `assets/illustrations/{quests,onboarding,reference}` só têm `.gitkeep`. Sem cena, o card fica liso.
+- As imagens existem fora do app, em `docs/design/scenes/`: as 32 cenas de quest em 3:2, as 4 telas do
+  onboarding em 9:16, a folha do personagem (1024 × 1024) e a cena `celebration`. Foram geradas fora do ciclo
+  (`docs/PENDING.md`, item "Gerar as ilustrações", fechado em 2026-11-10).
+
+O que falta desta spec (cenas e telas no app) passou para a `quest-card-scenes`, aprovada em 2026-11-10, que
+também troca o formato do card de 2,5:1 para 3:2. As duas fecham juntas, quando a `quest-card-scenes` for
+entregue. A folha do personagem entra no app pela `onboarding-polish` e pela `insight-profile-polish`.
 
 ### Fora do corte
 
@@ -61,4 +81,5 @@ O visual do app de referência depende muito das cenas ilustradas. Até aqui os 
 
 ## Perguntas em aberto
 
-- Qual ferramenta de geração? — **recomendação:** decidir no `/analyze`, conforme o que você tiver acesso.
+- Qual ferramenta de geração? Respondida: as imagens foram geradas fora do ciclo e estão em
+  `docs/design/scenes/` (prompts em `docs/design/art-prompts.md`).

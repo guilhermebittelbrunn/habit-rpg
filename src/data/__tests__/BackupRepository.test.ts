@@ -150,6 +150,26 @@ describe("BackupRepository", () => {
       expect(tables.settings.map((row) => row.key)).toEqual(["anchor_times", "language"]);
     });
 
+    it("o dia do convite ao check-in não entra no backup", async () => {
+      await seedHistory(db);
+      await new SettingsRepository(db).set(SETTINGS_KEYS.checkinPromptedOn, TODAY, NOW);
+
+      const { tables } = await repo.export(NOW);
+
+      expect(tables.settings.map((row) => row.key)).toEqual(["anchor_times", "language"]);
+    });
+
+    it("as marcas das celebrações já mostradas não entram no backup", async () => {
+      await seedHistory(db);
+      const settings = new SettingsRepository(db);
+      await settings.set(SETTINGS_KEYS.dayCompleteShownOn, TODAY, NOW);
+      await settings.set(SETTINGS_KEYS.levelUpShown, "8", NOW);
+
+      const { tables } = await repo.export(NOW);
+
+      expect(tables.settings.map((row) => row.key)).toEqual(["anchor_times", "language"]);
+    });
+
     it("o que o app exporta passa na validação do import", async () => {
       await seedHistory(db);
 
@@ -209,6 +229,17 @@ describe("BackupRepository", () => {
       expect(await repo.read()).toEqual(backupTablesFixture());
       expect(await new AnswersRepository(db).getDraft()).toBeNull();
       expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBe("en");
+    });
+
+    it("importar apaga as marcas das celebrações já mostradas", async () => {
+      const settings = new SettingsRepository(db);
+      await settings.set(SETTINGS_KEYS.dayCompleteShownOn, TODAY, NOW);
+      await settings.set(SETTINGS_KEYS.levelUpShown, "8", NOW);
+
+      await repo.replaceAll(backupDocumentFixture(), NOW);
+
+      expect(await settings.get(SETTINGS_KEYS.dayCompleteShownOn)).toBeNull();
+      expect(await settings.get(SETTINGS_KEYS.levelUpShown)).toBeNull();
     });
 
     it("importar grava a data do último backup", async () => {
@@ -301,6 +332,18 @@ describe("BackupRepository", () => {
         settings: 1,
       });
       expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBe("en");
+    });
+
+    it("apagar tudo apaga as marcas das celebrações já mostradas", async () => {
+      await seedHistory(db);
+      const settings = new SettingsRepository(db);
+      await settings.set(SETTINGS_KEYS.dayCompleteShownOn, TODAY, NOW);
+      await settings.set(SETTINGS_KEYS.levelUpShown, "8", NOW);
+
+      await repo.eraseAll();
+
+      expect(await settings.get(SETTINGS_KEYS.dayCompleteShownOn)).toBeNull();
+      expect(await settings.get(SETTINGS_KEYS.levelUpShown)).toBeNull();
     });
 
     it("falha ao apagar desfaz tudo", async () => {

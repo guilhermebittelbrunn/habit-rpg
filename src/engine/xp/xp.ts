@@ -39,10 +39,23 @@ export function completionXp(input: CompletionXpInput): XpEntry[] {
   return entries;
 }
 
-export interface DayBonusInput extends ProgramState {
-  /** Every completion up to and including `date`. */
+export interface FullDayInput extends ProgramState {
   completions: readonly CompletionRecord[];
   date: LocalDate;
+}
+
+/** Every quest scheduled on the day is done; a day with nothing scheduled is never full. */
+export function isFullDay(input: FullDayInput): boolean {
+  const scheduled = scheduledOn(input, input.date);
+  return (
+    scheduled.length > 0 &&
+    scheduled.every(({ item }) => isDoneOn(input.completions, item.questId, input.date))
+  );
+}
+
+export interface DayBonusInput extends FullDayInput {
+  /** Every completion up to and including `date`. */
+  completions: readonly CompletionRecord[];
   /** Streak days of milestones already paid in this program, other than on `date`. */
   paidMilestones: readonly number[];
 }
@@ -52,11 +65,7 @@ export function dayBonusXp(input: DayBonusInput): XpEntry[] {
   validateProgramState(input);
   validateLocalDate(input.date);
   const entries: XpEntry[] = [];
-  const scheduled = scheduledOn(input, input.date);
-  const fullDay =
-    scheduled.length > 0 &&
-    scheduled.every(({ item }) => isDoneOn(input.completions, item.questId, input.date));
-  if (fullDay) entries.push(entry("full_day", FULL_DAY_XP, input.date));
+  if (isFullDay(input)) entries.push(entry("full_day", FULL_DAY_XP, input.date));
 
   const contract = input.program.streakContract;
   if (contract !== null && !input.paidMilestones.includes(contract)) {

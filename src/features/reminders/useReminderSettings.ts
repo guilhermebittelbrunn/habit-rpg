@@ -9,6 +9,7 @@ import { resolveAnchorTimes, shiftAnchorTime, withAnchorTime } from "@/engine/re
 import type { AnchorTimeOverrides, ClockMinutes } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { toErrorCode } from "../app/toErrorCode";
+import { askReminderPermission } from "./askReminderPermission";
 import { getNotificationScheduler, type ReminderPermission } from "./scheduler";
 import { type ReminderSyncResult, requestReminderSync, subscribeReminderSync } from "./syncReminders";
 
@@ -97,9 +98,7 @@ export function useReminderSettings(): ReminderSettings {
     requestingRef.current = true;
     setIsRequesting(true);
     try {
-      const answer = await getNotificationScheduler().requestPermission();
-      setPermission(answer);
-      if (answer === "granted") await requestReminderSync();
+      setPermission(await askReminderPermission(getNotificationScheduler(), requestReminderSync));
     } catch {
       setPermission("unavailable");
     } finally {

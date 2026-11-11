@@ -16,6 +16,8 @@ export default function OnboardingLayout() {
   if (gate.hasProgram && !gate.hasDraft) return <Redirect href="/today" />;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Screen name="reminders" options={{ gestureEnabled: false }} />
+    </Stack>
   );
 }

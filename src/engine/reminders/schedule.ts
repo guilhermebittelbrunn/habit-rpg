@@ -2,6 +2,7 @@ import { addDays, isLocalDate } from "../calendar";
 import { DAILY_REMINDER_WEEKS, MAX_SCHEDULED_REMINDERS, REMINDER_PRIORITY } from "../constants";
 import { isDoneOn, type ProgramState, scheduledOn, validateProgramState } from "../progression/day";
 import { isSleepGoal } from "../progression/ramp";
+import { rescueStartsOn } from "../progression/rescue";
 import { questWeekNumber } from "../progression/weeks";
 import type {
   AnchorTimes,
@@ -13,7 +14,6 @@ import type {
   SkipRecord,
 } from "../types";
 import { invalidReminder, isClockMinutes, validateAnchorTimes } from "./anchorTimes";
-import { rescueStartsOn } from "./rescue";
 
 export interface ReminderScheduleInput extends ProgramState {
   completions: readonly CompletionRecord[];

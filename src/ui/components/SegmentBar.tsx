@@ -30,7 +30,8 @@ export function SegmentBar<T extends string>({ options, value, onChange }: Segme
           >
             <AppText
               variant={selected ? "bodyStrong" : "body"}
-              tone={selected ? "default" : "muted"}
+              tone="muted"
+              style={selected && styles.selectedLabel}
               numberOfLines={1}
             >
               {option.label}
@@ -61,6 +62,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[1],
     borderRadius: radius.sm,
   },
-  selected: { backgroundColor: colors.border },
+  selected: { backgroundColor: colors.text },
+  selectedLabel: { color: colors.background },
   pressed: { opacity: PRESSED_OPACITY },
 });

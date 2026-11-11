@@ -8,9 +8,9 @@ effort: P
 area: [assets, config, i18n]
 expo_go: sim
 depends_on: []
-contends_on: [app.json]
+contends_on: [app.json, package.json]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Ícone, abertura e texto das notificações
@@ -28,7 +28,10 @@ cara de marketing.
 
 ## O que já existe no repo
 
-- `app.json`: `icon` em `./assets/icon.png`, sem configuração de abertura.
+- `app.json`: `icon` em `./assets/icon.png` (o ícone padrão do modelo do Expo), sem configuração de
+  abertura. O `expo-splash-screen` não está no `package.json` nem na lista de módulos do `AGENTS.md`; se o
+  plano precisar dele, a dependência entra por esta spec.
+- O artboard `Splash` mostra o ícone em gradiente laranja, o nome e o selo "66 dias".
 - `src/i18n/pt-BR.ts:395` e `en.ts:396`: texto da notificação de resgate.
 - `src/features/reminders/reminderRequests.ts:19`: lembrete diário com o nome da quest no título e a
   frase se–então no corpo.
@@ -61,13 +64,23 @@ cara de marketing.
 ## Riscos e trade-offs
 
 - No Expo Go, o ícone e a abertura são os do próprio Expo Go. O resultado só aparece no build de
-  desenvolvimento (F9). Até lá, a validação é pelo arquivo, não no aparelho.
+  desenvolvimento (F9). Até lá, a validação é pelo arquivo, não no aparelho nem no `pnpm web`.
+- O ícone precisa de arte. Sem gerador de imagem no ciclo, ele sai de um desenho vetorial convertido para
+  PNG.
+- O terceiro item contradiz o PRODUCT-SPEC. O lembrete diário só existe nas semanas 1 a 3 de cada quest
+  (`DAILY_REMINDER_WEEKS`, `src/engine/constants.ts:220`), e nessas semanas a meta já é a versão mínima
+  (§ Progressão semanal, "Semanas 1–3, só a versão mínima"; `RAMP_START_QUEST_WEEK`, `constants.ts:192`).
+  "15 flexões. Ou só 1" nunca acontece; a exceção são os horários de sono.
 
 ## Sinais de pronto
 
 - O build de desenvolvimento abre com o ícone e o nome no fundo escuro.
-- O lembrete diário de Flexões mostra a meta e a versão mínima.
+- O lembrete diário de Flexões mostra a meta do dia (pergunta abaixo).
 
 ## Perguntas em aberto
 
-- Nenhuma.
+Decidido em 2026-11-11 e escrito no PRODUCT-SPEC (§ Progressão semanal › Lembretes):
+
+- O corpo do lembrete diário é a frase se–então com a meta do dia ("Depois de acordar, eu vou fazer 1
+  flexão"), sem "ou só 1". O texto do resgate do artboard `Notifications` pode entrar junto, porque é só
+  texto.

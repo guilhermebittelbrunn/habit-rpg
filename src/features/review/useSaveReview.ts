@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
+import { XpRepository } from "@/data/repositories/XpRepository";
 import { applyReviewChoices, reviewChoicesOf, reviewWeek } from "@/engine/progression";
 import type { ErrorCode } from "@/i18n/errors";
 import { useReviewSession } from "@/state/review";
 import { toErrorCode } from "../app/toErrorCode";
+import { celebrateReview } from "../celebrations/celebrateReview";
 import { requestReminderSync } from "../reminders/syncReminders";
 
 export interface SaveReview {
@@ -37,8 +39,14 @@ export function useSaveReview(): SaveReview {
       const choices = reviewChoicesOf(result, session.acceptSuggestion, session.decisions);
       const applied = applyReviewChoices(input, result, choices);
       const db = await openDatabase();
-      await new ReviewRepository(db).save({ programId: loaded.programId, result: applied }, new Date());
+      // Without the total before, the review still saves; it only goes without a celebration.
+      const totalXpBefore = await new XpRepository(db).total().catch(() => null);
+      const now = new Date();
+      await new ReviewRepository(db).save({ programId: loaded.programId, result: applied }, now);
       done = true;
+      if (totalXpBefore !== null) {
+        await celebrateReview({ db, now, applied, completions: input.completions, totalXpBefore });
+      }
     } catch (error) {
       setErrorCode(toErrorCode(error));
     }

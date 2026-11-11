@@ -7,12 +7,14 @@ import {
   SLEEP_RAMP_MIN_HOURS,
   SUGGEST_MIN_RATE,
   SUGGEST_WEEKS,
+  SWAP_MAX_LIKING,
   SWAP_WEEKS,
 } from "@/engine/constants";
-import { ratePercent } from "@/engine/progression";
+import { type DecisionPrompt, type DecisionReason, ratePercent } from "@/engine/progression";
 import type {
   GoalDisplay,
   LocalDate,
+  QuestDecision,
   QuestId,
   ReviewCard,
   SuggestionStart,
@@ -32,11 +34,18 @@ function percentOf(rate: number): number {
   return Math.round(rate * 100);
 }
 
+const ASK_LIMITS = { percent: percentOf(ASK_MAX_RATE), weeks: ASK_WEEKS };
+const SWAP_LIMITS = { max: SWAP_MAX_LIKING, weeks: SWAP_WEEKS };
+
 export interface ReviewText {
   questName(questId: QuestId): string;
   range(from: LocalDate, to: LocalDate): string;
-  /** "4 of 5 done (80%)" or "Nothing scheduled this week". */
+  /** "4 of 5 · 80%" or "Nothing scheduled this week". */
   rate(done: number, scheduled: number): string;
+  /** "86%", or a dash when nothing was scheduled. */
+  percentValue(percent: number | null): string;
+  /** "+100", or a dash without a bonus. */
+  bonusValue(xp: number): string;
   outcome(card: ReviewCard): string;
   /** Goal and frequency of a week, as "Now: …" or "Next week: …". */
   now(card: ReviewCard): string;
@@ -44,8 +53,12 @@ export interface ReviewText {
   hold(card: ReviewCard): string | null;
   /** What the suggested quest asks in its first week: the minimal version only when it has one. */
   suggestionStart(start: SuggestionStart): string;
-  askTitle(): string;
-  swapTitle(): string;
+  /** Why the review asks about a quest, in one sentence naming it. */
+  decisionLine(prompt: DecisionPrompt): string;
+  decisionEyebrow(reason: DecisionReason): string;
+  decisionBody(reason: DecisionReason): string;
+  /** "Pause", "Swap for X", "Remove from the plan" or "Keep as is". */
+  choice(decision: QuestDecision): string;
   /** Why a new quest is suggested: a graduation opened a slot, or two weeks above the band. */
   suggestionReason(afterGraduation: boolean): string;
   /** "Below 80%: no week bonus." */
@@ -77,8 +90,11 @@ export function useReviewText(): ReviewText {
       }),
     rate: (done, scheduled) => {
       const percent = ratePercent(done, scheduled);
-      return percent === null ? t("review.rateNone") : t("review.rate", { done, scheduled, percent });
+      return percent === null ? t("review.rateNone") : t("review.card.rate", { done, scheduled, percent });
     },
+    percentValue: (percent) =>
+      percent === null ? t("review.week.noValue") : t("review.week.percent", { percent }),
+    bonusValue: (xp) => (xp > 0 ? t("review.week.bonusValue", { xp }) : t("review.week.noValue")),
     outcome: (card) => t(`review.outcomes.${card.outcome}`),
     now: (card) => t("review.result.now", { goal: weekGoal(card.questId, card.goalDisplay, card.current) }),
     next: (card) =>
@@ -99,8 +115,29 @@ export function useReviewText(): ReviewText {
     },
     suggestionStart: (start) =>
       t("review.suggestion.starts", { goal: weekGoal(start.questId, start.goalDisplay, start.start) }),
-    askTitle: () => t("review.ask.title", { percent: percentOf(ASK_MAX_RATE), weeks: ASK_WEEKS }),
-    swapTitle: () => t("review.swap.title", { weeks: SWAP_WEEKS }),
+    decisionLine: ({ questId, reason }) => {
+      const quest = planText.questName(questId);
+      return reason === "low_rate"
+        ? t("review.decisions.low_rate", { quest, ...ASK_LIMITS })
+        : t("review.decisions.low_liking", { quest, ...SWAP_LIMITS });
+    },
+    decisionEyebrow: (reason) =>
+      reason === "low_rate"
+        ? t("review.decisionSheet.eyebrow.low_rate", ASK_LIMITS)
+        : t("review.decisionSheet.eyebrow.low_liking", SWAP_LIMITS),
+    decisionBody: (reason) => t(`review.decisionSheet.body.${reason}`),
+    choice: (decision) => {
+      switch (decision.kind) {
+        case "keep":
+          return t("review.decisionSheet.keep");
+        case "pause":
+          return t("review.decisionSheet.pause");
+        case "remove":
+          return t("review.decisionSheet.remove");
+        case "swap":
+          return t("review.swap.to", { quest: planText.questName(decision.to) });
+      }
+    },
     suggestionReason: (afterGraduation) =>
       afterGraduation
         ? t("review.suggestion.reasonGraduation")

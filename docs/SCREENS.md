@@ -61,36 +61,36 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 | `EnergyCheckin` | Check-in de energia | folha na Hoje | today-screen → today-visual | Pergunta opcional ao abrir: energia baixa, normal ou alta | Baixa → HardDay; normal ou alta → Hoje |
 | `HardDay` | Hoje no modo dia difícil | estado da Hoje | today-screen → today-visual | Só versões mínimas, metade do XP, aviso com saída para o plano normal | Hoje |
 | `TodayStates` | Hoje com avisos | estados da Hoje | today-visual, quantity-progress, native-healthkit, backup-settings | Aviso de resgate, sequência encadeada por âncora, água com +250 ml, conclusão via Apple Health, lembrete de backup | Settings |
-| `QuestDetail` | Detalhe da quest | a criar | quest-detail | Cena grande, frase se–então, meta de hoje, semana, XP, versão mínima, últimos 7 dias, atributos | DayComplete, SkipSheet, QuestHistory |
+| `QuestDetail` | Detalhe da quest | `quest/[questId]` (parâmetro `date`, padrão hoje) | quest-detail | Cena grande, frase se–então, meta do dia, semana, XP, versão mínima, últimos 7 dias, atributos; Concluir e Pular só em hoje e ontem | Hoje, SkipSheet, QuestHistory; DayComplete e LevelUp por cima da Hoje |
 | `SkipSheet` | Pular quest | folha na Hoje e no detalhe | today-screen → today-visual | Motivo opcional, regra da falta isolada, atalho para a versão mínima | Hoje |
-| `QuestHistory` | Histórico da quest | hoje dentro de `(tabs)/insight` | insight-profile → quest-detail | Calendário do mês só com os dias agendados, taxa, sequência, meta por semana | QuestDetail |
+| `QuestHistory` | Histórico da quest | `quest/[questId]/history` | insight-profile → quest-detail | Calendário do mês só com os dias agendados, taxa, sequência, meta por semana | QuestDetail, Insight |
 | `PastDay` | Ontem | `(tabs)/today` com o seletor de dia | today-screen | Ontem ainda editável, dias anteriores só leitura, prévia de amanhã | Hoje |
-| `DayComplete` | Dia completo | a criar (modal) | celebrations | XP do dia, streak, nível | LevelUp, ReviewIntro |
-| `LevelUp` | Subiu de nível | a criar (modal) | celebrations | Rosto do personagem, nível novo, atributos, barra para o próximo nível | Hoje |
+| `DayComplete` | Dia completo | modal sobre qualquer tela, pela fila de celebrações (`CelebrationHost` em `app/_layout.tsx`) | celebrations | Dia N de 66, quests do dia, XP do dia (quests + bônus), streak, nível e barra até o próximo | LevelUp, a tela de baixo |
+| `LevelUp` | Subiu de nível | modal sobre qualquer tela, pela fila de celebrações | celebrations | Rosto do personagem (ou o retrato da faixa, quando existir), nível novo, atributos, barra para o próximo nível | A tela de baixo |
 
 ### 2. Revisão semanal
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `ReviewIntro` | Revisão pendente | `review` | weekly-review → review-polish | Semana que fechou, número de decisões, opção de deixar para depois | WeeklyReview, Hoje |
-| `WeeklyReview` | Revisão | `review`, `review/result` | weekly-review → review-polish | Por quest: conclusão, resultado (avança, mantém, recua), nota de automático de 1 a 10, nota de gosto de 1 a 5; card de sugestão | LowQuest, Graduation |
-| `LowQuest` | Quest em risco | folha na revisão | weekly-review → review-polish | Quest abaixo de 25% por 2 semanas: pausar, trocar, remover ou manter | WeeklyReview |
-| `Graduation` | Hábito formado | a criar (modal) | celebrations | Quest graduada, +200 XP, vaga aberta para quest nova | Hoje |
+| `ReviewIntro` | Revisão pendente | `review` (só a abertura) | weekly-review → review-polish | Cena ao fundo, semana que fechou, quests, conclusão e quantas decisões há (só as por taxa, porque a nota de gosto da semana ainda não foi dada); "Agora não" só quando o app deixa adiar | WeeklyReview, Hoje |
+| `WeeklyReview` | Revisão | `review/result` | weekly-review → review-polish | Notas, resultado e decisões na mesma tela. Bloco "N decisões" no topo; por quest, faixa da cena com nome e conclusão, resultado (avança, mantém, recua), a escolha feita, nota de automático de 1 a 10 e nota de gosto de 1 a 5; card de sugestão. O resultado muda ao vivo com as notas | LowQuest, Graduation |
+| `LowQuest` | Quest em risco | folha na `review/result` | weekly-review → review-polish | Por taxa (abaixo de 25% por 2 semanas): pausar, trocar, remover ou manter. Por gosto (2 ou menos por 2 semanas): trocar ou manter | WeeklyReview |
+| `Graduation` | Hábito formado | modal sobre qualquer tela, pela fila de celebrações | celebrations | Cena da quest graduada, regra da graduação, +200 XP, vaga aberta (a sugestão aceita ou livre) | LevelUp, Hoje |
 
 ### 3. Onboarding
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `Welcome` | Boas-vindas | a criar | onboarding-polish | Personagem, o que é o programa, tempo estimado | Question |
+| `Welcome` | Boas-vindas | `(onboarding)/welcome` | onboarding-polish | Personagem, o que é o programa, tempo estimado | Question |
 | `Question` | Pergunta de múltipla escolha | `(onboarding)/questions` | onboarding-questionnaire | Progresso, até 3 escolhas em ordem (A2) | QuestionScale |
 | `QuestionScale` | Pergunta de escala | `(onboarding)/questions` | onboarding-questionnaire | Escala de 1 a 10 (S7) | Health |
 | `Health` | Apple Health | `(onboarding)/health` | onboarding-questionnaire, native-healthkit | O que é lido nos 30 dias, permitir ou pular | Result, HealthEmpty |
-| `HealthEmpty` | Sem dados do Apple Health | `(onboarding)/health` | onboarding-questionnaire → onboarding-polish | Acesso negado ou sem histórico; o plano usa as respostas | Result |
+| `HealthEmpty` | Sem dados do Apple Health | estado `noData` de `(onboarding)/health` | onboarding-polish | Acesso negado ou sem histórico; o plano usa as respostas | Result |
 | `Result` | Seu perfil | `(onboarding)/result` | onboarding-questionnaire | Radar dos 7 pilares, tipo de reset, foco | Plan |
 | `Plan` | Seu plano | `(onboarding)/if-then`, `(onboarding)/plan-review` | onboarding-questionnaire | Quests no formato "Depois de X, eu vou Y", plano para obstáculo, troca por alternativa do mesmo pilar | AnchorEdit, Contract |
 | `AnchorEdit` | Editar âncora | inline em `(onboarding)/if-then` | onboarding-questionnaire | Momentos marcados em S11, prévia da frase, remover a quest | Plan |
 | `Contract` | Contrato de streak | a criar | milestones | Meta de 7, 14, 30 ou 50 dias com o bônus de cada uma | NotifPermission |
-| `NotifPermission` | Permissão de lembretes | a criar (hoje só nos Ajustes) | reminders → onboarding-polish | Por que os lembretes têm prazo, antes do pedido do iOS | FirstDay |
+| `NotifPermission` | Permissão de lembretes | `(onboarding)/reminders`, só com a permissão ainda não pedida | onboarding-polish | Por que os lembretes têm prazo, antes do pedido do iOS | FirstDay |
 | `FirstDay` | Hoje no Dia 1 | estado da Hoje | today-visual | Aviso da fase de fundação, meta e versão mínima nos cards | Hoje |
 
 O questionário real tem de 14 a 23 perguntas (seção Questionário do PRODUCT-SPEC). O protótipo desenha
@@ -104,11 +104,11 @@ só; juntar fica fora do corte da `onboarding-polish`.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish | Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar | abas, QuestDetail |
-| `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish | Avatar, nível e XP, sequência, dia, total feito, pilares com o foco marcado, hábitos formados com a data, tipo de reset | abas |
-| `Settings` | Ajustes | `settings` | backup-settings → settings-polish | Idioma, horários, lembretes, Apple Health, backup, refazer o questionário | ImportBackup, RedoQuestionnaire, Hoje |
+| `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish | Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
+| `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish | Avatar (rosto da folha do personagem até existir a arte da faixa), nível e XP, sequência, dia, total feito, pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
+| `Settings` | Ajustes | `settings` | backup-settings → settings-polish | Idioma, horários, lembretes, Apple Health (fonte dos dados), backup, refazer o questionário | ImportBackup, RedoQuestionnaire, Hoje |
 | `ImportBackup` | Importar backup | inline em `settings` | backup-settings | Resumo do arquivo e aviso do que vai ser substituído | Hoje, Settings |
-| `RedoQuestionnaire` | Refazer questionário | a criar (diálogo) | settings-polish | O que muda e o que fica guardado | Welcome, Settings |
+| `RedoQuestionnaire` | Refazer questionário | diálogo em `settings` (`ConfirmDialog`) | settings-polish | O que muda e o que fica guardado | Welcome, Settings |
 
 ### 5. Marcos do programa
 
@@ -144,6 +144,11 @@ flowchart TD
 
 O perfil, o programa, a semana 1 e o contrato só são gravados no fim do onboarding. Até lá, voltar
 uma tela não perde as respostas (onboarding-questionnaire).
+
+Até a `milestones` criar o `Contract`, `Plan` leva direto a `NotifPermission`. Ela só aparece quando o iOS nunca
+perguntou sobre notificações; com a permissão já decidida, a confirmação do plano vai direto para a Hoje. "Agora não"
+não grava nada, então a tela volta no próximo refazer enquanto o iOS não tiver perguntado. Quem abre o app com o
+questionário pela metade volta à pergunta onde parou, sem passar pelas boas-vindas.
 
 ### Dia normal
 
@@ -181,6 +186,7 @@ flowchart TD
   WeeklyReview -- quest graduou --> Graduation
   WeeklyReview -- sugestão aceita ou pulada --> WeeklyReview
   WeeklyReview -- confirmar --> Hoje
+  Graduation -- cruzou um nível --> LevelUp --> Hoje
   Graduation --> Hoje
 ```
 
@@ -191,13 +197,17 @@ coleta as duas notas.
 
 | Gatilho | Tela |
 | --- | --- |
-| Primeira conclusão que cruza o XP de um nível | `LevelUp`, depois do `DayComplete` |
+| Primeira conclusão ou revisão que leva o XP total a um nível ainda não celebrado | `LevelUp`, depois do `DayComplete` ou da `Graduation` |
 | Streak geral chega a 7, 14, 30 ou 50 dias | `StreakMilestone` |
 | Dia 22 e Dia 45 | `PhaseChange` |
-| Quest gradua na revisão | `Graduation` |
+| Quest gradua na revisão | `Graduation`, ao voltar para a Hoje |
 | Dia 66 | `CycleEnd` |
 
 Se dois marcos caírem no mesmo dia, a ordem sugerida é: dia completo, nível, streak, fase.
+
+O "Dia completo" só abre para o dia de hoje: completar o dia de ontem paga o bônus sem a tela. Cada celebração
+aparece uma vez: o dia e o maior nível já mostrados ficam guardados, então desfazer e refazer a última quest não
+repete a tela.
 
 ### Backup e refazer o questionário
 
@@ -220,11 +230,12 @@ Estes padrões se repetem no protótipo. Uma tela nova deve usar um deles antes 
 - **Hero com cena:** cerca de 300 pt de cena no topo, com degradê até o fundo, e o conteúdo sobe uns
   40 pt por cima dele (detalhe da quest, Apple Health).
 - **Celebração:** a cena ou um brilho ocupa a tela, o texto vai na parte de baixo e há um único botão de
-  saída (dia completo, nível, marcos, hábito formado).
+  saída (dia completo, nível, marcos, hábito formado). No código é o `CelebrationScreen`, mostrado pela fila do
+  `CelebrationHost`.
 - **Folha:** sobe de baixo sobre um véu escuro, com uma alça no topo, uma pergunta curta e opções em
   lista. A ação de cancelar vem como texto, não como botão.
 - **Diálogo de confirmação:** só para ação que apaga ou substitui dado (importar, refazer o
-  questionário). Diz o que muda e o que fica.
+  questionário). Diz o que muda e o que fica. No código é o `ConfirmDialog`.
 - **Rótulos em mono:** JetBrains Mono em caixa alta para números e rótulos curtos; Unbounded para
   títulos; Inter para o resto.
 

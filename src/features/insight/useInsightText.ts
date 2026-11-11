@@ -1,30 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { addDays } from "@/engine/calendar";
-import { DAYS_PER_WEEK, PILLAR_SCALE, PROGRAM_DAYS } from "@/engine/constants";
+import { CONSISTENCY_DAYS, PROGRAM_DAYS } from "@/engine/constants";
 import {
   ATTRIBUTES,
   type Attribute,
   type AttributeInsight,
-  type CalendarWeek,
+  type CompletionRate,
+  type DailyConsistency,
   type LocalDate,
-  PILLARS,
-  type Profile,
   type QuestId,
+  type RateStanding,
 } from "@/engine/types";
-
-const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = { weekday: "short" };
 
 /** A local calendar day as a `Date` at local midnight, for the i18next date formatter. */
 export function calendarDate(date: LocalDate): Date {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
   return new Date(year, month - 1, day);
-}
-
-export interface RateLine {
-  label: string;
-  /** "82% · 18 of 22", or the text for nothing scheduled. */
-  value: string;
-  accessibilityLabel: string;
 }
 
 export interface AttributeLine {
@@ -39,23 +29,33 @@ export interface AttributeLine {
   accessibilityLabel: string;
 }
 
+export interface ConsistencyText {
+  label: string;
+  /** Rate of the closed days, or a dash before any day is over. */
+  rate: string;
+  /** "Day 1" under the first column; null when that column is outside the program. */
+  firstLabel: string | null;
+  /** "Today", or the last day of the program once it is over. */
+  lastLabel: string;
+  accessibilityLabel: string;
+}
+
+export interface WeekRowText {
+  value: string;
+  accessibilityLabel: string;
+}
+
 export interface InsightText {
   questName(questId: QuestId): string;
-  pillarRadarA11y(profile: Profile): string;
   attributeLines(attributes: AttributeInsight): AttributeLine[];
   attributeRadarA11y(lines: readonly AttributeLine[]): string;
-  /** Percent and counts, or `empty` when nothing was scheduled. */
-  rate(
+  consistency(consistency: DailyConsistency): ConsistencyText;
+  /** A row of the week; the lowest quest row is a link to the quest. */
+  weekRow(
     label: string,
-    done: number,
-    scheduled: number,
-    percent: number | null,
-    empty: "week" | "pillar",
-  ): RateLine;
-  /** Short weekday of each column, starting on the program's first weekday. */
-  weekdayLabels(startDate: LocalDate): string[];
-  weekRowLabel(week: CalendarWeek): string;
-  weekRowA11y(week: CalendarWeek): string;
+    row: CompletionRate & { standing: RateStanding },
+    kind: "quest" | "pillar",
+  ): WeekRowText;
 }
 
 export function useInsightText(): InsightText {
@@ -88,50 +88,55 @@ export function useInsightText(): InsightText {
     });
   }
 
+  function consistency({ days, rate }: DailyConsistency): ConsistencyText {
+    const first = days[0];
+    const last = days[days.length - 1];
+    const today = days.find((day) => day.open && day.percent !== null);
+    const summary =
+      rate.percent === null
+        ? t("insight.consistency.a11yNoRate", { days: CONSISTENCY_DAYS })
+        : t("insight.consistency.a11y", { days: CONSISTENCY_DAYS, percent: rate.percent });
+    return {
+      label: t("insight.consistency.label", { days: CONSISTENCY_DAYS }),
+      rate:
+        rate.percent === null
+          ? t("insight.consistency.noRate")
+          : t("insight.consistency.rate", { percent: rate.percent }),
+      firstLabel: first?.dayNumber ? t("insight.consistency.day", { day: first.dayNumber }) : null,
+      lastLabel:
+        last && !last.open && last.dayNumber !== null
+          ? t("insight.consistency.day", { day: last.dayNumber })
+          : t("insight.consistency.today"),
+      accessibilityLabel: today
+        ? `${summary} ${t("insight.consistency.todayA11y", { percent: today.percent })}`
+        : summary,
+    };
+  }
+
+  function weekRow(
+    label: string,
+    { done, scheduled, percent, standing }: CompletionRate & { standing: RateStanding },
+    kind: "quest" | "pillar",
+  ): WeekRowText {
+    const values = { label, done, scheduled, percent: percent ?? 0 };
+    const a11yKey =
+      standing !== "lowest"
+        ? "insight.week.rowA11y"
+        : kind === "quest"
+          ? "insight.week.lowestA11y"
+          : "insight.week.lowestPillarA11y";
+    return {
+      value: t("insight.week.percent", { percent: values.percent }),
+      accessibilityLabel: t(a11yKey, values),
+    };
+  }
+
   return {
     questName: (questId) => t(`quests.${questId}.name`),
-    pillarRadarA11y: (profile) =>
-      t("insight.pillars.radarA11y", {
-        summary: PILLARS.map((pillar) =>
-          t("insight.pillars.valueA11y", {
-            pillar: t(`pillars.${pillar}`),
-            value: profile.pillars[pillar],
-            max: PILLAR_SCALE,
-          }),
-        ).join(", "),
-      }),
     attributeLines,
     attributeRadarA11y: (lines) =>
       t("insight.attributes.radarA11y", { summary: lines.map((line) => line.accessibilityLabel).join(", ") }),
-    rate: (label, done, scheduled, percent, empty) => {
-      if (percent === null) {
-        return empty === "week"
-          ? {
-              label,
-              value: t("insight.rates.nothingScheduled"),
-              accessibilityLabel: t("insight.rates.nothingScheduledA11y", { label }),
-            }
-          : {
-              label,
-              value: t("insight.rates.noPillarQuests"),
-              accessibilityLabel: t("insight.rates.noPillarQuestsA11y", { label }),
-            };
-      }
-      return {
-        label,
-        value: t("insight.rates.value", { percent, done, scheduled }),
-        accessibilityLabel: t("insight.rates.valueA11y", { label, done, scheduled, percent }),
-      };
-    },
-    weekdayLabels: (startDate) =>
-      Array.from({ length: DAYS_PER_WEEK }, (_, offset) =>
-        t("insight.history.weekday", {
-          date: calendarDate(addDays(startDate, offset)),
-          formatParams: { date: WEEKDAY_FORMAT },
-        }),
-      ),
-    weekRowLabel: (week) => t("insight.history.weekShort", { week: week.weekNumber }),
-    weekRowA11y: (week) =>
-      t("insight.history.rowA11y", { week: week.weekNumber, done: week.done, missed: week.missed }),
+    consistency,
+    weekRow,
   };
 }
