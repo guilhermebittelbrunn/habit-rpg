@@ -5,6 +5,7 @@ import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsR
 import { parseShownDay, parseShownLevel, readMarks, writeMarks } from "../marks";
 
 const NOW = new Date("2026-11-11T20:00:00.000Z");
+const NO_MARKS = { dayCompleteOn: null, level: null, streakMilestoneOn: null };
 
 describe("marcas das celebrações já mostradas", () => {
   it("lê o dia gravado", () => {
@@ -47,7 +48,7 @@ describe("leitura e gravação das marcas", () => {
   }
 
   it("sem nada gravado, nenhum dia nem nível foi mostrado", async () => {
-    expect(await readMarks(await database())).toEqual({ dayCompleteOn: null, level: null });
+    expect(await readMarks(await database())).toEqual(NO_MARKS);
   });
 
   it("grava o dia e o nível novos e lê de volta", async () => {
@@ -55,12 +56,16 @@ describe("leitura e gravação das marcas", () => {
 
     await writeMarks(
       db,
-      { dayCompleteOn: null, level: null },
-      { dayCompleteOn: "2026-11-11", level: 8 },
+      NO_MARKS,
+      { dayCompleteOn: "2026-11-11", level: 8, streakMilestoneOn: "2026-11-11" },
       NOW,
     );
 
-    expect(await readMarks(db)).toEqual({ dayCompleteOn: "2026-11-11", level: 8 });
+    expect(await readMarks(db)).toEqual({
+      dayCompleteOn: "2026-11-11",
+      level: 8,
+      streakMilestoneOn: "2026-11-11",
+    });
   });
 
   it("grava só a marca que mudou", async () => {
@@ -68,7 +73,12 @@ describe("leitura e gravação das marcas", () => {
     const settings = new SettingsRepository(db);
     await settings.set(SETTINGS_KEYS.levelUpShown, "8", new Date("2026-11-10T20:00:00.000Z"));
 
-    await writeMarks(db, { dayCompleteOn: null, level: 8 }, { dayCompleteOn: "2026-11-11", level: 8 }, NOW);
+    await writeMarks(
+      db,
+      { ...NO_MARKS, level: 8 },
+      { ...NO_MARKS, dayCompleteOn: "2026-11-11", level: 8 },
+      NOW,
+    );
 
     const rows = await db.all<{ key: string; updated_at: string }>(
       "SELECT key, updated_at FROM settings ORDER BY key",
@@ -84,7 +94,8 @@ describe("leitura e gravação das marcas", () => {
     const settings = new SettingsRepository(db);
     await settings.set(SETTINGS_KEYS.dayCompleteShownOn, "ontem", NOW);
     await settings.set(SETTINGS_KEYS.levelUpShown, "8.5", NOW);
+    await settings.set(SETTINGS_KEYS.streakMilestoneShownOn, "2026-02-30", NOW);
 
-    expect(await readMarks(db)).toEqual({ dayCompleteOn: null, level: null });
+    expect(await readMarks(db)).toEqual(NO_MARKS);
   });
 });

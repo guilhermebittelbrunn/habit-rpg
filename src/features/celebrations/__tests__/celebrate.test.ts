@@ -4,6 +4,7 @@ import { seedProgram } from "@/data/__tests__/programSeed";
 import type { DbAdapter } from "@/data/adapter";
 import { runMigrations } from "@/data/db";
 import { CompletionRepository } from "@/data/repositories/CompletionRepository";
+import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import type { QuestId, QuestReview, WeekReviewResult, XpEntry } from "@/engine/types";
 import { completionXp } from "@/engine/xp";
 import { useCelebrations } from "@/state/celebrations";
@@ -130,7 +131,7 @@ describe("celebração de uma conclusão já gravada", () => {
     ).resolves.toBeUndefined();
 
     expect(queue()).toEqual([]);
-    expect(await readMarks(db)).toEqual({ dayCompleteOn: null, level: null });
+    expect(await readMarks(db)).toEqual({ dayCompleteOn: null, level: null, streakMilestoneOn: null });
   });
 
   it("a conclusão continua gravada depois da falha da celebração", async () => {
@@ -138,6 +139,66 @@ describe("celebração de uma conclusão já gravada", () => {
 
     const after = await loadProgramState(db);
     expect(after?.completions.map((completion) => completion.questId).sort()).toEqual(["reading", "water"]);
+  });
+});
+
+describe("celebração do marco do contrato", () => {
+  /** Contract of 7 signed; reading, the last quest of the day, has just paid the full day and the milestone. */
+  async function milestoneContext(): Promise<{ db: DbAdapter; context: CompletionCelebrationContext }> {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+    const programId = await seedProgram(db, DAY);
+    await new ProgramRepository(db).signContract(programId, 7, NOW);
+    const completions = new CompletionRepository(db);
+    await completions.complete(
+      { programId, questId: "water", date: DAY, minimal: false, questXp: questXp("water"), dayXp: [] },
+      NOW,
+    );
+    const before = await loadProgramState(db);
+    if (!before) throw new Error("seed without a program");
+    await completions.complete(
+      {
+        programId,
+        questId: "reading",
+        date: DAY,
+        minimal: false,
+        questXp: questXp("reading"),
+        dayXp: [FULL_DAY, { ...FULL_DAY, kind: "streak_milestone", amount: 50, streakDays: 7 }],
+      },
+      NOW,
+    );
+    const context = {
+      ...before,
+      db,
+      now: NOW,
+      date: DAY,
+      today: DAY,
+      questId: "reading" as const,
+      minimal: false,
+      totalXpBefore: 35,
+      delayMs: 700,
+    };
+    return { db, context };
+  }
+
+  it("a conclusão que paga o marco enfileira o marco depois do dia completo e grava a marca", async () => {
+    const { db, context } = await milestoneContext();
+
+    await celebrateCompletion(context);
+
+    expect(queue().map((item) => item.event.kind)).toEqual(["day_complete", "streak_milestone"]);
+    expect(queue()[1]?.event).toMatchObject({ contract: 7, xp: 50, date: DAY });
+    expect((await readMarks(db)).streakMilestoneOn).toBe(DAY);
+  });
+
+  it("o marco já mostrado não volta na conclusão seguinte", async () => {
+    const { context } = await milestoneContext();
+    await celebrateCompletion(context);
+    useCelebrations.setState({ queue: [] });
+
+    await celebrateCompletion(context);
+
+    expect(queue()).toEqual([]);
   });
 });
 
