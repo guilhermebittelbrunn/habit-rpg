@@ -39,6 +39,7 @@ export function ReviewQuestCard({
   const leavesPlan = decision.kind !== "keep";
   const next = leavesPlan ? null : text.next(card);
   const hold = leavesPlan ? null : text.hold(card);
+  const raised = leavesPlan ? null : text.raised(card);
   const finished = card.outcome === "finished";
 
   return (
@@ -53,6 +54,7 @@ export function ReviewQuestCard({
         <AppText variant="label" style={[styles.upper, { color: OUTCOME_COLORS[card.outcome] }]}>
           {text.outcome(card)}
         </AppText>
+        {raised ? <AppText style={styles.raised}>{raised}</AppText> : null}
         {card.outcome === "graduate" ? (
           <AppText style={styles.graduated}>{t("review.result.graduated", { xp: graduationXp })}</AppText>
         ) : null}
@@ -107,5 +109,6 @@ const styles = StyleSheet.create({
   body: { gap: space[2], paddingHorizontal: space[3] + 2, paddingTop: space[3], paddingBottom: space[3] + 2 },
   upper: { textTransform: "uppercase" },
   graduated: { color: colors.gold },
+  raised: { color: colors.success },
   question: { marginTop: space[2] },
 });

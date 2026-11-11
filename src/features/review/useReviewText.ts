@@ -24,6 +24,7 @@ import { usePlanText } from "../onboarding/usePlanText";
 import { useGoalText } from "../today/useGoalText";
 
 const DATE_FORMAT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = { weekday: "long" };
 
 function calendarDate(date: LocalDate): Date {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
@@ -51,6 +52,8 @@ export interface ReviewText {
   now(card: ReviewCard): string;
   next(card: ReviewCard): string | null;
   hold(card: ReviewCard): string | null;
+  /** What went up for next week: the new day, the new goal or both; null when nothing did. */
+  raised(card: ReviewCard): string | null;
   /** What the suggested quest asks in its first week: the minimal version only when it has one. */
   suggestionStart(start: SuggestionStart): string;
   /** Why the review asks about a quest, in one sentence naming it. */
@@ -112,6 +115,17 @@ export function useReviewText(): ReviewText {
         case "at_target":
           return t("review.holds.at_target");
       }
+    },
+    raised: (card) => {
+      const weekday = card.newDay
+        ? t("review.raised.weekday", {
+            date: calendarDate(card.newDay),
+            formatParams: { date: WEEKDAY_FORMAT },
+          })
+        : null;
+      if (weekday && card.goalRaised) return t("review.raised.both", { weekday });
+      if (weekday) return t("review.raised.day", { weekday });
+      return card.goalRaised ? t("review.raised.goal") : null;
     },
     suggestionStart: (start) =>
       t("review.suggestion.starts", { goal: weekGoal(start.questId, start.goalDisplay, start.start) }),
