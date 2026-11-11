@@ -45,7 +45,8 @@ export async function loadReviewInput(
     reviews.getWeek(loaded.program.id, pending.weekNumber - 1),
   ]);
   if (!answers || !profile) throw new Error("No answers or profile for the program");
-  const sleepHours = await weekSleepHours(getHealthProvider(), pending.week.startDate, pending.lastDay);
+  const provider = getHealthProvider();
+  const sleepHours = await weekSleepHours(provider, pending.week.startDate, pending.lastDay);
 
   return {
     programId: loaded.program.id,
@@ -55,6 +56,8 @@ export async function loadReviewInput(
         signals: deriveSignals(answers.answers),
         profile: profile.profile,
         baseline: profile.baseline,
+        // The profile does not keep where its baseline came from; the provider in use is the best guess.
+        healthSource: profile.baseline === null ? null : provider.source,
         // Sleep quests are never suggested nor offered as swaps, so the wake-time median is not needed.
         medianWakeTime: null,
         startDate: loaded.program.startDate,

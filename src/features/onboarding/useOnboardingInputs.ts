@@ -38,6 +38,7 @@ function toInputs(answers: Answers, reading: HealthReading | null, now: Date): O
       signals,
       profile,
       baseline,
+      healthSource: reading?.source ?? null,
       medianWakeTime: toMedianWakeTime(reading),
       startDate: toLocalDate(now),
     },

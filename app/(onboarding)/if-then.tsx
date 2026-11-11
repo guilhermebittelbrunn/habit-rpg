@@ -9,6 +9,7 @@ import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { PlanQuestCard } from "@/features/onboarding/PlanQuestCard";
 import { usePlanDraft } from "@/features/onboarding/usePlanDraft";
 import { usePlanText } from "@/features/onboarding/usePlanText";
+import { WeekOneDays } from "@/features/onboarding/WeekOneDays";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
@@ -46,6 +47,14 @@ export default function IfThenScreen() {
             name={name}
             caption={t("ifThen.frequency", { count: planned.frequency })}
             sentence={text.ifThenSentence(planned)}
+            schedule={
+              <WeekOneDays
+                startDate={draft.plan.startDate}
+                days={planned.days}
+                questName={name}
+                frequency={planned.frequency}
+              />
+            }
             note={planned.flexible ? t("ifThen.flexible") : undefined}
           >
             {canChangeAnchor ? (
