@@ -6,6 +6,7 @@ import {
   completionXp,
   currentAttributes,
   dayBonusXp,
+  isFullDay,
   levelForXp,
   levelProgress,
   overallStreak,
@@ -139,6 +140,20 @@ describe("bônus do dia (R120 e R123)", () => {
         quests: [programQuestBuilder("push_ups")],
       }),
     ).toEqual([]);
+  });
+
+  it("isFullDay é a mesma condição do bônus de dia completo (R120)", () => {
+    const cases = [
+      { completions: [...doneOn("water", [1]), ...doneOn("push_ups", [1])], date: day(1) },
+      { completions: doneOn("water", [1]), date: day(1) },
+      { completions: [], date: day(2), weeks: [weekPlanBuilder(1, [PUSH_UPS_ITEM])] },
+    ];
+    const state = { program: PROGRAM, weeks, quests, paidMilestones: [] };
+
+    expect(cases.map((input) => isFullDay({ ...state, ...input }))).toEqual([true, false, false]);
+    expect(
+      cases.map((input) => dayBonusXp({ ...state, ...input }).some((entry) => entry.kind === "full_day")),
+    ).toEqual([true, false, false]);
   });
 
   it("quest graduada não conta para o dia completo depois da graduação (D52)", () => {
