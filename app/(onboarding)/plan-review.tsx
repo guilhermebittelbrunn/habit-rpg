@@ -3,13 +3,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import type { QuestId } from "@/engine/types";
-import { BootLoading } from "@/features/app/BootLoading";
 import { onboardingScene } from "@/features/illustrations/scenes";
+import { routeAfterOnboarding } from "@/features/onboarding/afterOnboarding";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
+import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { PlanQuestCard } from "@/features/onboarding/PlanQuestCard";
 import { useConfirmOnboarding } from "@/features/onboarding/useConfirmOnboarding";
 import { usePlanDraft } from "@/features/onboarding/usePlanDraft";
 import { usePlanText } from "@/features/onboarding/usePlanText";
+import { getNotificationScheduler } from "@/features/reminders/scheduler";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
@@ -23,14 +25,15 @@ export default function PlanReviewScreen() {
   const confirmation = useConfirmOnboarding();
   const [swapping, setSwapping] = useState<QuestId | null>(null);
 
-  if (draft.status === "loading") return <BootLoading />;
+  if (draft.status === "loading") return <OnboardingLoading scene="plan" />;
   if (draft.status === "error") return <OnboardingError errorCode={draft.errorCode} onRetry={draft.retry} />;
 
   async function handleConfirm() {
     if (draft.status !== "ready") return;
     if (await confirmation.confirm(draft.inputs, draft.selection)) {
+      const next = await routeAfterOnboarding(getNotificationScheduler());
       router.dismissAll();
-      router.replace("/today");
+      router.replace(next);
     }
   }
 
