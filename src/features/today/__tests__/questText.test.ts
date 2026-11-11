@@ -1,0 +1,162 @@
+import i18next from "i18next";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { BoardQuest } from "@/engine/types";
+import en from "@/i18n/en";
+import ptBR from "@/i18n/pt-BR";
+
+const i18n = vi.hoisted(() => ({ t: (key: string, _options?: object): string => key }));
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string, options?: object) => i18n.t(key, options) }),
+}));
+
+const { useQuestText } = await import("../useQuestText");
+
+const instance = i18next.createInstance();
+
+beforeAll(async () => {
+  await instance.init({
+    resources: { "pt-BR": { translation: ptBR }, en: { translation: en } },
+    lng: "pt-BR",
+    fallbackLng: "pt-BR",
+    interpolation: { escapeValue: false },
+    initAsync: false,
+  });
+  i18n.t = instance.t.bind(instance) as unknown as typeof i18n.t;
+});
+
+function boardQuest(overrides: Partial<BoardQuest> = {}): BoardQuest {
+  return {
+    questId: "push_ups",
+    anchor: "wake_up",
+    dayGoal: 10,
+    weekGoal: 10,
+    frequency: 7,
+    minimalPhase: false,
+    questWeek: 4,
+    flexible: false,
+    difficultMinimal: false,
+    status: "todo",
+    doneMinimal: false,
+    skipReason: null,
+    attributes: ["STR", "CON"],
+    goalDisplay: { kind: "amount", unit: "count", limit: false },
+    streak: 0,
+    ...overrides,
+  };
+}
+
+describe("useQuestText: frequência no card", () => {
+  it("mostra a frequência quando a quest acontece menos de 7 vezes na semana", async () => {
+    await instance.changeLanguage("pt-BR");
+    const text = useQuestText();
+
+    expect(text.frequency(boardQuest({ frequency: 2 }))).toBe("2× por semana");
+    expect(text.frequency(boardQuest({ frequency: 6 }))).toBe("6× por semana");
+    expect(text.frequency(boardQuest({ frequency: 1 }))).toBe("1× por semana");
+  });
+
+  it("não mostra a frequência na quest diária (7× por semana)", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(useQuestText().frequency(boardQuest({ frequency: 7 }))).toBeNull();
+  });
+
+  it("traduz a frequência em inglês", async () => {
+    await instance.changeLanguage("en");
+
+    expect(useQuestText().frequency(boardQuest({ frequency: 3 }))).toBe("3× a week");
+  });
+});
+
+describe("useQuestText: linha de metadados do card", () => {
+  it("põe a meta do dia, a frequência e o estado do dia, nessa ordem", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(useQuestText().meta(boardQuest({ frequency: 3, status: "done" }))).toEqual([
+      "Meta: 10 repetições",
+      "3× por semana",
+      "Feita",
+    ]);
+  });
+
+  it("deixa de fora a frequência da quest diária e o estado de quem está a fazer", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(useQuestText().meta(boardQuest())).toEqual(["Meta: 10 repetições"]);
+  });
+
+  it("mostra a versão mínima no lugar da meta nas semanas da versão mínima", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(useQuestText().meta(boardQuest({ minimalPhase: true, questWeek: 1 }))).toEqual([
+      "Versão mínima: 1 flexão",
+    ]);
+  });
+
+  it("mostra o motivo do pulo, ou só Pulada quando não há motivo", async () => {
+    await instance.changeLanguage("pt-BR");
+    const text = useQuestText();
+
+    expect(text.meta(boardQuest({ status: "skipped", skipReason: "no_time" }))).toEqual([
+      "Meta: 10 repetições",
+      "Motivo: Sem tempo",
+    ]);
+    expect(text.meta(boardQuest({ status: "skipped" })).at(-1)).toBe("Pulada");
+  });
+
+  it("quest de sim ou não sem meta fica só com o estado do dia", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(
+      useQuestText().meta(
+        boardQuest({
+          questId: "no_porn",
+          dayGoal: null,
+          weekGoal: null,
+          goalDisplay: { kind: "check" },
+          status: "done",
+          doneMinimal: true,
+        }),
+      ),
+    ).toEqual(["Feita na versão mínima"]);
+  });
+});
+
+describe("useQuestText: dia difícil e versão mínima", () => {
+  it("no dia difícil, a linha mostra a versão mínima e Metade do XP", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(useQuestText().meta(boardQuest({ dayGoal: 1, difficultMinimal: true }))).toEqual([
+      "Versão mínima: 1 flexão",
+      "Metade do XP",
+    ]);
+  });
+
+  it("a quest feita no dia difícil não mostra Metade do XP", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(
+      useQuestText().meta(
+        boardQuest({ dayGoal: 1, difficultMinimal: true, status: "done", doneMinimal: true }),
+      ),
+    ).toEqual(["Versão mínima: 1 flexão", "Feita na versão mínima"]);
+  });
+
+  it("Metade do XP em inglês", async () => {
+    await instance.changeLanguage("en");
+
+    expect(useQuestText().meta(boardQuest({ dayGoal: 1, difficultMinimal: true }))).toEqual([
+      "Minimal version: 1 push-up",
+      "Half the XP",
+    ]);
+  });
+
+  it("minimal devolve a versão mínima traduzida", async () => {
+    await instance.changeLanguage("pt-BR");
+    expect(useQuestText().minimal(boardQuest())).toBe("1 flexão");
+
+    await instance.changeLanguage("en");
+    expect(useQuestText().minimal(boardQuest())).toBe("1 push-up");
+  });
+});

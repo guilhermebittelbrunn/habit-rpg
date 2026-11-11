@@ -14,6 +14,9 @@ export interface DayNavigatorProps {
   dayNumber: number | null;
   /** null while the selected day is still loading. */
   access: DayAccess | null;
+  totalDays: number;
+  /** Today after the last day: the title says the program is complete. */
+  finished: boolean;
   canGoBack: boolean;
   canGoForward: boolean;
   onPrevious(): void;
@@ -33,6 +36,8 @@ export function DayNavigator({
   relative,
   dayNumber,
   access,
+  totalDays,
+  finished,
   canGoBack,
   canGoForward,
   onPrevious,
@@ -41,8 +46,14 @@ export function DayNavigator({
 }: DayNavigatorProps) {
   const { t } = useTranslation();
   const formatted = t("today.nav.date", { date: calendarDate(date), formatParams: { date: DATE_FORMAT } });
-  const title = relative ? t(`today.nav.${relative}`) : formatted;
+  const relativeLabel = relative ? t(`today.nav.${relative}`) : null;
+  const caption = relativeLabel
+    ? t("today.nav.caption", { relative: relativeLabel, date: formatted })
+    : formatted;
   const notice = noticeKey(access, relative);
+  const fallbackTitle = finished ? t("today.header.finished") : (relativeLabel ?? formatted);
+  const a11yTitle =
+    dayNumber !== null ? t("today.header.dayA11y", { day: dayNumber, total: totalDays }) : fallbackTitle;
 
   return (
     <View style={styles.container}>
@@ -50,32 +61,35 @@ export function DayNavigator({
         <IconButton onPress={onPrevious} disabled={!canGoBack} accessibilityLabel={t("today.nav.previous")}>
           <ChevronLeftIcon color={colors.text} />
         </IconButton>
-        <View style={styles.center} accessible accessibilityRole="header">
-          <AppText variant="bodyStrong" numberOfLines={1}>
-            {title}
+        <View
+          style={styles.center}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={t("today.nav.titleA11y", { title: a11yTitle, caption })}
+        >
+          {dayNumber !== null ? (
+            <View style={styles.dayLine}>
+              <AppText variant="display" numberOfLines={1}>
+                {t("today.header.day", { day: dayNumber })}
+              </AppText>
+              <AppText variant="heading" tone="muted" numberOfLines={1}>
+                {t("today.header.dayTotal", { total: totalDays })}
+              </AppText>
+            </View>
+          ) : (
+            <AppText variant="title" numberOfLines={2}>
+              {fallbackTitle}
+            </AppText>
+          )}
+          <AppText variant="label" tone="muted" numberOfLines={1}>
+            {caption}
           </AppText>
-          <View style={styles.details}>
-            {relative ? (
-              <AppText variant="label" tone="muted" numberOfLines={1}>
-                {formatted}
-              </AppText>
-            ) : null}
-            {dayNumber !== null ? (
-              <AppText variant="label" tone="muted" numberOfLines={1}>
-                {t("today.nav.dayNumber", { day: dayNumber })}
-              </AppText>
-            ) : null}
-          </View>
         </View>
         <IconButton onPress={onNext} disabled={!canGoForward} accessibilityLabel={t("today.nav.next")}>
           <ChevronRightIcon color={colors.text} />
         </IconButton>
       </View>
-      {notice ? (
-        <AppText tone="muted" style={styles.notice}>
-          {t(notice)}
-        </AppText>
-      ) : null}
+      {notice ? <AppText tone="muted">{t(notice)}</AppText> : null}
       {relative !== "today" ? (
         <Button variant="secondary" label={t("today.nav.backToToday")} onPress={onBackToToday} />
       ) : null}
@@ -95,8 +109,7 @@ function noticeKey(
 
 const styles = StyleSheet.create({
   container: { gap: space[2] },
-  row: { flexDirection: "row", alignItems: "center", gap: space[2] },
-  center: { flex: 1, minWidth: 0, alignItems: "center" },
-  details: { flexDirection: "row", gap: space[2] },
-  notice: { textAlign: "center" },
+  row: { flexDirection: "row", alignItems: "center", gap: space[1] },
+  center: { flex: 1, minWidth: 0, gap: space[1] },
+  dayLine: { flexDirection: "row", alignItems: "baseline", gap: space[2] },
 });

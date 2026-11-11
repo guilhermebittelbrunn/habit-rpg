@@ -27,6 +27,8 @@ export interface TodayData {
   counts: Readonly<Record<QuestDayStatus, number>>;
   /** Weekly review waiting for the person; null when there is none. */
   review: PendingReview | null;
+  /** XP of every program, for the header. */
+  totalXp: number;
 }
 
 type LoadState =
@@ -67,6 +69,7 @@ async function loadDay(date: LocalDate, today: LocalDate): Promise<TodayData | n
       skipped: countQuests(board.skipped),
     },
     review: pendingReview({ program, weeks, quests, today, lastReviewedWeek }),
+    totalXp,
   };
 }
 
