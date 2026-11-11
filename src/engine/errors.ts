@@ -13,7 +13,8 @@ export type InvalidAnswerReason =
   | "too_many"
   | "duplicate"
   | "exclusive_combined"
-  | "out_of_range";
+  | "out_of_range"
+  | "unknown_version";
 
 export type InvalidPlanInputField = "startDate" | "medianWakeTime" | "selection";
 

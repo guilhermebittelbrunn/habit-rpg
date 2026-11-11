@@ -5,14 +5,18 @@ import type {
   DailyMinutesOption,
   Diet,
   DisciplineLevel,
-  FitnessLevel,
+  HealthGoal,
   LifeState,
+  MindIssue,
   Obstacle,
   PreferredTime,
+  PurposeFocus,
   Rhythm,
   SleepQuality,
+  TrainingDays,
   Vice,
   WakeTarget,
+  WorkFocus,
 } from "./questionnaire/options";
 import {
   type AmountUnit,
@@ -29,6 +33,8 @@ import {
 } from "./types";
 
 export const MAX_AREAS = 3;
+/** B1, C1, F1 and H1: answers per area question, in order of importance. */
+export const MAX_AREA_FOCUS_ANSWERS = 2;
 export const AREA_WEIGHTS_BY_RANK = [3, 2, 1] as const;
 export const CONFIDENCE_MIN = 1;
 export const CONFIDENCE_MAX = 10;
@@ -57,10 +63,10 @@ export const MIND_DELTA_BY_LIFE_STATE: Readonly<Partial<Record<LifeState, number
   sad: -10,
   rock_bottom: -20,
 };
-export const BODY_DELTA_BY_FITNESS_LEVEL: Readonly<Partial<Record<FitnessLevel, number>>> = {
-  beginner: -15,
-  inconsistent: -10,
-  active: 10,
+export const BODY_DELTA_BY_TRAINING_DAYS: Readonly<Partial<Record<TrainingDays, number>>> = {
+  days_0: -15,
+  days_1: -10,
+  days_4_plus: 10,
 };
 export const REST_DELTA_BY_SLEEP_QUALITY: Readonly<Partial<Record<SleepQuality, number>>> = {
   poor: -15,
@@ -120,7 +126,25 @@ export const DOSE_START_FRACTION: Readonly<Record<DoseLevel, number>> = { 1: 0, 
 export const DOSE_FREQUENCY_DELTA: Readonly<Record<DoseLevel, number>> = { 1: -1, 2: 0, 3: 1, 4: 2 };
 export const MIN_WEEKLY_FREQUENCY = 1;
 export const DAYS_PER_WEEK = 7;
+/** Days a week each B2 band counts. "2 or 3" counts as 2 so the plan starts small. */
+export const TRAINING_DAYS_PER_WEEK: Readonly<Record<TrainingDays, number>> = {
+  days_0: 0,
+  days_1: 1,
+  days_2_3: 2,
+  days_4_plus: 4,
+};
+/** Body workouts with a variable frequency: their first week starts from the days the person already trains. */
+export const TRAINING_QUESTS: readonly QuestId[] = [
+  "push_ups",
+  "sit_ups",
+  "strength_training",
+  "walk_run",
+  "cycling",
+  "stretching",
+];
 export const PROGRAM_DAYS = 66;
+/** Day 1 is picked from today up to this many days ahead, never in the past. */
+export const START_DATE_MAX_DAYS_AHEAD = 14;
 export const DECIMAL_GOAL_UNITS: readonly AmountUnit[] = ["liters", "km"];
 export const GOAL_DECIMAL_FACTOR = 10;
 export const GOAL_ROUNDING_TOLERANCE = 1e-9;
@@ -142,6 +166,35 @@ export const STEP_RESTRICTED_QUESTS: readonly QuestId[] = [
 export const FOCUS_QUEST_COUNT = 2;
 export const QUESTS_PER_AREA = 1;
 export const VICE_QUEST_LIMIT = 2;
+// A habit the person picked for themselves sticks better than one assigned to them, so the area answers name the
+// quest that wins the focus and area steps. Each list holds candidates in order; the first eligible one is used.
+export const PREFERRED_QUESTS_BY_HEALTH_GOAL: Readonly<Record<HealthGoal, readonly QuestId[]>> = {
+  lose_weight: ["post_meal_walk"],
+  gain_strength: ["strength_training", "push_ups"],
+  conditioning: ["walk_run"],
+  energy_sleep: ["stretching"],
+  appearance: ["push_ups"],
+};
+export const PREFERRED_QUESTS_BY_MIND_ISSUE: Readonly<Record<MindIssue, readonly QuestId[]>> = {
+  anxiety: ["breathing"],
+  stress: ["meditate"],
+  sadness: ["journal"],
+  loneliness: ["journal"],
+  anger: ["breathing"],
+};
+export const PREFERRED_QUESTS_BY_WORK_FOCUS: Readonly<Record<WorkFocus, readonly QuestId[]>> = {
+  concentration: ["focus_block"],
+  organization: ["plan_day"],
+  read_more: ["reading"],
+  learn_new: ["study"],
+};
+export const PREFERRED_QUESTS_BY_PURPOSE_FOCUS: Readonly<Record<PurposeFocus, readonly QuestId[]>> = {
+  faith: ["gratitude"],
+  helping_others: ["kindness"],
+  building: ["values_review"],
+  family: ["gratitude"],
+  still_discovering: ["values_review"],
+};
 export const QUEST_BY_VICE: Readonly<Record<Vice, QuestId>> = {
   social_media: "social_media",
   porn: "no_porn",
@@ -190,6 +243,9 @@ export const SLEEP_MEDIAN_DAYS = 14;
 
 export const MINIMAL_VERSION_WEEKS = 3;
 export const RAMP_START_QUEST_WEEK = 4;
+// Repeating the action is what builds the habit, so an approved week adds a day from the first review while the
+// goal waits for RAMP_START_QUEST_WEEK.
+export const DAYS_RAMP_START_QUEST_WEEK = 1;
 export const RAMP_TARGET_WEEK_BY_DOSE: Readonly<Record<DoseLevel, number>> = { 1: 10, 2: 9, 3: 8, 4: 6 };
 export const BASE_QUEST_RAMP_DOSE: DoseLevel = 2;
 export const RAMP_STEP_MINUTES = 15;
@@ -254,6 +310,9 @@ export const ATTRIBUTE_POINTS_PER_COMPLETION = 1;
 
 export const DAY_STREAK_MIN_RATE = 0.8;
 export const STREAK_FORGIVE_AFTER = 3;
+
+/** Share of the plan the 66-day commitment asks for; provisional until the rule has a source. */
+export const COMMITMENT_MIN_RATE = 0.7;
 
 export const DIFFICULT_DAY_ENERGY: Energy = "low";
 

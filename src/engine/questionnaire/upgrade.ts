@@ -1,0 +1,56 @@
+import { EngineError } from "../errors";
+import type { Answers, QuestionId } from "../types";
+import { FITNESS_LEVELS_V1, TRAINING_DAYS } from "./options";
+import { QUESTIONNAIRE_VERSION } from "./questions";
+
+/** Converts a stored payload of one questionnaire version into the next one. */
+export type AnswersUpgrade = (answers: Readonly<Record<string, unknown>>) => Record<string, unknown>;
+
+const BECAME_MULTIPLE_IN_V2: readonly QuestionId[] = ["B1", "C1", "C2", "D1", "F1", "H1"];
+
+function wrapSingleAnswers(
+  answers: Readonly<Record<string, unknown>>,
+  ids: readonly QuestionId[],
+): Record<string, unknown> {
+  const upgraded: Record<string, unknown> = { ...answers };
+  for (const id of ids) {
+    const value = upgraded[id];
+    if (typeof value === "string") upgraded[id] = [value];
+  }
+  return upgraded;
+}
+
+/** Version 1 asked B2 as a fitness level; version 2 asks for days a week, matched by position. */
+function trainingDaysFromFitnessLevel(answers: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const index = FITNESS_LEVELS_V1.findIndex((level) => level === answers.B2);
+  const days = TRAINING_DAYS[index];
+  return days === undefined ? { ...answers } : { ...answers, B2: days };
+}
+
+const v1ToV2: AnswersUpgrade = (answers) =>
+  trainingDaysFromFitnessLevel(wrapSingleAnswers(answers, BECAME_MULTIPLE_IN_V2));
+
+/** Step n turns version n into n + 1. */
+export const ANSWERS_UPGRADES: Readonly<Record<number, AnswersUpgrade>> = {
+  1: v1ToV2,
+};
+
+/**
+ * Brings answers stored by an older questionnaire up to `QUESTIONNAIRE_VERSION`. It does not validate:
+ * `deriveSignals` does. A version with no step up throws.
+ */
+export function upgradeAnswers(
+  answers: Answers | Readonly<Record<string, unknown>>,
+  fromVersion: number,
+): Answers {
+  if (!Number.isInteger(fromVersion) || fromVersion > QUESTIONNAIRE_VERSION) {
+    throw new EngineError("INVALID_ANSWERS", { reason: "unknown_version" });
+  }
+  let upgraded: Record<string, unknown> = { ...answers };
+  for (let version = fromVersion; version < QUESTIONNAIRE_VERSION; version += 1) {
+    const step = ANSWERS_UPGRADES[version];
+    if (!step) throw new EngineError("INVALID_ANSWERS", { reason: "unknown_version" });
+    upgraded = step(upgraded);
+  }
+  return upgraded as Answers;
+}

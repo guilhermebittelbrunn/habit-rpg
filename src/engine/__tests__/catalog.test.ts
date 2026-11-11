@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { availableQuests, isQuestAllowed, QUEST_CATALOG, SUBSTITUTE_BY_TRIGGER } from "@/engine/catalog";
+import {
+  availableQuests,
+  GENERAL_LIMITATIONS,
+  isQuestAllowed,
+  QUEST_CATALOG,
+  SUBSTITUTE_BY_TRIGGER,
+} from "@/engine/catalog";
+import {
+  PREFERRED_QUESTS_BY_HEALTH_GOAL,
+  PREFERRED_QUESTS_BY_MIND_ISSUE,
+  PREFERRED_QUESTS_BY_PURPOSE_FOCUS,
+  PREFERRED_QUESTS_BY_WORK_FOCUS,
+} from "@/engine/constants";
 import { ANCHORS, EQUIPMENT, RELAPSE_TRIGGERS, RESTRICTIONS, type Restriction } from "@/engine/questionnaire";
 import { ATTRIBUTES, PILLARS, type Quest, type QuestId } from "@/engine/types";
 
@@ -107,6 +119,23 @@ describe("filtros por restrição e equipamento", () => {
     expect(ids).toContain("cycling");
   });
 
+  it.each(GENERAL_LIMITATIONS)("a limitação geral %s tira corrida, flexões e abdominais", (limitation) => {
+    const ids = availableIds([limitation]);
+
+    expect(ids).not.toContain("walk_run");
+    expect(ids).not.toContain("push_ups");
+    expect(ids).not.toContain("sit_ups");
+    expect(ids).toHaveLength(27);
+  });
+
+  it("limitação geral não tira força nem bike com o equipamento", () => {
+    const constraints = { restrictions: GENERAL_LIMITATIONS, equipment: ["gym", "bike"] } as const;
+
+    expect(isQuestAllowed(quest("strength_training"), constraints)).toBe(true);
+    expect(isQuestAllowed(quest("cycling"), constraints)).toBe(true);
+    expect(isQuestAllowed(quest("stretching"), constraints)).toBe(true);
+  });
+
   it("catálogo vazio devolve lista vazia", () => {
     expect(availableQuests(NO_CONSTRAINTS, [])).toEqual([]);
   });
@@ -167,5 +196,19 @@ describe("substituto das abstinências", () => {
   it("tédio leva a caminhar 5 minutos e estresse à respiração guiada", () => {
     expect(SUBSTITUTE_BY_TRIGGER.boredom).toBe("walk_5_min");
     expect(SUBSTITUTE_BY_TRIGGER.stress).toBe("guided_breathing");
+  });
+});
+
+describe("quests preferidas pelas respostas de área", () => {
+  it.each([
+    ["B1", "body", PREFERRED_QUESTS_BY_HEALTH_GOAL],
+    ["C1", "mind", PREFERRED_QUESTS_BY_MIND_ISSUE],
+    ["F1", "drive", PREFERRED_QUESTS_BY_WORK_FOCUS],
+    ["H1", "purpose", PREFERRED_QUESTS_BY_PURPOSE_FOCUS],
+  ] as const)("toda quest preferida de %s é do pilar %s", (_question, pillar, table) => {
+    const candidates = Object.values(table).flat();
+
+    expect(candidates.length).toBeGreaterThan(0);
+    for (const id of candidates) expect(quest(id).pillar, id).toBe(pillar);
   });
 });

@@ -9,7 +9,7 @@ export function classifyResetType(signals: QuestionnaireSignals): ResetType {
   const disciplineLevel = scaleLevel("S6", signals.discipline);
 
   if (hasArea("crisis") || signals.lifeState === "rock_bottom") return "rebuilder";
-  if (signals.fitnessLevel === "beginner" || signals.discipline === "stuck_on_basics") return "starter";
+  if (signals.trainingDays === "days_0" || signals.discipline === "stuck_on_basics") return "starter";
   if (signals.obstacle === "give_up_fast") return "fighter";
   if (signals.discipline === "high_performance" && signals.confidence <= STRIVER_MAX_CONFIDENCE) {
     return "striver";

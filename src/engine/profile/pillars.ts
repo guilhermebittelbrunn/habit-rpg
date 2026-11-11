@@ -1,6 +1,6 @@
 import {
   AREA_RANK_PENALTIES,
-  BODY_DELTA_BY_FITNESS_LEVEL,
+  BODY_DELTA_BY_TRAINING_DAYS,
   DRIVE_DELTA_BY_DISCIPLINE,
   DRIVE_PENALTY_PER_VICE,
   DRIVE_VICE_PENALTY_FLOOR,
@@ -77,12 +77,14 @@ export function computePillars(
     deltas[PILLAR_BY_AREA[area]] += AREA_RANK_PENALTIES[rank] ?? 0;
   });
   deltas.mind += MIND_DELTA_BY_LIFE_STATE[signals.lifeState] ?? 0;
-  if (signals.fitnessLevel) deltas.body += BODY_DELTA_BY_FITNESS_LEVEL[signals.fitnessLevel] ?? 0;
+  if (signals.trainingDays) deltas.body += BODY_DELTA_BY_TRAINING_DAYS[signals.trainingDays] ?? 0;
   deltas.rest += REST_DELTA_BY_SLEEP_QUALITY[signals.sleepQuality] ?? 0;
   deltas.fuel += FUEL_DELTA_BY_DIET[signals.diet] ?? 0;
   deltas.drive += DRIVE_DELTA_BY_DISCIPLINE[signals.discipline] ?? 0;
   deltas.drive += Math.max(DRIVE_VICE_PENALTY_FLOOR, signals.vices.length * DRIVE_PENALTY_PER_VICE);
-  if (signals.coping && PENALIZED_COPING.includes(signals.coping)) deltas.mind += MIND_PENALTY_FOR_COPING;
+  if (signals.coping.some((coping) => PENALIZED_COPING.includes(coping))) {
+    deltas.mind += MIND_PENALTY_FOR_COPING;
+  }
   deltas.body += stepsDelta(baseline?.avgDailySteps ?? null);
   deltas.body += workoutsDelta(baseline?.workoutsPerWeek ?? null);
   deltas.rest += sleepDelta(baseline?.avgSleepHours ?? null);

@@ -1,7 +1,14 @@
+import type { Restriction } from "../questionnaire/options";
 import type { Quest, QuestFilters } from "../types";
 import { SUBSTITUTE_BY_TRIGGER } from "./substitutes";
 
 const NO_FILTERS: QuestFilters = { excludeIf: [], requiresEquipment: [] };
+// Limitations without a named joint: impact and floor exercises are left out as a precaution.
+export const GENERAL_LIMITATIONS: readonly Restriction[] = [
+  "limited_mobility",
+  "pregnancy_postpartum",
+  "other_limitation",
+];
 
 export const QUEST_CATALOG: readonly Quest[] = [
   {
@@ -86,7 +93,7 @@ export const QUEST_CATALOG: readonly Quest[] = [
     frequency: { start: 2, target: 4 },
     anchorDefault: "wake_up",
     minimalVersion: 1,
-    filters: { excludeIf: ["shoulder"], requiresEquipment: [] },
+    filters: { excludeIf: ["shoulder", ...GENERAL_LIMITATIONS], requiresEquipment: [] },
   },
   {
     id: "sit_ups",
@@ -96,7 +103,7 @@ export const QUEST_CATALOG: readonly Quest[] = [
     frequency: { start: 1, target: 3 },
     anchorDefault: "wake_up",
     minimalVersion: 1,
-    filters: { excludeIf: ["back"], requiresEquipment: [] },
+    filters: { excludeIf: ["back", ...GENERAL_LIMITATIONS], requiresEquipment: [] },
   },
   {
     id: "strength_training",
@@ -118,7 +125,10 @@ export const QUEST_CATALOG: readonly Quest[] = [
     anchorDefault: "wake_up",
     minimalVersion: 0.2,
     health: { metric: "distance" },
-    filters: { excludeIf: ["knee", "ankle", "hip", "joints", "heart_breathing"], requiresEquipment: [] },
+    filters: {
+      excludeIf: ["knee", "ankle", "hip", "joints", "heart_breathing", ...GENERAL_LIMITATIONS],
+      requiresEquipment: [],
+    },
   },
   {
     id: "cycling",

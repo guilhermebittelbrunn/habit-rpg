@@ -5,6 +5,7 @@ import { EngineError } from "../errors";
 import type {
   Attribute,
   HealthBaselineInput,
+  HealthDataSource,
   LocalDate,
   Pillar,
   Profile,
@@ -19,6 +20,8 @@ export interface PlannerInput {
   profile: Profile;
   /** null when the health read did not happen (permission denied, no device data). */
   baseline: HealthBaselineInput | null;
+  /** Source of `baseline`; null when there was no health reading. */
+  healthSource: HealthDataSource | null;
   /** `HH:mm` median of the last 14 days; null without sleep data. */
   medianWakeTime: string | null;
   /** Day 1 of the program, already converted to the device's local calendar. */

@@ -7,6 +7,7 @@ import {
   pruneHiddenAnswers,
   SLEEP_HELP,
   scaleLevel,
+  VICES,
   validateAnswers,
   visibleQuestions,
 } from "@/engine/questionnaire";
@@ -95,8 +96,8 @@ describe("visibilidade das perguntas", () => {
   it("descarta B1 a B5 quando Saúde sai de A2 e mantém S1", () => {
     const answers = answersBuilder({
       A2: ["career"],
-      B1: "lose_weight",
-      B2: "beginner",
+      B1: ["lose_weight"],
+      B2: "days_0",
       B3: "no_time",
       B4: ["knee"],
       B5: ["gym"],
@@ -107,7 +108,7 @@ describe("visibilidade das perguntas", () => {
 
     expect(Object.keys(pruned).filter((id) => id.startsWith("B"))).toEqual([]);
     expect(pruned.S1).toBe("poor");
-    expect(pruned.F1).toBe("concentration");
+    expect(pruned.F1).toEqual(["concentration"]);
   });
 });
 
@@ -140,8 +141,8 @@ describe("validação das respostas", () => {
   it("recusa Nenhuma junto de Joelho em B4", () => {
     const answers = answersBuilder({
       A2: ["health"],
-      B1: "conditioning",
-      B2: "sometimes",
+      B1: ["conditioning"],
+      B2: "days_2_3",
       B3: "no_time",
       B4: ["none", "knee"],
       B5: ["none"],
@@ -172,15 +173,36 @@ describe("validação das respostas", () => {
     expectInvalid(answersBuilder({ S1: "great" as never }), "S1", "unknown_option");
   });
 
+  const HEALTH_BLOCK: Answers = {
+    A2: ["health"],
+    B1: ["gain_strength"],
+    B3: "no_time",
+    B4: ["none"],
+    B5: ["none"],
+  };
+
+  it.each(["days_0", "days_1", "days_2_3", "days_4_plus"] as const)(
+    "B2 aceita a faixa de dias %s",
+    (days) => {
+      const signals = deriveSignals(answersBuilder({ ...HEALTH_BLOCK, B2: days }));
+
+      expect(signals.trainingDays).toBe(days);
+    },
+  );
+
+  it("B2 recusa o nível da versão 1", () => {
+    expectInvalid(answersBuilder({ ...HEALTH_BLOCK, B2: "beginner" as never }), "B2", "unknown_option");
+  });
+
   it("ignora a resposta de uma pergunta que não está visível", () => {
-    expect(() => validateAnswers(answersBuilder({ B1: "invalid" as never }))).not.toThrow();
+    expect(() => validateAnswers(answersBuilder({ B1: ["invalid"] as never }))).not.toThrow();
   });
 });
 
 describe("sinais do questionário", () => {
   it("dá peso 3, 2 e 1 às áreas na ordem de A2", () => {
     const signals = deriveSignals(
-      answersBuilder({ A2: ["purpose", "career", "relationships"], H1: "faith", G1: "partner" }),
+      answersBuilder({ A2: ["purpose", "career", "relationships"], H1: ["faith"], G1: "partner" }),
     );
 
     expect(signals.areas).toEqual([
@@ -190,12 +212,12 @@ describe("sinais do questionário", () => {
     ]);
   });
 
-  it("usa D1 como único vício quando Disciplina está em A2", () => {
+  it("com Disciplina em A2, os vícios são os de D1 na ordem marcada", () => {
     const signals = deriveSignals(
-      answersBuilder({ A2: ["discipline"], D1: "smoking", D2: "stress", V1: ["porn", "alcohol"] }),
+      answersBuilder({ A2: ["discipline"], D1: ["smoking", "porn"], D2: "stress", V1: ["porn", "alcohol"] }),
     );
 
-    expect(signals.vices).toEqual(["smoking"]);
+    expect(signals.vices).toEqual(["smoking", "porn"]);
     expect(signals.relapseTrigger).toBe("stress");
   });
 
@@ -212,15 +234,15 @@ describe("sinais do questionário", () => {
 
     expect(signals.restrictions).toEqual([]);
     expect(signals.equipment).toEqual([]);
-    expect(signals.fitnessLevel).toBeNull();
+    expect(signals.trainingDays).toBeNull();
   });
 
   it("B4 Nenhuma e B5 Nenhum viram listas vazias", () => {
     const signals = deriveSignals(
       answersBuilder({
         A2: ["health"],
-        B1: "energy_sleep",
-        B2: "active",
+        B1: ["energy_sleep"],
+        B2: "days_4_plus",
         B3: "no_time",
         B4: ["none"],
         B5: ["none"],
@@ -235,8 +257,8 @@ describe("sinais do questionário", () => {
     const signals = deriveSignals(
       answersBuilder({
         A2: ["health"],
-        B1: "gain_strength",
-        B2: "sometimes",
+        B1: ["gain_strength"],
+        B2: "days_2_3",
         B3: "no_time",
         B4: ["knee", "back"],
         B5: ["gym", "pool"],
@@ -297,5 +319,84 @@ describe("sinais do questionário", () => {
 
   it("converte S9 15 em 15 minutos", () => {
     expect(deriveSignals(answersBuilder({ S9: "min_15" })).dailyMinutes).toBe(15);
+  });
+});
+
+describe("múltipla escolha nas perguntas de área e de hábito", () => {
+  const MENTAL: Answers = { A2: ["mental"], C1: ["anxiety"] };
+
+  it("C2 aceita várias formas de lidar", () => {
+    const signals = deriveSignals(answersBuilder({ ...MENTAL, C2: ["phone", "talking"] }));
+
+    expect(signals.coping).toEqual(["phone", "talking"]);
+  });
+
+  it("Nada em C2 não se combina com outra opção", () => {
+    expectInvalid(answersBuilder({ ...MENTAL, C2: ["nothing", "phone"] }), "C2", "exclusive_combined");
+  });
+
+  it("D1 aceita todos os maus hábitos, sem limite", () => {
+    const all = [...VICES];
+    const signals = deriveSignals(answersBuilder({ A2: ["discipline"], D1: all, D2: "stress" }));
+
+    expect(signals.vices).toEqual(all);
+  });
+
+  it("B1, C1, F1 e H1 recusam a terceira resposta", () => {
+    expectInvalid(
+      answersBuilder({
+        A2: ["health"],
+        B1: ["lose_weight", "gain_strength", "conditioning"],
+        B2: "days_0",
+        B3: "no_time",
+        B4: ["none"],
+        B5: ["none"],
+      }),
+      "B1",
+      "too_many",
+    );
+    expectInvalid(
+      answersBuilder({ ...MENTAL, C1: ["anxiety", "stress", "anger"], C2: ["talking"] }),
+      "C1",
+      "too_many",
+    );
+    expectInvalid(answersBuilder({ F1: ["concentration", "organization", "read_more"] }), "F1", "too_many");
+    expectInvalid(answersBuilder({ A2: ["purpose"], H1: ["faith", "family", "building"] }), "H1", "too_many");
+  });
+
+  it("as respostas de área viram sinais na ordem marcada", () => {
+    const signals = deriveSignals(
+      answersBuilder({
+        A2: ["health", "mental", "purpose"],
+        B1: ["appearance", "lose_weight"],
+        B2: "days_0",
+        B3: "no_time",
+        B4: ["none"],
+        B5: ["none"],
+        C1: ["stress", "anxiety"],
+        C2: ["exercise"],
+        H1: ["family", "faith"],
+      }),
+    );
+
+    expect(signals.healthGoals).toEqual(["appearance", "lose_weight"]);
+    expect(signals.mindIssues).toEqual(["stress", "anxiety"]);
+    expect(signals.purposeFocuses).toEqual(["family", "faith"]);
+    expect(signals.workFocuses).toEqual([]);
+  });
+
+  it("B4 aceita mobilidade limitada, gravidez ou pós-parto e outra limitação física", () => {
+    const signals = deriveSignals(
+      answersBuilder({
+        A2: ["health"],
+        B1: ["conditioning"],
+        B2: "days_0",
+        B3: "injury",
+        B4: ["limited_mobility", "pregnancy_postpartum", "other_limitation"],
+        B5: ["none"],
+      }),
+    );
+
+    expect(signals.restrictions).toEqual(["limited_mobility", "pregnancy_postpartum", "other_limitation"]);
   });
 });

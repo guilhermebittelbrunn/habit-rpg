@@ -16,7 +16,9 @@ export const HEALTH_GOALS = [
   "energy_sleep",
   "appearance",
 ] as const;
-export const FITNESS_LEVELS = ["beginner", "inconsistent", "sometimes", "active"] as const;
+export const TRAINING_DAYS = ["days_0", "days_1", "days_2_3", "days_4_plus"] as const;
+/** B2 ids of questionnaire version 1, in the order of TRAINING_DAYS. */
+export const FITNESS_LEVELS_V1 = ["beginner", "inconsistent", "sometimes", "active"] as const;
 export const OBSTACLES = ["no_time", "no_motivation", "dont_know_how", "give_up_fast", "injury"] as const;
 export const RESTRICTIONS = [
   "knee",
@@ -26,6 +28,9 @@ export const RESTRICTIONS = [
   "shoulder",
   "joints",
   "heart_breathing",
+  "limited_mobility",
+  "pregnancy_postpartum",
+  "other_limitation",
 ] as const;
 export const EQUIPMENT = ["gym", "bike", "pool"] as const;
 export const MIND_ISSUES = ["anxiety", "stress", "sadness", "loneliness", "anger"] as const;
@@ -76,11 +81,13 @@ export const ANCHORS = [
   "bedtime",
 ] as const;
 export const NONE_OPTION = "none";
+/** The exclusive answer of C2. Not `none`: answers stored before C2 took several options already use this id. */
+export const NO_COPING = "nothing";
 
 export type LifeState = (typeof LIFE_STATES)[number];
 export type Area = (typeof AREAS)[number];
 export type HealthGoal = (typeof HEALTH_GOALS)[number];
-export type FitnessLevel = (typeof FITNESS_LEVELS)[number];
+export type TrainingDays = (typeof TRAINING_DAYS)[number];
 export type Obstacle = (typeof OBSTACLES)[number];
 export type Restriction = (typeof RESTRICTIONS)[number];
 export type Equipment = (typeof EQUIPMENT)[number];

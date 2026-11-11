@@ -41,8 +41,8 @@ function walk(answers: Answers): QuestionId[] {
 }
 
 const HEALTH_ANSWERS: Answers = {
-  B1: "gain_strength",
-  B2: "beginner",
+  B1: ["gain_strength"],
+  B2: "days_0",
   B3: "no_time",
   B4: ["knee"],
   B5: ["none"],
@@ -115,7 +115,7 @@ describe("R133: voltar e mudar uma resposta não apaga as outras", () => {
   it("só a poda final tira as respostas das perguntas ocultas", () => {
     const draft = answersBuilder({ ...HEALTH_ANSWERS });
 
-    expect(draft.B1).toBe("gain_strength");
+    expect(draft.B1).toEqual(["gain_strength"]);
     expect(pruneHiddenAnswers(draft).B1).toBeUndefined();
   });
 });
@@ -166,7 +166,7 @@ describe("R135: retomar abre a primeira pergunta visível sem resposta válida",
   });
 
   it("respostas de perguntas ocultas não seguram a retomada", () => {
-    const answers = answersBuilder({ B1: "gain_strength", B4: ["knee", "none"] });
+    const answers = answersBuilder({ B1: ["gain_strength"], B4: ["knee", "none"] });
 
     expect(isQuestionnaireComplete(answers)).toBe(true);
   });
@@ -251,5 +251,42 @@ describe("R138: Continuar só com resposta válida", () => {
   it("opção única fora da lista não vale", () => {
     expect(isAnswerValid(question("A1"), "great")).toBe(false);
     expect(isAnswerValid(question("A1"), "sad")).toBe(true);
+  });
+});
+
+describe("toques em C2, D1 e nas perguntas de área", () => {
+  it("tocar em Nada em C2 limpa as outras", () => {
+    const C2 = multiple("C2");
+
+    expect(toggleOption(C2, ["phone", "talking"], "nothing")).toEqual(["nothing"]);
+    expect(toggleOption(C2, ["nothing"], "exercise")).toEqual(["exercise"]);
+  });
+
+  it("o terceiro toque em B1 é ignorado", () => {
+    const B1 = multiple("B1");
+
+    expect(toggleOption(B1, ["appearance", "lose_weight"], "conditioning")).toEqual([
+      "appearance",
+      "lose_weight",
+    ]);
+  });
+
+  it("desmarcar uma resposta de B1 libera o próximo toque", () => {
+    const B1 = multiple("B1");
+    const freed = toggleOption(B1, ["appearance", "lose_weight"], "appearance");
+
+    expect(toggleOption(B1, freed, "conditioning")).toEqual(["lose_weight", "conditioning"]);
+  });
+
+  it("D1 guarda os maus hábitos na ordem dos toques", () => {
+    const D1 = multiple("D1");
+    const afterPorn = toggleOption(D1, [], "porn");
+
+    expect(toggleOption(D1, afterPorn, "alcohol")).toEqual(["porn", "alcohol"]);
+  });
+
+  it("B1, C1, F1, H1 e D1 mostram a ordem; C2 não", () => {
+    for (const id of ["B1", "C1", "F1", "H1", "D1"] as const) expect(multiple(id).ordered).toBe(true);
+    expect(multiple("C2").ordered).toBeUndefined();
   });
 });
