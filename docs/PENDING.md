@@ -304,6 +304,15 @@ Formato de cada item:
   Sem isso: o `/test` só pode marcar esses pontos como 🔒. Para conferir: os 8 passos sem anotação. Não precisa de
   backup: cancelar não grava nada, e os passos 4 e 5 são desfeitos pelo "Descartar".
 
+- [ ] **Conferir no iPhone o início no futuro e a virada para o Dia 1** — origem: `journey-summary` · quando: depois do `/test` da `journey-summary`, no Expo Go
+  Por quê: o navegador não mede o relógio real, a virada de dia com o app aberto nem a hora em que o primeiro
+  lembrete chega. Como: terminar o onboarding escolhendo amanhã no resumo da jornada e ver a Hoje com "Começa
+  amanhã" e as quests do Dia 1 sem o check; deixar o app aberto até passar da meia-noite (ou abrir na manhã
+  seguinte) e ver a Hoje no Dia 1 com o check ativo. Para chegar ao resumo com um programa em andamento é preciso
+  refazer o questionário, e isso troca o programa atual na hora; faça só se aceitar recomeçar. Sem isso: o
+  comportamento antes do Dia 1 fica provado só no motor e no navegador. Para conferir: nenhum lembrete chega no dia
+  da escolha, e o primeiro chega no Dia 1, na hora da âncora da quest.
+
 - [ ] **Gerar as artes extras: estados da Hoje, energia, avatar, classes, medalhas, fases, faixas de nível e boas-vindas** — origem: prototipação de telas · quando: quando o gerador de imagem liberar de novo (nenhuma spec espera por elas)
   Por quê: as 32 cenas de quest, a cena de celebração e as 4 telas do onboarding já existem, mas faltam 29 imagens
   extras. São 4 estados da Hoje (lote 14), 3 retratos de energia e 1 avatar (lote 15), 8 retratos de classe (lotes 9
@@ -315,6 +324,64 @@ Formato de cada item:
   imagem para a conversa dizendo o número do lote. Os quadros são recortados e salvos em `docs/design/scenes/`.
   Para conferir: `ls docs/design/scenes/` mostra `rebuilder.webp`, `phase_foundation.webp`, `streak_7.webp` e
   `tier_1.webp`, entre outros. Conferido em 2026-11-11: nenhuma delas existe ainda.
+
+- [ ] **Terminar o questionário que estiver pela metade antes de abrir a versão nova** — origem: `questionnaire-v2` · quando: antes de abrir no Expo Go a versão com a `questionnaire-v2`
+  Por quê: o rascunho gravado pela versão 1 do questionário é descartado na leitura, e o questionário recomeça da
+  primeira pergunta. Como: se o app estiver no meio do questionário, responder até o fim na versão atual antes de
+  atualizar. Sem isso: as respostas parciais se perdem e é preciso responder de novo; nenhum programa é afetado.
+  Para conferir: depois de atualizar, o app abre na Hoje (com programa) ou nas boas-vindas, sem erro.
+- [ ] **Não refazer o questionário entre a `questionnaire-v2` e a `engine-baseline-frequency`** — origem: `questionnaire-v2`, `engine-baseline-frequency` · quando: do merge da `questionnaire-v2` até o merge da `engine-baseline-frequency`
+  Por quê: as duas features dividem a versão 2 do questionário, e hoje estão na mesma branch; o risco só existe se
+  uma for publicada sem a outra. Uma resposta gravada na versão 2 com o B2 antigo
+  obriga a `engine-baseline-frequency` a criar a versão 3 e um segundo passo de conversão. Como: não usar
+  "Refazer o questionário" nos Ajustes nem apagar os dados do app nesse intervalo. Sem isso: a próxima feature
+  precisa tratar um formato a mais de resposta. Para conferir: no banco do aparelho, nenhuma linha de `answers`
+  com `questionnaire_version = 2` antes da `engine-baseline-frequency` entrar.
+- [ ] **Conferir no iPhone as opções em frase com o texto grande do iOS** — origem: `questionnaire-v2` · quando: depois de abrir a versão nova no Expo Go
+  Por quê: o navegador não reproduz o tamanho de texto do iOS, e as frases mais longas (B1 "Quero mais energia no
+  dia e um sono melhor", C2, S6) quebram em duas linhas. Como: Ajustes do iPhone → Acessibilidade → Tela e Tamanho
+  do Texto → Texto Maior no máximo; ao refazer o questionário (item abaixo), escolher Saúde e Mental em A2 e olhar
+  B1, C2 e S6. Sem isso: o `/test` marca esse ponto como 🔒. Para conferir: nenhuma opção corta texto nem
+  encosta no selo de ordem, e o botão "Continuar" continua alcançável.
+- [ ] **Refazer o questionário para usar as respostas múltiplas e os dias de treino (opcional)** — origem: `questionnaire-v2`, `engine-baseline-frequency` · quando: quando quiser, depois do merge da `engine-baseline-frequency`
+  Por quê: o plano em andamento não muda sozinho; as respostas antigas viram listas de um item, o B2 antigo vira a
+  faixa de dias pela posição, e o programa segue com as quests e a semana 1 que já tinha. Como: Ajustes →
+  "Refazer o questionário", marcar mais de um mau hábito em D1, até duas respostas em B1, C1, F1 e H1, e em B2 os
+  dias por semana que você já treina. Sem isso: nada quebra; a partir da próxima revisão aprovada as quests de
+  frequência variável já ganham um dia mesmo nas semanas 1 a 3, mas o treino não parte dos dias que você treina.
+  Para conferir: o plano novo mostra as quests de abstinência dos dois primeiros vícios marcados, a quest apontada
+  pela primeira resposta de cada área e, com B2 "4 dias ou mais" e academia, o treino de força em 4×.
+- [ ] **Conferir no iPhone a fileira de dias do plano com texto grande e no VoiceOver** — origem: `engine-baseline-frequency` · quando: depois de abrir a versão nova no Expo Go
+  Por quê: o navegador não reproduz o tamanho de texto do iOS nem o VoiceOver, e a fileira de 7 dias em cada card
+  do plano precisa caber em 375 pt e ser lida como um item só. Como: Texto Maior no máximo (Ajustes do iPhone →
+  Acessibilidade → Tela e Tamanho do Texto); refazer o questionário com Saúde em A2 e B2 "4 dias ou mais"; na tela
+  do plano, olhar a fileira de cada card; depois ligar o VoiceOver e passar o dedo pela fileira. Sem isso: o
+  `/test` marca esse ponto como 🔒. Para conferir: as iniciais dos dias não cortam, as 7 células cabem na largura
+  do card, e o VoiceOver lê de uma vez algo como "Treino de força, 4 vezes por semana: segunda-feira, …".
+- [ ] **Conferir na F9 de onde o treino parte e decidir o que fazer com perfis feitos com dado simulado** — origem: `engine-baseline-frequency` · quando: na F9 (`native-healthkit`)
+  Por quê: o perfil não guarda de onde veio a leitura de saúde, e a revisão semanal usa a fonte do provider em uso.
+  Depois da F9, um perfil feito com o simulado passa a contar como medido nas quests que entram pela revisão. Além
+  disso, com o Apple Health real, 0 treinos medidos vence o B2, e `workoutsPerWeek` conta treinos, não dias
+  distintos (dois treinos no mesmo dia contam 2). Como: no build da F9, com treinos registrados no Apple Health,
+  refazer o questionário com um B2 diferente do medido e ver o treino de força partir dos treinos medidos; depois
+  escolher entre guardar a fonte no perfil, pedir para refazer o questionário na F9 ou aceitar como está, e decidir
+  se 0 treinos medidos deve ceder ao B2. Sem isso: o treino de quem não registra treino no Apple Health começa pela
+  dose, e uma sugestão aceita na revisão pode partir do número simulado. Para conferir: o plano novo mostra o
+  treino de força com a frequência dos treinos medidos (arredondada para baixo, no máximo o alvo da quest).
+- [ ] **Exportar um backup antes de abrir a versão com o contrato** — origem: `milestones` · quando: antes de abrir no Expo Go a versão com a migration 0007
+  Por quê: a 0007 acrescenta a coluna `commitment_signed_at` em `programs`. Ela não reescreve dado nenhum, mas a
+  regra do repo pede backup antes de toda migration, e um backup exportado pela versão nova não importa na antiga.
+  Como: Ajustes → Exportar backup → salvar no Arquivos; só depois abrir a versão nova. Sem isso: se algo der errado
+  na migration, não há como voltar ao programa atual. Para conferir: o arquivo exportado aparece no Arquivos com a
+  data de hoje.
+- [ ] **Conferir no iPhone o contrato e o gesto de assinar** — origem: `milestones` · quando: depois do `/test` da `milestones`, no Expo Go
+  Por quê: o navegador não mede o toque longo de verdade, o VoiceOver, o "Reduzir movimento" nem o programa já
+  gravado no aparelho. Como: abrir o app com o programa atual e ver se ele abre em "Seu compromisso"; escolher uma
+  meta, segurar "Segure para assinar" e soltar antes de 1 s (não assina, a barra esvazia); ligar "Reduzir
+  movimento" e repetir (a barra não anima e soltar cedo continua sem assinar); por fim, ligar o VoiceOver e tocar
+  duas vezes no botão, o que assina e segue para os lembretes ou para a Hoje. Só há uma assinatura por programa,
+  então faça nessa ordem. Sem isso: o `/test` marca esses pontos como 🔒. Para conferir: o toque duplo do
+  VoiceOver assina uma vez só, e o rótulo do botão continua legível enquanto a barra passa por baixo dele.
 
 ## Feito
 
