@@ -47,3 +47,26 @@ describe("textos das boas-vindas e da tela de lembretes", () => {
     );
   });
 });
+
+describe("seletor de idioma do questionário", () => {
+  it("o rótulo de acessibilidade lê o nome do idioma atual", async () => {
+    const pt = await translator("pt-BR");
+    const enT = await translator("en");
+    expect(pt("questionnaire.language.toggleA11y", { language: pt("settings.language.options.ptBR") })).toBe(
+      "Idioma: Português (Brasil)",
+    );
+    expect(enT("questionnaire.language.toggleA11y", { language: enT("settings.language.options.en") })).toBe(
+      "Language: English",
+    );
+  });
+
+  it("as siglas são PT e EN nos dois dicionários", async () => {
+    for (const lng of ["pt-BR", "en"] as const) {
+      const t = await translator(lng);
+      expect([t("questionnaire.language.short.ptBR"), t("questionnaire.language.short.en")]).toEqual([
+        "PT",
+        "EN",
+      ]);
+    }
+  });
+});
