@@ -54,6 +54,27 @@ describe("SettingsRepository", () => {
     expect(await repo.get(SETTINGS_KEYS.language)).toBe("en");
   });
 
+  it("grava e lê o dia do convite ao check-in sem mexer nos outros ajustes", async () => {
+    await repo.set(SETTINGS_KEYS.language, "en", new Date("2026-11-09T10:00:00.000Z"));
+    await repo.set(SETTINGS_KEYS.checkinPromptedOn, "2026-11-10", new Date("2026-11-10T08:30:00.000Z"));
+    await repo.set(SETTINGS_KEYS.checkinPromptedOn, "2026-11-11", new Date("2026-11-11T07:00:00.000Z"));
+
+    expect(await repo.get(SETTINGS_KEYS.checkinPromptedOn)).toBe("2026-11-11");
+    expect(await repo.get(SETTINGS_KEYS.language)).toBe("en");
+  });
+
+  it("grava e lê as marcas das celebrações já mostradas sem mexer nos outros ajustes", async () => {
+    await repo.set(SETTINGS_KEYS.language, "en", new Date("2026-11-09T10:00:00.000Z"));
+    await repo.set(SETTINGS_KEYS.dayCompleteShownOn, "2026-11-10", new Date("2026-11-10T21:00:00.000Z"));
+    await repo.set(SETTINGS_KEYS.levelUpShown, "7", new Date("2026-11-10T21:00:00.000Z"));
+    await repo.set(SETTINGS_KEYS.dayCompleteShownOn, "2026-11-11", new Date("2026-11-11T20:00:00.000Z"));
+    await repo.set(SETTINGS_KEYS.levelUpShown, "8", new Date("2026-11-11T20:00:00.000Z"));
+
+    expect(await repo.get(SETTINGS_KEYS.dayCompleteShownOn)).toBe("2026-11-11");
+    expect(await repo.get(SETTINGS_KEYS.levelUpShown)).toBe("8");
+    expect(await repo.get(SETTINGS_KEYS.language)).toBe("en");
+  });
+
   it("lança DB_WRITE_FAILED quando a gravação falha", async () => {
     await db.exec("DROP TABLE settings");
 

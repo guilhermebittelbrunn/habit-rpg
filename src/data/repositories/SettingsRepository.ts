@@ -5,6 +5,9 @@ export const SETTINGS_KEYS = {
   language: "language",
   anchorTimes: "anchor_times",
   lastBackupAt: "last_backup_at",
+  checkinPromptedOn: "checkin_prompted_on",
+  dayCompleteShownOn: "day_complete_shown_on",
+  levelUpShown: "level_up_shown",
 } as const;
 export type SettingsKey = (typeof SETTINGS_KEYS)[keyof typeof SETTINGS_KEYS];
 
