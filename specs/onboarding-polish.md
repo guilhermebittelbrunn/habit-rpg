@@ -8,9 +8,9 @@ effort: P
 area: [ui, app, i18n]
 expo_go: sim
 depends_on: [onboarding-questionnaire, reminders]
-contends_on: [app/index.tsx]
+contends_on: [app/index.tsx, app/(onboarding)/plan-review.tsx, app/(onboarding)/health.tsx]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Boas-vindas e fechamento do onboarding
@@ -24,7 +24,9 @@ estão.
 
 ## Origem
 
-- `PRODUCT-SPEC.md` § Questionário (ordem das telas) e § Integração com Apple Health.
+- `PRODUCT-SPEC.md` § Questionário e § Integração com Apple Health. O PRODUCT-SPEC não define as telas de
+  boas-vindas e de lembretes; a ordem completa (`Welcome → Perguntas → Health → Result → Plan → Contract →
+  NotifPermission`) está no fluxo do onboarding do `docs/SCREENS.md`.
 - `PRODUCT-SPEC.md` § Progressão semanal e adaptação › Lembretes.
 - `PRODUCT-SPEC.md` § Ilustrações: personagem próprio.
 - `KNOWLEDGE-BASE.md` KB-10 (lembrete só nas 3 primeiras semanas).
@@ -34,7 +36,14 @@ estão.
 - `app/(onboarding)/questions.tsx`, `health.tsx`, `result.tsx`, `if-then.tsx` e `plan-review.tsx`:
   perguntas (múltipla, única e escala), Apple Health, resultado, plano se–então e revisão do plano.
 - `src/features/onboarding/useHealthRead.ts:31`: acesso negado e falta de dados caem no mesmo estado
-  `noData`.
+  `noData`, mostrado em `app/(onboarding)/health.tsx:36` com o texto `healthRead.noData.*`
+  (`src/i18n/pt-BR.ts:703`), que já diz que o plano parte das respostas. Falta "dá para conectar depois em
+  Ajustes".
+- `src/health/MockHealthProvider.ts:11`: o mock já tem o cenário `denied`
+  (`EXPO_PUBLIC_MOCK_HEALTH_SCENARIO`), que devolve um baseline vazio, igual ao `noData`.
+- Entrada e saída do onboarding: `app/index.tsx:10` manda para `/questions`, a revisão do plano manda para
+  `/today` (`app/(onboarding)/plan-review.tsx:33`) e o refazer dos Ajustes abre `/questions`
+  (`src/features/backup/useRedoQuestionnaire.ts:46`).
 - `src/features/reminders/ReminderPermissionCard.tsx`: pedido de permissão dentro dos Ajustes.
 - **Lacuna:** boas-vindas, pré-permissão de lembretes no fim do onboarding e o texto do acesso negado.
 
@@ -67,14 +76,19 @@ estão.
 | Camada | Impacto |
 |--------|---------|
 | `ui` | reusa `IllustratedScreen` com a folha do personagem até haver ilustração própria |
-| `app` | tela de boas-vindas na entrada, tela de lembretes no fim, distinção negado × sem dados |
-| `i18n` | `onboarding.welcome.*`, `onboarding.notifications.*`, `onboarding.health.denied.*` |
+| `app` | tela de boas-vindas na entrada, tela de lembretes no fim, texto único para negado e sem dados |
+| `i18n` | `welcome.*`, `notifPermission.*` e o texto novo dentro de `healthRead.noData.*`. Fora de `onboarding.*`: o teste `src/i18n/__tests__/engineKeys.test.ts:139` exige que toda chave de `onboarding` seja um id de pergunta |
 
 ## Riscos e trade-offs
 
-- O `MockHealthProvider` precisa simular acesso negado para o `/test` conseguir ver o estado.
-- A folha do personagem é um quadrado com cinco poses. Usar um recorte dela nas boas-vindas exige um
-  ponto de foco, como nas cenas.
+- Negado e sem dados ficam no mesmo estado. O artboard `HealthEmpty` e o `docs/SCREENS.md` juntam os dois
+  casos numa tela só, e o `HealthProvider` (`src/health/types.ts:39`) não tem como dizer se o acesso foi
+  negado. Distinguir os dois exigiria método novo na camada `health`, fora desta spec.
+- A folha do personagem (`docs/design/scenes/character-sheet.webp`) tem quatro corpos inteiros e três
+  rostos (`docs/design/README.md` § Cenas). O artboard `Welcome` já define o recorte e usa também a cena
+  `morning_sunlight`.
+- Os retratos de classe no `Result` (`docs/design/art-prompts.md`, lotes 9 e 10) ainda não foram gerados e
+  ficam fora deste corte.
 
 ## Sinais de pronto
 
@@ -83,5 +97,9 @@ estão.
 
 ## Perguntas em aberto
 
-- O pedido de permissão sai dos Ajustes? — **recomendação:** não; os Ajustes continuam como segundo
-  caminho para quem pulou.
+- O pedido de permissão sai dos Ajustes? Respondida: não. O artboard `Settings` mantém a linha de lembretes
+  e o `docs/SCREENS.md` trata os Ajustes como segundo caminho.
+- As boas-vindas aparecem no refazer do questionário? O `docs/SCREENS.md` leva o refazer para `Welcome`. —
+  **recomendação:** sim, com o mesmo texto; o refazer passa a abrir `Welcome` em vez de `/questions`.
+- A tela de lembretes aparece se a permissão já foi decidida (refazer, ou ativada nos Ajustes)? —
+  **recomendação:** não; ela só aparece com a permissão ainda não pedida.

@@ -8,9 +8,9 @@ effort: M
 area: [ui, app, i18n]
 expo_go: sim
 depends_on: [today-screen, quest-card-scenes]
-contends_on: [app/(tabs)/today.tsx, src/ui/index.ts]
+contends_on: [app/(tabs)/today.tsx, src/ui/index.ts, src/ui/tokens.ts]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Hoje no visual do protótipo
@@ -37,8 +37,9 @@ perguntas rápidas e os avisos que faltam.
   `src/engine/xp/xp.ts:34`.
 - `src/features/today/SkipReasonPicker.tsx` e `today.tsx:98`: motivo de pular aberto dentro do card.
 - `src/engine/progression/board.ts:35` e `:87`: agrupamento por âncora, mostrado como `SectionLabel`
-  (`today.tsx:204`).
-- `src/engine/progression/rescue.ts:31`: quests em resgate, usado só pelas notificações.
+  (`today.tsx:206`).
+- `src/engine/progression/rescue.ts:31`: `rescueQuests`, quests em resgate; hoje só os testes chamam. As
+  notificações usam a regra de `src/engine/reminders/rescue.ts:12`, e é ela que o aviso na Hoje deve seguir.
 - `src/engine/progression/weeks.ts:88`: fase do programa.
 - `src/features/backup/BackupReminder.tsx` e `src/features/review/ReviewReminder.tsx`: avisos em card.
 - **Lacuna:** cabeçalho, barra do dia, animação do check, folhas, aviso de resgate, sequência encadeada e
@@ -82,8 +83,11 @@ perguntas rápidas e os avisos que faltam.
 
 ## Riscos e trade-offs
 
-- Animação: usar o `Animated` do React Native evita dependência nova. Reanimated está fora da lista do
-  `AGENTS.md`.
+- Animação: usar o `Animated` do React Native evita dependência nova. O `react-native-reanimated` está na
+  lista de módulos permitidos do `AGENTS.md`, mas não está instalado no `package.json`.
+- O topo da folha usa raio 24, que ainda não existe no `radius` de `src/ui/tokens.ts` (`docs/design/README.md`
+  § Medidas). Por isso `tokens.ts` entrou no `contends_on`, e esta spec disputa o arquivo com a
+  `quest-card-scenes`.
 - Folha no `pnpm web`: precisa abrir e fechar no navegador para o `/test` conseguir percorrer.
 - Disputa `app/(tabs)/today.tsx` com `quest-detail`, `celebrations` e `quantity-progress`. As quatro não
   andam juntas.
@@ -97,6 +101,8 @@ perguntas rápidas e os avisos que faltam.
 ## Perguntas em aberto
 
 - O check-in aparece toda manhã ou só quando você toca nele? — **recomendação:** na primeira abertura do
-  dia, com Pular; depois, só pelo cabeçalho.
+  dia, com Pular; depois, só pelo cabeçalho. O PRODUCT-SPEC § Recursos extras do motor diz "um toque opcional
+  ao abrir o app", e o fluxo "Dia normal" do `docs/SCREENS.md` começa pelo check-in; nenhum dos dois fala em
+  "só na primeira abertura".
 - O aviso de resgate some quando a quest é feita ou fica até o fim do dia? — **recomendação:** some ao
   concluir.

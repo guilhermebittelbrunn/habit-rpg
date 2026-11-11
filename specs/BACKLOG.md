@@ -3,9 +3,10 @@
 Índice priorizado das specs em `specs/`. Fonte da **ordem**; o conteúdo está em cada arquivo. Regravado
 pelo `/spec`. Contrato em [`README.md`](README.md).
 
-Última auditoria: 2026-11-09, contra `origin/main` em `9dc814c`. Desde a auditoria anterior (`9bfe226`)
-entrou em `main` a PR #1, com a subtarefa 1 do épico `rules-engine` (perfil e catálogo). A spec
-`rules-engine` passou para `in-progress` e continua em `specs/`: faltam as subtarefas 2 e 3.
+Última auditoria: 2026-11-11, contra `origin/main` em `9795a2a`. Desde a auditoria anterior (`9dc814c`)
+entrou em `main` a PR #2, com as subtarefas 2 e 3 do épico `rules-engine`, as F2 a F8 e as onze specs do
+protótipo de telas. O código foi conferido spec a spec: seis specs foram entregues e arquivadas, e duas
+ficaram `in-progress` porque falta um item de cada.
 
 ## Contadores
 
@@ -13,178 +14,157 @@ Specs em `specs/`:
 
 | status | quantidade |
 |--------|-----------|
-| approved | 19 |
+| approved | 12 |
 | proposed | 0 |
-| in-progress | 1 |
+| in-progress | 2 |
 | deferred | 0 |
 | rejected | 0 |
 | superseded | 0 |
 
-Entregues e arquivadas em `docs/features/`: 1 spec (`foundation`). Subtarefas de épico entregues: 1
-(`rules-engine-profile-catalog`).
+Entregues e arquivadas em `docs/features/`: 7 specs (`foundation`, `onboarding-questionnaire`,
+`today-screen`, `weekly-review`, `insight-profile`, `reminders`, `backup-settings`). Subtarefas de épico
+entregues: 3 (as três da `rules-engine`).
 
-## Ordem recomendada (v1)
+## Em andamento sem feature ativa
 
-| # | id | roadmap | título | value | effort | depends_on | contends_on | Expo Go |
-|---|----|---------|--------|-------|--------|------------|-------------|---------|
-| 1 | [`rules-engine`](rules-engine.md) | F1 | Motor de regras (épico, 1 de 3 entregue) | alto | G | foundation (entregue) | `src/data/migrations/index.ts` | sim |
-| 2 | [`onboarding-questionnaire`](onboarding-questionnaire.md) | F2 | Questionário e montagem do plano | alto | M | rules-engine | `src/ui/index.ts`, `app/_layout.tsx`, `app/index.tsx` | sim |
-| 3 | [`today-screen`](today-screen.md) | F3 | Tela Hoje | alto | M | rules-engine, onboarding-questionnaire | `src/ui/index.ts`, `app/(tabs)/today.tsx` | sim |
-| 4 | [`weekly-review`](weekly-review.md) | F4 | Revisão semanal | alto | M | today-screen | `src/ui/index.ts`, `src/data/migrations/index.ts`, `app/_layout.tsx` | sim |
-| 5 | [`insight-profile`](insight-profile.md) | F5 | Insight e Perfil | médio | M | weekly-review | `src/ui/index.ts` | sim |
-| 6 | [`reminders`](reminders.md) | F6 | Lembretes | médio | P | today-screen | `package.json`, `app.json`, `app/settings.tsx` | sim |
-| 7 | [`backup-settings`](backup-settings.md) | F7 | Backup e ajustes | alto | M | onboarding-questionnaire, today-screen | `package.json`, `app/settings.tsx`, `app/(tabs)/today.tsx` | sim |
-| 8 | [`illustrations`](illustrations.md) | F8 | Ilustrações | médio | M | today-screen | `src/ui/index.ts` | sim |
-| 9 | [`native-healthkit`](native-healthkit.md) | F9 | Fase nativa com Apple Health | alto | G | onboarding-questionnaire, today-screen | `app.json`, `package.json` | não |
+| id | roadmap | o que falta | por que não fecha | quem destrava |
+|----|---------|-------------|-------------------|---------------|
+| [`rules-engine`](rules-engine.md) | F1 | fixtures `life-reset-run-1/2` | `src/engine/__tests__/fixtures/` só tem `builders.ts`; as três subtarefas estão em `main` | você, transcrevendo as gravações (`docs/PENDING.md`) |
+| [`illustrations`](illustrations.md) | F8 | as 32 cenas e as 4 telas do onboarding no app | as 36 entradas de `src/features/illustrations/scenes.ts:13` estão em `null`; as imagens estão em `docs/design/scenes/` | a `quest-card-scenes`, que fecha junto com ela |
 
-### Subtarefas do épico `rules-engine`
+As duas são **entrega parcial sem feature ativa**. Nenhuma tem tarefa de código a rodar sozinha: a
+`rules-engine` espera a transcrição, e o que falta da `illustrations` é o primeiro item da
+`quest-card-scenes`.
 
-Slugs definidos na §11 do plano da subtarefa 1
-([`docs/features/rules-engine-profile-catalog/analyze/plan.md`](../docs/features/rules-engine-profile-catalog/analyze/plan.md)).
+## Ordem recomendada
 
-| # | slug | entrega | situação |
-|---|------|---------|----------|
-| 1 | `rules-engine-profile-catalog` | tipos, constantes, questionário, perfil, catálogo, migration 2 (`answers`, `profiles`) | entregue, `origin/main` em `9dc814c` |
-| 2 | `rules-engine-planner` | planner da semana 1 (8 passos), nível de dose, pontuação, distribuição, fixtures `life-reset-run-1/2`, migration 3 | próxima |
-| 3 | `rules-engine-progression-xp` | rampa, revisão semanal, graduação, resgate, limite do sono, XP, níveis, streaks, projeção do Dia 66, migration 4 | depois da 2 |
+| # | id | roadmap | título | value | effort | depends_on | contends_on | Expo Go | pode rodar no `/cycle` |
+|---|----|---------|--------|-------|--------|------------|-------------|---------|------------------------|
+| 1 | [`quest-card-scenes`](quest-card-scenes.md) | F8 | Card de quest com a cena inteira | alto | M | illustrations (ver nota) | `src/ui/index.ts`, `src/ui/tokens.ts`, `app/(tabs)/today.tsx` | sim | sim |
+| 2 | [`today-visual`](today-visual.md) | F3 | Hoje no visual do protótipo | alto | M | today-screen (entregue), quest-card-scenes | `app/(tabs)/today.tsx`, `src/ui/index.ts`, `src/ui/tokens.ts` | sim | sim |
+| 3 | [`quest-detail`](quest-detail.md) | F3 | Detalhe e histórico da quest | alto | M | today-screen (entregue), quest-card-scenes | `app/_layout.tsx`, `app/(tabs)/today.tsx`, `app/(tabs)/insight.tsx` | sim | sim |
+| 4 | [`celebrations`](celebrations.md) | F4 | Celebrações de dia, nível e hábito formado | médio | M | today-screen, weekly-review (entregues) | `app/_layout.tsx`, `app/(tabs)/today.tsx`, `src/ui/index.ts` | sim | sim |
+| 5 | [`onboarding-polish`](onboarding-polish.md) | F2 | Boas-vindas e fechamento do onboarding | médio | P | onboarding-questionnaire, reminders (entregues) | `app/index.tsx`, `app/(onboarding)/plan-review.tsx`, `app/(onboarding)/health.tsx` | sim | sim |
+| 6 | [`review-polish`](review-polish.md) | F4 | Revisão semanal no visual do protótipo | baixo | P | weekly-review (entregue) | `src/ui/index.ts` | sim | sim |
+| 7 | [`insight-profile-polish`](insight-profile-polish.md) | F5 | Insight e Perfil no visual do protótipo | baixo | P | insight-profile (entregue), celebrations | `src/ui/index.ts` | sim | sim |
+| 8 | [`settings-polish`](settings-polish.md) | F7 | Ajustes com confirmação e status do Apple Health | baixo | P | backup-settings (entregue) | `app/settings.tsx`, `src/ui/index.ts` | sim | sim |
+| 9 | [`app-icon-splash`](app-icon-splash.md) | F8 | Ícone, abertura e texto das notificações | baixo | P | — | `app.json`, `package.json` | sim | com ressalva |
+| 10 | [`milestones`](milestones.md) | F4 | Contrato, marcos de streak, fases e Dia 66 | médio | M | celebrations, onboarding-questionnaire (entregue) | `app/_layout.tsx`, `app/(tabs)/today.tsx`, `app/(onboarding)/plan-review.tsx` | sim | sim (regra no PRODUCT-SPEC desde 2026-11-11) |
+| 11 | [`quantity-progress`](quantity-progress.md) | F3 | Progresso parcial em quests de quantidade | médio | M | today-screen (entregue) | `src/engine/types.ts`, `src/data/migrations/index.ts`, `app/(tabs)/today.tsx` | sim | sim (regra no PRODUCT-SPEC desde 2026-11-11) |
+| 12 | [`native-healthkit`](native-healthkit.md) | F9 | Fase nativa com Apple Health | alto | G | onboarding-questionnaire, today-screen (entregues) | `app.json`, `package.json`, `app/settings.tsx` | não | não: build nativo e Xcode 26.4 |
 
-**Próxima:** `rules-engine-planner`. É a única tarefa com dependência satisfeita: as specs `approved`
-esperam a `rules-engine` inteira, direta ou indiretamente, e a subtarefa 3 usa o planner. Segue o roadmap
-(F1 antes da F2) e desbloqueia a F2, que precisa do plano da semana 1 e da tabela `program`.
-
-### Próximas três tarefas, em ordem
-
-| ordem | tarefa | depends_on | por quê nessa posição |
-|-------|--------|------------|-----------------------|
-| 1 | `rules-engine-planner` (subtarefa 2) | subtarefa 1 (em `main`) | única com dependência satisfeita; a 3 e a F2 precisam dela |
-| 2 | `rules-engine-progression-xp` (subtarefa 3) | subtarefa 2 | fecha a `rules-engine` e satisfaz o `depends_on` literal da F2; mantém as migrations 3 e 4 na numeração do plano |
-| 3 | `onboarding-questionnaire` (F2) | rules-engine inteira | primeira tela que usa o motor; o roadmap manda F2 depois da F1 |
-
-Ressalvas para quem roda as três em sequência:
-
-- Nenhuma das três entra em `main` sem você aprovar commit e merge. A segunda e a terceira vão partir de uma
-  base que ainda não contém a anterior, a menos que o ciclo empilhe as branches (subtarefa 3 sobre a 2, F2
-  sobre a 3). O `TASK-PIPELINE.md` § Épicos prevê a branch do épico `feat/rules-engine` para isso.
-- A subtarefa 2 começa sem as fixtures `life-reset-run-1/2` se as gravações não forem transcritas antes
-  (pendência aberta em `docs/PENDING.md`). Ela segue sem elas e o primeiro "sinal de pronto" da spec fica
-  aberto.
-- A F2 poderia vir antes da subtarefa 3, porque só precisa do planner (perfil, plano da semana 1 e
-  `program`). A ordem acima mantém o roadmap e o `depends_on` gravado; inverter traria a primeira tela
-  um passo mais cedo, ao custo de renumerar a migration 4 do plano do épico.
-
-## Specs do protótipo de telas (approved, 2026-11-10)
-
-Onze specs saíram da prototipação das telas ([`docs/SCREENS.md`](../docs/SCREENS.md) e
-[`docs/design/`](../docs/design/README.md)). Elas partem do que este workspace já implementa das F2 a F8
-e pedem só o que falta para a tela ficar como o protótipo, ou a regra que nenhuma tela mostrava. Todas
-foram aprovadas na triagem de 10/11/2026. As lacunas que deram origem a elas estão em
-[`research/screen-gaps.md`](research/screen-gaps.md).
-
-Esta seção não é uma auditoria. As F2 a F8 estão implementadas neste workspace, com o `/review` ainda
-aberto, e as specs delas continuam `approved` até o `/spec --sync` conferir o código.
-
-| # | id | roadmap | título | value | effort | depends_on | contends_on | Expo Go |
-|---|----|---------|--------|-------|--------|------------|-------------|---------|
-| 1 | [`quest-card-scenes`](quest-card-scenes.md) | F8 | Card de quest com a cena inteira | alto | M | illustrations | `src/ui/index.ts`, `src/ui/tokens.ts` | sim |
-| 2 | [`today-visual`](today-visual.md) | F3 | Hoje no visual do protótipo | alto | M | today-screen, quest-card-scenes | `app/(tabs)/today.tsx`, `src/ui/index.ts` | sim |
-| 3 | [`quest-detail`](quest-detail.md) | F3 | Detalhe e histórico da quest | alto | M | today-screen, quest-card-scenes | `app/_layout.tsx`, `app/(tabs)/today.tsx` | sim |
-| 4 | [`celebrations`](celebrations.md) | F4 | Celebrações de dia, nível e hábito formado | médio | M | today-screen, weekly-review | `app/_layout.tsx`, `app/(tabs)/today.tsx` | sim |
-| 5 | [`milestones`](milestones.md) | F4 | Contrato, marcos de streak, fases e Dia 66 | médio | M | celebrations, onboarding-questionnaire | `app/_layout.tsx`, `app/(tabs)/today.tsx` | sim |
-| 6 | [`onboarding-polish`](onboarding-polish.md) | F2 | Boas-vindas e fechamento do onboarding | médio | P | onboarding-questionnaire, reminders | `app/index.tsx` | sim |
-| 7 | [`review-polish`](review-polish.md) | F4 | Revisão semanal no visual do protótipo | baixo | P | weekly-review | — | sim |
-| 8 | [`insight-profile-polish`](insight-profile-polish.md) | F5 | Insight e Perfil no visual do protótipo | baixo | P | insight-profile, celebrations | `src/ui/index.ts` | sim |
-| 9 | [`settings-polish`](settings-polish.md) | F7 | Ajustes com confirmação e status do Apple Health | baixo | P | backup-settings | `app/settings.tsx` | sim |
-| 10 | [`quantity-progress`](quantity-progress.md) | F3 | Progresso parcial em quests de quantidade | médio | M | today-screen | `src/engine/types.ts`, `src/data/migrations/index.ts`, `app/(tabs)/today.tsx` | sim |
-| 11 | [`app-icon-splash`](app-icon-splash.md) | F8 | Ícone, abertura e texto das notificações | baixo | P | — | `app.json` | sim |
+Nota sobre a `quest-card-scenes`: o `depends_on` dela aponta para a `illustrations`, que está
+`in-progress`. O que ela usa da `illustrations` (`Scene.tsx`, o registro de cenas e o teste do registro) está
+em `main` desde a PR #2. O que falta da `illustrations` é justamente o primeiro item do corte da
+`quest-card-scenes`. Por isso a dependência não bloqueia, e as duas fecham juntas.
 
 Por que nessa ordem:
 
-- `quest-card-scenes` vem primeiro porque põe as 32 cenas e as 4 telas do onboarding no app e define o card que a Hoje, o
-  detalhe e a revisão reaproveitam.
-- `today-visual` cria a folha (bottom sheet) que `review-polish` e `onboarding-polish` usam.
-- `celebrations` define o padrão de tela cheia que `milestones` repete.
-- `milestones` e `quantity-progress` têm regras ainda fora do PRODUCT-SPEC (perguntas em aberto em cada
-  spec). Elas só vão para o `/analyze` depois de a regra entrar lá.
+- `quest-card-scenes` primeiro: põe no app as 36 imagens que já existem, fecha a `illustrations` e define o
+  card que a Hoje, o detalhe e a revisão usam. É a de maior valor com o menor risco: as imagens estão
+  prontas e dentro do limite de peso.
+- `today-visual` logo depois: cria a folha (bottom sheet) que `review-polish` reaproveita e resolve onde
+  fica o Pular depois que o card muda.
+- `quest-detail` antes das polish: a lista por quest do Insight (`insight-profile-polish`) leva a ela.
+- `celebrations` antes de `insight-profile-polish` e `milestones`: cria a faixa de nível no motor e o padrão
+  de tela cheia.
+- `onboarding-polish`, `review-polish`, `insight-profile-polish` e `settings-polish` são pequenas e sem
+  regra nova.
+- `app-icon-splash` por último entre as executáveis: o resultado só aparece no build de desenvolvimento, o
+  ícone precisa de arte, e o terceiro item contradiz o PRODUCT-SPEC (pergunta na spec).
+- `milestones` e `quantity-progress`: as regras que faltavam entraram no PRODUCT-SPEC em 2026-11-11 (§ XP ›
+  Streaks, § Fases dos 66 dias e § Catálogo › Quests de quantidade). A `milestones` entrega em duas fatias:
+  contrato e marco primeiro, depois fases e Dia 66. O formato 3:2 da `quest-card-scenes` e o texto do
+  lembrete da `app-icon-splash` também foram decididos no mesmo dia.
+- `native-healthkit` exige Xcode 26.4 (hoje 26.2) e build de desenvolvimento; não roda no Expo Go nem no
+  navegador.
 
-Colisões: `today-visual`, `quest-detail`, `celebrations`, `milestones` e `quantity-progress` escrevem em
-`app/(tabs)/today.tsx` e não andam juntas. `onboarding-polish`, `review-polish`, `settings-polish` e
-`app-icon-splash` têm `contends_on` disjuntos entre si e podem formar um lote.
+## Fila sequencial para um workspace
 
-Mudanças no PRODUCT-SPEC já aplicadas nesta rodada: § Catálogo de quests, a coluna Auto-conclusão passou a
-dizer "Manual" nas quests de escrita e de tempo, com a nota de que escrever e cronometrar no app ficam
-para a v2; § XP, atributos e níveis ganhou as faixas de nível (visual do personagem nos níveis 1, 5, 9 e
-13), usadas pela `celebrations` e pela `insight-profile-polish`. Mudança proposta e ainda não aplicada: § Ilustrações, formato do card de 2,5:1 para cena 3:2
-com ponto de foco (pergunta da `quest-card-scenes`).
+Para o `/cycle` rodar uma atrás da outra no mesmo working tree, sem commit entre elas:
+
+| ordem | id | por que nessa posição |
+|-------|----|-----------------------|
+| 1 | `quest-card-scenes` | sem bloqueio; destrava 2, 3 e 6 e fecha a `illustrations` |
+| 2 | `today-visual` | precisa do card novo; cria a folha |
+| 3 | `quest-detail` | precisa do card novo; a 7 liga nela |
+| 4 | `celebrations` | dependências entregues; a 7 usa a faixa de nível |
+| 5 | `onboarding-polish` | dependências entregues; toca só o onboarding |
+| 6 | `review-polish` | reaproveita a folha da 2 e as cenas da 1 |
+| 7 | `insight-profile-polish` | precisa da 4 (faixa) e da 3 (link) |
+| 8 | `settings-polish` | dependência entregue; pequena |
+| 9 | `app-icon-splash` | opcional; validação só pelo arquivo, item 3 com pergunta |
+
+Ressalvas para essa fila:
+
+- Da posição 2 em diante, o `depends_on` está satisfeito no working tree, não em `main`. Quem conferir o
+  `depends_on` pelo critério "entregue e arquivada" vai ver a dependência aberta; a fila já leva isso em
+  conta.
+- As posições 1 a 4 mexem em `app/(tabs)/today.tsx`. Em sequência isso não conflita, mas o diff acumulado
+  fica grande para revisar de uma vez.
+- Cada spec da fila tem uma pergunta em aberto com recomendação. A da `quest-card-scenes` (formato 3:2 no
+  lugar de 2,5:1) contradiz o texto atual do PRODUCT-SPEC § Ilustrações: a imagem pronta só existe em 3:2, e
+  a mudança é visual, sem regra de motor.
 
 ## Lotes paralelos
 
-Calculado em 2026-11-09 a partir do `contends_on` gravado em cada spec, depois da reconciliação.
+Calculado em 2026-11-11 a partir do `contends_on` gravado em cada spec, depois da reconciliação. Entram as
+specs `approved` com `depends_on` entregue, mais a `quest-card-scenes` pela nota acima. Ficam fora a
+`milestones` e a `quantity-progress` (no cálculo, regra fora do PRODUCT-SPEC; entrou em 2026-11-11) e a `native-healthkit` (build nativo).
 
-| lote | specs | o que toca | por que não colide |
-|------|-------|------------|--------------------|
-| 1 | `rules-engine` (subtarefa `rules-engine-planner`) | `src/data/migrations/index.ts` | sozinha no lote |
+| lote | specs | o que toca | por que não colidem |
+|------|-------|------------|---------------------|
+| 1 | `quest-card-scenes`, `onboarding-polish`, `app-icon-splash` | barril e tokens da UI e a Hoje; entrada e fim do onboarding; `app.json` e `package.json` | `contends_on` disjuntos |
+| 2 | `celebrations` | `app/_layout.tsx`, a Hoje, `src/ui/index.ts` | sozinha |
+| 3 | `review-polish` | `src/ui/index.ts` | sozinha |
+| 4 | `settings-polish` | `app/settings.tsx`, `src/ui/index.ts` | sozinha |
 
-Por que o lote 1 tem uma tarefa só:
+Fora do lote 1, nominalmente:
 
-- Pela regra do cálculo, nenhuma spec é elegível: a `rules-engine` está `in-progress` e todas as `approved`
-  dependem dela. O trabalho executável é a próxima subtarefa do épico, que entra no lote no lugar da spec.
-- `onboarding-questionnaire` fica de fora **por `depends_on`, não por colisão**: o `contends_on` dela é
-  disjunto do da `rules-engine`. As demais esperam a `onboarding-questionnaire` ou a `today-screen`.
-- Dentro do épico, as subtarefas 2 e 3 não andam juntas: a 3 usa o planner e as duas criam migration em
-  `src/data/migrations/index.ts`.
-
-Mais adiante, quando as dependências forem caindo:
-
-- `weekly-review`, `insight-profile`, `illustrations` e `onboarding-questionnaire` não andam juntas: todas
-  mexem em `src/ui/index.ts`.
-- `onboarding-questionnaire` passa a disputar `src/data/migrations/index.ts` se guardar o rascunho na
-  tabela `answers`, como a própria spec recomenda. Ela só começa depois do épico, então isso não entrou no
-  `contends_on` dela.
-- `reminders` não anda junto de `backup-settings` (`package.json` e `app/settings.tsx`) nem de
-  `native-healthkit` (`package.json` e `app.json`).
-- `backup-settings` não anda junto da `today-screen` nem da `weekly-review` se o lembrete da revisão for para
-  a Hoje: as três escrevem em `app/(tabs)/today.tsx`.
-- Depois da F3, um lote possível é `reminders` + `illustrations`: `contends_on` disjuntos.
+- `celebrations`: colide com a `quest-card-scenes` em `app/(tabs)/today.tsx` e em `src/ui/index.ts`.
+- `review-polish` e `settings-polish`: colidem com a `quest-card-scenes` em `src/ui/index.ts`, e uma com a
+  outra no mesmo arquivo. O barril da UI é o gargalo: quase toda spec visual acrescenta um componente nele.
+- `today-visual`, `quest-detail` e `insight-profile-polish`: fora por `depends_on`, não por colisão.
 
 Processo: só um workspace roda a auditoria (`/cycle --audit-only` ou o passo 1 do `/cycle`). Os demais usam
-`--no-audit`, senão três agents reescrevem este arquivo ao mesmo tempo.
+`--no-audit`, senão vários agents reescrevem este arquivo ao mesmo tempo.
 
 Ressalva: `contends_on` disjunto reduz conflito, não elimina. Duas features ainda podem brigar num arquivo
 que nenhuma das duas previu, como os dicionários de i18n.
 
-## Gates (medidos em 2026-11-09, sobre `9dc814c`)
+## Gates (medidos em 2026-11-11, sobre `9795a2a`)
 
 O workspace estava sem `node_modules`; `pnpm install --frozen-lockfile` antes de medir.
 
 | gate | resultado |
 |------|-----------|
-| `pnpm check` | 88 arquivos, nenhuma correção, saída 0 |
+| `pnpm check` | 296 arquivos, nenhuma correção, saída 0 |
 | `pnpm typecheck` | sem erro, saída 0 |
-| `pnpm test` | 12 arquivos, 200 testes passando, saída 0 |
+| `pnpm test` | 40 arquivos, 981 testes passando, 4,1 s, saída 0 |
 
-## Pendências e achados sem dono (conferidos em 2026-11-09)
+## Pendências e achados sem dono (conferidos em 2026-11-11)
 
 | pendência | situação medida | dono |
 |-----------|-----------------|------|
-| Transcrever as gravações 1 e 2 do Life Reset (fixtures `life-reset-run-1/2`) | aberta: nenhum arquivo em `docs/`, `specs/` ou `src/` traz as respostas; `src/engine/__tests__/fixtures/` só tem `builders.ts` | você, antes do `/analyze` de `rules-engine-planner` (`docs/PENDING.md`) |
-| Abrir o app no Expo Go depois da subtarefa 1 (migration `0002` no SQLite nativo) | aberta, critério 🔒 | você (`docs/PENDING.md`) |
-| `Invalid VFS state` ao navegar no web: 2 de 6 navegações com `open` caíram em `errors.DB_OPEN_FAILED` e "Tentar de novo" não recupera | aberta: o `retry` de `src/features/app/useAppBootstrap.ts:52` chama o mesmo `openDatabase` (`src/data/openDatabase.ts:20`) no mesmo worker; nenhuma spec cobre | **sem dono**; afeta todo `/test` no navegador (ver perguntas) |
-| Q12: `post_meal_walk` tem meta em minutos e vínculo de passos (`src/engine/catalog/quests.ts:315` e `:319`) | aberta, sem regra no `PRODUCT-SPEC.md` | `rules-engine-progression-xp` e `native-healthkit` |
-| Q1 a Q11 do plano da subtarefa 1 (soma Health + resposta, desempate, arredondamento, tabela de âncoras e versões mínimas, filtros de B4, `acordar` 6×, S9 "60+", nomes pt-BR, substituto de games, `avgSleepHours`) | abertas, adotadas como provisórias | você; Q11 passa para a `onboarding-questionnaire` |
-| `getLatest` lança `SyntaxError` com JSON corrompido (`src/data/mappers/answersMapper.ts:25`, `profileMapper.ts:105`) | aberta, aceita no review | `backup-settings` (validação do import) |
-| `AnswersRepository.save` grava sempre a versão atual do questionário (`src/data/repositories/AnswersRepository.ts:21`) | aberta, aceita no review (D13) | `backup-settings` (restaurar respostas antigas) |
-| V2: `A2` malformado vindo do banco | fechada: `Array.isArray` em `src/engine/questionnaire/visibility.ts:7`, testes em `src/engine/__tests__/questionnaire.test.ts:258` e `:267` | — |
-| V3: ordem das colunas de `profiles` | fechada: teste com valores distintos em `src/data/__tests__/ProfileRepository.test.ts:67` | — |
-| `STATE.md` da subtarefa 1 com nota velha ("O `review` segue `in-progress` até os commits") | aberta: a tabela já marca `review` como `done` e a PR #1 está em `main`; `observe` segue `pending` (opcional) | quem rodar o `/observe` dela |
-| Skills globais `brainstorming`, `frontend-design`, `ui-ux-pro-max` | aberta: só `humanizer` em `~/.claude/skills` | você, antes da F2 (`docs/PENDING.md`) |
-| `pnpm` x86_64 em `~/.local/bin` | aberta: `file` ainda mostra `x86_64` (neste shell, `which pnpm` já aponta para `/opt/homebrew/bin/pnpm`) | você (`docs/PENDING.md`) |
-| Roteiro da F0 no iPhone (Expo Go, idioma ao reabrir, idioma do primeiro uso) | aberta | você (`docs/PENDING.md`) |
+| Transcrever as gravações 1 e 2 do Life Reset | aberta: `src/engine/__tests__/fixtures/` só tem `builders.ts` | você (`docs/PENDING.md`) |
+| Abrir o app no Expo Go e percorrer F2 a F7 no iPhone (migrations `0002` a `0006`, lembretes, backup) | abertas, critérios 🔒 | você (`docs/PENDING.md`) |
+| Xcode 26.4 para a F9 | aberta: `xcodebuild -version` mostra 26.2 | você (`docs/PENDING.md`) |
+| `pnpm` x86_64 em `~/.local/bin` | aberta: `file` mostra `x86_64`; neste shell `/opt/homebrew/bin/pnpm` vem antes no `PATH` | você (`docs/PENDING.md`) |
+| Artes extras (classes, fases, medalhas, faixas) | aberta: nenhuma em `docs/design/scenes/` | você (`docs/PENDING.md`); nenhuma spec da fila espera por elas |
+| `Invalid VFS state` no web ao abrir a URL de novo na mesma sessão (`DB_OPEN_FAILED`) | aberta: o `openDatabase` limpa a promessa em falha (`src/data/openDatabase.ts:23`), mas o OPFS não volta no mesmo documento. O contorno é `agent-browser reload` em vez de `open` (`docs/features/weekly-review/develop/handoff.md:173`, `docs/features/backup-settings/test/report.md:88`) | **sem dono**; afeta todo `/test` no navegador |
+| Q12: `post_meal_walk` com meta em minutos e vínculo de passos (`src/engine/catalog/quests.ts:315` e `:319`) | aberta, sem regra no PRODUCT-SPEC | `native-healthkit` |
+| Q1 a Q10 do plano da subtarefa 1 | abertas, adotadas como provisórias | você |
+| Q11 (`avgSleepHours`) | fechada: `src/health/types.ts:10` | — |
+| `getLatest` lança `SyntaxError` com JSON corrompido (`src/data/mappers/answersMapper.ts:25`, `profileMapper.ts:105`) | aberta, risco baixo: a importação valida o arquivo antes de gravar (`src/data/backup/validate.ts`), então só um banco corrompido chega ali | nenhum (aceita no review) |
+| `AnswersRepository.save` grava sempre a versão atual do questionário | fechada para o backup: a restauração grava as linhas com a versão original (`src/data/repositories/BackupRepository.ts:76`) e o formato aceita versões de 1 até a atual (`src/data/backup/schema.ts:106`) | — |
+| `STATE.md` de nove features (`rules-engine-planner`, `rules-engine-progression-xp`, `onboarding-questionnaire`, `today-screen`, `weekly-review`, `insight-profile`, `reminders`, `backup-settings`, `illustrations`) com `review` em `in-progress` | aberta: a PR #2 já está em `main`; o `/spec --sync` não edita `STATE.md` além do campo `spec:` | quem rodar o `/review` ou o `/observe` delas |
+| Link "Spec de origem" no topo dos `analyze/plan.md` aponta para `specs/<id>.md`, que agora está em `docs/features/<slug>/spec.md` | aberta: vale para `foundation` e para as seis arquivadas nesta rodada | ninguém; é histórico (o plano registra a spec do momento) |
+| `rescueQuests` (`src/engine/progression/rescue.ts:31`) só é chamada por teste | aberta: a regra do resgate que o app usa é `src/engine/reminders/rescue.ts:12` | `today-visual` (o aviso de resgate na Hoje) |
 | `openDatabase` e `createExpoSqliteAdapter` sem teste unitário | aceita no review da F0; coberta pelo navegador | nenhum (fica registrada) |
 
-Fechadas em auditorias anteriores e reconferidas: `getBaseline(days, until)` no `AGENTS.md:88`; `Chip` com
-papel `radio` e `aria-checked` (`src/ui/components/Chip.tsx:14`, `:37`); `metro.config.js` sem COOP/COEP;
-`getBaseline` com janela de 0 ou menos dias (`src/health/__tests__/MockHealthProvider.test.ts:34`); camada de
-dados, `AppText` e cores provisórias no `AGENTS.md` (`:67`, `:111`, `:109`).
+Fechadas em auditorias anteriores e não reabertas: V2 (`A2` malformado), V3 (ordem das colunas de
+`profiles`), `getBaseline` com janela de 0 dias, skills globais (`brainstorming`, `frontend-design` e
+`ui-ux-pro-max` em `~/.claude/skills`, conferido de novo), `agent-browser` 0.27.0.
 
 ## Fica para a v2 (sem spec ainda)
 
@@ -196,9 +176,17 @@ conta paga + EAS Build/Update · automação da reinstalação semanal.
 | id | roadmap | título | entregue em | spec arquivada |
 |----|---------|--------|-------------|----------------|
 | `foundation` | F0 | Fundação do app | 2026-11-09 (`origin/main` em `9bfe226`) | [`docs/features/foundation/spec.md`](../docs/features/foundation/spec.md) |
+| `onboarding-questionnaire` | F2 | Questionário e montagem do plano | 2026-11-10 (PR #2, `origin/main` em `9795a2a`) | [`docs/features/onboarding-questionnaire/spec.md`](../docs/features/onboarding-questionnaire/spec.md) |
+| `today-screen` | F3 | Tela Hoje | 2026-11-10 (PR #2, `9795a2a`) | [`docs/features/today-screen/spec.md`](../docs/features/today-screen/spec.md) |
+| `weekly-review` | F4 | Revisão semanal | 2026-11-10 (PR #2, `9795a2a`) | [`docs/features/weekly-review/spec.md`](../docs/features/weekly-review/spec.md) |
+| `insight-profile` | F5 | Insight e Perfil | 2026-11-10 (PR #2, `9795a2a`) | [`docs/features/insight-profile/spec.md`](../docs/features/insight-profile/spec.md) |
+| `reminders` | F6 | Lembretes | 2026-11-10 (PR #2, `9795a2a`) | [`docs/features/reminders/spec.md`](../docs/features/reminders/spec.md) |
+| `backup-settings` | F7 | Backup e ajustes | 2026-11-10 (PR #2, `9795a2a`) | [`docs/features/backup-settings/spec.md`](../docs/features/backup-settings/spec.md) |
 
-Subtarefas de épico entregues (a spec do épico continua em `specs/` até a última):
+Subtarefas de épico entregues (a spec do épico continua em `specs/` até o último item):
 
 | subtarefa | épico | entregue em | histórico |
 |-----------|-------|-------------|-----------|
-| `rules-engine-profile-catalog` | `rules-engine` | 2026-11-09 (PR #1, `origin/main` em `9dc814c`) | [`docs/features/rules-engine-profile-catalog/`](../docs/features/rules-engine-profile-catalog/STATE.md) |
+| `rules-engine-profile-catalog` | `rules-engine` | 2026-11-09 (PR #1, `9dc814c`) | [`docs/features/rules-engine-profile-catalog/`](../docs/features/rules-engine-profile-catalog/STATE.md) |
+| `rules-engine-planner` | `rules-engine` | 2026-11-10 (PR #2, `9795a2a`) | [`docs/features/rules-engine-planner/`](../docs/features/rules-engine-planner/STATE.md) |
+| `rules-engine-progression-xp` | `rules-engine` | 2026-11-10 (PR #2, `9795a2a`) | [`docs/features/rules-engine-progression-xp/`](../docs/features/rules-engine-progression-xp/STATE.md) |

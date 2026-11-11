@@ -8,9 +8,9 @@ effort: M
 area: [engine, ui, app, i18n]
 expo_go: sim
 depends_on: [today-screen, weekly-review]
-contends_on: [app/_layout.tsx, app/(tabs)/today.tsx]
+contends_on: [app/_layout.tsx, app/(tabs)/today.tsx, src/ui/index.ts]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Celebrações de dia, nível e hábito formado
@@ -33,7 +33,7 @@ linha de texto. O protótipo marca esses momentos com uma tela cheia, a cena ou 
 
 - `src/engine/xp/xp.ts:51`: bônus do dia completo; `:83`: bônus de graduação.
 - `src/engine/xp/level.ts:8` e `:22`: nível e progresso a partir do XP total.
-- `app/(tabs)/today.tsx:200`: texto `today.fullDay` na aba Feitas.
+- `app/(tabs)/today.tsx:198` a `:202`: texto `today.fullDay` na aba Feitas.
 - `src/features/review/ReviewResultCard.tsx:79`: graduação como uma linha dourada no card do resultado.
 - **Lacuna:** as três telas de celebração e a regra de quando cada uma aparece.
 
@@ -74,7 +74,10 @@ linha de texto. O protótipo marca esses momentos com uma tela cheia, a cena ou 
 - Desfazer a última quest depois de ver "Dia completo" tira o bônus. A tela já mostrada não volta, mas o
   XP precisa voltar certo.
 - Saber se a conclusão cruzou um nível exige comparar o nível antes e depois. Se o motor ainda não expõe
-  isso, a comparação entra lá, com teste.
+  isso, a comparação entra lá, com teste. Medido em 2026-11-11: não expõe, e também não há função de faixa
+  de nível em `src/engine`.
+- A arte das faixas (lote 13 de `docs/design/art-prompts.md`) ainda não foi gerada (`docs/PENDING.md`); o
+  artboard `LevelUp` usa a folha do personagem, que é o fallback deste corte.
 
 ## Sinais de pronto
 

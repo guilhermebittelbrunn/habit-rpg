@@ -8,9 +8,9 @@ effort: M
 area: [ui, app, i18n]
 expo_go: sim
 depends_on: [today-screen, quest-card-scenes]
-contends_on: [app/_layout.tsx, app/(tabs)/today.tsx]
+contends_on: [app/_layout.tsx, app/(tabs)/today.tsx, app/(tabs)/insight.tsx]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Detalhe e histórico da quest
@@ -30,9 +30,10 @@ toque no card, com a cena grande no topo, a frase do plano, a meta e o históric
 
 ## O que já existe no repo
 
-- O tipo `BoardQuest` do motor já traz meta do dia, versão mínima, atributos e streak da quest.
-- `src/engine/insight/calendar.ts:31`: `questCalendar`, usado em `src/features/insight/QuestHistory.tsx`
-  com `CalendarGrid`, na aba Insight.
+- O tipo `BoardQuest` do motor (`src/engine/types.ts:518`) já traz meta do dia, versão mínima, atributos e streak da quest.
+- `src/engine/insight/calendar.ts:31`: `questCalendar`, chamado em `src/features/insight/useInsight.ts:68` e
+  desenhado por `src/features/insight/QuestHistory.tsx` com `CalendarGrid`, na aba Insight
+  (`app/(tabs)/insight.tsx:39`).
 - Não há rota de quest: o card só tem Concluir e Pular.
 - **Lacuna:** a tela da quest e o histórico ligado a ela.
 
@@ -65,7 +66,9 @@ toque no card, com a cena grande no topo, a frase do plano, a meta e o históric
 
 ## Riscos e trade-offs
 
-- O histórico no Insight (`QuestHistory`) passa a repetir o desta tela. Ficar com um só reduz código.
+- O histórico no Insight (`QuestHistory`) passa a repetir o desta tela. Ficar com um só reduz código. Se o
+  histórico sair do Insight, a spec mexe em `app/(tabs)/insight.tsx`, que a `insight-profile-polish` também
+  recompõe; por isso o arquivo entrou no `contends_on`.
 - "Últimos 7 dias" de uma quest 3× por semana precisa mostrar os dias sem agendamento de forma diferente
   de uma falta.
 

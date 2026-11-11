@@ -8,9 +8,9 @@ effort: M
 area: [assets, ui, app]
 expo_go: sim
 depends_on: [illustrations]
-contends_on: [src/ui/index.ts, src/ui/tokens.ts]
+contends_on: [src/ui/index.ts, src/ui/tokens.ts, app/(tabs)/today.tsx]
 feature: -
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # Card de quest com a cena inteira
@@ -32,12 +32,17 @@ deixa o card com a cara do protótipo, que é o que tira a aparência de lista d
 
 - `src/features/illustrations/scenes.ts:13`: registro `QUEST_SCENES`, com as 32 quests em `null`, e os
   limites de peso (`:9`, `:10`).
-- `src/ui/components/Scene.tsx:69` e `:75`: `SceneBanner`, uma faixa com altura calculada por
+- `src/ui/components/Scene.tsx:71` e `:75`: `SceneBanner`, uma faixa com altura calculada por
   `QUEST_SCENE_ASPECT_RATIO` (`src/ui/tokens.ts:76`, valor 2,5).
 - `src/ui/components/QuestCard.tsx` e `app/(tabs)/today.tsx:208`: o card atual, com a faixa no topo e os
   botões Concluir e Pular embaixo, em largura cheia.
-- `docs/design/scenes/`: as 32 cenas 3:2, com o nome do id da quest no catálogo, a folha do personagem e,
-  em `onboarding/`, as 4 telas 9:16 com o nome usado em `ONBOARDING_SCENE_NAMES`.
+- `docs/design/scenes/`: as 32 cenas 3:2, com o nome do id da quest no catálogo, a folha do personagem
+  (`character-sheet.webp`), a cena `celebration.webp` e, em `onboarding/`, as 4 telas 9:16 com o nome usado
+  em `ONBOARDING_SCENE_NAMES`. Medido em 2026-11-11: a maior cena de quest tem 62 KB (limite de 100 KB) e as
+  telas do onboarding ficam entre 154 e 187 KB (limite de 250 KB).
+- `docs/design/README.md` § Cenas: ponto de foco definido para 13 cenas; para as outras 19 o README manda
+  partir de "centro, 30%". O README dá `morning_sunlight` em "62%, 30%", e o artboard `Main` usa
+  `center 25%`. Vale o README.
 - **Lacuna:** as cenas no app, o formato 3:2 com ponto de foco e o card em tela cheia.
 
 ## Proposta — corte mínimo
@@ -59,8 +64,8 @@ deixa o card com a cara do protótipo, que é o que tira a aparência de lista d
 ### Fora do corte
 
 - Animação do check e do +25 XP: `today-visual`.
-- Espelhar a cena (o protótipo do design system espelha `stretching`, `prepare_tomorrow` e `breathing`):
-  só se o recorte ficar ruim sem isso.
+- Espelhar a cena (`docs/design/art-prompts.md` pede `stretching`, `prepare_tomorrow` e `breathing`
+  espelhadas no card): só se o recorte ficar ruim sem isso.
 
 ## Impacto por camada
 
@@ -73,11 +78,17 @@ deixa o card com a cara do protótipo, que é o que tira a aparência de lista d
 
 ## Riscos e trade-offs
 
-- O teste de assets de hoje valida o formato 2,5:1 do PRODUCT-SPEC. Ele precisa aceitar 3:2, e o
-  PRODUCT-SPEC precisa mudar junto (pergunta abaixo).
+- O 2,5:1 está escrito no PRODUCT-SPEC § Ilustrações, no `QUEST_SCENE_ASPECT_RATIO` (`src/ui/tokens.ts:76`)
+  e no `assets/README.md` (tabela de formatos e prompt). Os três passam para 3:2. O teste do registro
+  (`src/features/illustrations/__tests__/scenes.test.ts`) não confere proporção, só nome, extensão, peso e
+  cobertura, então não precisa mudar por causa do formato.
 - Texto sobre imagem: o véu precisa garantir leitura nas cenas mais claras (`morning_sunlight`).
 - Pular sai do card. Até a `today-visual` entregar a folha de pular, ele precisa continuar acessível em
   algum lugar.
+
+- `depends_on: [illustrations]`: o que esta spec usa da `illustrations` (`Scene.tsx`, o registro e o teste
+  dele) está em `main` desde a PR #2. O que falta da `illustrations` é o primeiro item do corte daqui, então a
+  dependência não bloqueia; as duas fecham juntas (auditoria de 2026-11-11).
 
 ## Sinais de pronto
 
@@ -87,8 +98,6 @@ deixa o card com a cara do protótipo, que é o que tira a aparência de lista d
 
 ## Perguntas em aberto
 
-- Mudar o PRODUCT-SPEC § Ilustrações de "card de quest 2,5:1" para "cena 3:2, recortada no card por um
-  ponto de foco"? — **recomendação:** sim. É o formato que as cenas prontas já têm, e o mesmo arquivo
-  serve ao card e ao detalhe.
+- Formato 3:2 com ponto de foco: decidido em 2026-11-11 e escrito no PRODUCT-SPEC § Ilustrações.
 - Onde fica Pular até a `today-visual`? — **recomendação:** no detalhe da quest, se a `quest-detail` vier
   antes; senão, um toque longo no card.
