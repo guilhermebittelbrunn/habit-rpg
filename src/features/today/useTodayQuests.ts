@@ -5,7 +5,13 @@ import { CheckinRepository } from "@/data/repositories/CheckinRepository";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
-import { buildDayBoard, canCheckIn, isEditableDay, pendingReview } from "@/engine/progression";
+import {
+  buildDayBoard,
+  canCheckIn,
+  daysUntilStart,
+  isEditableDay,
+  pendingReview,
+} from "@/engine/progression";
 import type { AnchorGroup, DayBoard, Energy, LocalDate, PendingReview, QuestDayStatus } from "@/engine/types";
 import { type ProgramSummary, programSummary } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
@@ -15,6 +21,10 @@ import { type DateBounds, type SelectedDate, useSelectedDate } from "./useSelect
 
 export interface TodayData {
   programId: number;
+  /** Days left before Day 1; 0 once the program started. */
+  startsIn: number;
+  /** Day 1, shown read-only while the program has not started; null after that. */
+  firstDay: DayBoard | null;
   bounds: DateBounds;
   board: DayBoard;
   summary: ProgramSummary;
@@ -55,8 +65,24 @@ async function loadDay(date: LocalDate, today: LocalDate): Promise<TodayData | n
     new ReviewRepository(db).getLastReviewedWeek(program.id),
   ]);
   const board = buildDayBoard({ program, quests, weeks, date, today, energy, completions, skips });
+  const startsIn = daysUntilStart(program, today);
+  const firstDay =
+    startsIn > 0
+      ? buildDayBoard({
+          program,
+          quests,
+          weeks,
+          date: program.startDate,
+          today,
+          energy: null,
+          completions,
+          skips: [],
+        })
+      : null;
   return {
     programId: program.id,
+    startsIn,
+    firstDay,
     bounds: { start: program.startDate, end: program.endDate },
     board,
     summary: programSummary({ program, quests, weeks, completions, today, totalXp }),
