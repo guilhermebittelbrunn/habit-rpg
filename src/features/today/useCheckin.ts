@@ -9,8 +9,8 @@ import { toErrorCode } from "../app/toErrorCode";
 export interface Checkin {
   isSaving: boolean;
   errorCode: ErrorCode | null;
-  /** Saves today's energy; answering again on the same day replaces it. */
-  save(energy: Energy): Promise<void>;
+  /** Saves today's energy; answering again on the same day replaces it. True when it was saved. */
+  save(energy: Energy): Promise<boolean>;
 }
 
 export function useCheckin(onSaved: () => void): Checkin {
@@ -18,8 +18,8 @@ export function useCheckin(onSaved: () => void): Checkin {
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const savingRef = useRef(false);
 
-  async function save(energy: Energy): Promise<void> {
-    if (savingRef.current) return;
+  async function save(energy: Energy): Promise<boolean> {
+    if (savingRef.current) return false;
     savingRef.current = true;
     setIsSaving(true);
     setErrorCode(null);
@@ -28,8 +28,10 @@ export function useCheckin(onSaved: () => void): Checkin {
       const db = await openDatabase();
       await new CheckinRepository(db).save(toLocalDate(now), energy, now);
       onSaved();
+      return true;
     } catch (error) {
       setErrorCode(toErrorCode(error));
+      return false;
     } finally {
       savingRef.current = false;
       setIsSaving(false);
