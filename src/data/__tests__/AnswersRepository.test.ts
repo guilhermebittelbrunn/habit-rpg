@@ -2,19 +2,19 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { DbAdapter } from "@/data/adapter";
 import { runMigrations } from "@/data/db";
 import { AnswersRepository } from "@/data/repositories/AnswersRepository";
-import { QUESTIONNAIRE_VERSION } from "@/engine/questionnaire";
+import { deriveSignals, QUESTIONNAIRE_VERSION } from "@/engine/questionnaire";
 import type { Answers } from "@/engine/types";
 import { createMemoryAdapter } from "./memoryAdapter";
 
 const ANSWERS: Answers = {
   A1: "improving",
   A2: ["health", "discipline"],
-  B1: "gain_strength",
-  B2: "sometimes",
+  B1: ["gain_strength"],
+  B2: "days_2_3",
   B3: "no_time",
   B4: ["back"],
   B5: ["gym"],
-  D1: "smoking",
+  D1: ["smoking"],
   D2: "stress",
   S1: "ok",
   S2: "wake_earlier",
@@ -73,8 +73,66 @@ describe("AnswersRepository", () => {
     });
   });
 
+  describe("respostas gravadas na versão 1", () => {
+    const V1_PAYLOAD = {
+      ...ANSWERS,
+      A2: ["health", "discipline", "mental"],
+      B1: "gain_strength",
+      B2: "beginner",
+      C1: "anxiety",
+      C2: "substances",
+      D1: "smoking",
+    };
+
+    async function insertV1(): Promise<void> {
+      await db.run("INSERT INTO answers (questionnaire_version, payload, created_at) VALUES (?, ?, ?)", [
+        1,
+        JSON.stringify(V1_PAYLOAD),
+        "2026-10-01T10:00:00.000Z",
+      ]);
+    }
+
+    it("getLatest lê a linha da versão 1 com as respostas em lista", async () => {
+      await insertV1();
+      const latest = await repo.getLatest();
+
+      expect(latest?.questionnaireVersion).toBe(1);
+      expect(latest?.answers).toMatchObject({
+        B1: ["gain_strength"],
+        C1: ["anxiety"],
+        C2: ["substances"],
+        D1: ["smoking"],
+      });
+    });
+
+    it("getLatest lê o B2 Iniciante da versão 1 como a faixa sem dias de treino", async () => {
+      await insertV1();
+      const latest = await repo.getLatest();
+
+      expect(latest?.answers.B2).toBe("days_0");
+    });
+
+    it("a linha da versão 1 lida passa por deriveSignals", async () => {
+      await insertV1();
+      const latest = await repo.getLatest();
+      if (!latest) throw new Error("no answers");
+
+      expect(deriveSignals(latest.answers).vices).toEqual(["smoking"]);
+    });
+
+    it("a leitura não reescreve a linha gravada", async () => {
+      await insertV1();
+      await repo.getLatest();
+
+      expect(await db.get("SELECT questionnaire_version, payload FROM answers")).toEqual({
+        questionnaire_version: 1,
+        payload: JSON.stringify(V1_PAYLOAD),
+      });
+    });
+  });
+
   describe("rascunho", () => {
-    const PARTIAL: Answers = { A1: "sad", A2: ["health"], B1: "lose_weight" };
+    const PARTIAL: Answers = { A1: "sad", A2: ["health"], B1: ["lose_weight"] };
 
     it("getDraft devolve null sem rascunho", async () => {
       expect(await repo.getDraft()).toBeNull();
@@ -88,10 +146,10 @@ describe("AnswersRepository", () => {
 
     it("saveDraft regrava a mesma linha em vez de criar outra", async () => {
       await repo.saveDraft(PARTIAL, new Date("2026-11-09T10:00:00.000Z"));
-      await repo.saveDraft({ ...PARTIAL, B2: "beginner" }, new Date("2026-11-09T10:01:00.000Z"));
+      await repo.saveDraft({ ...PARTIAL, B2: "days_0" }, new Date("2026-11-09T10:01:00.000Z"));
 
       expect(await db.get("SELECT COUNT(*) AS total FROM answers WHERE is_draft = 1")).toEqual({ total: 1 });
-      expect(await repo.getDraft()).toEqual({ ...PARTIAL, B2: "beginner" });
+      expect(await repo.getDraft()).toEqual({ ...PARTIAL, B2: "days_0" });
     });
 
     it("guarda até as respostas de perguntas que ficaram ocultas", async () => {
@@ -99,7 +157,16 @@ describe("AnswersRepository", () => {
 
       await repo.saveDraft(hiddenB1, new Date("2026-11-09T10:00:00.000Z"));
 
-      expect((await repo.getDraft())?.B1).toBe("lose_weight");
+      expect((await repo.getDraft())?.B1).toEqual(["lose_weight"]);
+    });
+
+    it("getDraft descarta o rascunho da versão 1", async () => {
+      await db.run(
+        "INSERT INTO answers (questionnaire_version, payload, created_at, is_draft) VALUES (?, ?, ?, 1)",
+        [1, JSON.stringify({ A1: "sad", A2: ["health"], B1: "lose_weight" }), "2026-11-09T10:00:00.000Z"],
+      );
+
+      expect(await repo.getDraft()).toBeNull();
     });
 
     it("getDraft devolve null quando o rascunho é de outra versão do questionário", async () => {
