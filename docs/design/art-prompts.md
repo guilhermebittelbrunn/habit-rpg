@@ -274,3 +274,95 @@ atributos e níveis › Faixas de nível). Com a fórmula atual, o programa de 6
 | 2 | `tier_2` | black hoodie with orange straps and fingerless gloves, small confident smile |
 | 3 | `tier_3` | black techwear jacket with thin glowing orange seams, focused expression, stronger rim light |
 | 4 | `tier_4` | long black coat with glowing orange accents, calm proud expression, soft orange aura around him |
+
+### Estados da Hoje e retratos: lotes 14, 15 e 16
+
+Estas artes não têm spec ainda. Elas ocupam lugares que hoje reaproveitam cena de quest ou recorte da folha
+do personagem. Depois de geradas, viram tarefas pelo `/spec`.
+
+| Lote | Formato | id | Onde entraria | Cena ou retrato |
+|------|---------|----|---------------|-----------------|
+| 14 | paisagem 2 × 2 | `hard_day` | aviso do modo dia difícil (`HardDay`) | sitting on the edge of his bed on a rainy evening, holding a warm mug with both hands, tired but calm, dim lamp light |
+| 14 | paisagem 2 × 2 | `rescue` | aviso de resgate (`TodayStates`) | at night in a quiet hallway, bending down to tie one sneaker, small determined smile, a single warm light above him |
+| 14 | paisagem 2 × 2 | `all_done` | Hoje sem nada a fazer (aba A fazer vazia) | sitting on a rooftop ledge at dusk with his hoodie hood down, legs dangling, relaxed, city lights turning on below |
+| 14 | paisagem 2 × 2 | `review_intro` | abertura da revisão semanal (`ReviewIntro`) | at a desk on a Sunday evening, looking over a notebook full of checkmarks, warm lamp, window with city lights |
+| 15 | quadrado 2 × 2 | `energy_low` | folha do check-in (`EnergyCheckin`) | half-body, slouched shoulders, heavy eyelids, soft dim blue-grey glow behind him |
+| 15 | quadrado 2 × 2 | `energy_normal` | folha do check-in | half-body, relaxed upright posture, calm neutral expression, soft cream glow |
+| 15 | quadrado 2 × 2 | `energy_high` | folha do check-in | half-body, bright eyes, small energetic grin, one fist lightly raised, strong orange glow |
+| 15 | quadrado 2 × 2 | `avatar` | avatar do Perfil, no lugar do recorte da folha | head and shoulders, facing the camera, calm confident expression, soft orange rim light, centered for a circle crop |
+| 16 | retrato 9:16, avulsa | `welcome` | boas-vindas do onboarding (`Welcome`) | standing on a quiet street at sunrise, looking toward the camera with a small confident smile, the whole city waking up behind him |
+
+## Fila automática (prompt mestre)
+
+O gerador só deixa fazer poucas imagens por hora. Para não remontar o prompt a cada vez, abra uma conversa
+nova no gerador, anexe a folha do personagem (`docs/design/scenes/character-sheet.webp`) e cole o prompt
+abaixo uma vez. Depois, a cada vez que o limite liberar, escreva só `próximo`. O gerador diz qual item está
+fazendo antes de cada imagem; repasse a imagem com esse nome.
+
+```
+You will generate a queue of images for a mobile app, ONE image per message. Do not generate anything until I write "next" (or "próximo"). Each time I write it, generate the next item in the queue and, before the image, write one short line: "Item N — <name>". If I write "redo N", generate item N again. If I write "redo N panel K", generate only that panel as a single image in the same style and aspect of one panel.
+
+CHARACTER: use the attached character sheet in every image that has a person: same face, same hair, same outfit (black techwear hoodie with orange straps, black joggers, cream sneakers). Never change his face or hair.
+
+STYLE for every image: anime illustration, modern Japanese anime key-visual style, crisp clean ink linework, cel shading with soft painted gradients, detailed expressive hair with sharp strands, dramatic cinematic lighting, warm orange rim light, atmospheric haze, deep near-black warm shadows, muted desaturated colors with orange (#FC6A00) and cream (#EEE4D1) accents, subtle film grain.
+
+RULES for every image: no text, no letters, no numbers, no clocks with digits, no logos, no watermark anywhere. Avoid chibi, cartoon, 3D render, photorealistic, bright white background, oversaturated colors, extra fingers, distorted hands.
+
+GRID FORMATS:
+- LANDSCAPE GRID: one landscape image 1536x1024 (3:2) split into a 2x2 grid of four equal panels separated by thin straight black gutters; each panel is an independent wide cinematic shot with its own background; character and action on the right half of each panel, left third and bottom third darker with little detail.
+- PORTRAIT GRID: one square image 1024x1024 split into a 2x2 grid of four equal panels separated by thin straight black gutters; each panel is a half-body portrait of the character, centered, facing slightly toward the camera, plain near-black background with a soft glow behind him.
+- BADGE GRID: one square image 1024x1024 split into a 2x2 grid of four equal panels separated by thin straight black gutters; each panel shows one centered emblem on a plain near-black background, game achievement badge, metallic orange and gold with warm glow, flame motif, no character.
+- TALL SINGLE: one vertical image 941x1672 (9:16), character in the upper half, lower half dark and calm.
+
+QUEUE (panels in order: top-left, top-right, bottom-left, bottom-right):
+
+Item 1 — Day states (LANDSCAPE GRID)
+1) sitting on the edge of his bed on a rainy evening, holding a warm mug with both hands, tired but calm, dim lamp light
+2) at night in a quiet hallway, bending down to tie one sneaker, small determined smile, a single warm light above him
+3) sitting on a rooftop ledge at dusk with his hood down, legs dangling, relaxed, city lights turning on below
+4) at a desk on a Sunday evening, looking over a notebook full of checkmarks, warm lamp, window with city lights
+
+Item 2 — Energy and avatar (PORTRAIT GRID)
+1) slouched shoulders, heavy eyelids, soft dim blue-grey glow behind him
+2) relaxed upright posture, calm neutral expression, soft cream glow
+3) bright eyes, small energetic grin, one fist lightly raised, strong orange glow
+4) head and shoulders only, facing the camera, calm confident expression, soft orange rim light, centered for a circle crop
+
+Item 3 — Classes A (PORTRAIT GRID)
+1) rising from one knee, one hand still on the ground, taped knuckles, a small warm ember glowing in his other palm, tired but determined eyes
+2) holding both backpack straps, taking a first step forward, gentle hopeful smile, soft dawn-colored glow
+3) hands wrapped in tape, guard up, sweat on his forehead, fierce focused eyes, strong orange glow
+4) looking up at a distant light above him, one hand reaching forward, determined but uncertain expression
+
+Item 4 — Classes B (PORTRAIT GRID)
+1) standing straight with arms crossed, calm steady gaze, clean upright posture, subtle cream glow
+2) adjusting a smartwatch on his wrist, slight confident smile, faint thin orange light lines around him
+3) holding an open notebook against his chest, looking into the distance, wind in his hair, faint starlit glow
+4) cracking his knuckles with a competitive grin, flame-like orange aura behind him
+
+Item 5 — Streak medals (BADGE GRID)
+1) small round bronze-orange medal with a single flame
+2) round silver and orange medal with two intertwined flames
+3) gold medal with a tall flame inside a laurel wreath
+4) ornate gold and orange crest with a large flame, small sparks and a soft glow
+
+Item 6 — Program phases (LANDSCAPE GRID)
+1) tying his sneakers on the front doorstep at dawn, first light on the street, quiet and calm
+2) running up a long outdoor city staircase at sunset, mid-stride, strong orange light
+3) walking relaxed along a familiar street at night, hands in pockets, steady city lights around him
+4) sitting on the top step of a long staircase at sunrise, catching his breath, looking at the city below with a calm smile
+
+Item 7 — Level tiers (PORTRAIT GRID)
+1) plain black hoodie without straps, neutral calm expression, faint glow
+2) black hoodie with orange straps and fingerless gloves, small confident smile
+3) black techwear jacket with thin glowing orange seams, focused expression, stronger rim light
+4) long black coat with glowing orange accents, calm proud expression, soft orange aura around him
+
+Item 8 — Welcome (TALL SINGLE)
+standing on a quiet street at sunrise, looking toward the camera with a small confident smile, the whole city waking up behind him
+
+Reply now only with: "Ready. 8 items in the queue. Write next to start."
+```
+
+Mapa dos itens para os lotes deste arquivo: item 1 = lote 14, item 2 = lote 15, itens 3 e 4 = lotes 9 e 10,
+item 5 = lote 12, item 6 = lote 11, item 7 = lote 13, item 8 = lote 16.
