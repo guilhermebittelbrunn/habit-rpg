@@ -1,7 +1,7 @@
 ---
 id: reminders
 title: Lembretes
-status: approved
+status: done
 roadmap: F6
 value: médio
 effort: P
@@ -9,8 +9,8 @@ area: [engine, app, i18n]
 expo_go: sim
 depends_on: [today-screen]
 contends_on: [package.json, app.json, app/settings.tsx]
-feature: -
-updated: 2026-11-09
+feature: reminders
+updated: 2026-11-11
 ---
 
 # Lembretes
@@ -35,11 +35,28 @@ Nas primeiras semanas de uma quest, um lembrete ajuda a repetir. Depois disso, q
 
 ## Proposta — corte mínimo
 
-- [ ] Pedido de permissão de notificação com explicação antes.
-- [ ] Lembrete diário por quest só nas suas 3 primeiras semanas, no horário da âncora.
-- [ ] Aviso de resgate após 2 faltas seguidas, com a versão mínima.
-- [ ] Reagendamento a cada mudança de plano, respeitando o limite de 64 notificações do iOS.
-- [ ] Ajuste global de horários nos Ajustes.
+- [x] Pedido de permissão de notificação com explicação antes.
+- [x] Lembrete diário por quest só nas suas 3 primeiras semanas, no horário da âncora.
+- [x] Aviso de resgate após 2 faltas seguidas, com a versão mínima.
+- [x] Reagendamento a cada mudança de plano, respeitando o limite de 64 notificações do iOS.
+- [x] Ajuste global de horários nos Ajustes.
+
+Nota da auditoria de 2026-11-11 (`origin/main` em `9795a2a`, PR #2): os cinco itens estão no código.
+Evidência: explicação e pedido de permissão em `src/features/reminders/ReminderPermissionCard.tsx:45`, nos
+Ajustes; lembrete diário nas 3 primeiras semanas em `src/engine/reminders/schedule.ts:83`; resgate em
+`src/engine/reminders/rescue.ts:12`; limite de 64 em `schedule.ts:55`, com reagendamento em
+`src/features/reminders/syncReminders.ts:74`; horários em `src/engine/reminders/anchorTimes.ts`. Testes em
+`src/engine/__tests__/reminders.test.ts`.
+
+Diferenças em relação à spec:
+
+- o "ajuste global de horários" virou um horário por âncora, em passos de 15 minutos;
+- o pedido de permissão só existe nos Ajustes (o pedido no fim do onboarding é da `onboarding-polish`);
+- o resgate continua depois da semana 3 e, no dia dele, substitui o lembrete diário da quest;
+- o corpo do lembrete diário usa a frase se–então; `notifications.*` só tem o texto do resgate.
+
+`rescueQuests` (`src/engine/progression/rescue.ts:31`) ficou sem uso fora dos testes: a regra que vale é a
+de `src/engine/reminders/rescue.ts`.
 
 ### Fora do corte
 

@@ -1,7 +1,7 @@
 ---
 id: today-screen
 title: Tela Hoje
-status: approved
+status: done
 roadmap: F3
 value: alto
 effort: M
@@ -9,8 +9,8 @@ area: [ui, app, data, i18n]
 expo_go: sim
 depends_on: [rules-engine, onboarding-questionnaire]
 contends_on: [src/ui/index.ts, app/(tabs)/today.tsx]
-feature: -
-updated: 2026-11-09
+feature: today-screen
+updated: 2026-11-11
 ---
 
 # Tela Hoje
@@ -37,12 +37,29 @@ sensação de progresso (XP, streak, Dia N de 66).
 
 ## Proposta — corte mínimo
 
-- [ ] Cabeçalho: Dia N de 66, nível e barra de XP, streak geral.
-- [ ] Abas A fazer / Feitas / Puladas; quests agrupadas por âncora (encadeamento).
-- [ ] Card de quest com frase se–então, meta do dia (ou versão mínima nas semanas 1–3) e atributos.
-- [ ] Concluir e desfazer, gravando `Completion` + XP numa transação; pular com motivo opcional.
-- [ ] Navegar para dias anteriores (só leitura além de ontem) e ver o plano dos próximos.
-- [ ] Check-in de energia opcional e modo dia difícil (só versões mínimas, metade do XP).
+- [x] Cabeçalho: Dia N de 66, nível e barra de XP, streak geral.
+- [x] Abas A fazer / Feitas / Puladas; quests agrupadas por âncora (encadeamento).
+- [x] Card de quest com frase se–então, meta do dia (ou versão mínima nas semanas 1–3) e atributos.
+- [x] Concluir e desfazer, gravando `Completion` + XP numa transação; pular com motivo opcional.
+- [x] Navegar para dias anteriores (só leitura além de ontem) e ver o plano dos próximos.
+- [x] Check-in de energia opcional e modo dia difícil (só versões mínimas, metade do XP).
+
+Nota da auditoria de 2026-11-11 (`origin/main` em `9795a2a`, PR #2): os seis itens estão no código.
+Evidência: cabeçalho em `src/features/today/TodayHeader.tsx:13`, usado em `app/(tabs)/today.tsx:135`;
+agrupamento por âncora em `src/engine/progression/board.ts:35`; card em `src/ui/components/QuestCard.tsx:27`;
+concluir e desfazer em transação em `src/data/repositories/CompletionRepository.ts:102` e `:139`; pular com
+motivo opcional em `src/data/repositories/SkipRepository.ts:25`; dias anteriores em
+`src/engine/progression/access.ts:8`; dia difícil com metade do XP em `src/engine/xp/xp.ts:33`. Testes em
+`src/engine/__tests__/dayBoard.test.ts`, `dayEdit.test.ts` e `src/data/__tests__/CompletionRepository.test.ts`.
+
+O que o código faz além do que a spec dizia:
+
+- o pulo tem tabela própria, `skips` (migration `0006`), e concluir apaga o pulo do dia;
+- no dia difícil, quest que já está na versão mínima (semanas 1 a 3) não perde metade do XP;
+- a virada de dia com o app aberto é tratada em `src/features/app/useCurrentDate.ts`;
+- a Hoje também mostra os avisos de revisão e de backup e o botão "Novo ciclo" depois do Dia 66.
+
+Os hooks se chamam `useQuestActions` e `useTodayQuests`.
 
 ### Fora do corte
 

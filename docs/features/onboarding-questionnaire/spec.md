@@ -1,7 +1,7 @@
 ---
 id: onboarding-questionnaire
 title: Questionário e montagem do plano
-status: approved
+status: done
 roadmap: F2
 value: alto
 effort: M
@@ -9,8 +9,8 @@ area: [health, ui, app, i18n]
 expo_go: sim
 depends_on: [rules-engine]
 contends_on: [src/ui/index.ts, app/_layout.tsx, app/index.tsx]
-feature: -
-updated: 2026-11-09
+feature: onboarding-questionnaire
+updated: 2026-11-11
 ---
 
 # Questionário e montagem do plano
@@ -50,14 +50,32 @@ entende e aceitou. Hoje o motor existe, mas não há como alimentá-lo.
 
 ## Proposta — corte mínimo
 
-- [ ] Fluxo de perguntas com ramificação, uma pergunta por tela, progresso visível, voltar sem perder
+- [x] Fluxo de perguntas com ramificação, uma pergunta por tela, progresso visível, voltar sem perder
       resposta.
-- [ ] Tela do Apple Health (simulado): mostra o que foi lido ou "sem dados" e segue.
-- [ ] Resultado: pilares, foco e tipo de reset.
-- [ ] Plano se–então por quest ("Depois de [âncora], eu vou [ação]"), com âncora editável.
-- [ ] Plano para obstáculos (segundo se–então) sugerido a partir de B3/D2.
-- [ ] Revisão: trocar por uma de 2 alternativas do mesmo pilar ou remover.
-- [ ] Confirmar grava perfil, programa e semana 1 e abre a aba Hoje.
+- [x] Tela do Apple Health (simulado): mostra o que foi lido ou "sem dados" e segue.
+- [x] Resultado: pilares, foco e tipo de reset.
+- [x] Plano se–então por quest ("Depois de [âncora], eu vou [ação]"), com âncora editável.
+- [x] Plano para obstáculos (segundo se–então) sugerido a partir de B3/D2.
+- [x] Revisão: trocar por uma de 2 alternativas do mesmo pilar ou remover.
+- [x] Confirmar grava perfil, programa e semana 1 e abre a aba Hoje.
+
+Nota da auditoria de 2026-11-11 (`origin/main` em `9795a2a`, PR #2): os sete itens estão no código.
+Evidência: fluxo em `src/features/onboarding/useQuestionnaire.ts:56` e `app/(onboarding)/questions.tsx:19`;
+Health simulado com o ramo "sem dados" em `app/(onboarding)/health.tsx:36`; resultado em
+`app/(onboarding)/result.tsx:21`; âncora editável em `src/features/onboarding/usePlanDraft.ts:114`; obstáculos
+em `src/engine/planner/obstacles.ts:9`; trocar e remover em `src/engine/planner/alternatives.ts:14`; confirmação
+numa transação em `src/data/repositories/OnboardingRepository.ts:20`. Testes em
+`src/engine/__tests__/questionnaireFlow.test.ts` e `src/data/__tests__/OnboardingRepository.test.ts`.
+
+A spec estava desatualizada em alguns pontos, e a implementação seguiu o plano:
+
+- os textos da revisão do plano ficam em `planReview.*`, porque `review.*` é da revisão semanal;
+- o rascunho é a coluna `answers.is_draft` (migration `0005`), como a pergunta em aberto recomendava;
+- a primeira pergunta ganhou o atalho "Restaurar um backup", que veio da F7;
+- o plano para obstáculos aparece na revisão do plano, não na tela se–então.
+
+Sinal de pronto ainda aberto: "as sequências das gravações geram os planos dos fixtures". Depende da
+transcrição das gravações (`docs/PENDING.md`).
 
 ### Fora do corte
 

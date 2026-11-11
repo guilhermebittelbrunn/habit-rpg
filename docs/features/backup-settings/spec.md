@@ -1,7 +1,7 @@
 ---
 id: backup-settings
 title: Backup e ajustes
-status: approved
+status: done
 roadmap: F7
 value: alto
 effort: M
@@ -9,8 +9,8 @@ area: [data, app, i18n]
 expo_go: sim
 depends_on: [onboarding-questionnaire, today-screen]
 contends_on: [package.json, app/settings.tsx, app/(tabs)/today.tsx]
-feature: -
-updated: 2026-11-09
+feature: backup-settings
+updated: 2026-11-11
 ---
 
 # Backup e ajustes
@@ -34,11 +34,25 @@ histórico some. Um backup manual em JSON no app Arquivos resolve. Os ajustes ta
 
 ## Proposta — corte mínimo
 
-- [ ] Exportar tudo em JSON versionado (`schemaVersion`) via folha de compartilhamento.
-- [ ] Importar um JSON: valida, mostra o resumo (datas, nº de conclusões) e só então substitui.
-- [ ] Lembrete de backup semanal discreto na Hoje se o último tiver mais de 7 dias.
-- [ ] Ajustes: refazer o questionário (novo ciclo, histórico mantido) e apagar tudo (com confirmação
+- [x] Exportar tudo em JSON versionado (`schemaVersion`) via folha de compartilhamento.
+- [x] Importar um JSON: valida, mostra o resumo (datas, nº de conclusões) e só então substitui.
+- [x] Lembrete de backup semanal discreto na Hoje se o último tiver mais de 7 dias.
+- [x] Ajustes: refazer o questionário (novo ciclo, histórico mantido) e apagar tudo (com confirmação
       dupla).
+
+Nota da auditoria de 2026-11-11 (`origin/main` em `9795a2a`, PR #2): os quatro itens estão no código.
+Evidência: exportação com `schemaVersion` em `src/data/repositories/BackupRepository.ts:63` e folha de
+compartilhamento em `src/features/backup/files/ExpoBackupFiles.ts:12`; importação com validação e resumo em
+`src/data/backup/validate.ts:171`, `summary.ts:21` e `src/features/backup/useImportBackup.ts:49`; lembrete de 7
+dias em `src/engine/backup/reminder.ts:7`, mostrado em `app/(tabs)/today.tsx:154`; refazer em
+`src/features/backup/useRedoQuestionnaire.ts:19`; apagar com dois passos em `src/features/backup/useEraseAll.ts:9`.
+Testes em `src/data/__tests__/BackupRepository.test.ts`, `backupFormat.test.ts` e
+`src/engine/__tests__/backupReminder.test.ts`.
+
+Diferenças em relação à spec: "Apagar tudo" mantém o idioma; o backup leva só os ajustes `language` e
+`anchorTimes`; o lembrete aparece também para quem nunca fez backup, 7 dias depois do primeiro Dia 1; arquivo
+com versão de schema abaixo de 6 é recusado. Os textos ficam em `settings.backup.*`, `settings.redo.*` e
+`settings.erase.*`.
 
 ### Fora do corte
 

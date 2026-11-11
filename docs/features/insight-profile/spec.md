@@ -1,7 +1,7 @@
 ---
 id: insight-profile
 title: Insight e Perfil
-status: approved
+status: done
 roadmap: F5
 value: médio
 effort: M
@@ -9,8 +9,8 @@ area: [ui, app, i18n]
 expo_go: sim
 depends_on: [weekly-review]
 contends_on: [src/ui/index.ts]
-feature: -
-updated: 2026-11-09
+feature: insight-profile
+updated: 2026-11-11
 ---
 
 # Insight e Perfil
@@ -39,10 +39,21 @@ existem no banco, mas nenhuma tela mostra.
 
 ## Proposta — corte mínimo
 
-- [ ] Insight: radar de 7 eixos com o Dia 1 e a projeção tracejada; atributos atuais × Dia 1.
-- [ ] Taxa de conclusão por semana e por pilar.
-- [ ] Perfil: nível, XP total, tipo de reset, foco, streak, hábitos formados com data de graduação.
-- [ ] Histórico por quest (calendário simples de conclusões).
+- [x] Insight: radar de 7 eixos com o Dia 1 e a projeção tracejada; atributos atuais × Dia 1.
+- [x] Taxa de conclusão por semana e por pilar.
+- [x] Perfil: nível, XP total, tipo de reset, foco, streak, hábitos formados com data de graduação.
+- [x] Histórico por quest (calendário simples de conclusões).
+
+Nota da auditoria de 2026-11-11 (`origin/main` em `9795a2a`, PR #2): os quatro itens estão no código.
+Evidência: radar dos pilares em `src/features/insight/PillarRadarCard.tsx:25`; atributos com o Dia 1 e a
+projeção tracejada em `src/features/insight/AttributeCard.tsx:28` e `src/engine/insight/attributes.ts:13`; taxas
+em `src/engine/insight/rates.ts:36`; Perfil em `src/features/profile/ProfileStats.tsx:19` e
+`app/(tabs)/profile.tsx:40`; histórico por quest em `src/engine/insight/calendar.ts:31`. Testes em
+`src/engine/__tests__/insight.test.ts`.
+
+A spec estava imprecisa no primeiro item: o Dia 1 e a projeção do Dia 66 ficam no radar dos 5 atributos, não
+no heptágono dos pilares. É o que o PRODUCT-SPEC define (§ XP, atributos e níveis, "Projeção do Dia 66"). O
+radar dos pilares mostra uma forma só.
 
 ### Fora do corte
 
