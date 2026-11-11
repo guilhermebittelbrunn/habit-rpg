@@ -2,21 +2,23 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
-import { attributeInsight, dailyConsistency, weekBreakdown } from "@/engine/insight";
-import {
-  ATTRIBUTES,
-  type AttributeInsight,
-  type DailyConsistency,
-  type LocalDate,
-  type QuestId,
-  type WeekBreakdown,
+import { attributeInsight, commitmentProgress, dailyConsistency, weekBreakdown } from "@/engine/insight";
+import type {
+  AttributeInsight,
+  CommitmentProgress,
+  DailyConsistency,
+  LocalDate,
+  QuestId,
+  WeekBreakdown,
 } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
-import { CHART_SCALE_STEP } from "@/ui/tokens";
 import { toErrorCode } from "../app/toErrorCode";
 import { loadProgramState } from "../today/loadProgramState";
+import { attributeScale } from "./attributeScale";
 
 export interface InsightData {
+  /** null when the 66-day commitment was not signed. */
+  commitment: CommitmentProgress | null;
   attributes: AttributeInsight;
   /** Outer ring of the attribute radar. */
   attributeMax: number;
@@ -35,14 +37,6 @@ type InsightState =
 
 export type Insight = InsightState & { reload(): void };
 
-// Attributes grow one point per completion with no ceiling, so the ring follows the largest value shown.
-function attributeScale({ day1, current, projection }: AttributeInsight): number {
-  const values = [day1, current, projection].flatMap((scores) =>
-    scores ? ATTRIBUTES.map((attribute) => scores[attribute]) : [],
-  );
-  return Math.max(CHART_SCALE_STEP, Math.ceil(Math.max(...values) / CHART_SCALE_STEP) * CHART_SCALE_STEP);
-}
-
 async function loadInsight(today: LocalDate): Promise<InsightData | null> {
   const db = await openDatabase();
   const [loaded, stored] = await Promise.all([loadProgramState(db), new ProfileRepository(db).getLatest()]);
@@ -56,6 +50,7 @@ async function loadInsight(today: LocalDate): Promise<InsightData | null> {
   };
   const attributes = attributeInsight({ ...state, day1: stored.profile.day1Attributes });
   return {
+    commitment: loaded.program.commitmentSignedAt === null ? null : commitmentProgress(state),
     attributes,
     attributeMax: attributeScale(attributes),
     consistency: dailyConsistency(state),

@@ -5,6 +5,7 @@ import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
 import { AttributeCard } from "@/features/insight/AttributeCard";
+import { CommitmentCard } from "@/features/insight/CommitmentCard";
 import { ConsistencyCard } from "@/features/insight/ConsistencyCard";
 import { QuestHistoryLinks } from "@/features/insight/QuestHistoryLinks";
 import { useInsight } from "@/features/insight/useInsight";
@@ -37,6 +38,7 @@ export default function InsightScreen() {
 
   return (
     <Screen scroll title={t("insight.title")}>
+      {data.commitment ? <CommitmentCard commitment={data.commitment} /> : null}
       <AttributeCard attributes={data.attributes} max={data.attributeMax} />
       <ConsistencyCard consistency={data.consistency} />
       <WeekRatesCard
