@@ -13,7 +13,8 @@ export interface LanguagePreference {
   options: readonly Language[];
   isSaving: boolean;
   errorCode: ErrorCode | null;
-  selectLanguage(language: Language): Promise<void>;
+  /** Resolves true when `language` is the current language afterwards; false on an error or a save in flight. */
+  selectLanguage(language: Language): Promise<boolean>;
 }
 
 export function useLanguagePreference(): LanguagePreference {
@@ -23,8 +24,9 @@ export function useLanguagePreference(): LanguagePreference {
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const savingRef = useRef(false);
 
-  async function selectLanguage(next: Language): Promise<void> {
-    if (savingRef.current || next === usePreferences.getState().language) return;
+  async function selectLanguage(next: Language): Promise<boolean> {
+    if (savingRef.current) return false;
+    if (next === usePreferences.getState().language) return true;
     savingRef.current = true;
     setIsSaving(true);
     setErrorCode(null);
@@ -34,8 +36,10 @@ export function useLanguagePreference(): LanguagePreference {
       await i18n.changeLanguage(next);
       setLanguage(next);
       void requestReminderSync();
+      return true;
     } catch (error) {
       setErrorCode(toErrorCode(error));
+      return false;
     } finally {
       savingRef.current = false;
       setIsSaving(false);

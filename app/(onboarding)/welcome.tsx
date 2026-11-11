@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { PROGRAM_DAYS } from "@/engine/constants";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import {
   WELCOME_FIGURE_CROP,
   WELCOME_SKY_FOCUS,
@@ -55,6 +56,7 @@ export default function WelcomeScreen() {
           height={Math.round(windowHeight * WELCOME_SKY_HEIGHT_RATIO)}
         />
       }
+      overlay={<LanguageToggle />}
       hero={renderFigure}
       align="start"
       eyebrow={t("welcome.eyebrow", { days: PROGRAM_DAYS })}
