@@ -164,6 +164,7 @@ describe("BackupRepository", () => {
       const settings = new SettingsRepository(db);
       await settings.set(SETTINGS_KEYS.dayCompleteShownOn, TODAY, NOW);
       await settings.set(SETTINGS_KEYS.levelUpShown, "8", NOW);
+      await settings.set(SETTINGS_KEYS.streakMilestoneShownOn, TODAY, NOW);
 
       const { tables } = await repo.export(NOW);
 
@@ -231,15 +232,72 @@ describe("BackupRepository", () => {
       expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBe("en");
     });
 
+    it("backup da versão 1 do questionário importa e devolve as respostas em lista", async () => {
+      const tables = backupTablesFixture();
+      const [first, latest] = tables.answers;
+      if (!first || !latest) throw new Error("fixture without answers");
+      const v1Payload = {
+        A1: "sad",
+        A2: ["discipline", "mental"],
+        C1: "stress",
+        C2: "phone",
+        D1: "porn",
+        F1: "read_more",
+      };
+      const answers = [first, { ...latest, questionnaire_version: 1, payload: JSON.stringify(v1Payload) }];
+      const document = backupDocumentFixture({ ...tables, answers });
+
+      await repo.replaceAll(parseBackup(serializeBackup(document)), NOW);
+      const stored = await new AnswersRepository(db).getLatest();
+
+      expect(stored?.questionnaireVersion).toBe(1);
+      expect(stored?.answers).toMatchObject({
+        C1: ["stress"],
+        C2: ["phone"],
+        D1: ["porn"],
+        F1: ["read_more"],
+      });
+    });
+
     it("importar apaga as marcas das celebrações já mostradas", async () => {
       const settings = new SettingsRepository(db);
       await settings.set(SETTINGS_KEYS.dayCompleteShownOn, TODAY, NOW);
       await settings.set(SETTINGS_KEYS.levelUpShown, "8", NOW);
+      await settings.set(SETTINGS_KEYS.streakMilestoneShownOn, TODAY, NOW);
 
       await repo.replaceAll(backupDocumentFixture(), NOW);
 
       expect(await settings.get(SETTINGS_KEYS.dayCompleteShownOn)).toBeNull();
       expect(await settings.get(SETTINGS_KEYS.levelUpShown)).toBeNull();
+      expect(await settings.get(SETTINGS_KEYS.streakMilestoneShownOn)).toBeNull();
+    });
+
+    it("backup da versão 6 importa com o programa sem compromisso assinado", async () => {
+      const document = JSON.parse(serializeBackup(backupDocumentFixture()));
+      document.schemaVersion = 6;
+      for (const program of document.tables.programs) delete program.commitment_signed_at;
+
+      await repo.replaceAll(parseBackup(JSON.stringify(document)), NOW);
+
+      expect(
+        await db.all("SELECT id, streak_contract, commitment_signed_at FROM programs ORDER BY id"),
+      ).toEqual([
+        { id: 1, streak_contract: 14, commitment_signed_at: null },
+        { id: 2, streak_contract: null, commitment_signed_at: null },
+      ]);
+    });
+
+    it("o compromisso assinado volta igual pelo backup", async () => {
+      const programId = await seedHistory(db);
+      await new ProgramRepository(db).signContract(programId, 14, new Date("2026-11-09T10:05:00.000Z"));
+      const exported = await repo.export(NOW);
+
+      await repo.replaceAll(parseBackup(serializeBackup(exported)), NOW);
+
+      expect(await new ProgramRepository(db).getLatest()).toMatchObject({
+        streakContract: 14,
+        commitmentSignedAt: "2026-11-09T10:05:00.000Z",
+      });
     });
 
     it("importar grava a data do último backup", async () => {
@@ -339,11 +397,13 @@ describe("BackupRepository", () => {
       const settings = new SettingsRepository(db);
       await settings.set(SETTINGS_KEYS.dayCompleteShownOn, TODAY, NOW);
       await settings.set(SETTINGS_KEYS.levelUpShown, "8", NOW);
+      await settings.set(SETTINGS_KEYS.streakMilestoneShownOn, TODAY, NOW);
 
       await repo.eraseAll();
 
       expect(await settings.get(SETTINGS_KEYS.dayCompleteShownOn)).toBeNull();
       expect(await settings.get(SETTINGS_KEYS.levelUpShown)).toBeNull();
+      expect(await settings.get(SETTINGS_KEYS.streakMilestoneShownOn)).toBeNull();
     });
 
     it("falha ao apagar desfaz tudo", async () => {

@@ -520,7 +520,7 @@ describe("runMigrations", () => {
       [programId, "2026-11-09T20:00:00.000Z"],
     );
 
-    const version = await runMigrations(db);
+    const version = await runMigrations(db, MIGRATIONS.slice(0, 6));
 
     expect(version).toBe(6);
     expect(
@@ -530,6 +530,43 @@ describe("runMigrations", () => {
     });
     expect(await db.get("SELECT COUNT(*) AS total FROM completions")).toEqual({ total: 1 });
     expect(await db.get("SELECT COUNT(*) AS total FROM skips")).toEqual({ total: 0 });
+  });
+
+  it("a 0007 acrescenta ao programa a data da assinatura do compromisso, anulável", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+
+    const columns = await db.all<{ name: string; notnull: number; type: string }>(
+      "PRAGMA table_info(programs)",
+    );
+
+    expect(columns.find((column) => column.name === "commitment_signed_at")).toMatchObject({
+      type: "TEXT",
+      notnull: 0,
+    });
+  });
+
+  it("aplica a 0007 sobre um banco na versão 6 e mantém o programa com a assinatura em NULL", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db, MIGRATIONS.slice(0, 6));
+    const programId = await seedProgram(db);
+    await db.run("UPDATE programs SET streak_contract = 14 WHERE id = ?", [programId]);
+
+    const version = await runMigrations(db);
+
+    expect(version).toBe(7);
+    expect(
+      await db.get(
+        "SELECT start_date, end_date, streak_contract, commitment_signed_at FROM programs WHERE id = ?",
+        [programId],
+      ),
+    ).toEqual({
+      start_date: "2026-11-09",
+      end_date: "2027-01-13",
+      streak_contract: 14,
+      commitment_signed_at: null,
+    });
+    expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: 2 });
   });
 
   it("apagar o programa leva os pulos junto", async () => {
