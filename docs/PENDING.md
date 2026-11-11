@@ -14,7 +14,7 @@ Formato de cada item:
 
 - [ ] **Atualizar o Xcode para 26.4 ou mais novo** — origem: `native-healthkit` · quando: antes da F9
   Por quê: o Expo SDK 58 exige Xcode 26.4+ para build nativo; hoje está em 26.2. Como: App Store → Xcode →
-  Atualizar; depois `xcodebuild -version`.
+  Atualizar; depois `xcodebuild -version`. Conferido em 2026-11-11: `xcodebuild -version` ainda mostra 26.2.
 - [ ] **Instalar o Expo Go no iPhone** — origem: `foundation` · quando: antes de rodar a F0
   Por quê: até a F9 o app roda dentro dele. Como: App Store → "Expo Go"; mesma rede Wi-Fi do Mac.
 - [ ] **Abrir a F0 no Expo Go** — origem: `foundation` · quando: depois de instalar o Expo Go
@@ -31,7 +31,8 @@ Formato de cada item:
   no `PATH`; por causa dele o `package.json` precisa de `pnpm.supportedArchitectures`. Como: apagar ou renomear
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
-  já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`.
+  já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`. Conferido de novo em 2026-11-11:
+  sem mudança.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -148,16 +149,172 @@ Formato de cada item:
   vazio. Como: no Expo Go, Ajustes → "Exportar backup" → salvar no Arquivos; instalar o build da F9; na primeira
   pergunta, "Já usou o app? Restaurar um backup" e importar o arquivo. Para conferir: o build abre na Hoje com o
   mesmo Dia N, XP e sequência do Expo Go.
+- [ ] **Abrir a Hoje com as cenas no Expo Go** — origem: `quest-card-scenes` · quando: depois do merge da `quest-card-scenes`
+  Por quê: o navegador não mostra três coisas que só existem no iPhone: o cinza da quest feita (feito com
+  `mixBlendMode`, que no iOS vira `compositingFilter`), a ação "Pular" do VoiceOver e a fluidez da rolagem com
+  imagens. Como:
+  1. `pnpm start`, ler o QR com a câmera e abrir a Hoje.
+  2. Rolar a lista inteira: todo card com cena, personagem à direita, texto legível e rolagem sem engasgo.
+  3. Concluir uma quest: a cena deve ficar cinza e escura. Se ficar só escura, com a cor ainda visível, anotar que o
+     `mixBlendMode` não funcionou no iPhone.
+  4. Segurar o texto de um card: a folha de pular sobe de baixo. Escolher um motivo, tocar em "Pular" e desfazer pelo
+     botão do card na aba Puladas.
+  5. Com o VoiceOver ligado, focar o texto do card, deslizar para cima ou para baixo até a ação "Pular …" e ativar;
+     a dica lida deve ser "Toque e segure para pular".
+  6. Ver de perto se alguma cena parece borrada. Só `walk_run` tem 1200 px de largura; as outras 31 têm cerca de
+     760 px, para um card de cerca de 1074 px físicos num iPhone de 390 pt. Anotar as borradas, para gerar de novo
+     em 1200 × 800.
+  7. Ajustes → "Refazer o questionário": as 4 telas com fundo; trocar de pergunta e ver se o fundo pisca. Não
+     confirmar o plano no fim: voltar e tocar em "Descartar respostas novas", porque confirmar abre um ciclo novo.
+  Sem isso: o cinza da quest feita, o Pular para quem usa VoiceOver e a nitidez das cenas nunca foram vistos no
+  aparelho, e o `/test` só pode marcar esses pontos como 🔒. Para conferir: os 7 passos sem anotação. Não precisa de
+  backup nem de reinstalar o Expo Go: a feature não tem migration nem módulo novo.
+- [ ] **Usar a Hoje nova no Expo Go** — origem: `today-visual` · quando: depois do merge da `today-visual` (dá para fazer junto com o item acima)
+  Por quê: o navegador não mostra o driver nativo das animações, o `Modal` do iOS sobre a barra de abas, o "reduzir
+  movimento" do iOS nem o VoiceOver. Como:
+  1. `pnpm start`, ler o QR com a câmera e abrir a Hoje pela primeira vez no dia: a folha de energia sobe de baixo,
+     cobre a barra de abas e não encosta no indicador de início do iPhone.
+  2. Tocar fora da folha: ela fecha. Fechar o Expo Go por completo (deslizar para cima no seletor de apps) e abrir de
+     novo: a folha não volta no mesmo dia.
+  3. Tocar no selo "Check-in" e escolher "Baixa": o selo fica laranja e aparece o aviso "Hoje vale o mínimo". Tocar
+     em "Voltar ao plano normal".
+  4. Concluir uma quest: o botão pula, o "+XP" sobe sem engasgo e o card vai para Feitas.
+  5. Ajustes do iPhone → Acessibilidade → Movimento → ligar "Reduzir movimento". Concluir outra quest: sem pulo e sem
+     "+XP", o card vai direto para Feitas. Desligar depois.
+  6. Segurar o texto de um card: a folha de pular abre. Escolher um motivo e tocar em "Pular".
+  7. Com o VoiceOver ligado, abrir a folha de pular e fazer o gesto de escape (dois dedos em Z): a folha fecha. No
+     check-in, as opções são anunciadas como botões de opção.
+  8. Num iPhone pequeno, ou com o texto maior, conferir que os selos do topo quebram linha sem corte.
+  9. Fechar a folha e reabrir pelo selo de energia algumas vezes: a folha e o véu têm de começar a aparecer logo depois
+     do toque e subir. A folha só aceita toque quando termina de subir (cerca de 350 ms); anotar se a espera incomoda
+     ou se ela aparece pronta, sem subir.
+  Sem isso: a fluidez das animações, a folha sobre a barra de abas, o "reduzir movimento" e o VoiceOver nunca foram
+  vistos no aparelho, e o `/test` só pode marcar esses pontos como 🔒. Para conferir: os 9 passos sem anotação. Não
+  precisa de backup nem de reinstalar o Expo Go: a feature não tem migration nem módulo novo (a chave
+  `checkin_prompted_on` entra na tabela `settings`, que já existe).
+- [ ] **Usar a tela da quest no Expo Go** — origem: `quest-detail` · quando: depois do merge da `quest-detail` (dá para fazer junto com os dois itens acima)
+  Por quê: o navegador não tem barra de status, recorte da tela, gesto de voltar do iOS, VoiceOver nem o driver
+  nativo do "+XP". Como:
+  1. `pnpm start`, ler o QR e abrir a Hoje. Tocar no texto de um card: a tela da quest abre com a cena por trás da
+     barra de status e o botão de voltar abaixo do relógio, sem encostar no recorte.
+  2. Rolar até o fim: o rodapé com Concluir e "Pular hoje" fica acima do indicador de início.
+  3. Arrastar da borda esquerda para a direita: volta para a Hoje.
+  4. Abrir de novo e tocar em Concluir: o "+XP" sobe sem engasgo e a Hoje volta com a quest em Feitas.
+  5. Abrir outra quest, tocar em "Pular hoje", escolher um motivo e "Pular": volta para a Hoje com a quest em Puladas.
+  6. "Ver histórico": o mês aparece inteiro, sem corte nas colunas; as setas trocam de mês.
+  7. Com o VoiceOver: focar o texto de um card, ouvir a dica "Toque para abrir a quest. Toque e segure para pular.",
+     tocar duas vezes para abrir, voltar e usar o rotor para achar a ação "Pular …".
+  8. Segurar o texto de um card sem VoiceOver: abre a folha de pular, sem abrir a tela da quest.
+  Sem isso: a tela da quest nunca foi vista no aparelho, e o `/test` só pode marcar esses pontos como 🔒. Para
+  conferir: os 8 passos sem anotação. Não precisa de backup nem de reinstalar o Expo Go: a feature não tem migration
+  nem módulo novo.
+- [ ] **Ver as celebrações no Expo Go** — origem: `celebrations` · quando: depois do merge da `celebrations` (dá para fazer junto com os três itens acima)
+  Por quê: o navegador não tem barra de status, recorte da tela, "Reduzir movimento" do iOS, VoiceOver nem o driver
+  nativo das animações, e duas `Modal` abertas ao mesmo tempo se comportam diferente no iOS. Como:
+  1. `pnpm start`, ler o QR e abrir a Hoje com uma quest faltando. Concluir a última: o "+XP" sobe e "Dia completo"
+     abre cobrindo a tela inteira, com a cena por trás da barra de status e o botão acima do indicador de início.
+  2. Tocar em "Continuar", fechar o Expo Go pelo seletor de apps e abrir de novo: nada abre.
+  3. Desfazer a última quest e concluir de novo: o XP volta e "Dia completo" não abre.
+  4. No dia em que passar de nível: "Subiu de nível" com o brilho e os raios girando sem engasgo, o rosto e o selo
+     entrando e o texto sem sobrepor o rosto (num iPhone menor, conferir também).
+  5. Ajustes do iPhone → Acessibilidade → Movimento → Reduzir movimento ligado: concluir a última quest de outro dia;
+     a tela aparece sem fade e os raios ficam parados. Desligar depois.
+  6. Com o VoiceOver: a tela anuncia o título primeiro, a cena e o rosto não são lidos, e o gesto de escape (dois dedos
+     em Z) fecha como o botão.
+  7. Abrir uma quest pela Hoje e concluir pela tela dela sendo a última do dia: a Hoje volta e "Dia completo" abre por
+     cima, sem piscar.
+  8. Quando uma revisão graduar uma quest: "Hábito formado" abre depois de confirmar, com a cena da quest.
+  9. No primeiro dia da semana, antes do check-in de energia: confirmar a revisão que gradua uma quest. "Hábito
+     formado" abre sozinho e a folha do check-in só sobe depois de fechar a última celebração.
+  Sem isso: as celebrações nunca foram vistas no aparelho, e o `/test` só pode marcar esses pontos como 🔒. Para
+  conferir: os 9 passos sem anotação. Não precisa de backup nem de reinstalar o Expo Go: a feature não tem migration
+  nem módulo novo, e as duas imagens novas vão no bundle do Metro.
+- [ ] **Ver as boas-vindas e o pedido de lembretes no Expo Go** — origem: `onboarding-polish` · quando: depois do merge da `onboarding-polish` e da `celebrations` (dá para fazer junto com os quatro itens acima)
+  Por quê: o navegador não tem o pedido de notificação do iOS, a máscara do `react-native-svg` no iOS, o
+  `defaultSource` nativo, o gesto de voltar nem o VoiceOver. Como:
+  1. **Antes de tudo, exporte um backup** (Ajustes → Exportar backup) e confira o arquivo no app Arquivos. Os passos 2
+     e 4 apagam os dados do app.
+  2. `pnpm start`, ler o QR. Ajustes → Apagar tudo. O app abre nas boas-vindas: o personagem aparece de corpo
+     inteiro, com as bordas laterais e os pés sumindo no céu, e sobe e desce devagar. Com "Reduzir movimento" ligado
+     no iPhone, fica parado. Na base do céu, atrás do título, não pode aparecer uma linha clara. Tocar duas vezes rápido em "Começar": abre só a primeira pergunta. No navegador, o
+     segundo toque caiu no link "Já usou o app? Restaurar um backup", que fica no mesmo lugar, e abriu os Ajustes; no
+     iPhone a animação de entrada deve segurar esse toque.
+  3. Responder as perguntas olhando o fundo: ele não pode piscar ao trocar de pergunta nem ao entrar em Apple Health,
+     resultado e plano.
+  4. O pedido de lembretes só aparece se o iOS nunca perguntou ao Expo Go. Se você já ativou os lembretes do app (item
+     da `reminders`), a tela é pulada, e isso está certo. Para ver a tela, apague e reinstale o Expo Go e refaça os
+     passos 2 e 3 (a reinstalação zera a permissão; os dados do app somem junto, por isso o backup do passo 1).
+     Confirmar o plano, ler a tela, tocar em "Ativar lembretes", aceitar o pedido do iOS e chegar na Hoje do Dia 1.
+     Ajustes → "Lembretes ativos".
+  5. Na tela de lembretes, tentar voltar com o gesto da borda esquerda: não deve voltar à revisão do plano.
+  6. Com o VoiceOver: o personagem é lido pela descrição; os números 01 a 03 não são lidos, só as frases.
+  7. Importar o backup do passo 1 (Ajustes → Importar backup) e conferir que o histórico voltou.
+  Sem isso: as boas-vindas e o pedido de lembretes nunca foram vistos no aparelho, e o `/test` só pode marcar esses
+  pontos como 🔒. Para conferir: os 7 passos sem anotação. A feature não tem migration nem módulo novo.
+- [ ] **Ver a revisão nova no Expo Go** — origem: `review-polish` · quando: depois do merge da `review-polish`, junto com o item das celebrações (confirmar a revisão abre as celebrações)
+  Por quê: o navegador não tem barra de status, recorte da tela, VoiceOver, "Reduzir movimento" do iOS nem o
+  `Modal` nativo da folha de decisão. Como:
+  1. `pnpm start`, abrir no Expo Go num dia em que a revisão está pendente (Dia 8, 15…).
+  2. Abertura: a cena de `plan_day` vai até o topo, atrás da barra de status; o texto e os tiles ficam legíveis;
+     "Agora não" só aparece no dia seguinte ao fim da semana.
+  3. Tela da revisão: a faixa do topo fica atrás da barra de status sem cobrir o título; as faixas dos cards mostram
+     a cena certa.
+  4. Com uma quest abaixo de 25% por 2 semanas: tocar na linha da decisão abre a folha subindo de baixo. Com o
+     VoiceOver, a linha é anunciada como botão ("Decidir sobre …") e cada opção como rádio, com o subtítulo como
+     dica; o gesto de escape fecha a folha.
+  5. Com "Reduzir movimento" ligado, a folha aparece sem subir.
+  6. Num dia sem "Agora não", tocar duas vezes rápido em "Começar a revisão": abre a revisão e nada é gravado (o
+     segundo toque cai em "Confirmar revisão"). Voltar leva à abertura.
+  Sem isso: a revisão nova nunca foi vista no aparelho, e o `/test` só pode marcar esses pontos como 🔒. Para
+  conferir: os 6 passos sem anotação. Não precisa de backup nem de reinstalar o Expo Go: a feature não tem
+  migration nem módulo novo, e nenhum dado novo é gravado.
 
-- [ ] **Gerar as artes extras: classes, fases, medalhas e faixas de nível** — origem: prototipação de telas · quando: quando o gerador de imagem liberar de novo (nenhuma spec espera por elas)
-  Por quê: as 32 cenas de quest, a cena de celebração e as 4 telas do onboarding já existem, mas faltam 20 imagens
-  extras. São 8 retratos de classe (lotes 9 e 10), 4 cenas de fase (lote 11), 4 medalhas de streak (lote 12) e
-  4 retratos de faixa de nível (lote 13). Sem elas, as telas usam o que já existe: o rosto da folha do personagem
-  no Perfil e na tela de nível, e cenas de quest nas telas de fase. Como: copiar o prompt de cada lote da seção
-  "Artes extras" de `docs/design/art-prompts.md`, anexar a folha do personagem (menos nas medalhas) e trazer a
+- [ ] **Ver o Insight e o Perfil no Expo Go** — origem: `insight-profile-polish` · quando: depois do merge da `insight-profile-polish`, junto com o item das celebrações
+  Por quê: o navegador não mostra a borda tracejada nativa do iOS, o recorte do avatar na tela 3x, o "Texto Maior"
+  do iOS nem o VoiceOver. Como:
+  1. `pnpm start`, abrir no Expo Go com um programa de pelo menos dois dias.
+  2. Insight: a barra de hoje aparece tracejada; concluir uma quest na Hoje e voltar faz a barra subir.
+  3. Se alguma quest estiver abaixo de 80% na semana, a linha laranja abre a tela da quest, e o voltar retorna ao
+     Insight. Dois toques rápidos na linha abrem uma tela só.
+  4. Perfil: o rosto calmo do personagem aparece nítido e centrado no círculo, sem pedaço de outro rosto na borda.
+  5. Ajustes do iPhone → Acessibilidade → Tela e Tamanho do Texto → Texto Maior no máximo: as linhas de quest e de
+     pilar quebram sem cortar, e os três tiles do Perfil continuam legíveis.
+  6. Com o VoiceOver, cada linha é lida inteira ("Meditar: 2 de 5 feitas, 40%, a mais baixa da semana…"), a linha
+     laranja é anunciada como link e o gráfico de barras é lido como uma frase só.
+  Sem isso: o `/test` só pode marcar esses pontos como 🔒. Para conferir: os 6 passos sem anotação. Não precisa de
+  backup nem de reinstalar o Expo Go: a feature não tem migration, módulo novo nem imagem nova.
+
+- [ ] **Ver o diálogo do refazer e o card do Apple Health no Expo Go** — origem: `settings-polish` · quando: depois do merge da `settings-polish` (dá para fazer junto com o item das boas-vindas da `onboarding-polish`)
+  Por quê: o navegador não tem o VoiceOver, o "Reduzir movimento" do iOS nem o `Modal` nativo fechando enquanto a
+  pilha abre a tela seguinte. Como:
+  1. `pnpm start`, ler o QR, ir ao Perfil, rolar até o fim e tocar em "Ajustes".
+  2. Ver o card "Apple Health" com "Simulado" e a frase dos dados simulados.
+  3. Tocar em "Refazer o questionário": o diálogo sobe e aparece sobre o véu. "Cancelar" fecha, e o card continua
+     igual.
+  4. Abrir de novo e tocar em "Refazer": o diálogo some e abre a tela de boas-vindas, sem o diálogo por cima. Voltar
+     aos Ajustes e tocar em "Descartar respostas novas" para deixar tudo como estava.
+  5. Abrir de novo e dar dois toques rápidos em "Refazer": abre uma tela de boas-vindas só, e um voltar leva aos
+     Ajustes. Tocar em "Descartar respostas novas".
+  6. Com o VoiceOver: o diálogo é anunciado pelo título, o foco não sai dele, e o gesto de escape (dois dedos em Z)
+     fecha sem mudar nada.
+  7. Com "Reduzir movimento" ligado (Ajustes do iPhone → Acessibilidade → Movimento): o diálogo aparece parado, sem
+     subir.
+  8. Com "Texto Maior" no máximo (Ajustes do iPhone → Acessibilidade → Tela e Tamanho do Texto): a caixa não encosta
+     na barra de status, o texto que passar rola dentro dela e os dois botões continuam alcançáveis.
+  Sem isso: o `/test` só pode marcar esses pontos como 🔒. Para conferir: os 8 passos sem anotação. Não precisa de
+  backup: cancelar não grava nada, e os passos 4 e 5 são desfeitos pelo "Descartar".
+
+- [ ] **Gerar as artes extras: estados da Hoje, energia, avatar, classes, medalhas, fases, faixas de nível e boas-vindas** — origem: prototipação de telas · quando: quando o gerador de imagem liberar de novo (nenhuma spec espera por elas)
+  Por quê: as 32 cenas de quest, a cena de celebração e as 4 telas do onboarding já existem, mas faltam 29 imagens
+  extras. São 4 estados da Hoje (lote 14), 3 retratos de energia e 1 avatar (lote 15), 8 retratos de classe (lotes 9
+  e 10), 4 cenas de fase (lote 11), 4 medalhas de streak (lote 12), 4 retratos de faixa de nível (lote 13) e as
+  boas-vindas em 9:16 (lote 16). As dos lotes 14 a 16 ainda não têm spec: viram tarefa pelo `/spec` quando chegarem. Sem elas, as telas usam o que já existe: o rosto da folha do personagem
+  no Perfil e na tela de nível, e cenas de quest nas telas de fase. Como: colar uma vez o prompt da seção "Fila automática"
+  de `docs/design/art-prompts.md` (8 itens, lotes 9 a 16) e depois escrever `próximo` a cada vez que o limite
+  liberar; ou copiar o prompt de cada lote da seção "Artes extras" de `docs/design/art-prompts.md`, anexar a folha do personagem (menos nas medalhas) e trazer a
   imagem para a conversa dizendo o número do lote. Os quadros são recortados e salvos em `docs/design/scenes/`.
   Para conferir: `ls docs/design/scenes/` mostra `rebuilder.webp`, `phase_foundation.webp`, `streak_7.webp` e
-  `tier_1.webp`, entre outros.
+  `tier_1.webp`, entre outros. Conferido em 2026-11-11: nenhuma delas existe ainda.
 
 ## Feito
 
