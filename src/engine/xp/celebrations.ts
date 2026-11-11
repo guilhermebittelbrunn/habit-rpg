@@ -7,11 +7,13 @@ import type {
   CompletionRecord,
   LocalDate,
   QuestId,
+  StreakContract,
   WeekReviewResult,
   XpEntry,
   XpKind,
 } from "../types";
 import { currentAttributes } from "./attributes";
+import { reachedMilestones } from "./contract";
 import { type LevelProgress, type LevelTier, levelForXp, levelProgress, levelTier } from "./level";
 import { overallStreak } from "./streaks";
 import { isFullDay } from "./xp";
@@ -21,6 +23,8 @@ export interface CelebrationMarks {
   dayCompleteOn: LocalDate | null;
   /** Highest level already celebrated. */
   level: number | null;
+  /** Day of the streak milestone already shown. */
+  streakMilestoneOn: LocalDate | null;
 }
 
 export interface DayCompleteSummary {
@@ -48,12 +52,24 @@ export interface LevelUpCelebration {
   attributes: AttributeScores;
 }
 
+export interface StreakMilestoneCelebration {
+  /** Day the milestone was paid. */
+  date: LocalDate;
+  contract: StreakContract;
+  xp: number;
+  /** Overall streak counted up to `date`. */
+  streak: number;
+  /** Every milestone the streak has passed, ascending. */
+  reached: readonly StreakContract[];
+}
+
 export type GraduationSlot = { kind: "filled"; questId: QuestId; weekNumber: number } | { kind: "open" };
 
 export type CelebrationEvent =
   | { kind: "day_complete"; summary: DayCompleteSummary }
   | ({ kind: "level_up" } & LevelUpCelebration)
-  | { kind: "graduation"; questId: QuestId; xp: number; slot: GraduationSlot };
+  | { kind: "graduation"; questId: QuestId; xp: number; slot: GraduationSlot }
+  | ({ kind: "streak_milestone" } & StreakMilestoneCelebration);
 
 export type CelebrationKind = CelebrationEvent["kind"];
 
@@ -138,7 +154,26 @@ function levelUp(input: LevelInput): LevelUpCelebration | null {
   };
 }
 
-/** Celebrations of a saved completion, in the order they show: the complete day, then the new level. */
+/**
+ * The contract milestone in the program's ledger that was not shown yet, even when editing yesterday paid it: it
+ * happens once per program and is the reward the person chose. An undo followed by a redo keeps the date, so it
+ * does not show twice. If a file brings more than one, the latest wins.
+ */
+function streakMilestone(input: CompletionCelebrationInput): StreakMilestoneCelebration | null {
+  const contract = input.program.streakContract;
+  if (contract === null) return null;
+  const paid = input.xpEntries
+    .filter((entry) => entry.kind === "streak_milestone")
+    .reduce<LedgerEntry | null>(
+      (latest, entry) => (latest && latest.date >= entry.date ? latest : entry),
+      null,
+    );
+  if (!paid || paid.date === input.marks.streakMilestoneOn) return null;
+  const streak = overallStreak({ ...input, today: paid.date });
+  return { date: paid.date, contract, xp: paid.amount, streak, reached: reachedMilestones(streak) };
+}
+
+/** Celebrations of a saved completion, in the order they show: the complete day, the new level, the milestone. */
 export function completionCelebrations(input: CompletionCelebrationInput): CelebrationEvent[] {
   validateProgramState(input);
   validateLocalDate(input.date);
@@ -157,6 +192,8 @@ export function completionCelebrations(input: CompletionCelebrationInput): Celeb
   }
   const level = levelUp(input);
   if (level) events.push({ kind: "level_up", ...level });
+  const milestone = streakMilestone(input);
+  if (milestone) events.push({ kind: "streak_milestone", ...milestone });
   return events;
 }
 
@@ -188,15 +225,16 @@ export function reviewCelebrations(input: ReviewCelebrationInput): CelebrationEv
   return events;
 }
 
-/** Marks after the events are shown: the day of the complete day and the highest level celebrated. */
+/** Marks after the events are shown: the complete day, the highest level and the milestone's day. */
 export function markCelebrations(
   marks: CelebrationMarks,
   events: readonly CelebrationEvent[],
 ): CelebrationMarks {
-  let { dayCompleteOn, level } = marks;
+  let { dayCompleteOn, level, streakMilestoneOn } = marks;
   for (const event of events) {
     if (event.kind === "day_complete") dayCompleteOn = event.summary.date;
     if (event.kind === "level_up") level = Math.max(level ?? 0, event.level);
+    if (event.kind === "streak_milestone") streakMilestoneOn = event.date;
   }
-  return { dayCompleteOn, level };
+  return { dayCompleteOn, level, streakMilestoneOn };
 }

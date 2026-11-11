@@ -190,6 +190,22 @@ describe("bônus do dia (R120 e R123)", () => {
     expect(bonus(sevenDays, 7, { ...waterOnly, program }).map(({ kind }) => kind)).toEqual(["full_day"]);
   });
 
+  it("com contrato de 14, o streak de 14 paga +100 uma vez e o de 7 não paga nada (R123)", () => {
+    const program = { ...PROGRAM, streakContract: 14 as const };
+    const fourteenDays = doneOn(
+      "water",
+      Array.from({ length: 14 }, (_, index) => index + 1),
+    );
+    const milestoneOf = (dayNumber: number, paidMilestones: readonly number[] = []) =>
+      bonus(fourteenDays, dayNumber, { ...waterOnly, program, paidMilestones }).filter(
+        ({ kind }) => kind === "streak_milestone",
+      );
+
+    expect(milestoneOf(7)).toEqual([]);
+    expect(milestoneOf(14)).toEqual([expect.objectContaining({ amount: 100, streakDays: 14 })]);
+    expect(milestoneOf(14, [14])).toEqual([]);
+  });
+
   it("o marco do contrato paga uma vez só por programa (R123)", () => {
     const program = { ...PROGRAM, streakContract: 7 as const };
     const eightDays = doneOn("water", [1, 2, 3, 4, 5, 6, 7, 8]);
