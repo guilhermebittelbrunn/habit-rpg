@@ -32,9 +32,9 @@ cara de marketing.
   abertura. O `expo-splash-screen` não está no `package.json` nem na lista de módulos do `AGENTS.md`; se o
   plano precisar dele, a dependência entra por esta spec.
 - O artboard `Splash` mostra o ícone em gradiente laranja, o nome e o selo "66 dias".
-- `src/i18n/pt-BR.ts:395` e `en.ts:396`: texto da notificação de resgate.
-- `src/features/reminders/reminderRequests.ts:19`: lembrete diário com o nome da quest no título e a
-  frase se–então no corpo.
+- `src/i18n/pt-BR.ts:610` e `en.ts:611`: texto da notificação de resgate (`notifications.rescue`).
+- `src/features/reminders/reminderRequests.ts:10`: monta o resgate; em `:19`, o lembrete diário, com o nome da
+  quest no título e a frase se–então no corpo.
 - **Lacuna:** ícone e abertura próprios e a revisão dos textos.
 
 ## Proposta — corte mínimo

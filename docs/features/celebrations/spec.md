@@ -1,7 +1,7 @@
 ---
 id: celebrations
 title: Celebrações de dia, nível e hábito formado
-status: approved
+status: done
 roadmap: F4
 value: médio
 effort: M
@@ -9,7 +9,7 @@ area: [engine, ui, app, i18n]
 expo_go: sim
 depends_on: [today-screen, weekly-review]
 contends_on: [app/_layout.tsx, app/(tabs)/today.tsx, src/ui/index.ts]
-feature: -
+feature: celebrations
 updated: 2026-11-11
 ---
 
@@ -39,15 +39,15 @@ linha de texto. O protótipo marca esses momentos com uma tela cheia, a cena ou 
 
 ## Proposta — corte mínimo
 
-- [ ] Ao concluir a última quest do dia, abre "Dia completo" com o XP do dia, o streak e a barra de
+- [x] Ao concluir a última quest do dia, abre "Dia completo" com o XP do dia, o streak e a barra de
       nível.
-- [ ] Se a conclusão cruzou um nível, "Dia completo" leva a "Subiu de nível": rosto do personagem, nível
+- [x] Se a conclusão cruzou um nível, "Dia completo" leva a "Subiu de nível": rosto do personagem, nível
       novo, atributos atuais e a barra até o próximo.
-- [ ] Quando o nível novo abre uma faixa (níveis 5, 9 e 13), "Subiu de nível" mostra o retrato da faixa
+- [x] Quando o nível novo abre uma faixa (níveis 5, 9 e 13), "Subiu de nível" mostra o retrato da faixa
       nova; sem a arte da faixa, mostra o rosto de sempre.
-- [ ] Uma quest graduada na revisão abre "Hábito formado" com o bônus e a vaga aberta.
-- [ ] Cada celebração aparece uma vez por evento; voltar ao app depois não repete.
-- [ ] Com "reduzir movimento" ligado, as telas aparecem sem animação.
+- [x] Uma quest graduada na revisão abre "Hábito formado" com o bônus e a vaga aberta.
+- [x] Cada celebração aparece uma vez por evento; voltar ao app depois não repete.
+- [x] Com "reduzir movimento" ligado, as telas aparecem sem animação.
 
 ### Telas
 
@@ -89,3 +89,14 @@ linha de texto. O protótipo marca esses momentos com uma tela cheia, a cena ou 
 
 - Onde guardar o "já mostrado"? — **recomendação:** derivar do histórico gravado (o dia já tem o bônus, o
   nível já foi alcançado) em vez de criar tabela nova.
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Host global: `CelebrationHost` em `app/_layout.tsx:70`.
+- Disparo ao concluir: `celebrateCompletion` em `src/features/today/useQuestActions.ts:110`; ao salvar a revisão: `celebrateReview` em `src/features/review/useSaveReview.ts:48`.
+- "Dia completo": `src/features/celebrations/DayCompleteView.tsx:27`. "Subiu de nível" com retrato da faixa ou rosto de sempre: `src/features/celebrations/LevelUpView.tsx:43` e `hasTierPortrait` em `src/features/illustrations/scenes.ts:192`. As artes das faixas ainda são `null` (`scenes.ts:166` a `:169`), então hoje aparece o rosto.
+- "Hábito formado" com bônus e vaga: `src/features/celebrations/GraduationView.tsx:56` e `:57`.
+- Uma vez por evento: marcas gravadas em `src/features/celebrations/marks.ts:19` e `:29`, com teste em `src/features/celebrations/__tests__/marks.test.ts`.
+- Sem animação com "reduzir movimento": `src/ui/components/PopIn.tsx:27` e `CelebrationGlow.tsx:40`.

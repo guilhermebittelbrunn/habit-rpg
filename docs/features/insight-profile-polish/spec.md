@@ -1,7 +1,7 @@
 ---
 id: insight-profile-polish
 title: Insight e Perfil no visual do protótipo
-status: approved
+status: done
 roadmap: F5
 value: baixo
 effort: P
@@ -9,7 +9,7 @@ area: [ui, app, i18n]
 expo_go: sim
 depends_on: [insight-profile, celebrations]
 contends_on: [src/ui/index.ts]
-feature: -
+feature: insight-profile-polish
 updated: 2026-11-11
 ---
 
@@ -44,13 +44,13 @@ personagem.
 
 ## Proposta — corte mínimo
 
-- [ ] O Insight mostra barras de conclusão dos últimos 14 dias, com o dia de hoje tracejado enquanto não
+- [x] O Insight mostra barras de conclusão dos últimos 14 dias, com o dia de hoje tracejado enquanto não
       fecha.
-- [ ] O Insight lista a conclusão da semana por quest; a quest mais baixa fica destacada e leva ao
+- [x] O Insight lista a conclusão da semana por quest; a quest mais baixa fica destacada e leva ao
       detalhe da quest.
-- [ ] O Perfil mostra o avatar da faixa de nível atual (lote 13 do `docs/design/art-prompts.md`); sem a
+- [x] O Perfil mostra o avatar da faixa de nível atual (lote 13 do `docs/design/art-prompts.md`); sem a
       arte da faixa, usa o recorte da folha do personagem.
-- [ ] O Perfil mostra o nível com a barra, os tiles de sequência, dia e total feito, e os 7 pilares com o
+- [x] O Perfil mostra o nível com a barra, os tiles de sequência, dia e total feito, e os 7 pilares com o
       foco marcado.
 
 ### Telas
@@ -91,3 +91,12 @@ personagem.
   `Profile`: a folha, com recorte no rosto.
 - O `assets/README.md` diz que o avatar fica fora do app. Esta spec muda essa regra. — **recomendação:**
   mudar o README junto com a spec.
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Barras dos últimos 14 dias com hoje tracejado: `CONSISTENCY_DAYS` em `src/engine/constants.ts:270`, borda tracejada em `src/ui/components/ConsistencyBars.tsx:59`.
+- Conclusão da semana por quest, a mais baixa levando ao detalhe: `src/features/insight/WeekRatesCard.tsx:39` e `app/(tabs)/insight.tsx:45`.
+- Avatar da faixa, com o recorte da folha enquanto a arte da faixa não existe: `src/features/profile/ProfileHeader.tsx:20`.
+- Nível com barra, tiles e 7 pilares com o foco: `ProfileHeader.tsx:29`, `src/features/profile/ProfileStats.tsx:25`, `src/features/profile/PillarList.tsx:29`.
