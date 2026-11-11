@@ -291,4 +291,4 @@ Os arquivos de fora das oito features (`docs/PRODUCT-SPEC.md`, `docs/design/art-
 
 Depois deles vêm os nove commits `docs(features)` (46 a 54): as specs arquivadas e os artefatos de cada feature, este arquivo incluído.
 
-Push: ainda não decidido no momento deste registro.
+Push: os 54 commits foram enviados para `origin/feat/v1-screens-visual` em 2026-11-11, com o "sim" do usuário. A PR não foi aberta pelo fluxo.
