@@ -11,17 +11,28 @@ export interface PlanQuestCardProps {
   caption: string;
   sentence: string;
   obstacle?: string;
+  /** The quest's days, between the sentence and the note. */
+  schedule?: ReactNode;
   note?: string;
   children?: ReactNode;
 }
 
-export function PlanQuestCard({ name, caption, sentence, obstacle, note, children }: PlanQuestCardProps) {
+export function PlanQuestCard({
+  name,
+  caption,
+  sentence,
+  obstacle,
+  schedule,
+  note,
+  children,
+}: PlanQuestCardProps) {
   return (
     <Card>
       <SectionLabel>{caption}</SectionLabel>
       <AppText variant="heading">{name}</AppText>
       <AppText>{sentence}</AppText>
       {obstacle ? <AppText tone="muted">{obstacle}</AppText> : null}
+      {schedule ? <View style={styles.schedule}>{schedule}</View> : null}
       {note ? (
         <AppText variant="label" tone="muted">
           {note}
@@ -34,4 +45,5 @@ export function PlanQuestCard({ name, caption, sentence, obstacle, note, childre
 
 const styles = StyleSheet.create({
   actions: { gap: space[2], marginTop: space[2] },
+  schedule: { marginTop: space[1] },
 });

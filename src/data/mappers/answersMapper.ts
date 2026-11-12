@@ -1,3 +1,4 @@
+import { upgradeAnswers } from "@/engine/questionnaire/upgrade";
 import type { Answers } from "@/engine/types";
 
 export interface AnswersRow {
@@ -18,11 +19,12 @@ export function answersToPayload(answers: Answers): string {
   return JSON.stringify(answers);
 }
 
+/** Answers stored by an older questionnaire come back in the current shape; the row itself is not rewritten. */
 export function rowToStoredAnswers(row: AnswersRow): StoredAnswers {
   return {
     id: row.id,
     questionnaireVersion: row.questionnaire_version,
-    answers: JSON.parse(row.payload) as Answers,
+    answers: upgradeAnswers(JSON.parse(row.payload), row.questionnaire_version),
     createdAt: row.created_at,
   };
 }

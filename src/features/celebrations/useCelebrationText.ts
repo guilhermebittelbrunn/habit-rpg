@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 import {
   ADVANCE_MIN_RATE,
+  DAY_STREAK_MIN_RATE,
   GRADUATION_MIN_AUTOMATICITY,
   GRADUATION_WEEKS,
   LEVEL_TIER_START_LEVELS,
 } from "@/engine/constants";
-import type { Attribute, QuestId } from "@/engine/types";
+import type { Attribute, QuestId, StreakContract } from "@/engine/types";
 import type { CelebrationKind, GraduationSlot, LevelProgress, LevelUpCelebration } from "@/engine/xp";
 
 const PERCENT = 100;
@@ -49,6 +50,13 @@ export interface CelebrationText {
   /** The quest that took the slot, or "Free". */
   slotValue(slot: GraduationSlot): string;
   slotDetail(slot: GraduationSlot): string;
+  milestoneEyebrow: string;
+  milestoneTitle(days: number): string;
+  milestoneBody: string;
+  milestonePill(days: StreakContract): string;
+  milestonePillA11y(days: StreakContract, reached: boolean): string;
+  milestoneBonusLabel: string;
+  milestoneBonusValue(xp: number): string;
 }
 
 const xpToNext = ({ progress }: LevelStanding) => progress.nextLevelXp - progress.levelXp;
@@ -62,6 +70,7 @@ export function useCelebrationText(): CelebrationText {
     a11y: (kind) => {
       if (kind === "day_complete") return t("celebrate.day.a11y");
       if (kind === "level_up") return t("celebrate.level.a11y");
+      if (kind === "streak_milestone") return t("celebrate.milestone.a11y");
       return t("celebrate.graduation.a11y");
     },
     dayEyebrow: (day, total) => t("celebrate.day.eyebrow", { day, total }),
@@ -113,5 +122,15 @@ export function useCelebrationText(): CelebrationText {
       slot.kind === "filled"
         ? t("celebrate.graduation.slotStarts", { week: slot.weekNumber })
         : t("celebrate.graduation.slotNone"),
+    milestoneEyebrow: t("celebrate.milestone.eyebrow"),
+    milestoneTitle: (count) => t("celebrate.milestone.title", { count }),
+    milestoneBody: t("celebrate.milestone.body", { percent: Math.round(DAY_STREAK_MIN_RATE * PERCENT) }),
+    milestonePill: (days) => t("celebrate.milestone.pill", { days }),
+    milestonePillA11y: (days, reached) =>
+      reached
+        ? t("celebrate.milestone.pillReachedA11y", { count: days })
+        : t("celebrate.milestone.pillOpenA11y", { count: days }),
+    milestoneBonusLabel: t("celebrate.milestone.bonusLabel"),
+    milestoneBonusValue: (xp) => t("celebrate.milestone.bonusValue", { xp }),
   };
 }

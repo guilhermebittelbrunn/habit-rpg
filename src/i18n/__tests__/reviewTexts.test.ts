@@ -60,3 +60,40 @@ describe("textos das decisões da revisão", () => {
     ]);
   });
 });
+
+describe("o que subiu na revisão", () => {
+  const SATURDAY = new Date(2026, 10, 21);
+  const weekdayOf = (t: Awaited<ReturnType<typeof translator>>) =>
+    t("review.raised.weekday", { date: SATURDAY, formatParams: { date: { weekday: "long" } } });
+
+  it("dia novo, meta nova e os dois, com o dia da semana no idioma ativo", async () => {
+    const pt = await translator("pt-BR");
+    const enT = await translator("en");
+
+    expect(pt("review.raised.day", { weekday: weekdayOf(pt) })).toBe("Um dia a mais: sábado");
+    expect(enT("review.raised.day", { weekday: weekdayOf(enT) })).toBe("One more day: Saturday");
+    expect(pt("review.raised.goal")).toBe("Meta nova");
+    expect(enT("review.raised.goal")).toBe("New goal");
+    expect(pt("review.raised.both", { weekday: weekdayOf(pt) })).toBe("Um dia a mais (sábado) e meta nova");
+    expect(enT("review.raised.both", { weekday: weekdayOf(enT) })).toBe(
+      "One more day (Saturday) and a new goal",
+    );
+  });
+});
+
+describe("dias da semana 1 no plano", () => {
+  it("a fileira é lida com a quest, a frequência e os dias, no singular só para 1", async () => {
+    const pt = await translator("pt-BR");
+    const enT = await translator("en");
+
+    expect(pt("ifThen.daysA11y", { quest: "Flexões", count: 1, days: "segunda-feira" })).toBe(
+      "Flexões, 1 vez por semana: segunda-feira",
+    );
+    expect(pt("ifThen.daysA11y", { quest: "Flexões", count: 2, days: "segunda-feira, quinta-feira" })).toBe(
+      "Flexões, 2 vezes por semana: segunda-feira, quinta-feira",
+    );
+    expect(enT("ifThen.daysA11y", { quest: "Push-ups", count: 2, days: "Monday, Thursday" })).toBe(
+      "Push-ups, 2 times a week: Monday, Thursday",
+    );
+  });
+});

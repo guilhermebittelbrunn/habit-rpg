@@ -1,7 +1,7 @@
 ---
 id: quest-detail
 title: Detalhe e histórico da quest
-status: approved
+status: done
 roadmap: F3
 value: alto
 effort: M
@@ -9,7 +9,7 @@ area: [ui, app, i18n]
 expo_go: sim
 depends_on: [today-screen, quest-card-scenes]
 contends_on: [app/_layout.tsx, app/(tabs)/today.tsx, app/(tabs)/insight.tsx]
-feature: -
+feature: quest-detail
 updated: 2026-11-11
 ---
 
@@ -39,11 +39,11 @@ toque no card, com a cena grande no topo, a frase do plano, a meta e o históric
 
 ## Proposta — corte mínimo
 
-- [ ] Tocar no nome do card abre a tela da quest.
-- [ ] A tela mostra a cena no topo, o streak, o nome, a frase "Depois de [âncora], eu vou [ação]", a meta
+- [x] Tocar no nome do card abre a tela da quest.
+- [x] A tela mostra a cena no topo, o streak, o nome, a frase "Depois de [âncora], eu vou [ação]", a meta
       de hoje, o progresso da semana, o XP, a versão mínima, os últimos 7 dias e os atributos.
-- [ ] Concluir e Pular hoje funcionam igual ao card.
-- [ ] "Ver histórico" abre o calendário do mês com os dias agendados (feita, falta, hoje, sem quest), a
+- [x] Concluir e Pular hoje funcionam igual ao card.
+- [x] "Ver histórico" abre o calendário do mês com os dias agendados (feita, falta, hoje, sem quest), a
       taxa, a sequência e a meta de cada semana.
 
 ### Telas
@@ -81,3 +81,14 @@ toque no card, com a cena grande no topo, a frase do plano, a meta e o históric
 
 - O histórico sai do Insight? — **recomendação:** sim. O Insight fica com as visões gerais e a lista por
   quest leva a esta tela.
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Tocar no card abre a quest: `app/(tabs)/today.tsx:117`.
+- Tela da quest com cena, streak, frase, meta, semana, XP, versão mínima, últimos 7 dias e atributos: `app/quest/[questId]/index.tsx:188` a `:223`.
+- Concluir e Pular iguais ao card: `app/quest/[questId]/index.tsx:125` e `:172`.
+- Histórico: `app/quest/[questId]/history.tsx:63` (taxa), `:77` (calendário do mês) e `:78` (meta de cada semana).
+
+Diferença de layout sem mudar o corte: os tiles da meta do dia ocupam uma linha inteira, porque a versão mínima por extenso não cabia num terço da largura (`docs/features/quest-detail/review/review.md`, primeiro achado).

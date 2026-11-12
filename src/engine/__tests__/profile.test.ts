@@ -8,7 +8,7 @@ import {
   pickFocus,
 } from "@/engine/profile";
 import { deriveSignals } from "@/engine/questionnaire";
-import type { PillarScores } from "@/engine/types";
+import type { Answers, PillarScores, QuestionnaireSignals } from "@/engine/types";
 import { answersBuilder, baselineBuilder, signalsBuilder, weightedAreas } from "./fixtures/builders";
 
 const NEUTRAL_PILLARS: PillarScores = {
@@ -34,7 +34,7 @@ describe("pilares", () => {
     const signals = signalsBuilder({
       areas: weightedAreas("mental", "crisis"),
       lifeState: "rock_bottom",
-      coping: "substances",
+      coping: ["substances"],
     });
 
     expect(computePillars(signals, null).mind).toBe(10);
@@ -74,12 +74,12 @@ describe("pilares", () => {
   });
 
   it.each([
-    ["beginner", 45],
-    ["inconsistent", 50],
-    ["sometimes", 60],
-    ["active", 70],
-  ] as const)("B2 %s deixa Body em %i", (fitnessLevel, body) => {
-    expect(computePillars(signalsBuilder({ fitnessLevel }), null).body).toBe(body);
+    ["days_0", 45],
+    ["days_1", 50],
+    ["days_2_3", 60],
+    ["days_4_plus", 70],
+  ] as const)("B2 %s deixa Body em %i", (trainingDays, body) => {
+    expect(computePillars(signalsBuilder({ trainingDays }), null).body).toBe(body);
   });
 
   it.each([
@@ -120,12 +120,32 @@ describe("pilares", () => {
   });
 
   it("lidar com o celular tira 10 de Mind", () => {
-    expect(computePillars(signalsBuilder({ coping: "phone" }), null).mind).toBe(50);
+    expect(computePillars(signalsBuilder({ coping: ["phone"] }), null).mind).toBe(50);
   });
 
   it("lidar com substâncias tira 10 de Mind e com exercício não tira nada", () => {
-    expect(computePillars(signalsBuilder({ coping: "substances" }), null).mind).toBe(50);
-    expect(computePillars(signalsBuilder({ coping: "exercise" }), null).mind).toBe(60);
+    expect(computePillars(signalsBuilder({ coping: ["substances"] }), null).mind).toBe(50);
+    expect(computePillars(signalsBuilder({ coping: ["exercise"] }), null).mind).toBe(60);
+  });
+
+  it("celular e substâncias juntos em C2 tiram 10 de Mind uma vez só", () => {
+    expect(computePillars(signalsBuilder({ coping: ["phone", "substances"] }), null).mind).toBe(50);
+    expect(computePillars(signalsBuilder({ coping: ["exercise", "phone"] }), null).mind).toBe(50);
+  });
+
+  it("Nada em C2 não mexe em Mind", () => {
+    expect(computePillars(signalsBuilder({ coping: ["nothing"] }), null).mind).toBe(60);
+  });
+
+  it("três vícios em D1 tiram 15 do Drive, como em V1", () => {
+    const withD1 = (vices: Answers["D1"]) =>
+      deriveSignals(answersBuilder({ A2: ["discipline"], D1: vices, D2: "stress" }));
+    const withV1 = deriveSignals(answersBuilder({ V1: ["porn", "smoking", "alcohol"] }));
+    const driveOf = (signals: QuestionnaireSignals) => computePillars({ ...signals, areas: [] }, null).drive;
+
+    expect(driveOf(withD1(["porn", "smoking", "alcohol"]))).toBe(45);
+    expect(driveOf(withD1(["porn", "smoking", "alcohol", "gaming"]))).toBe(45);
+    expect(driveOf(withV1)).toBe(45);
   });
 
   it.each([
@@ -170,7 +190,7 @@ describe("pilares", () => {
   });
 
   it("baseline com todos os campos nulos dá o mesmo resultado que baseline ausente", () => {
-    const signals = signalsBuilder({ fitnessLevel: "beginner", sleepQuality: "irregular" });
+    const signals = signalsBuilder({ trainingDays: "days_0", sleepQuality: "irregular" });
     const empty = { avgDailySteps: null, workoutsPerWeek: null, avgSleepHours: null };
 
     expect(computePillars(signals, empty)).toEqual(computePillars(signals, null));
@@ -194,7 +214,7 @@ describe("foco", () => {
   it("com Body como pilar mais fraco o foco é Body (no original, Body fraco gerava foco em Drive)", () => {
     const signals = signalsBuilder({
       areas: weightedAreas("health", "discipline"),
-      fitnessLevel: "beginner",
+      trainingDays: "days_0",
     });
 
     const profile = buildProfile({ signals, baseline: null });
@@ -227,7 +247,7 @@ describe("tipo de reset", () => {
   it.each([
     ["Rebuilder com a área Crise", signalsBuilder({ areas: weightedAreas("crisis") }), "rebuilder"],
     ["Rebuilder com A1 No fundo do poço", signalsBuilder({ lifeState: "rock_bottom" }), "rebuilder"],
-    ["Starter com B2 Iniciante", signalsBuilder({ fitnessLevel: "beginner" }), "starter"],
+    ["Starter com B2 Nenhum", signalsBuilder({ trainingDays: "days_0" }), "starter"],
     ["Starter com S6 Travo no básico", signalsBuilder({ discipline: "stuck_on_basics" }), "starter"],
     ["Fighter com B3 Desisto rápido", signalsBuilder({ obstacle: "give_up_fast" }), "fighter"],
     [
@@ -247,9 +267,9 @@ describe("tipo de reset", () => {
     expect(classifyResetType(signals)).toBe(expected);
   });
 
-  it("Crise em A2 vence B2 Iniciante", () => {
+  it("Crise em A2 vence B2 Nenhum", () => {
     expect(
-      classifyResetType(signalsBuilder({ areas: weightedAreas("crisis"), fitnessLevel: "beginner" })),
+      classifyResetType(signalsBuilder({ areas: weightedAreas("crisis"), trainingDays: "days_0" })),
     ).toBe("rebuilder");
   });
 
@@ -313,13 +333,13 @@ describe("buildProfile", () => {
   const answers = answersBuilder({
     A1: "sad",
     A2: ["health", "mental"],
-    B1: "conditioning",
-    B2: "inconsistent",
+    B1: ["conditioning"],
+    B2: "days_1",
     B3: "no_time",
     B4: ["knee"],
     B5: ["none"],
-    C1: "anxiety",
-    C2: "phone",
+    C1: ["anxiety"],
+    C2: ["phone"],
     V1: ["social_media", "gaming"],
     S1: "poor",
     S2: "wake_earlier",

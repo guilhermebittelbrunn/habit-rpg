@@ -230,12 +230,12 @@ describe("revisão de ponta a ponta", () => {
     const signals = deriveSignals(
       answersBuilder({
         A2: ["discipline", "health"],
-        B1: "conditioning",
-        B2: "active",
+        B1: ["conditioning"],
+        B2: "days_4_plus",
         B3: "no_time",
         B4: ["none"],
         B5: ["none"],
-        D1: "alcohol",
+        D1: ["alcohol"],
         D2: "late_night",
         S2: "wake_earlier",
         S3: "between_7_8",

@@ -1,7 +1,7 @@
 ---
 id: onboarding-polish
 title: Boas-vindas e fechamento do onboarding
-status: approved
+status: done
 roadmap: F2
 value: médio
 effort: P
@@ -9,7 +9,7 @@ area: [ui, app, i18n]
 expo_go: sim
 depends_on: [onboarding-questionnaire, reminders]
 contends_on: [app/index.tsx, app/(onboarding)/plan-review.tsx, app/(onboarding)/health.tsx]
-feature: -
+feature: onboarding-polish
 updated: 2026-11-11
 ---
 
@@ -49,11 +49,11 @@ estão.
 
 ## Proposta — corte mínimo
 
-- [ ] O primeiro uso abre uma tela de boas-vindas com o personagem, o que é o programa e o tempo
+- [x] O primeiro uso abre uma tela de boas-vindas com o personagem, o que é o programa e o tempo
       estimado. "Começar" leva à primeira pergunta.
-- [ ] Sem dados do Apple Health ou com acesso negado, a tela diz que o plano usa as respostas e que dá
+- [x] Sem dados do Apple Health ou com acesso negado, a tela diz que o plano usa as respostas e que dá
       para conectar depois em Ajustes.
-- [ ] Antes de ir para a Hoje, uma tela explica os lembretes (só nas 3 primeiras semanas de cada quest,
+- [x] Antes de ir para a Hoje, uma tela explica os lembretes (só nas 3 primeiras semanas de cada quest,
       tudo local) e oferece ativar ou pular. Ativar dispara o pedido do iOS.
 
 ### Telas
@@ -103,3 +103,11 @@ estão.
   **recomendação:** sim, com o mesmo texto; o refazer passa a abrir `Welcome` em vez de `/questions`.
 - A tela de lembretes aparece se a permissão já foi decidida (refazer, ou ativada nos Ajustes)? —
   **recomendação:** não; ela só aparece com a permissão ainda não pedida.
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Boas-vindas no primeiro uso: `src/features/onboarding/entryRoute.ts:11` manda para `/welcome`; tela em `app/(onboarding)/welcome.tsx:60` a `:64`.
+- Sem dados do Apple Health: estado `noData` em `app/(onboarding)/health.tsx:37` a `:43`.
+- Lembretes antes da Hoje: `src/features/onboarding/afterOnboarding.ts:8` só abre `/reminders` com a permissão ainda não pedida; a tela está em `app/(onboarding)/reminders.tsx:26` a `:37`.

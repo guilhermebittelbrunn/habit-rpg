@@ -13,3 +13,11 @@ export function questionOptions(t: TFunction, question: Question): ChoiceOption[
     label: t(`onboarding.${question.id}.options.${option}` as never),
   }));
 }
+
+/** Hint under the title: how many answers and whether their order counts. Null for single choice and scale. */
+export function questionHint(t: TFunction, question: Question): string | null {
+  if (question.kind !== "multiple") return null;
+  if (!question.ordered) return t("questionnaire.multipleHint");
+  if (question.maxSelections === undefined) return t("questionnaire.hints.ordered");
+  return t("questionnaire.hints.orderedUpTo", { max: question.maxSelections });
+}

@@ -1,7 +1,7 @@
 ---
 id: today-visual
 title: Hoje no visual do protótipo
-status: approved
+status: done
 roadmap: F3
 value: alto
 effort: M
@@ -9,7 +9,7 @@ area: [ui, app, i18n]
 expo_go: sim
 depends_on: [today-screen, quest-card-scenes]
 contends_on: [app/(tabs)/today.tsx, src/ui/index.ts, src/ui/tokens.ts]
-feature: -
+feature: today-visual
 updated: 2026-11-11
 ---
 
@@ -47,16 +47,16 @@ perguntas rápidas e os avisos que faltam.
 
 ## Proposta — corte mínimo
 
-- [ ] Cabeçalho com selos de streak, nível e XP, "Dia N / 66" e a barra de quests feitas no dia.
-- [ ] O check do card faz um pop e mostra "+25 XP" subindo; com "reduzir movimento" ligado, só muda de
+- [x] Cabeçalho com selos de streak, nível e XP, "Dia N / 66" e a barra de quests feitas no dia.
+- [x] O check do card faz um pop e mostra "+25 XP" subindo; com "reduzir movimento" ligado, só muda de
       estado. A quest passa para a aba Feitas.
-- [ ] O check-in de energia abre como folha ao entrar na Hoje pela primeira vez no dia, com Pular.
-- [ ] No modo dia difícil, um aviso no topo explica a regra e tem a saída para o plano normal.
-- [ ] Pular abre uma folha com motivo opcional, a regra da falta isolada e o atalho para fazer a versão
+- [x] O check-in de energia abre como folha ao entrar na Hoje pela primeira vez no dia, com Pular.
+- [x] No modo dia difícil, um aviso no topo explica a regra e tem a saída para o plano normal.
+- [x] Pular abre uma folha com motivo opcional, a regra da falta isolada e o atalho para fazer a versão
       mínima.
-- [ ] Quest em resgate ganha um aviso no topo da lista com a versão mínima e a ação de fazê-la.
-- [ ] Quests com a mesma âncora aparecem como sequência num card só, ligadas por uma linha.
-- [ ] Nos Dias 1 a 21, um aviso curto explica a fase de fundação.
+- [x] Quest em resgate ganha um aviso no topo da lista com a versão mínima e a ação de fazê-la.
+- [x] Quests com a mesma âncora aparecem como sequência num card só, ligadas por uma linha.
+- [x] Nos Dias 1 a 21, um aviso curto explica a fase de fundação.
 
 ### Telas
 
@@ -106,3 +106,14 @@ perguntas rápidas e os avisos que faltam.
   "só na primeira abertura".
 - O aviso de resgate some quando a quest é feita ou fica até o fim do dia? — **recomendação:** some ao
   concluir.
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Cabeçalho: selos de streak, nível e XP em `src/features/today/TodayHeader.tsx:34` a `:48`; "Dia N / 66" no `DayNavigator` (`app/(tabs)/today.tsx:140`); barra das quests do dia em `today.tsx:153`.
+- Check com pop e "+25 XP": `XpRise` em `src/ui/components/QuestCard.tsx:99`; com "reduzir movimento", `useReducedMotion` em `src/ui/components/QuestControls.tsx:59`.
+- Check-in de energia na primeira entrada do dia: `src/features/today/useCheckinPrompt.ts`, gravando o dia oferecido no banco; folha `EnergySheet` em `today.tsx:230`.
+- Dia difícil com saída para o plano normal: `src/features/today/TodayNotices.tsx:67` a `:83`.
+- Folha de pular com motivo, regra da falta isolada e atalho da versão mínima: `src/features/today/SkipSheet.tsx:33`, `:69` e `:81`.
+- Aviso de resgate: `TodayNotices.tsx:41`. Sequência por âncora: `ChainCard` em `src/features/today/TodayQuestList.tsx:128`. Fase de fundação: `TodayNotices.tsx:84`.

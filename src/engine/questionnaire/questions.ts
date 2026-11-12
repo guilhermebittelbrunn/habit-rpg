@@ -1,4 +1,4 @@
-import { CONFIDENCE_MAX, CONFIDENCE_MIN, MAX_AREAS } from "../constants";
+import { CONFIDENCE_MAX, CONFIDENCE_MIN, MAX_AREA_FOCUS_ANSWERS, MAX_AREAS } from "../constants";
 import type { QuestionId } from "../types";
 import {
   ANCHORS,
@@ -12,10 +12,10 @@ import {
   DIETS,
   DISCIPLINE_LEVELS,
   EQUIPMENT,
-  FITNESS_LEVELS,
   HEALTH_GOALS,
   LIFE_STATES,
   MIND_ISSUES,
+  NO_COPING,
   NONE_OPTION,
   type NoneOption,
   OBSTACLES,
@@ -28,12 +28,13 @@ import {
   SLEEP_QUALITIES,
   type SleepHelp,
   SOCIAL_FOCUSES,
+  TRAINING_DAYS,
   VICES,
   WAKE_TARGETS,
   WORK_FOCUSES,
 } from "./options";
 
-export const QUESTIONNAIRE_VERSION = 1;
+export const QUESTIONNAIRE_VERSION = 2;
 
 export type QuestionBlock =
   | "opening"
@@ -66,7 +67,7 @@ export type MultipleQuestion = QuestionBase & {
   minSelections: number;
   maxSelections?: number;
   ordered?: boolean;
-  exclusiveOption?: NoneOption;
+  exclusiveOption?: NoneOption | typeof NO_COPING;
 };
 export type ScaleQuestion = QuestionBase & { kind: "scale"; min: number; max: number };
 export type Question = SingleQuestion | MultipleQuestion | ScaleQuestion;
@@ -75,6 +76,13 @@ const healthArea: VisibilityRule = { kind: "areaSelected", anyOf: ["health"] };
 const mentalArea: VisibilityRule = { kind: "areaSelected", anyOf: ["mental"] };
 const disciplineArea: VisibilityRule = { kind: "areaSelected", anyOf: ["discipline"] };
 const crisisArea: VisibilityRule = { kind: "areaSelected", anyOf: ["crisis"] };
+
+const areaFocus = {
+  kind: "multiple",
+  minSelections: 1,
+  maxSelections: MAX_AREA_FOCUS_ANSWERS,
+  ordered: true,
+} as const;
 
 // Conditional blocks follow the flowchart order (A, B…H, V1, S), not the order the areas were picked.
 export const QUESTIONS: readonly Question[] = [
@@ -88,8 +96,8 @@ export const QUESTIONS: readonly Question[] = [
     maxSelections: MAX_AREAS,
     ordered: true,
   },
-  { id: "B1", block: "health", kind: "single", options: HEALTH_GOALS, visibleWhen: healthArea },
-  { id: "B2", block: "health", kind: "single", options: FITNESS_LEVELS, visibleWhen: healthArea },
+  { id: "B1", block: "health", ...areaFocus, options: HEALTH_GOALS, visibleWhen: healthArea },
+  { id: "B2", block: "health", kind: "single", options: TRAINING_DAYS, visibleWhen: healthArea },
   { id: "B3", block: "health", kind: "single", options: OBSTACLES, visibleWhen: healthArea },
   {
     id: "B4",
@@ -109,16 +117,32 @@ export const QUESTIONS: readonly Question[] = [
     exclusiveOption: NONE_OPTION,
     visibleWhen: healthArea,
   },
-  { id: "C1", block: "mental", kind: "single", options: MIND_ISSUES, visibleWhen: mentalArea },
-  { id: "C2", block: "mental", kind: "single", options: COPING, visibleWhen: mentalArea },
-  { id: "D1", block: "discipline", kind: "single", options: VICES, visibleWhen: disciplineArea },
+  { id: "C1", block: "mental", ...areaFocus, options: MIND_ISSUES, visibleWhen: mentalArea },
+  {
+    id: "C2",
+    block: "mental",
+    kind: "multiple",
+    options: COPING,
+    minSelections: 1,
+    exclusiveOption: NO_COPING,
+    visibleWhen: mentalArea,
+  },
+  {
+    id: "D1",
+    block: "discipline",
+    kind: "multiple",
+    options: VICES,
+    minSelections: 1,
+    ordered: true,
+    visibleWhen: disciplineArea,
+  },
   { id: "D2", block: "discipline", kind: "single", options: RELAPSE_TRIGGERS, visibleWhen: disciplineArea },
   { id: "E1", block: "crisis", kind: "single", options: CRISIS_PHASES, visibleWhen: crisisArea },
   { id: "E2", block: "crisis", kind: "single", options: CRISIS_NEEDS, visibleWhen: crisisArea },
   {
     id: "F1",
     block: "work",
-    kind: "single",
+    ...areaFocus,
     options: WORK_FOCUSES,
     visibleWhen: { kind: "areaSelected", anyOf: ["career", "study"] },
   },
@@ -132,7 +156,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: "H1",
     block: "purpose",
-    kind: "single",
+    ...areaFocus,
     options: PURPOSE_FOCUSES,
     visibleWhen: { kind: "areaSelected", anyOf: ["purpose"] },
   },

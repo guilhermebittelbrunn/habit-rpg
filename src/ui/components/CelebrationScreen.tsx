@@ -36,6 +36,8 @@ export interface CelebrationAction {
 export interface CelebrationScreenProps {
   /** Fills the whole screen, behind the status bar. */
   backdrop: ReactNode;
+  /** Controls at the top right, below the top safe area, read before the text; they scroll with the content. */
+  overlay?: ReactNode;
   /** Drawn centered in the free space above the text; gets the size of that space. */
   hero?: (space: HeroSpace) => ReactNode;
   align: "start" | "center";
@@ -56,6 +58,7 @@ export interface CelebrationScreenProps {
  */
 export function CelebrationScreen({
   backdrop,
+  overlay,
   hero,
   align,
   eyebrow,
@@ -82,6 +85,7 @@ export function CelebrationScreen({
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
       >
+        {overlay ? <View style={[styles.overlay, { top: insets.top + space[4] }]}>{overlay}</View> : null}
         <View style={styles.hero} onLayout={onHeroLayout}>
           {hero && heroSpace ? hero(heroSpace) : null}
         </View>
@@ -166,6 +170,15 @@ const styles = StyleSheet.create({
     minHeight: CELEBRATION_HERO_MIN_HEIGHT,
     alignItems: "center",
     justifyContent: "center",
+  },
+  overlay: {
+    position: "absolute",
+    left: space[4],
+    right: space[4],
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    pointerEvents: "box-none",
+    zIndex: 1,
   },
   bottom: { gap: space[5], paddingHorizontal: space[4] },
   text: { gap: space[2] },

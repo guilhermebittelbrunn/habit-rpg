@@ -1,7 +1,7 @@
 ---
 id: quest-card-scenes
 title: Card de quest com a cena inteira
-status: approved
+status: done
 roadmap: F8
 value: alto
 effort: M
@@ -9,7 +9,7 @@ area: [assets, ui, app]
 expo_go: sim
 depends_on: [illustrations]
 contends_on: [src/ui/index.ts, src/ui/tokens.ts, app/(tabs)/today.tsx]
-feature: -
+feature: quest-card-scenes
 updated: 2026-11-11
 ---
 
@@ -47,14 +47,14 @@ deixa o card com a cara do protótipo, que é o que tira a aparência de lista d
 
 ## Proposta — corte mínimo
 
-- [ ] As 32 cenas aparecem nos cards das quests correspondentes, sem passar do limite de peso.
-- [ ] As 4 telas do onboarding ganham a ilustração de fundo pelo registro que já existe.
-- [ ] O card mostra a cena no fundo inteiro, recortada pelo ponto de foco de cada quest, com o véu escuro
+- [x] As 32 cenas aparecem nos cards das quests correspondentes, sem passar do limite de peso.
+- [x] As 4 telas do onboarding ganham a ilustração de fundo pelo registro que já existe.
+- [x] O card mostra a cena no fundo inteiro, recortada pelo ponto de foco de cada quest, com o véu escuro
       da esquerda e da base.
-- [ ] Nome da quest, âncora, frequência e dificuldade ficam embaixo à esquerda; o streak fica num selo no
+- [x] Nome da quest, âncora, frequência e dificuldade ficam embaixo à esquerda; o streak fica num selo no
       canto de cima.
-- [ ] Concluir vira um botão quadrado de 48 pt embaixo à direita. Quest feita fica em tons de cinza.
-- [ ] Quest sem cena continua com o card liso, sem buraco nem erro.
+- [x] Concluir vira um botão quadrado de 48 pt embaixo à direita. Quest feita fica em tons de cinza.
+- [x] Quest sem cena continua com o card liso, sem buraco nem erro.
 
 ### Telas
 
@@ -101,3 +101,15 @@ deixa o card com a cara do protótipo, que é o que tira a aparência de lista d
 - Formato 3:2 com ponto de foco: decidido em 2026-11-11 e escrito no PRODUCT-SPEC § Ilustrações.
 - Onde fica Pular até a `today-visual`? — **recomendação:** no detalhe da quest, se a `quest-detail` vier
   antes; senão, um toque longo no card.
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Cenas no card: o registro `QUEST_SCENES` (`src/features/illustrations/scenes.ts:65`) importa as 32 cenas de `assets/illustrations/quests/`, e o limite de peso está em `scenes.ts:50` a `:52`, com teste em `src/features/illustrations/__tests__/scenes.test.ts`.
+- Onboarding: `onboardingScene(...)` em `app/(onboarding)/questions.tsx:83`, `health.tsx:27`, `result.tsx:35`, `if-then.tsx:29` e `plan-review.tsx:63`.
+- Cena recortada por ponto de foco com véu: `coverFrame` (`src/ui/sceneFrame.ts:20`) usado em `src/ui/components/Scene.tsx:61`; `QuestCard` monta cena e véu em `src/ui/components/QuestCard.tsx:68` a `:77`.
+- Selo de streak no topo (`QuestCard.tsx:79`), botão de 48 pt (`QUEST_CHECK_SIZE`, `src/ui/tokens.ts:89`), quest feita em cinza (`Scene.tsx:82`, `mixBlendMode: "saturation"` em `:241`).
+- Sem cena ou com falha de carga, o card fica liso (`QuestCard.tsx:63`).
+
+Deriva, com a spec errada num ponto: o card não mostra a dificuldade. Nenhuma regra do PRODUCT-SPEC define dificuldade de quest, e a linha de baixo mostra meta, XP, frequência e estado (`src/features/today/useQuestText.ts:93`). Decisão D252 e pergunta Q95 do plano da feature; se quiser a dificuldade, ela entra primeiro como regra no PRODUCT-SPEC.

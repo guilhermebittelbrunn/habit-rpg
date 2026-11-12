@@ -13,7 +13,7 @@ const NOW = new Date("2026-11-09T10:00:00.000Z");
 const ANSWERS: Answers = {
   A1: "neutral",
   A2: ["career"],
-  F1: "organization",
+  F1: ["organization"],
   V1: ["alcohol"],
   S1: "good",
   S2: "wake_earlier",
@@ -39,20 +39,20 @@ const PLAN: Plan = buildPlan({
   signals: {
     lifeState: "neutral",
     areas: [{ area: "career", weight: 3 }],
-    healthGoal: null,
-    fitnessLevel: null,
+    healthGoals: [],
+    trainingDays: null,
     obstacle: null,
     restrictions: [],
     equipment: [],
-    mindIssue: null,
-    coping: null,
+    mindIssues: [],
+    coping: [],
     vices: ["alcohol"],
     relapseTrigger: "stress",
     crisisPhase: null,
     crisisNeed: null,
-    workFocus: "organization",
+    workFocuses: ["organization"],
     socialFocus: null,
-    purposeFocus: null,
+    purposeFocuses: [],
     sleepQuality: "good",
     sleepHelp: "wake_earlier",
     wakeTarget: "between_6_7",
@@ -67,6 +67,7 @@ const PLAN: Plan = buildPlan({
   },
   profile: PROFILE,
   baseline: null,
+  healthSource: null,
   medianWakeTime: "07:30",
   startDate: "2026-11-09",
 });
@@ -104,6 +105,7 @@ describe("ProgramRepository", () => {
       endDate: "2027-01-13",
       doseLevel: PLAN.doseLevel,
       streakContract: null,
+      commitmentSignedAt: null,
       createdAt: "2026-11-09T10:00:00.000Z",
     });
     expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: PLAN.quests.length });
@@ -215,6 +217,37 @@ describe("ProgramRepository", () => {
     await repo.setStreakContract(id, 14);
 
     expect((await repo.getLatest())?.streakContract).toBe(14);
+  });
+
+  it("signContract grava o contrato e o instante da assinatura juntos", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+
+    await repo.signContract(id, 30, new Date("2026-11-09T10:05:00.000Z"));
+
+    expect(await repo.getLatest()).toMatchObject({
+      streakContract: 30,
+      commitmentSignedAt: "2026-11-09T10:05:00.000Z",
+    });
+  });
+
+  it("signContract só mexe no programa indicado", async () => {
+    const first = await repo.create({ profileId, plan: PLAN }, NOW);
+    await repo.create({ profileId, plan: PLAN }, NOW);
+
+    await repo.signContract(first, 7, NOW);
+
+    expect(await repo.getLatest()).toMatchObject({ streakContract: null, commitmentSignedAt: null });
+  });
+
+  it("signContract que falha vira DB_WRITE_FAILED", async () => {
+    const broken = new ProgramRepository({
+      ...db,
+      run: async () => {
+        throw new Error("disk full");
+      },
+    });
+
+    await expect(broken.signContract(1, 7, NOW)).rejects.toMatchObject({ code: "DB_WRITE_FAILED" });
   });
 
   it("devolve null para uma semana que ainda não foi gravada", async () => {

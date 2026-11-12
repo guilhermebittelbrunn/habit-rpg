@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { QUEST_CATALOG } from "@/engine/catalog";
+import { availableQuests, QUEST_CATALOG } from "@/engine/catalog";
 import { EngineError } from "@/engine/errors";
 import {
   buildPlan,
   composePlan,
   computeDoseLevel,
   confidenceToDoseScale,
+  currentTrainingDays,
   type PlannerInput,
   planGoal,
+  preferredQuests,
   questAlternatives,
   questMinutes,
   scoreQuest,
   selectQuests,
   spreadDays,
   weekFrequency,
+  weekOneDays,
 } from "@/engine/planner";
 import { buildProfile } from "@/engine/profile";
 import { deriveSignals } from "@/engine/questionnaire";
@@ -165,28 +168,28 @@ describe("tabela do nível de dose", () => {
   });
 
   it("o nível 1 tira um dia das flexões", () => {
-    expect(weekFrequency(quest("push_ups"), 1, 7)).toBe(1);
+    expect(weekFrequency(quest("push_ups"), 1, 7, 0)).toBe(1);
   });
 
   it("o nível 3 põe um dia a mais nas flexões", () => {
-    expect(weekFrequency(quest("push_ups"), 3, 7)).toBe(3);
+    expect(weekFrequency(quest("push_ups"), 3, 7, 0)).toBe(3);
   });
 
   it("o nível 4 não leva a leitura acima de 5×", () => {
-    expect(weekFrequency(quest("reading"), 4, 7)).toBe(5);
+    expect(weekFrequency(quest("reading"), 4, 7, 0)).toBe(5);
   });
 
   it("a frequência nunca fica abaixo de 1×", () => {
-    expect(weekFrequency(quest("sit_ups"), 1, 7)).toBe(1);
+    expect(weekFrequency(quest("sit_ups"), 1, 7, 0)).toBe(1);
   });
 
   it("a frequência nunca passa dos dias disponíveis", () => {
-    expect(weekFrequency(quest("focus_block"), 4, 4)).toBe(4);
+    expect(weekFrequency(quest("focus_block"), 4, 4, 0)).toBe(4);
   });
 
   it("a base universal fica 7× e na meta do catálogo no nível 4", () => {
-    expect(weekFrequency(quest("water"), 4, 7)).toBe(7);
-    expect(weekFrequency(quest("social_media"), 1, 7)).toBe(7);
+    expect(weekFrequency(quest("water"), 4, 7, 0)).toBe(7);
+    expect(weekFrequency(quest("social_media"), 1, 7, 0)).toBe(7);
     expect(planGoal(quest("water"), 4, input())).toMatchObject({ start: 2, target: 2.5 });
     expect(planGoal(quest("social_media"), 4, input())).toMatchObject({ start: 240, target: 120 });
   });
@@ -195,7 +198,7 @@ describe("tabela do nível de dose", () => {
     "abstinência começa em 3× por semana em qualquer nível (mantido do original), nível %i",
     (dose: DoseLevel) => {
       for (const id of ["no_porn", "no_alcohol", "no_smoking"] as const) {
-        expect(weekFrequency(quest(id), dose, 7)).toBe(3);
+        expect(weekFrequency(quest(id), dose, 7, 0)).toBe(3);
       }
     },
   );
@@ -727,6 +730,140 @@ describe("distribuição na semana", () => {
   });
 });
 
+describe("dias de treino de hoje", () => {
+  it.each([
+    ["days_0", 0],
+    ["days_1", 1],
+    ["days_2_3", 2],
+    ["days_4_plus", 4],
+  ] as const)("B2 %s conta %i dias de treino", (trainingDays, days) => {
+    expect(currentTrainingDays(input({ trainingDays }))).toBe(days);
+  });
+
+  it("a faixa 2 ou 3 dias conta como 2 dias de treino", () => {
+    expect(currentTrainingDays(input({ trainingDays: "days_2_3" }))).toBe(2);
+  });
+
+  it("com o Apple Health, 3,8 treinos por semana contam 3 dias e vencem B2", () => {
+    const measured = input(
+      { trainingDays: "days_1" },
+      { baseline: baselineBuilder({ workoutsPerWeek: 3.8 }), healthSource: "appleHealth" },
+    );
+
+    expect(currentTrainingDays(measured)).toBe(3);
+  });
+
+  it("o número simulado não vence a resposta de B2", () => {
+    const simulated = input(
+      { trainingDays: "days_1" },
+      { baseline: baselineBuilder({ workoutsPerWeek: 3.8 }), healthSource: "simulated" },
+    );
+
+    expect(currentTrainingDays(simulated)).toBe(1);
+  });
+
+  it("sem B2 e só com dado simulado, os dias de treino ficam em 0", () => {
+    const simulated = input(
+      { trainingDays: null },
+      { baseline: baselineBuilder({ workoutsPerWeek: 5 }), healthSource: "simulated" },
+    );
+
+    expect(currentTrainingDays(simulated)).toBe(0);
+  });
+
+  it("Apple Health sem treinos medidos usa B2", () => {
+    const noWorkouts = input(
+      { trainingDays: "days_4_plus" },
+      { baseline: baselineBuilder({ workoutsPerWeek: null }), healthSource: "appleHealth" },
+    );
+
+    expect(currentTrainingDays(noWorkouts)).toBe(4);
+  });
+
+  it("Apple Health sem leitura usa B2", () => {
+    expect(currentTrainingDays(input({ trainingDays: "days_1" }, { healthSource: "appleHealth" }))).toBe(1);
+  });
+
+  it("mais de 7 treinos medidos contam 7 dias", () => {
+    const measured = input(
+      { trainingDays: null },
+      { baseline: baselineBuilder({ workoutsPerWeek: 9.5 }), healthSource: "appleHealth" },
+    );
+
+    expect(currentTrainingDays(measured)).toBe(7);
+  });
+});
+
+describe("frequência de partida das quests de treino", () => {
+  it("com 4 ou mais em B2, o treino de força começa em 4×", () => {
+    const plan = composePlan(input({ equipment: ["gym"], trainingDays: "days_4_plus" }), [
+      select("strength_training"),
+    ]);
+
+    expect(plan.doseLevel).toBe(2);
+    expect(planned(plan, "strength_training")).toMatchObject({ frequency: 4 });
+    expect(planned(plan, "strength_training").days).toHaveLength(4);
+  });
+
+  it("com 4 ou mais, a corrida para no alvo de 3×", () => {
+    expect(weekFrequency(quest("walk_run"), 2, 7, 4)).toBe(3);
+  });
+
+  it("com Nenhum em B2, flexões começam como hoje: 1× no nível 1 e 2× no nível 2", () => {
+    expect(weekFrequency(quest("push_ups"), 1, 7, 0)).toBe(1);
+    expect(weekFrequency(quest("push_ups"), 2, 7, 0)).toBe(2);
+  });
+
+  it("dias de treino não mexem em quests fora do treino: meditar 3×, passos 7×, caminhar depois da refeição 3×", () => {
+    expect(weekFrequency(quest("meditate"), 2, 7, 6)).toBe(3);
+    expect(weekFrequency(quest("steps"), 2, 7, 1)).toBe(7);
+    expect(weekFrequency(quest("post_meal_walk"), 2, 7, 6)).toBe(3);
+  });
+
+  it("a dose alta ainda vence quando passa dos dias de treino: flexões no nível 4 com 1 dia ficam em 4×", () => {
+    expect(weekFrequency(quest("push_ups"), 4, 7, 1)).toBe(4);
+  });
+
+  it("os dias de treino não passam dos dias disponíveis", () => {
+    expect(weekFrequency(quest("stretching"), 2, 4, 7)).toBe(4);
+  });
+
+  it("o número simulado não muda a frequência de partida do treino de força", () => {
+    const selection = [select("strength_training")];
+    const simulated = input(
+      { equipment: ["gym"], trainingDays: "days_1" },
+      { baseline: baselineBuilder({ workoutsPerWeek: 3 }), healthSource: "simulated" },
+    );
+    const answeredOnly = input({ equipment: ["gym"], trainingDays: "days_1" });
+
+    expect(planned(composePlan(simulated, selection), "strength_training").frequency).toBe(2);
+    expect(composePlan(simulated, selection).quests).toEqual(composePlan(answeredOnly, selection).quests);
+  });
+});
+
+describe("dias da semana 1", () => {
+  it("os 7 dias da semana 1 começam no Dia 1 e marcam os dias da quest", () => {
+    expect(weekOneDays("2026-11-11", [0, 3, 5])).toEqual([
+      { date: "2026-11-11", scheduled: true },
+      { date: "2026-11-12", scheduled: false },
+      { date: "2026-11-13", scheduled: false },
+      { date: "2026-11-14", scheduled: true },
+      { date: "2026-11-15", scheduled: false },
+      { date: "2026-11-16", scheduled: true },
+      { date: "2026-11-17", scheduled: false },
+    ]);
+  });
+
+  it("o acordar não aparece marcado no Dia 1", () => {
+    const plan = buildPlan(input({ sleepHelp: "wake_earlier", wakeTarget: "between_6_7" }));
+    const wake = planned(plan, "wake_on_time");
+    const week = weekOneDays(plan.startDate, wake.days);
+
+    expect(week[0]).toEqual({ date: plan.startDate, scheduled: false });
+    expect(week.filter((day) => day.scheduled)).toHaveLength(wake.frequency);
+  });
+});
+
 describe("revisão (passo 8)", () => {
   const w1Selection = [select("water", "base"), select("social_media", "base"), select("reading")];
 
@@ -844,7 +981,14 @@ describe("sem dados de saúde", () => {
 describe("caso trabalhado W1 (perfil padrão do questionário)", () => {
   const signals = deriveSignals(answersBuilder());
   const profile = buildProfile({ signals, baseline: null });
-  const plan = buildPlan({ signals, profile, baseline: null, medianWakeTime: null, startDate: "2026-11-09" });
+  const plan = buildPlan({
+    signals,
+    profile,
+    baseline: null,
+    healthSource: null,
+    medianWakeTime: null,
+    startDate: "2026-11-09",
+  });
 
   it("perfil com foco em Drive, tipo Challenger e nível de dose 2", () => {
     expect(profile.focus).toBe("drive");
@@ -864,7 +1008,116 @@ describe("caso trabalhado W1 (perfil padrão do questionário)", () => {
     expect(plan.quests.reduce((sum, item) => sum + item.minutes, 0)).toBe(10);
   });
 
+  it("o bloco de foco preferido por F1 entra no passo 3 e sai no corte por pontuar menos que a leitura", () => {
+    const selectionInput = {
+      signals,
+      profile,
+      baseline: null,
+      healthSource: null,
+      medianWakeTime: null,
+      startDate: "2026-11-09",
+    } as const;
+    const roomy = selectQuests({ ...selectionInput, signals: { ...signals, dailyMinutes: 1000 } });
+    const tight = selectQuests(selectionInput);
+    const score = (id: QuestId) => roomy.find((item) => item.questId === id)?.score ?? Number.NaN;
+
+    expect(idsAt(roomy, "focus")).toEqual(["focus_block", "reading"]);
+    expect(score("focus_block")).toBeLessThan(score("reading"));
+    expect(ids(tight)).not.toContain("focus_block");
+    expect(idsAt(tight, "focus")).toEqual(["reading"]);
+  });
+
   it("começa em 2026-11-09 e termina no Dia 66, 2027-01-13", () => {
     expect(plan).toMatchObject({ startDate: "2026-11-09", endDate: "2027-01-13" });
+  });
+});
+
+describe("respostas do questionário na seleção", () => {
+  it("com Disciplina, pornografia e álcool em D1 põem sem pornografia e sem álcool no plano", () => {
+    const answers = answersBuilder({ A2: ["discipline"], D1: ["porn", "alcohol"], D2: "stress" });
+    const signals = { ...deriveSignals(answers), ...NO_LIMITS };
+    const profile = buildProfile({ signals, baseline: null });
+
+    expect(idsAt(selectQuests(input(signals, { profile })), "vice")).toEqual(["no_porn", "no_alcohol"]);
+  });
+
+  it("com Disciplina, redes sociais e álcool em D1 põem só sem álcool no passo dos vícios", () => {
+    const answers = answersBuilder({ A2: ["discipline"], D1: ["social_media", "alcohol"], D2: "stress" });
+    const signals = { ...deriveSignals(answers), ...NO_LIMITS };
+    const profile = buildProfile({ signals, baseline: null });
+
+    expect(idsAt(selectQuests(input(signals, { profile })), "vice")).toEqual(["no_alcohol"]);
+  });
+});
+
+describe("quest preferida pelas respostas de área (passos 3 e 4)", () => {
+  const BODY_AREA = { ...NO_LIMITS, areas: weightedAreas("career", "health") };
+
+  it("sem resposta de área, os passos 3 e 4 seguem a pontuação", () => {
+    expect(preferredQuests(signalsBuilder(), QUEST_CATALOG)).toEqual([]);
+    expect(idsAt(selectQuests(input(BODY_AREA)), "focus")).toEqual(["reading", "focus_block"]);
+    expect(idsAt(selectQuests(input(BODY_AREA)), "area")).toEqual(["push_ups"]);
+  });
+
+  it("a quest preferida por F1 vence a de maior pontuação no foco", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, workFocuses: ["organization"] }));
+
+    expect(idsAt(selection, "focus")).toEqual(["plan_day", "reading"]);
+  });
+
+  it("a preferida pela resposta da área vence no passo 4", () => {
+    const selection = selectQuests(input({ ...BODY_AREA, healthGoals: ["lose_weight"] }));
+
+    expect(idsAt(selection, "area")).toEqual(["post_meal_walk"]);
+  });
+
+  it("a preferida guarda a própria pontuação para o corte", () => {
+    const selection = selectQuests(input({ ...BODY_AREA, healthGoals: ["lose_weight"] }));
+    const walk = selection.find((item) => item.questId === "post_meal_walk");
+
+    expect(walk?.score).toBeTypeOf("number");
+  });
+
+  it("a preferida da primeira resposta entra antes da segunda", () => {
+    const learnFirst = selectQuests(input({ ...NO_LIMITS, workFocuses: ["learn_new", "organization"] }));
+    const organizeFirst = selectQuests(input({ ...NO_LIMITS, workFocuses: ["organization", "learn_new"] }));
+
+    expect(idsAt(learnFirst, "focus")).toEqual(["study", "plan_day"]);
+    expect(idsAt(organizeFirst, "focus")).toEqual(["plan_day", "study"]);
+  });
+
+  it("duas respostas com a mesma quest preferida rendem uma preferida só", () => {
+    expect(preferredQuests(signalsBuilder({ purposeFocuses: ["faith", "family"] }), QUEST_CATALOG)).toEqual([
+      "gratitude",
+    ]);
+  });
+
+  it("Ganhar força sem academia prefere flexões", () => {
+    const withoutGym = availableQuests({ restrictions: [], equipment: [] });
+    const withGym = availableQuests({ restrictions: [], equipment: ["gym"] });
+    const goals = signalsBuilder({ healthGoals: ["gain_strength"] });
+
+    expect(preferredQuests(goals, withoutGym)).toEqual(["push_ups"]);
+    expect(preferredQuests(goals, withGym)).toEqual(["strength_training"]);
+  });
+
+  it("Ganhar força com ombro e sem academia volta à pontuação", () => {
+    const shoulder = { ...BODY_AREA, restrictions: ["shoulder"] } as const;
+    const byScore = selectQuests(input(shoulder));
+    const withGoal = selectQuests(input({ ...shoulder, healthGoals: ["gain_strength"] }));
+
+    const eligible = availableQuests({ restrictions: ["shoulder"], equipment: [] });
+
+    expect(preferredQuests(signalsBuilder({ healthGoals: ["gain_strength"] }), eligible)).toEqual([]);
+    expect(idsAt(withGoal, "area")).toEqual(idsAt(byScore, "area"));
+    expect(idsAt(withGoal, "area")).toHaveLength(1);
+  });
+
+  it("com o foco em Body, a preferida de B1 entra no passo 3", () => {
+    const selection = selectQuests(
+      input({ ...BODY_AREA, healthGoals: ["energy_sleep"] }, { profile: profileBuilder({ focus: "body" }) }),
+    );
+
+    expect(idsAt(selection, "focus")[0]).toBe("stretching");
   });
 });

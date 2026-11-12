@@ -312,6 +312,13 @@ describe("projeção do Dia 66 no Insight (R177)", () => {
     expect(done.projection).toEqual(done.current);
   });
 
+  it("antes do Dia 1 o Insight projeta o Dia 66 pela semana 1", () => {
+    const insight = attributeInsight({ ...input({ today: addDays(START, -3) }), day1: DAY1 });
+
+    expect(insight.current).toEqual(DAY1);
+    expect(insight.projection).toEqual({ ...DAY1, CON: DAY1.CON + 66, STR: DAY1.STR + 66 });
+  });
+
   it("depois do Dia 66 não há projeção", () => {
     const insight = attributeInsight({
       ...input({ today: day(67), completions: doneOn("water", [1, 2]) }),

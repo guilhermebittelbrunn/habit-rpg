@@ -38,10 +38,14 @@ import {
 const PROGRAM = programInfoBuilder();
 const START = PROGRAM.startDate;
 const DAY1: AttributeScores = profileBuilder().day1Attributes;
-const NO_MARKS: CelebrationMarks = { dayCompleteOn: null, level: null };
+const NO_MARKS: CelebrationMarks = { dayCompleteOn: null, level: null, streakMilestoneOn: null };
 
 function day(dayNumber: number): LocalDate {
   return addDays(START, dayNumber - 1);
+}
+
+function daysUpTo(last: number): number[] {
+  return Array.from({ length: last }, (_, index) => index + 1);
 }
 
 function doneOn(questId: QuestId, days: readonly number[], minimal = false): CompletionRecord[] {
@@ -124,7 +128,11 @@ describe("subiu de nível (R219)", () => {
 
   it("desfazer e refazer não repete: com o nível 8 já celebrado, 2.540 → 2.565 não dá", () => {
     expect(
-      levelOf({ totalXpBefore: 2540, totalXpAfter: 2565, marks: { dayCompleteOn: null, level: 8 } }),
+      levelOf({
+        totalXpBefore: 2540,
+        totalXpAfter: 2565,
+        marks: { ...NO_MARKS, dayCompleteOn: null, level: 8 },
+      }),
     ).toEqual([]);
   });
 
@@ -144,7 +152,11 @@ describe("subiu de nível (R219)", () => {
 
   it("uma marca abaixo do nível de antes não muda a base: 2.540 → 2.565 com a marca 2 dá o 8 sem faixa nova", () => {
     expect(
-      levelOf({ totalXpBefore: 2540, totalXpAfter: 2565, marks: { dayCompleteOn: null, level: 2 } }),
+      levelOf({
+        totalXpBefore: 2540,
+        totalXpAfter: 2565,
+        marks: { ...NO_MARKS, dayCompleteOn: null, level: 2 },
+      }),
     ).toEqual([expect.objectContaining({ level: 8, opensTier: false })]);
   });
 
@@ -180,12 +192,16 @@ describe("dia completo (R220)", () => {
   });
 
   it("com o dia já mostrado não dá de novo", () => {
-    expect(completionCelebrations(completion({ marks: { dayCompleteOn: day(3), level: null } }))).toEqual([]);
+    expect(
+      completionCelebrations(completion({ marks: { ...NO_MARKS, dayCompleteOn: day(3), level: null } })),
+    ).toEqual([]);
   });
 
   it("a marca de outro dia não segura o dia de hoje", () => {
     expect(
-      kinds(completionCelebrations(completion({ marks: { dayCompleteOn: day(2), level: null } }))),
+      kinds(
+        completionCelebrations(completion({ marks: { ...NO_MARKS, dayCompleteOn: day(2), level: null } })),
+      ),
     ).toEqual(["day_complete"]);
   });
 
@@ -454,6 +470,94 @@ describe("revisão (R222)", () => {
   });
 });
 
+describe("marco do contrato (MS-R7)", () => {
+  const WATER_ONLY = {
+    weeks: [weekPlanBuilder(1, [weekItemBuilder("water")])],
+    quests: [programQuestBuilder("water")],
+  };
+  const CONTRACT_7 = { ...PROGRAM, streakContract: 7 as const };
+
+  /** Day 7 is today and water is its only quest; the completion of Day 7 pays the 7-day contract. */
+  function seventhDay(overrides: Partial<CompletionCelebrationInput> = {}): CompletionCelebrationInput {
+    const completionsBefore = doneOn("water", [1, 2, 3, 4, 5, 6]);
+    return completion({
+      program: CONTRACT_7,
+      ...WATER_ONLY,
+      date: day(7),
+      today: day(7),
+      completionsBefore,
+      completions: [...completionsBefore, ...doneOn("water", [7])],
+      xpEntries: [ledger("full_day", 25, day(7)), ledger("streak_milestone", 50, day(7))],
+      ...overrides,
+    });
+  }
+  const milestones = (events: readonly CelebrationEvent[]) =>
+    events.filter((event) => event.kind === "streak_milestone");
+
+  it("a conclusão que leva o streak ao contrato de 7 celebra o marco com +50 XP depois do dia completo e do nível", () => {
+    const events = completionCelebrations(seventhDay({ totalXpBefore: 990, totalXpAfter: 1100 }));
+
+    expect(kinds(events)).toEqual(["day_complete", "level_up", "streak_milestone"]);
+    expect(milestones(events)).toEqual([
+      { kind: "streak_milestone", date: day(7), contract: 7, xp: 50, streak: 7, reached: [7] },
+    ]);
+  });
+
+  it("com contrato de 14, o streak de 14 celebra +100 e lista 7 e 14 como atingidos", () => {
+    const completionsBefore = doneOn("water", daysUpTo(13));
+    const events = completionCelebrations(
+      seventhDay({
+        program: { ...PROGRAM, streakContract: 14 },
+        date: day(14),
+        today: day(14),
+        completionsBefore,
+        completions: [...completionsBefore, ...doneOn("water", [14])],
+        xpEntries: [ledger("streak_milestone", 100, day(14))],
+      }),
+    );
+
+    expect(milestones(events)).toEqual([
+      { kind: "streak_milestone", date: day(14), contract: 14, xp: 100, streak: 14, reached: [7, 14] },
+    ]);
+  });
+
+  it("não repete o marco já mostrado na mesma data (desfazer e refazer)", () => {
+    const marks = { ...NO_MARKS, dayCompleteOn: day(7), streakMilestoneOn: day(7) };
+
+    expect(milestones(completionCelebrations(seventhDay({ marks })))).toEqual([]);
+  });
+
+  it("sem contrato não há marco, mesmo com o ledger trazendo um", () => {
+    expect(milestones(completionCelebrations(seventhDay({ program: PROGRAM })))).toEqual([]);
+  });
+
+  it("sem marco pago no ledger não há tela", () => {
+    expect(milestones(completionCelebrations(seventhDay({ xpEntries: [] })))).toEqual([]);
+  });
+
+  it("marco pago ao completar ontem também celebra, com a data de ontem", () => {
+    const events = completionCelebrations(seventhDay({ today: day(8) }));
+
+    expect(kinds(events)).toEqual(["streak_milestone"]);
+    expect(milestones(events)[0]).toMatchObject({ date: day(7), streak: 7 });
+  });
+
+  it("com mais de um marco no ledger, vale o de data mais recente", () => {
+    const xpEntries = [ledger("streak_milestone", 50, day(7)), ledger("streak_milestone", 50, day(5))];
+
+    expect(milestones(completionCelebrations(seventhDay({ xpEntries })))[0]).toMatchObject({ date: day(7) });
+  });
+
+  it("markCelebrations guarda a data do marco", () => {
+    const [milestone] = milestones(completionCelebrations(seventhDay()));
+
+    expect(markCelebrations(NO_MARKS, milestone ? [milestone] : [])).toEqual({
+      ...NO_MARKS,
+      streakMilestoneOn: day(7),
+    });
+  });
+});
+
 describe("marcas", () => {
   const summary = dayCompleteSummary({
     program: PROGRAM,
@@ -475,20 +579,21 @@ describe("marcas", () => {
 
   it("o dia completo grava o dia", () => {
     expect(markCelebrations(NO_MARKS, [{ kind: "day_complete", summary }])).toEqual({
+      ...NO_MARKS,
       dayCompleteOn: day(3),
-      level: null,
     });
   });
 
   it("o nível grava o maior entre a marca e o evento", () => {
-    expect(markCelebrations({ dayCompleteOn: day(1), level: 5 }, [levelUp(8)])).toEqual({
+    expect(markCelebrations({ ...NO_MARKS, dayCompleteOn: day(1), level: 5 }, [levelUp(8)])).toEqual({
+      ...NO_MARKS,
       dayCompleteOn: day(1),
       level: 8,
     });
   });
 
   it("sem evento as marcas ficam como vieram", () => {
-    const marks = { dayCompleteOn: day(1), level: 5 };
+    const marks = { ...NO_MARKS, dayCompleteOn: day(1), level: 5 };
 
     expect(markCelebrations(marks, [])).toEqual(marks);
   });

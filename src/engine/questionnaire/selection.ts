@@ -2,8 +2,9 @@ import { EngineError } from "../errors";
 import type { MultipleQuestion } from "./questions";
 
 /**
- * A tap on a multiple-choice option. The result keeps tap order, which ranks the areas in A2 and the vices in V1.
- * The exclusive "none" clears the others and leaves when another option is marked; past the limit, the tap is ignored.
+ * A tap on a multiple-choice option. The result keeps tap order, which ranks the areas in A2, the vices in D1 and
+ * V1 and the area answers. The exclusive option ("none", or "nothing" in C2) clears the others and leaves when
+ * another option is marked; past the limit, the tap is ignored.
  */
 export function toggleOption(
   question: MultipleQuestion,

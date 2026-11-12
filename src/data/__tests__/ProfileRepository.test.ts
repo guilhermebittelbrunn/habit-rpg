@@ -11,7 +11,7 @@ const NOW = new Date("2026-11-09T10:00:00.000Z");
 const ANSWERS: Answers = {
   A1: "neutral",
   A2: ["career"],
-  F1: "organization",
+  F1: ["organization"],
   V1: ["none"],
   S1: "good",
   S2: "no",

@@ -1,3 +1,4 @@
+import { plannedWeekItem } from "@/engine/planner";
 import type { Anchor } from "@/engine/questionnaire";
 import type {
   DoseLevel,
@@ -22,6 +23,7 @@ export interface ProgramRow {
   end_date: string;
   dose_level: number;
   streak_contract: number | null;
+  commitment_signed_at: string | null;
   created_at: string;
 }
 
@@ -53,6 +55,8 @@ export type PlanWeekItem = WeekItem;
 export interface StoredProgram extends ProgramInfo {
   id: number;
   profileId: number;
+  /** Instant the 66-day commitment was signed; null before signing. */
+  commitmentSignedAt: string | null;
   createdAt: string;
 }
 
@@ -68,14 +72,7 @@ export interface StoredPlanWeek extends WeekPlan {
 }
 
 export function plannedQuestToWeekItem(quest: PlannedQuest): PlanWeekItem {
-  return {
-    questId: quest.questId,
-    goal: quest.goal.kind === "yes_no" ? null : quest.goal.start,
-    frequency: quest.frequency,
-    days: quest.days,
-    flexible: quest.flexible,
-    rampSteps: 0,
-  };
+  return plannedWeekItem(quest);
 }
 
 /** Parameters for `INSERT INTO quests_state`, in the column order the repositories use. */
@@ -101,6 +98,7 @@ export function rowToStoredProgram(row: ProgramRow): StoredProgram {
     endDate: row.end_date,
     doseLevel: row.dose_level as DoseLevel,
     streakContract: row.streak_contract as StreakContract | null,
+    commitmentSignedAt: row.commitment_signed_at,
     createdAt: row.created_at,
   };
 }

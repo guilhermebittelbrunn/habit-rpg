@@ -28,25 +28,25 @@ export function deriveSignals(rawAnswers: Answers): QuestionnaireSignals {
   validateAnswers(answers);
 
   const areas = required(answers.A2, "A2");
-  const vices = areas.includes("discipline") ? [required(answers.D1, "D1")] : withoutNone(answers.V1);
+  const vices = areas.includes("discipline") ? [...required(answers.D1, "D1")] : withoutNone(answers.V1);
 
   return {
     lifeState: required(answers.A1, "A1"),
     areas: areas.map((area, rank) => ({ area, weight: AREA_WEIGHTS_BY_RANK[rank] ?? 0 })),
-    healthGoal: answers.B1 ?? null,
-    fitnessLevel: answers.B2 ?? null,
+    healthGoals: answers.B1 ?? [],
+    trainingDays: answers.B2 ?? null,
     obstacle: answers.B3 ?? null,
     restrictions: withoutNone(answers.B4),
     equipment: withoutNone(answers.B5),
-    mindIssue: answers.C1 ?? null,
-    coping: answers.C2 ?? null,
+    mindIssues: answers.C1 ?? [],
+    coping: answers.C2 ?? [],
     vices,
     relapseTrigger: answers.D2 ?? null,
     crisisPhase: answers.E1 ?? null,
     crisisNeed: answers.E2 ?? null,
-    workFocus: answers.F1 ?? null,
+    workFocuses: answers.F1 ?? [],
     socialFocus: answers.G1 ?? null,
-    purposeFocus: answers.H1 ?? null,
+    purposeFocuses: answers.H1 ?? [],
     sleepQuality: required(answers.S1, "S1"),
     sleepHelp: required(answers.S2, "S2"),
     wakeTarget: answers.S3 ?? null,

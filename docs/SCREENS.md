@@ -28,7 +28,7 @@ flowchart LR
   ReviewIntro --> WeeklyReview --> Hoje
 
   subgraph Onboarding
-    Welcome --> Perguntas --> Health --> Result --> Plan --> Contract --> NotifPermission
+    Welcome --> Perguntas --> Health --> Result --> Plan --> JourneySummary --> Contract --> NotifPermission
   end
   NotifPermission --> FirstDay[Hoje · Dia 1]
 
@@ -73,7 +73,7 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
 | `ReviewIntro` | Revisão pendente | `review` (só a abertura) | weekly-review → review-polish | Cena ao fundo, semana que fechou, quests, conclusão e quantas decisões há (só as por taxa, porque a nota de gosto da semana ainda não foi dada); "Agora não" só quando o app deixa adiar | WeeklyReview, Hoje |
-| `WeeklyReview` | Revisão | `review/result` | weekly-review → review-polish | Notas, resultado e decisões na mesma tela. Bloco "N decisões" no topo; por quest, faixa da cena com nome e conclusão, resultado (avança, mantém, recua), a escolha feita, nota de automático de 1 a 10 e nota de gosto de 1 a 5; card de sugestão. O resultado muda ao vivo com as notas | LowQuest, Graduation |
+| `WeeklyReview` | Revisão | `review/result` | weekly-review → review-polish, engine-baseline-frequency | Notas, resultado e decisões na mesma tela. Bloco "N decisões" no topo; por quest, faixa da cena com nome e conclusão, resultado (avança, mantém, recua), o que subiu para a semana seguinte (dia novo com o dia da semana, meta nova ou os dois), a escolha feita, nota de automático de 1 a 10 e nota de gosto de 1 a 5; card de sugestão. O resultado muda ao vivo com as notas | LowQuest, Graduation |
 | `LowQuest` | Quest em risco | folha na `review/result` | weekly-review → review-polish | Por taxa (abaixo de 25% por 2 semanas): pausar, trocar, remover ou manter. Por gosto (2 ou menos por 2 semanas): trocar ou manter | WeeklyReview |
 | `Graduation` | Hábito formado | modal sobre qualquer tela, pela fila de celebrações | celebrations | Cena da quest graduada, regra da graduação, +200 XP, vaga aberta (a sugestão aceita ou livre) | LevelUp, Hoje |
 
@@ -81,17 +81,22 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `Welcome` | Boas-vindas | `(onboarding)/welcome` | onboarding-polish | Personagem, o que é o programa, tempo estimado | Question |
-| `Question` | Pergunta de múltipla escolha | `(onboarding)/questions` | onboarding-questionnaire | Progresso, até 3 escolhas em ordem (A2) | QuestionScale |
+| `Welcome` | Boas-vindas | `(onboarding)/welcome` | onboarding-polish, onboarding-language-toggle | Personagem, o que é o programa, tempo estimado; seletor de idioma no canto superior direito | Question |
+| `Question` | Pergunta de múltipla escolha | `(onboarding)/questions` | onboarding-questionnaire, onboarding-language-toggle, questionnaire-v2, engine-baseline-frequency | Progresso com o seletor de idioma na mesma linha, à direita; opções em frase; até 3 escolhas em ordem (A2), até 2 em B1, C1, F1 e H1, várias em ordem em D1; B2 pergunta quantos dias por semana você já se exercita | QuestionScale |
 | `QuestionScale` | Pergunta de escala | `(onboarding)/questions` | onboarding-questionnaire | Escala de 1 a 10 (S7) | Health |
 | `Health` | Apple Health | `(onboarding)/health` | onboarding-questionnaire, native-healthkit | O que é lido nos 30 dias, permitir ou pular | Result, HealthEmpty |
 | `HealthEmpty` | Sem dados do Apple Health | estado `noData` de `(onboarding)/health` | onboarding-polish | Acesso negado ou sem histórico; o plano usa as respostas | Result |
 | `Result` | Seu perfil | `(onboarding)/result` | onboarding-questionnaire | Radar dos 7 pilares, tipo de reset, foco | Plan |
-| `Plan` | Seu plano | `(onboarding)/if-then`, `(onboarding)/plan-review` | onboarding-questionnaire | Quests no formato "Depois de X, eu vou Y", plano para obstáculo, troca por alternativa do mesmo pilar | AnchorEdit, Contract |
+| `Plan` | Seu plano | `(onboarding)/if-then`, `(onboarding)/plan-review` | onboarding-questionnaire, engine-baseline-frequency | Quests no formato "Depois de X, eu vou Y", com os dias de cada quest na semana 1 (fileira de 7 a partir do Dia 1, só no `if-then`); plano para obstáculo, troca por alternativa do mesmo pilar | AnchorEdit, JourneySummary |
+| `JourneySummary` | Resumo da jornada | `(onboarding)/journey-summary`, sem artboard | journey-summary | Data do Dia 1 (de hoje até 14 dias à frente) e do Dia 66, semana 1 com N× e os dias marcados, radar dos atributos do Dia 1 com a projeção do Dia 66. Grava o programa ao confirmar, também no refazer do questionário | Contract |
 | `AnchorEdit` | Editar âncora | inline em `(onboarding)/if-then` | onboarding-questionnaire | Momentos marcados em S11, prévia da frase, remover a quest | Plan |
-| `Contract` | Contrato de streak | a criar | milestones | Meta de 7, 14, 30 ou 50 dias com o bônus de cada uma | NotifPermission |
+| `Contract` | Contrato e compromisso | `(onboarding)/contract` | milestones | Compromisso de cumprir 70% do plano até o Dia 66 e meta de streak de 7, 14, 30 ou 50 dias com o bônus de cada uma, nenhuma marcada de início. As duas são assinadas juntas segurando o botão por 1 s (o VoiceOver assina no toque duplo) | NotifPermission, Hoje |
 | `NotifPermission` | Permissão de lembretes | `(onboarding)/reminders`, só com a permissão ainda não pedida | onboarding-polish | Por que os lembretes têm prazo, antes do pedido do iOS | FirstDay |
 | `FirstDay` | Hoje no Dia 1 | estado da Hoje | today-visual | Aviso da fase de fundação, meta e versão mínima nos cards | Hoje |
+| `NotStarted` | Hoje antes do Dia 1 | estado da Hoje, sem artboard | journey-summary | Quando o programa começa, quantos dias faltam e as quests do Dia 1 só para leitura | Hoje |
+
+O fim do onboarding é `Plan → JourneySummary → Contract → NotifPermission`, e a Hoje mostra o estado
+`NotStarted` quando o início escolhido é depois de hoje.
 
 O questionário real tem de 14 a 23 perguntas (seção Questionário do PRODUCT-SPEC). O protótipo desenha
 só os dois tipos de pergunta que mudam o layout. Escolha única usa o mesmo componente da múltipla, com um
@@ -104,7 +109,7 @@ só; juntar fica fora do corte da `onboarding-polish`.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish | Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
+| `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish | Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico. Com o compromisso assinado, o primeiro card mostra quanto do plano foi cumprido até ontem contra a meta de 70% | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
 | `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish | Avatar (rosto da folha do personagem até existir a arte da faixa), nível e XP, sequência, dia, total feito, pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
 | `Settings` | Ajustes | `settings` | backup-settings → settings-polish | Idioma, horários, lembretes, Apple Health (fonte dos dados), backup, refazer o questionário | ImportBackup, RedoQuestionnaire, Hoje |
 | `ImportBackup` | Importar backup | inline em `settings` | backup-settings | Resumo do arquivo e aviso do que vai ser substituído | Hoje, Settings |
@@ -114,7 +119,7 @@ só; juntar fica fora do corte da `onboarding-polish`.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `StreakMilestone` | Marco de streak | a criar (modal) | milestones | Marco atingido (7, 14, 30 ou 50 dias), bônus, próximos marcos | Hoje |
+| `StreakMilestone` | Marco de streak | modal na fila do `CelebrationHost` | milestones | Só o marco do contrato escolhido: dias seguidos, bônus e as pílulas 7/14/30/50 com as já atingidas marcadas. Abre uma vez por programa, também quando o bônus sai ao completar ontem | Hoje |
 | `PhaseChange` | Nova fase | a criar (modal) | milestones | Entrada na construção (Dia 22) ou na consolidação (Dia 45) e o que muda | Hoje |
 | `CycleEnd` | Dia 66 | a criar (modal; hoje há só um texto na Hoje) | milestones | Resumo do ciclo, hábitos formados, quests que seguem para o ciclo 2 | Hoje, RedoQuestionnaire |
 
@@ -139,14 +144,17 @@ flowchart TD
   HealthEmpty --> Result
   Result --> Plan
   Plan <--> AnchorEdit
-  Plan --> Contract --> NotifPermission --> FirstDay
+  Plan --> JourneySummary --> Contract --> NotifPermission --> FirstDay
 ```
 
-O perfil, o programa, a semana 1 e o contrato só são gravados no fim do onboarding. Até lá, voltar
-uma tela não perde as respostas (onboarding-questionnaire).
+O perfil, o programa, a semana 1 e o contrato só são gravados no fim do onboarding, ao confirmar o resumo. Até lá,
+voltar uma tela não perde as respostas, as trocas da revisão nem a data de início escolhida (onboarding-questionnaire,
+journey-summary).
 
-Até a `milestones` criar o `Contract`, `Plan` leva direto a `NotifPermission`. Ela só aparece quando o iOS nunca
-perguntou sobre notificações; com a permissão já decidida, a confirmação do plano vai direto para a Hoje. "Agora não"
+Confirmar o resumo leva sempre ao `Contract`. Assinar leva a `NotifPermission`, que só aparece quando o iOS
+nunca perguntou sobre notificações; com a permissão já decidida, a assinatura vai direto para a Hoje. Um programa sem
+contrato que ainda não passou do Dia 66 abre no `Contract`: quem fechou o app no meio da tela e quem tinha programa
+gravado antes do contrato existir. "Agora não"
 não grava nada, então a tela volta no próximo refazer enquanto o iOS não tiver perguntado. Quem abre o app com o
 questionário pela metade volta à pergunta onde parou, sem passar pelas boas-vindas.
 
@@ -198,7 +206,7 @@ coleta as duas notas.
 | Gatilho | Tela |
 | --- | --- |
 | Primeira conclusão ou revisão que leva o XP total a um nível ainda não celebrado | `LevelUp`, depois do `DayComplete` ou da `Graduation` |
-| Streak geral chega a 7, 14, 30 ou 50 dias | `StreakMilestone` |
+| Streak geral chega ao contrato escolhido (7, 14, 30 ou 50 dias) | `StreakMilestone`, depois do `DayComplete` e do `LevelUp` |
 | Dia 22 e Dia 45 | `PhaseChange` |
 | Quest gradua na revisão | `Graduation`, ao voltar para a Hoje |
 | Dia 66 | `CycleEnd` |

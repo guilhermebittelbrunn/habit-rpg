@@ -85,7 +85,7 @@ export class ProgramRepository {
 
   async getLatest(): Promise<StoredProgram | null> {
     const row = await this.db.get<ProgramRow>(
-      `SELECT id, profile_id, start_date, end_date, dose_level, streak_contract, created_at
+      `SELECT id, profile_id, start_date, end_date, dose_level, streak_contract, commitment_signed_at, created_at
         FROM programs ORDER BY id DESC LIMIT 1`,
     );
     return row ? rowToStoredProgram(row) : null;
@@ -129,6 +129,19 @@ export class ProgramRepository {
   async setStreakContract(programId: number, contract: StreakContract): Promise<void> {
     try {
       await this.db.run("UPDATE programs SET streak_contract = ? WHERE id = ?", [contract, programId]);
+    } catch (cause) {
+      throw new DataError("DB_WRITE_FAILED", { cause });
+    }
+  }
+
+  /** Saves the streak contract and the 66-day commitment together, so a program never has one without the other. */
+  async signContract(programId: number, contract: StreakContract, signedAt: Date): Promise<void> {
+    try {
+      await this.db.run("UPDATE programs SET streak_contract = ?, commitment_signed_at = ? WHERE id = ?", [
+        contract,
+        signedAt.toISOString(),
+        programId,
+      ]);
     } catch (cause) {
       throw new DataError("DB_WRITE_FAILED", { cause });
     }

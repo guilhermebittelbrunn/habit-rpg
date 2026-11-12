@@ -71,6 +71,7 @@ export function backupTablesFixture(): BackupTables {
         dose_level: 2,
         created_at: "2026-08-01T09:00:00.000Z",
         streak_contract: 14,
+        commitment_signed_at: "2026-08-01T09:05:00.000Z",
       },
       {
         id: 2,
@@ -80,6 +81,7 @@ export function backupTablesFixture(): BackupTables {
         dose_level: 3,
         created_at: "2026-10-10T09:00:00.000Z",
         streak_contract: null,
+        commitment_signed_at: null,
       },
     ],
     quests_state: [

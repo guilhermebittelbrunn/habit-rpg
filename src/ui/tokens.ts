@@ -372,3 +372,12 @@ export const METER_ROW_MIN_HEIGHT = 32;
 export const PROFILE_AVATAR_SIZE = 96;
 
 export const PROFILE_AVATAR_RING = 2;
+
+/** How long the sign button must be held. */
+export const SIGN_HOLD_MS = 1000;
+
+/** Hold button before it fills: a dim accent track under the light label. */
+export const HOLD_BUTTON_TRACK_OPACITY = 0.25;
+
+/** Fill over the track; the light label sits on it mid-hold and needs 4.5:1, which full accent does not give. */
+export const HOLD_BUTTON_FILL_OPACITY = 0.5;

@@ -18,11 +18,16 @@ export function parseShownLevel(value: string | null): number | null {
 
 export async function readMarks(db: DbAdapter): Promise<CelebrationMarks> {
   const settings = new SettingsRepository(db);
-  const [day, level] = await Promise.all([
+  const [day, level, milestone] = await Promise.all([
     settings.get(SETTINGS_KEYS.dayCompleteShownOn),
     settings.get(SETTINGS_KEYS.levelUpShown),
+    settings.get(SETTINGS_KEYS.streakMilestoneShownOn),
   ]);
-  return { dayCompleteOn: parseShownDay(day), level: parseShownLevel(level) };
+  return {
+    dayCompleteOn: parseShownDay(day),
+    level: parseShownLevel(level),
+    streakMilestoneOn: parseShownDay(milestone),
+  };
 }
 
 /** Writes only the marks that changed. */
@@ -38,5 +43,8 @@ export async function writeMarks(
   }
   if (after.level !== null && after.level !== before.level) {
     await settings.set(SETTINGS_KEYS.levelUpShown, String(after.level), now);
+  }
+  if (after.streakMilestoneOn !== null && after.streakMilestoneOn !== before.streakMilestoneOn) {
+    await settings.set(SETTINGS_KEYS.streakMilestoneShownOn, after.streakMilestoneOn, now);
   }
 }

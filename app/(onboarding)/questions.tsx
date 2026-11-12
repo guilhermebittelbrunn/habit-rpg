@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { BootError } from "@/features/app/BootError";
 import { onboardingScene } from "@/features/illustrations/scenes";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
-import { questionOptions } from "@/features/onboarding/questionOptions";
+import { questionHint, questionOptions } from "@/features/onboarding/questionOptions";
 import { useQuestionnaire } from "@/features/onboarding/useQuestionnaire";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
@@ -28,6 +29,7 @@ export default function QuestionsScreen() {
 
   const { question, value, progress } = step;
   const counter = { current: progress.position, total: progress.total };
+  const hint = questionHint(t, question);
 
   function openRestore() {
     // This button sits where the welcome's "Start" was; the second tap of a double tap must not open Settings.
@@ -85,9 +87,12 @@ export default function QuestionsScreen() {
       footer={footer}
     >
       <View style={styles.progress}>
-        <AppText variant="label" tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
-          {t("questionnaire.progress", counter)}
-        </AppText>
+        <View style={styles.progressRow}>
+          <AppText variant="label" tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
+            {t("questionnaire.progress", counter)}
+          </AppText>
+          <LanguageToggle />
+        </View>
         <ProgressBar
           value={progress.position / progress.total}
           accessibilityLabel={t("questionnaire.progressA11y", counter)}
@@ -96,11 +101,7 @@ export default function QuestionsScreen() {
       <AppText variant="heading" accessibilityRole="header">
         {t(`onboarding.${question.id}.title`)}
       </AppText>
-      {question.id === "A2" ? (
-        <AppText tone="muted">{t("onboarding.A2.hint")}</AppText>
-      ) : question.kind === "multiple" ? (
-        <AppText tone="muted">{t("questionnaire.multipleHint")}</AppText>
-      ) : null}
+      {hint ? <AppText tone="muted">{hint}</AppText> : null}
       {question.kind === "scale" ? (
         <ScaleSelector
           min={question.min}
@@ -130,6 +131,7 @@ export default function QuestionsScreen() {
 
 const styles = StyleSheet.create({
   progress: { gap: space[2] },
+  progressRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[3] },
   buttons: { flexDirection: "row", gap: space[3] },
   button: { flex: 1 },
 });

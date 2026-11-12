@@ -20,6 +20,7 @@ import { ReviewReminder } from "@/features/review/ReviewReminder";
 import { useReviewGate } from "@/features/review/useReviewGate";
 import { DayNavigator } from "@/features/today/DayNavigator";
 import { EnergySheet } from "@/features/today/EnergySheet";
+import { NotStartedNotice } from "@/features/today/NotStartedNotice";
 import { SkipSheet } from "@/features/today/SkipSheet";
 import { TodayHeader } from "@/features/today/TodayHeader";
 import { TodayNotices } from "@/features/today/TodayNotices";
@@ -34,6 +35,7 @@ import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { ProgressBar } from "@/ui/components/ProgressBar";
 import { Screen } from "@/ui/components/Screen";
+import { SectionLabel } from "@/ui/components/SectionLabel";
 import { SegmentBar } from "@/ui/components/SegmentBar";
 import { colors } from "@/ui/tokens";
 
@@ -80,6 +82,7 @@ export default function TodayScreen() {
   const { board, selected, counts, editable } = data;
   const total = counts.todo + counts.done + counts.skipped;
   const isToday = selected.relative === "today";
+  const firstDay = isToday ? data.firstDay : null;
   const programFinished = board.access === "outside" && isToday && data.summary.phase === "after";
   const checkinOpen = sheet?.kind === "checkin" || (sheet === null && prompt.due);
   const skipQuest = sheet?.kind === "skip" && editable ? findQuest(board.todo, sheet.questId) : null;
@@ -183,13 +186,34 @@ export default function TodayScreen() {
         difficult={boardIsSelected && board.difficult}
         canLeaveDifficult={data.canCheckIn}
         leavingDifficult={checkin.isSaving}
-        foundation={boardIsSelected && isToday && data.summary.phase === "foundation"}
+        foundation={boardIsSelected && isToday && data.startsIn === 0 && data.summary.phase === "foundation"}
         pendingQuestId={actions.pendingQuestId}
         isSaving={actions.isSaving}
         onDoMinimal={completeQuest}
         onLeaveDifficult={() => void checkin.save("normal")}
       />
-      {total === 0 && programFinished ? (
+      {firstDay ? (
+        <>
+          <NotStartedNotice
+            startsIn={data.startsIn}
+            startDate={data.bounds.start}
+            endDate={data.bounds.end}
+          />
+          <SectionLabel>{t("today.notStarted.firstDayLabel")}</SectionLabel>
+          <TodayQuestList
+            groups={firstDay.todo}
+            editable={false}
+            actions={actions}
+            date={firstDay.date}
+            celebrating={null}
+            onComplete={() => undefined}
+            onSkip={() => undefined}
+            onOpen={(questId) =>
+              router.push({ pathname: "/quest/[questId]", params: { questId, date: firstDay.date } })
+            }
+          />
+        </>
+      ) : total === 0 && programFinished ? (
         <>
           <AppText tone="muted">{t("today.empty.finished", { days: PROGRAM_DAYS })}</AppText>
           <Button label={t("today.newCycle")} loading={redo.isBusy} onPress={redo.start} />

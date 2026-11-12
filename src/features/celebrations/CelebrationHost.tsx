@@ -6,6 +6,7 @@ import { CELEBRATION_PRESS_GUARD_MS, useReducedMotion } from "@/ui";
 import { DayCompleteView } from "./DayCompleteView";
 import { GraduationView } from "./GraduationView";
 import { LevelUpView } from "./LevelUpView";
+import { StreakMilestoneView } from "./StreakMilestoneView";
 import { useCelebrationText } from "./useCelebrationText";
 
 /** True once the clock reaches `showAt`. */
@@ -48,6 +49,8 @@ function CelebrationContent({ item, next, onDone }: CelebrationContentProps) {
     return <DayCompleteView summary={event.summary} nextLevel={nextLevel} leaving={leaving} onDone={done} />;
   }
   if (event.kind === "level_up") return <LevelUpView celebration={event} leaving={leaving} onDone={done} />;
+  if (event.kind === "streak_milestone")
+    return <StreakMilestoneView milestone={event} leaving={leaving} onDone={done} />;
   return (
     <GraduationView questId={event.questId} xp={event.xp} slot={event.slot} leaving={leaving} onDone={done} />
   );

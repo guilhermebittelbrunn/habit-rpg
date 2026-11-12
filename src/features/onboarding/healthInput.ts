@@ -13,7 +13,7 @@ export async function readHealth(now: Date): Promise<HealthReading | null> {
       provider.getBaseline(HEALTH_BASELINE_DAYS, today),
       provider.getBaseline(SLEEP_MEDIAN_DAYS, today),
     ]);
-    return { window, sleepWindow };
+    return { window, sleepWindow, source: provider.source };
   } catch {
     return null;
   }

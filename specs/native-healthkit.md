@@ -29,8 +29,9 @@ HealthKit.
 
 ## O que já existe no repo
 
-- F0: interface `HealthProvider` em `src/health/types.ts:39` (o método de mudanças se chama `subscribe`,
-  na linha 45) e mock em `src/health/MockHealthProvider.ts:144`, com cenários em `:11`.
+- F0: interface `HealthProvider` em `src/health/types.ts:42` (o método de mudanças se chama `subscribe`,
+  na linha 49; o campo `source`, na linha 43, entrou com a `settings-polish`) e mock em
+  `src/health/MockHealthProvider.ts:145`, com `source: "simulated"` e cenários em `:12`.
   A escolha do provider fica em `getHealthProvider()` (`src/health/index.ts:6`), que hoje devolve sempre o
   mock. F2/F3: telas que consomem o provider.
 - Nada de HealthKit, Nitro ou `expo-dev-client` no `package.json`, no `app.json` ou em `src/` (conferido em
@@ -57,7 +58,7 @@ Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md):
 
 - `Health` e `HealthEmpty`: leitura dos 30 dias com dados reais, acesso negado e falta de dados.
 - `TodayStates`: selo "via Apple Health" no card concluído sozinho.
-- `Settings`: linha do Apple Health conectado (a `settings-polish` cria a linha com o provider simulado).
+- `Settings`: linha do Apple Health. A `settings-polish` entregou a linha mostrando a fonte dos dados ("Simulado", `src/features/settings/HealthSourceCard.tsx:15`); esta spec troca a fonte para Apple Health e decide se a linha ganha status de conexão.
 
 ### Fora do corte
 

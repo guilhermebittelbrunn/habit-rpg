@@ -163,8 +163,11 @@ src/data/
   no toque no véu, no Esc do navegador e no gesto de escape do VoiceOver), `ConfirmDialog` (caixa centrada sobre
   o mesmo véu, com título, parágrafos, confirmar e cancelar; fecha sem confirmar no véu, no Esc e no escape do
   VoiceOver; serve para ação que apaga ou substitui dado), `OptionRow` (opção de escolha única,
-  anunciada como rádio; `tone="danger"` deixa o rótulo vermelho, para a opção que tira algo do plano), `Pill`
-  (selo do cabeçalho, opcionalmente botão), `Notice` (aviso em card com borda laranja ou dourada e ação em link ou
+  anunciada como rádio; `tone="danger"` deixa o rótulo vermelho, para a opção que tira algo do plano), `HoldButton`
+  (botão que só confirma depois de segurado por `holdMs`, com uma barra que enche; soltar antes cancela, a ação
+  `activate` do leitor de tela confirma direto e, com "reduzir movimento", a barra não anima), `Pill`
+  (selo do cabeçalho, opcionalmente botão, com `trailing` para um ícone depois do rótulo, como o `ChevronDownIcon`
+  de quem abre uma escolha), `Notice` (aviso em card com borda laranja ou dourada e ação em link ou
   botão), `ChainCard` (quests da mesma âncora num card só),
   `QuestControls.tsx` (`QuestCheck` com o pop ao concluir e `QuestPressArea`, a área de texto do card: toque abre a
   quest, toque longo abre o Pular), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
@@ -172,7 +175,8 @@ src/data/
   energia).
 - Celebrações (dia completo, nível, hábito formado; os marcos usam o mesmo padrão): `CelebrationScreen` (tela
   cheia com a arte atrás, um herói que encolhe para caber no espaço livre de cima, texto embaixo e um único botão,
-  com `afterAction` para uma ação em texto ou uma nota logo abaixo dele; no mesmo arquivo, `CelebrationPortrait`, o rosto redondo com anel e halo dourados, e `CelebrationMedal`, a
+  com `afterAction` para uma ação em texto ou uma nota logo abaixo dele e `overlay` para controles no canto superior
+  direito, que rolam com o conteúdo; no mesmo arquivo, `CelebrationPortrait`, o rosto redondo com anel e halo dourados, e `CelebrationMedal`, a
   medalha com o troféu), `CelebrationBackdrop` (`Scene.tsx`: cena de tela inteira com véu de baixo para cima),
   `CelebrationGlow` (brilho e raios dourados girando), `CroppedImage` (recorte quadrado de uma imagem quadrada, como
   o rosto na folha do personagem), `PopIn` (entrada em escala, com giro opcional), `LevelBar` e `LevelBadge` (barra
@@ -202,7 +206,8 @@ src/data/
 - Chaves por área: `common.*`, `onboarding.*`, `today.*`, `quests.<id>.name`, `errors.<CODE>`…
 - O teste `src/i18n/__tests__/parity.test.ts` falha se faltar chave em algum idioma — roda no
   `pnpm test`.
-- Troca de idioma por bandeira nos ajustes; persiste nas preferências.
+- Troca de idioma por bandeira nos Ajustes e no topo das boas-vindas e das perguntas (`LanguageToggle`, em
+  `src/features/onboarding`); as duas gravam a mesma preferência, pelo `useLanguagePreference`.
 - Variável do dicionário com nome descritivo (`todayStrings`), nunca `t`/`d` soltos fora do hook do
   i18next.
 

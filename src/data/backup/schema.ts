@@ -138,6 +138,7 @@ export const BACKUP_TABLES: readonly BackupTableSpec[] = [
       integer("dose_level", { kind: "oneOf", values: DOSE_LEVELS }),
       CREATED_AT,
       nullable(integer("streak_contract", { kind: "oneOf", values: STREAK_CONTRACTS })),
+      nullable(text("commitment_signed_at", INSTANT)),
     ],
   },
   {

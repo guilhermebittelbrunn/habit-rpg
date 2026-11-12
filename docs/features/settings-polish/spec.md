@@ -1,7 +1,7 @@
 ---
 id: settings-polish
 title: Ajustes com confirmação e status do Apple Health
-status: approved
+status: done
 roadmap: F7
 value: baixo
 effort: P
@@ -9,7 +9,7 @@ area: [ui, app, i18n]
 expo_go: sim
 depends_on: [backup-settings]
 contends_on: [app/settings.tsx, src/ui/index.ts]
-feature: -
+feature: settings-polish
 updated: 2026-11-11
 ---
 
@@ -41,9 +41,9 @@ há onde ver se o Apple Health está conectado.
 
 ## Proposta — corte mínimo
 
-- [ ] "Refazer o questionário" abre um diálogo que diz o que muda (perfil e plano novos, âncoras antigas
+- [x] "Refazer o questionário" abre um diálogo que diz o que muda (perfil e plano novos, âncoras antigas
       saem) e o que fica (histórico, XP, nível, hábitos formados). Só "Refazer" recomeça.
-- [ ] Uma linha do Apple Health mostra conectado ou não conectado, conforme o provider.
+- [x] Uma linha do Apple Health mostra conectado ou não conectado, conforme o provider.
 
 ### Telas
 
@@ -80,3 +80,15 @@ há onde ver se o Apple Health está conectado.
 
 - O que a linha do Apple Health mostra? — **recomendação:** a fonte dos dados ("Simulado" até a F9, "Apple
   Health" depois), sem status de conexão. A `native-healthkit` decide se a linha ganha mais.
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Diálogo do refazer: `ConfirmDialog` em `src/features/backup/RedoQuestionnaireCard.tsx:53`, com o texto em `settings.redo.confirm` (`src/i18n/pt-BR.ts:586`).
+- Linha do Apple Health: `src/features/settings/HealthSourceCard.tsx:15`, em `app/settings.tsx:77`.
+
+Deriva, com a spec errada em dois pontos:
+
+- A linha do Apple Health mostra a fonte dos dados ("Simulado" até a F9), não "conectado/não conectado". Foi a recomendação da própria spec em "Perguntas em aberto" (decisão D406 do plano da feature).
+- O diálogo diz que a lista de hábitos formados recomeça, não que fica. O Perfil lê só o programa mais recente (`src/features/profile/useProfileOverview.ts:48`), então prometer que fica seria falso (D405, Q145). O PRODUCT-SPEC, § Ciclo seguinte (`docs/PRODUCT-SPEC.md:290`), diz que os hábitos formados continuam; a divergência fica registrada no `BACKLOG.md`.

@@ -9,7 +9,6 @@ import type {
   Diet,
   DisciplineLevel,
   Equipment,
-  FitnessLevel,
   HealthGoal,
   LifeState,
   MindIssue,
@@ -23,6 +22,7 @@ import type {
   SleepHelp,
   SleepQuality,
   SocialFocus,
+  TrainingDays,
   Vice,
   WakeTarget,
   WorkFocus,
@@ -52,21 +52,21 @@ export type AttributeScores = Readonly<Record<Attribute, number>>;
 export interface Answers {
   A1?: LifeState;
   A2?: readonly Area[];
-  B1?: HealthGoal;
-  B2?: FitnessLevel;
+  B1?: readonly HealthGoal[];
+  B2?: TrainingDays;
   B3?: Obstacle;
   B4?: readonly (Restriction | NoneOption)[];
   B5?: readonly (Equipment | NoneOption)[];
-  C1?: MindIssue;
-  C2?: Coping;
-  D1?: Vice;
+  C1?: readonly MindIssue[];
+  C2?: readonly Coping[];
+  D1?: readonly Vice[];
   D2?: RelapseTrigger;
   V1?: readonly (Vice | NoneOption)[];
   E1?: CrisisPhase;
   E2?: CrisisNeed;
-  F1?: WorkFocus;
+  F1?: readonly WorkFocus[];
   G1?: SocialFocus;
-  H1?: PurposeFocus;
+  H1?: readonly PurposeFocus[];
   S1?: SleepQuality;
   S2?: SleepHelp;
   S3?: WakeTarget;
@@ -89,20 +89,20 @@ export interface WeightedArea {
 export interface QuestionnaireSignals {
   lifeState: LifeState;
   areas: readonly WeightedArea[];
-  healthGoal: HealthGoal | null;
-  fitnessLevel: FitnessLevel | null;
+  healthGoals: readonly HealthGoal[];
+  trainingDays: TrainingDays | null;
   obstacle: Obstacle | null;
   restrictions: readonly Restriction[];
   equipment: readonly Equipment[];
-  mindIssue: MindIssue | null;
-  coping: Coping | null;
+  mindIssues: readonly MindIssue[];
+  coping: readonly Coping[];
   vices: readonly Vice[];
   relapseTrigger: RelapseTrigger | null;
   crisisPhase: CrisisPhase | null;
   crisisNeed: CrisisNeed | null;
-  workFocus: WorkFocus | null;
+  workFocuses: readonly WorkFocus[];
   socialFocus: SocialFocus | null;
-  purposeFocus: PurposeFocus | null;
+  purposeFocuses: readonly PurposeFocus[];
   sleepQuality: SleepQuality;
   sleepHelp: SleepHelp;
   wakeTarget: WakeTarget | null;
@@ -115,6 +115,10 @@ export interface QuestionnaireSignals {
   preferredTime: PreferredTime;
   anchors: readonly Anchor[];
 }
+
+/** Where a health reading came from: simulated data never counts as a measurement. */
+export const HEALTH_DATA_SOURCES = ["simulated", "appleHealth"] as const;
+export type HealthDataSource = (typeof HEALTH_DATA_SOURCES)[number];
 
 /** Health data the profile reads. Each field is null when the device has no data for it. */
 export interface HealthBaselineInput {
@@ -276,12 +280,30 @@ export interface PlannedQuest {
   minutes: number;
 }
 
+/** One day of a quest's first week, counted from Day 1. */
+export interface WeekOneDay {
+  date: LocalDate;
+  scheduled: boolean;
+}
+
 export interface Plan {
   startDate: LocalDate;
   /** Day 66. */
   endDate: LocalDate;
   doseLevel: DoseLevel;
   quests: readonly PlannedQuest[];
+}
+
+/** The plan with the Day 1 picked at the end of the onboarding, before it is saved. */
+export interface JourneySummary {
+  /** The plan composed with the chosen Day 1; the one saved on confirmation. */
+  plan: Plan;
+  startDate: LocalDate;
+  /** Day 66. */
+  endDate: LocalDate;
+  day1: AttributeScores;
+  /** Day 1 plus every week 1 day repeated until Day 66, at 100%. */
+  projection: AttributeScores;
 }
 
 export const ENERGY_LEVELS = ["low", "normal", "high"] as const;
@@ -298,6 +320,12 @@ export type ProgramPhase = (typeof PROGRAM_PHASES)[number];
 
 export const STREAK_CONTRACTS = [7, 14, 30, 50] as const;
 export type StreakContract = (typeof STREAK_CONTRACTS)[number];
+
+export interface ContractOption {
+  days: StreakContract;
+  /** Bonus paid when the overall streak reaches `days`. */
+  xp: number;
+}
 
 /** One quest in one week of the program. `goal` is the ramp value; the minimal phase is derived, not stored. */
 export interface WeekItem {
@@ -463,6 +491,10 @@ export interface ReviewCard {
   next: WeekGoalView | null;
   /** Why an advance changed nothing; null otherwise. */
   advanceHold: AdvanceHold | null;
+  /** Date, in the next week, of the day the quest gained; null when it gained none. */
+  newDay: LocalDate | null;
+  /** The goal took a step of its ramp and the next week's goal differs from this week's. */
+  goalRaised: boolean;
   askToChange: boolean;
   swapOptions: readonly QuestId[];
 }
@@ -565,6 +597,17 @@ export interface CompletionRate {
   scheduled: number;
   /** Whole percent rounded down; null when nothing was scheduled. */
   percent: number | null;
+}
+
+export interface CommitmentProgress extends CompletionRate {
+  /** Whole percent of the plan the commitment asks for. */
+  targetPercent: number;
+  /** done / scheduled reached the target; null while no day is closed. */
+  meetsTarget: boolean | null;
+  /** Day 66 is over: the numbers are final. */
+  finished: boolean;
+  /** Day 66. */
+  endDate: LocalDate;
 }
 
 export interface WeekCompletion extends CompletionRate {

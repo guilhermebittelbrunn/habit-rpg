@@ -1,6 +1,8 @@
+import { addDays } from "../calendar";
 import { RAMP_START_QUEST_WEEK } from "../constants";
 import type {
   AdvanceHold,
+  LocalDate,
   ProgramQuest,
   QuestReview,
   ReviewCard,
@@ -56,6 +58,22 @@ function advanceHold(
   return rampClosed ? "ramp_not_started" : "at_target";
 }
 
+/** Date of the day the quest gained in the next week; null when the next week has no new day. */
+function newDayOf(
+  item: WeekItem,
+  nextItem: WeekItem | undefined,
+  nextStart: LocalDate | null,
+): LocalDate | null {
+  if (!nextItem || nextStart === null || nextItem.frequency <= item.frequency) return null;
+  const offset = nextItem.days.find((day) => !item.days.includes(day));
+  return offset === undefined ? null : addDays(nextStart, offset);
+}
+
+/** Rounding toward the start can leave a ramp step with the same goal, and that step raised nothing. */
+function goalRaisedOf(item: WeekItem, nextItem: WeekItem | undefined): boolean {
+  return nextItem !== undefined && nextItem.rampSteps > item.rampSteps && nextItem.goal !== item.goal;
+}
+
 /** What each quest's result card shows: the week that ended, the next one and why an advance held. */
 export function reviewCards(input: WeekReviewInput, result: WeekReviewResult): ReviewCard[] {
   const state: ProgramState = { program: input.program, weeks: [input.week], quests: input.quests };
@@ -79,6 +97,8 @@ export function reviewCards(input: WeekReviewInput, result: WeekReviewResult): R
       current,
       next,
       advanceHold: advanceHold(input, review, quest, current, next),
+      newDay: newDayOf(item, nextItem, result.nextWeek?.startDate ?? null),
+      goalRaised: goalRaisedOf(item, nextItem),
       askToChange: review.askToChange,
       swapOptions: review.swapOptions,
     };

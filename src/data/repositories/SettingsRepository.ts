@@ -8,6 +8,7 @@ export const SETTINGS_KEYS = {
   checkinPromptedOn: "checkin_prompted_on",
   dayCompleteShownOn: "day_complete_shown_on",
   levelUpShown: "level_up_shown",
+  streakMilestoneShownOn: "streak_milestone_shown_on",
 } as const;
 export type SettingsKey = (typeof SETTINGS_KEYS)[keyof typeof SETTINGS_KEYS];
 

@@ -1,7 +1,7 @@
 ---
 id: illustrations
 title: Ilustrações
-status: in-progress
+status: done
 roadmap: F8
 value: médio
 effort: M
@@ -33,8 +33,8 @@ A seção acima descreve o repositório antes da F8. O estado atual está na not
 
 ## Proposta — corte mínimo
 
-- [ ] Folha de referência do avatar (1:1). *(gerada, mas fora do app: ver a nota)*
-- [ ] 32 cenas de quest (2,5:1) e 4 telas de onboarding (9:16), em WebP otimizado.
+- [x] Folha de referência do avatar (1:1). *(gerada, mas fora do app: ver a nota)*
+- [x] 32 cenas de quest (2,5:1) e 4 telas de onboarding (9:16), em WebP otimizado.
 - [x] Ícones vetoriais dos 7 pilares.
 - [x] Componente que aplica imagem + gradiente/vinheta mantendo a leitura do texto.
 - [x] Registro dos prompts usados em `assets/README.md`, sem citar obras, personagens, estúdios ou
@@ -83,3 +83,13 @@ entregue. A folha do personagem entra no app pela `onboarding-polish` e pela `in
 
 - Qual ferramenta de geração? Respondida: as imagens foram geradas fora do ciclo e estão em
   `docs/design/scenes/` (prompts em `docs/design/art-prompts.md`).
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Folha do personagem no app: `assets/illustrations/extras/character_sheet.webp`, usada por `characterPortrait` e `characterAvatar` em `src/features/illustrations/scenes.ts`.
+- 32 cenas de quest e 4 telas do onboarding em WebP: `assets/illustrations/quests/` (32 arquivos) e `assets/illustrations/onboarding/` (4), ligadas em `scenes.ts:65`. O formato das cenas passou de 2,5:1 para 3:2 pela `quest-card-scenes`, e o PRODUCT-SPEC já diz 3:2 (`docs/PRODUCT-SPEC.md:408`).
+- Ícones, componente e prompts: como na nota de 2026-11-11 acima.
+
+O `STATE.md` da feature ainda traz `review` em `in-progress`, embora o código esteja em `main` desde a PR #2 e as cenas desde a PR #3. A spec fecha pelo código; o `STATE.md` fica para quem rodar o `/review` ou o `/observe` dela.

@@ -169,6 +169,44 @@ describe("parseBackup — versão", () => {
     expect(upgradeTables({ kept: true }, 6, 6, upgrades)).toEqual({ kept: true });
   });
 
+  it("a subida da versão 6 põe o compromisso sem assinatura em cada programa", () => {
+    const upgrade = BACKUP_UPGRADES[6];
+    if (!upgrade) throw new Error("missing step 6");
+
+    expect(upgrade({ programs: [{ id: 1, streak_contract: 14 }], skips: [] })).toEqual({
+      programs: [{ id: 1, streak_contract: 14, commitment_signed_at: null }],
+      skips: [],
+    });
+  });
+
+  it("a subida da versão 6 deixa para a validação o que não tem formato de tabela", () => {
+    const upgrade = BACKUP_UPGRADES[6];
+    if (!upgrade) throw new Error("missing step 6");
+
+    expect(upgrade({ programs: "x" })).toEqual({ programs: "x" });
+    expect(upgrade({ programs: [42] })).toEqual({ programs: [42] });
+  });
+
+  it("um arquivo da versão 6 importa como versão atual", () => {
+    const text = backupTextWith((document) => {
+      document.schemaVersion = 6;
+      for (const program of document.tables.programs ?? []) delete program.commitment_signed_at;
+    });
+
+    const parsed = parseBackup(text);
+
+    expect(parsed.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(parsed.tables.programs.map((program) => program.commitment_signed_at)).toEqual([null, null]);
+  });
+
+  it("assinatura do compromisso que não é instante é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        firstRow(document.tables, "programs").commitment_signed_at = "2026-11-09";
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
   it("falta de um passo de subida recusa o arquivo", () => {
     expect(() => upgradeTables({}, 3, 6, { 3: (tables) => tables })).toThrow(
       expect.objectContaining({ code: "BACKUP_INVALID" }),

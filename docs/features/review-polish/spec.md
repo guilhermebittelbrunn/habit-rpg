@@ -1,7 +1,7 @@
 ---
 id: review-polish
 title: Revisão semanal no visual do protótipo
-status: approved
+status: done
 roadmap: F4
 value: baixo
 effort: P
@@ -9,7 +9,7 @@ area: [ui, app, i18n]
 expo_go: sim
 depends_on: [weekly-review]
 contends_on: [src/ui/index.ts]
-feature: -
+feature: review-polish
 updated: 2026-11-11
 ---
 
@@ -40,9 +40,9 @@ quest em risco numa folha que explica o motivo.
 
 ## Proposta — corte mínimo
 
-- [ ] A revisão abre numa tela de abertura com a semana que fechou, a conclusão e quantas decisões há.
-- [ ] Cada quest aparece com a faixa da cena, a conclusão da semana, o resultado e as duas notas.
-- [ ] Uma quest abaixo de 25% por 2 semanas (ou com nota de gosto ≤ 2 por 2 semanas) aparece como
+- [x] A revisão abre numa tela de abertura com a semana que fechou, a conclusão e quantas decisões há.
+- [x] Cada quest aparece com a faixa da cena, a conclusão da semana, o resultado e as duas notas.
+- [x] Uma quest abaixo de 25% por 2 semanas (ou com nota de gosto ≤ 2 por 2 semanas) aparece como
       "1 decisão" no topo; tocar abre a folha com pausar, trocar, remover ou manter.
 
 ### Telas
@@ -85,3 +85,11 @@ quest em risco numa folha que explica o motivo.
   adiamento vale só no dia seguinte ao fim da semana. É regra do motor e não está no PRODUCT-SPEC. —
   **recomendação:** manter a regra atual nesta spec e decidir à parte; o texto da abertura acompanha o
   código.
+
+## Entrega
+
+Auditoria de 2026-11-11 (`/spec --sync`), contra `origin/main` em `f1582d0` (PR #3). Todos os itens do corte conferidos no código.
+
+- Abertura com a semana, a conclusão e o número de decisões: `app/review/index.tsx:54` a `:59`.
+- Cada quest com a faixa da cena, a conclusão, o resultado e as duas notas: `src/features/review/ReviewQuestCard.tsx:46` a `:87`.
+- Decisões no topo com a folha de pausar, trocar, remover ou manter: `DecisionList` em `app/review/result.tsx:99`, folha em `src/features/review/DecisionSheet.tsx:53`.

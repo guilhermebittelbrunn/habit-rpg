@@ -17,8 +17,8 @@ const NOW = new Date("2026-11-09T10:00:00.000Z");
 const DRAFT: Answers = {
   A1: "neutral",
   A2: ["career"],
-  B1: "gain_strength",
-  F1: "concentration",
+  B1: ["gain_strength"],
+  F1: ["concentration"],
   V1: ["none"],
   S1: "good",
   S2: "no",
@@ -41,6 +41,7 @@ function onboardingInput(): { input: CompleteOnboardingInput; swappedIn: QuestId
     signals,
     profile,
     baseline: BASELINE,
+    healthSource: "simulated",
     medianWakeTime: "06:45",
     startDate: "2026-11-09",
   };

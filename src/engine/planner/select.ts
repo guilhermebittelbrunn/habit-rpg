@@ -22,6 +22,7 @@ import {
 } from "./context";
 import { computeDoseLevel } from "./dose";
 import { planGoal, questMinutes } from "./goals";
+import { preferredQuests } from "./preferred";
 import { scoreQuest } from "./score";
 
 /** Steps 1 to 6 of the plan assembly: base, sleep, focus, other areas, vices and the cut. */
@@ -42,11 +43,20 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
       covered: coveredAttributes(selected.map((item) => item.questId)),
     });
 
+  const preferred = preferredQuests(signals, eligible).map(questById);
+  const isCandidate = (quest: Quest, pillar: Pillar) =>
+    quest.pillar === pillar && !isSelected(quest.id) && !STEP_RESTRICTED_QUESTS.includes(quest.id);
+
+  // The quest an area answer points to wins its pillar's pick before any score is compared.
   const pickBest = (pillar: Pillar, step: "focus" | "area") => {
+    const favorite = preferred.find((quest) => isCandidate(quest, pillar));
+    if (favorite) {
+      selected.push({ questId: favorite.id, step, score: score(favorite) });
+      return;
+    }
     let best: { quest: Quest; score: number } | null = null;
     for (const quest of eligible) {
-      if (quest.pillar !== pillar || isSelected(quest.id) || STEP_RESTRICTED_QUESTS.includes(quest.id))
-        continue;
+      if (!isCandidate(quest, pillar)) continue;
       const candidateScore = score(quest);
       if (best === null || candidateScore > best.score) best = { quest, score: candidateScore };
     }

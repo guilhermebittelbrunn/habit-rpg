@@ -13,11 +13,12 @@ export default function OnboardingLayout() {
 
   if (gate.status === "loading") return <BootLoading />;
   if (gate.status === "error") return <BootError errorCode={gate.errorCode} onRetry={gate.retry} />;
-  if (gate.hasProgram && !gate.hasDraft) return <Redirect href="/today" />;
+  if (gate.hasProgram && !gate.hasDraft && !gate.needsContract) return <Redirect href="/today" />;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="reminders" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="contract" options={{ gestureEnabled: false }} />
     </Stack>
   );
 }
