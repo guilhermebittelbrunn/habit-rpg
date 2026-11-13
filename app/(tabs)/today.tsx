@@ -22,6 +22,7 @@ import { DayNavigator } from "@/features/today/DayNavigator";
 import { EnergySheet } from "@/features/today/EnergySheet";
 import { NotStartedNotice } from "@/features/today/NotStartedNotice";
 import { SkipSheet } from "@/features/today/SkipSheet";
+import { TodayAllDoneScene } from "@/features/today/TodayAllDoneScene";
 import { TodayHeader } from "@/features/today/TodayHeader";
 import { TodayNotices } from "@/features/today/TodayNotices";
 import { TodayQuestList } from "@/features/today/TodayQuestList";
@@ -84,6 +85,7 @@ export default function TodayScreen() {
   const isToday = selected.relative === "today";
   const firstDay = isToday ? data.firstDay : null;
   const programFinished = board.access === "outside" && isToday && data.summary.phase === "after";
+  const allDone = tab === "todo" && board.fullDay && isToday;
   const checkinOpen = sheet?.kind === "checkin" || (sheet === null && prompt.due);
   const skipQuest = sheet?.kind === "skip" && editable ? findQuest(board.todo, sheet.questId) : null;
   const rescue = boardIsSelected
@@ -126,7 +128,7 @@ export default function TodayScreen() {
   };
 
   function emptyText(): string {
-    if (tab === "todo") return t(board.fullDay && isToday ? "today.empty.allDone" : "today.empty.todo");
+    if (tab === "todo") return t(allDone ? "today.empty.allDone" : "today.empty.todo");
     return t(tab === "done" ? "today.empty.done" : "today.empty.skipped");
   }
 
@@ -235,7 +237,12 @@ export default function TodayScreen() {
               {t("today.fullDay", { xp: FULL_DAY_XP })}
             </AppText>
           ) : null}
-          {board[tab].length === 0 ? <AppText tone="muted">{emptyText()}</AppText> : null}
+          {board[tab].length === 0 ? (
+            <>
+              {allDone ? <TodayAllDoneScene /> : null}
+              <AppText tone="muted">{emptyText()}</AppText>
+            </>
+          ) : null}
           <TodayQuestList
             groups={board[tab]}
             editable={editable}
