@@ -14,6 +14,7 @@ const WATER_DAILY: ReminderItem = {
   date: DATE,
   minutes: 420,
   clock: null,
+  minimal: true,
 };
 
 const WAKE_DAILY: ReminderItem = {
@@ -23,6 +24,7 @@ const WAKE_DAILY: ReminderItem = {
   date: DATE,
   minutes: 450,
   clock: 480,
+  minimal: false,
 };
 
 const WATER_RESCUE: ReminderItem = { ...WATER_DAILY, kind: "rescue", date: "2026-11-12" };

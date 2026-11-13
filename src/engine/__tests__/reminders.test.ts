@@ -217,6 +217,7 @@ describe("resgate (R185, R186 e R187)", () => {
       date: dayNumber(3),
       minutes: ANCHOR_DEFAULT_TIMES.wake_up,
       clock: null,
+      minimal: true,
     });
   });
 
@@ -367,6 +368,46 @@ describe("agenda de lembretes", () => {
 
     expect(items.find((item) => item.questId === "wake_on_time")?.clock).toBe(450);
     expect(items.find((item) => item.questId === "water")?.clock).toBeNull();
+  });
+
+  it("lembrete diário nas semanas 1 a 3 pede a versão mínima", () => {
+    const items = schedule({
+      weeks: [weekPlanBuilder(1, [weekItemBuilder("push_ups", { goal: 15 })])],
+      quests: [programQuestBuilder("push_ups")],
+      completions: doneButToday("push_ups", START),
+    });
+    const daily = items.filter((item) => item.kind === "daily");
+
+    expect(daily).toHaveLength(21);
+    expect(daily.every((item) => item.minimal)).toBe(true);
+  });
+
+  it("quest de sono não pede a versão mínima", () => {
+    const items = schedule({
+      weeks: [weekPlanBuilder(1, [weekItemBuilder("wake_on_time", { goal: 450 })])],
+      quests: [programQuestBuilder("wake_on_time")],
+    });
+
+    expect(items[0]).toMatchObject({ questId: "wake_on_time", kind: "daily", minimal: false, clock: 450 });
+  });
+
+  it("quest sem versão mínima no catálogo fica com a ação", () => {
+    const items = schedule({
+      weeks: [weekPlanBuilder(1, [weekItemBuilder("phone_out_of_bedroom")])],
+      quests: [programQuestBuilder("phone_out_of_bedroom")],
+    });
+
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((item) => !item.minimal)).toBe(true);
+  });
+
+  it("resgate depois da semana 3 não pede a versão mínima", () => {
+    const items = schedule({
+      completions: doneBetween("water", START, dayNumber(21)),
+      today: dayNumber(22),
+    });
+
+    expect(items).toEqual([expect.objectContaining({ kind: "rescue", date: dayNumber(24), minimal: false })]);
   });
 
   it("mesma entrada, mesma lista", () => {

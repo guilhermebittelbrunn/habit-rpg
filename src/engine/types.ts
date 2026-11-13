@@ -822,6 +822,8 @@ export interface ReminderItem {
   minutes: ClockMinutes;
   /** Time the sleep quests ask for that week; null for the others. */
   clock: ClockMinutes | null;
+  /** True when the goal of `date` is the quest's minimal version: weeks 1 to 3 of a quest that has one. */
+  minimal: boolean;
 }
 
 export interface BackupReminderInput {

@@ -1,6 +1,12 @@
 import { addDays, isLocalDate } from "../calendar";
 import { DAILY_REMINDER_WEEKS, MAX_SCHEDULED_REMINDERS, REMINDER_PRIORITY } from "../constants";
-import { isDoneOn, type ProgramState, scheduledOn, validateProgramState } from "../progression/day";
+import {
+  isDoneOn,
+  isMinimalPhase,
+  type ProgramState,
+  scheduledOn,
+  validateProgramState,
+} from "../progression/day";
 import { isSleepGoal } from "../progression/ramp";
 import { rescueStartsOn } from "../progression/rescue";
 import { questWeekNumber } from "../progression/weeks";
@@ -72,7 +78,8 @@ export function reminderSchedule(input: ReminderScheduleInput): ReminderItem[] {
   const first =
     compareDates(input.today, input.program.startDate) > 0 ? input.today : input.program.startDate;
   for (let date = first; date <= input.program.endDate; date = addDays(date, 1)) {
-    for (const { quest, item, weekNumber } of scheduledOn(input, date)) {
+    for (const scheduled of scheduledOn(input, date)) {
+      const { quest, item, weekNumber } = scheduled;
       if (quest.status !== "active") continue;
       const minutes = input.anchorTimes[quest.anchor];
       if (date === input.today) {
@@ -89,6 +96,7 @@ export function reminderSchedule(input: ReminderScheduleInput): ReminderItem[] {
         date,
         minutes,
         clock: isSleepGoal(quest.goal) ? item.goal : null,
+        minimal: isMinimalPhase(input, scheduled),
       });
     }
   }
