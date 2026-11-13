@@ -7,6 +7,8 @@ import { AppText } from "./AppText";
 export interface ScreenProps {
   children?: ReactNode;
   title?: string;
+  /** Short label above the title, in the accent color. */
+  eyebrow?: string;
   scroll?: boolean;
   /** Pinned below the content, above the bottom safe area: keeps the main action visible while the list scrolls. */
   footer?: ReactNode;
@@ -21,6 +23,7 @@ export interface ScreenProps {
 export function Screen({
   children,
   title,
+  eyebrow,
   scroll = false,
   footer,
   backdrop,
@@ -30,9 +33,16 @@ export function Screen({
   const content = (
     <>
       {title ? (
-        <AppText variant="title" accessibilityRole="header" style={styles.title}>
-          {title}
-        </AppText>
+        <View style={styles.heading}>
+          {eyebrow ? (
+            <AppText variant="label" tone="accent" style={styles.eyebrow}>
+              {eyebrow}
+            </AppText>
+          ) : null}
+          <AppText variant="title" accessibilityRole="header">
+            {title}
+          </AppText>
+        </View>
       ) : null}
       {children}
     </>
@@ -69,7 +79,8 @@ const styles = StyleSheet.create({
   content: { padding: space[4], gap: space[4] },
   centered: { flexGrow: 1, justifyContent: "center" },
   centeredFill: { justifyContent: "center" },
-  title: { marginBottom: space[2] },
+  heading: { gap: space[1], marginBottom: space[2] },
+  eyebrow: { textTransform: "uppercase" },
   footer: {
     paddingHorizontal: space[4],
     paddingVertical: space[3],

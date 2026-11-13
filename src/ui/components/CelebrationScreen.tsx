@@ -31,6 +31,7 @@ export interface CelebrationAction {
   onPress(): void;
   variant?: "primary" | "gold";
   disabled?: boolean;
+  loading?: boolean;
 }
 
 export interface CelebrationScreenProps {
@@ -114,6 +115,7 @@ export function CelebrationScreen({
               onPress={action.onPress}
               variant={action.variant ?? "primary"}
               disabled={action.disabled}
+              loading={action.loading}
             />
             {afterAction}
           </View>
