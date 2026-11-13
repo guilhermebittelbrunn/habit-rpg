@@ -1,5 +1,5 @@
 import type { ImageSourcePropType } from "react-native";
-import type { Energy, QuestId } from "@/engine/types";
+import type { Energy, QuestId, StreakContract } from "@/engine/types";
 import type { LevelTier } from "@/engine/xp";
 import type { ImageCrop } from "@/ui/components/CroppedImage";
 import type { SceneFocus } from "@/ui/sceneFrame";
@@ -8,6 +8,7 @@ import avatarArt from "../../../assets/illustrations/extras/avatar.webp";
 import celebrationArt from "../../../assets/illustrations/extras/celebration.webp";
 import challengerArt from "../../../assets/illustrations/extras/challenger.webp";
 import characterSheetArt from "../../../assets/illustrations/extras/character_sheet.webp";
+import cycleEndArt from "../../../assets/illustrations/extras/cycle_end.webp";
 import disciplinedArt from "../../../assets/illustrations/extras/disciplined.webp";
 import energyHighArt from "../../../assets/illustrations/extras/energy_high.webp";
 import energyLowArt from "../../../assets/illustrations/extras/energy_low.webp";
@@ -15,11 +16,17 @@ import energyNormalArt from "../../../assets/illustrations/extras/energy_normal.
 import fighterArt from "../../../assets/illustrations/extras/fighter.webp";
 import hardDayArt from "../../../assets/illustrations/extras/hard_day.webp";
 import optimizerArt from "../../../assets/illustrations/extras/optimizer.webp";
+import phaseBuildingArt from "../../../assets/illustrations/extras/phase_building.webp";
+import phaseFoundationArt from "../../../assets/illustrations/extras/phase_foundation.webp";
 import rebuilderArt from "../../../assets/illustrations/extras/rebuilder.webp";
 import rescueArt from "../../../assets/illustrations/extras/rescue.webp";
 import reviewIntroArt from "../../../assets/illustrations/extras/review_intro.webp";
 import seekerArt from "../../../assets/illustrations/extras/seeker.webp";
 import starterArt from "../../../assets/illustrations/extras/starter.webp";
+import streak7Art from "../../../assets/illustrations/extras/streak_7.webp";
+import streak14Art from "../../../assets/illustrations/extras/streak_14.webp";
+import streak30Art from "../../../assets/illustrations/extras/streak_30.webp";
+import streak50Art from "../../../assets/illustrations/extras/streak_50.webp";
 import striverArt from "../../../assets/illustrations/extras/striver.webp";
 import tier1Art from "../../../assets/illustrations/extras/tier_1.webp";
 import tier2Art from "../../../assets/illustrations/extras/tier_2.webp";
@@ -95,6 +102,14 @@ export const EXTRA_ART_NAMES = [
   "optimizer",
   "seeker",
   "challenger",
+  "streak_7",
+  "streak_14",
+  "streak_30",
+  "streak_50",
+  "phase_foundation",
+  "phase_building",
+  "phase_consolidation",
+  "cycle_end",
 ] as const;
 export type ExtraArt = (typeof EXTRA_ART_NAMES)[number];
 
@@ -219,6 +234,15 @@ export const EXTRA_ART: Record<ExtraArt, SceneSource> = {
   optimizer: optimizerArt,
   seeker: seekerArt,
   challenger: challengerArt,
+  streak_7: streak7Art,
+  streak_14: streak14Art,
+  streak_30: streak30Art,
+  streak_50: streak50Art,
+  phase_foundation: phaseFoundationArt,
+  phase_building: phaseBuildingArt,
+  // The art came out with a dark band over the eyes; until it is redrawn, consolidation shows phase_building.
+  phase_consolidation: null,
+  cycle_end: cycleEndArt,
 };
 
 export const CELEBRATION_SCENE_FOCUS: SceneFocus = { x: 0.5, y: 0.3 };
@@ -229,7 +253,7 @@ export const CHARACTER_FACE_CROP: ImageCrop = { x: 0.737, y: 0.7, size: 0.256 };
 /** The calm face at the top right of the character sheet, as the profile shows it. */
 export const AVATAR_FACE_CROP: ImageCrop = { x: 0.762, y: 0.024, size: 0.195 };
 
-const WHOLE_IMAGE: ImageCrop = { x: 0, y: 0, size: 1 };
+export const WHOLE_IMAGE: ImageCrop = { x: 0, y: 0, size: 1 };
 
 export interface CharacterPortrait {
   source: SceneSource;
@@ -317,4 +341,22 @@ export function rescueNoticeScene(questId: QuestId, art: ExtraArtSources = EXTRA
 
 export function energyPortrait(level: Energy, art: ExtraArtSources = EXTRA_ART): SceneSource {
   return pickScene(art, `energy_${level}`);
+}
+
+export type PhaseArt = "phase_foundation" | "phase_building" | "phase_consolidation" | "cycle_end";
+
+/** Where each phase scene keeps the character in view on a full screen or in a thumbnail. */
+export const PHASE_SCENE_FOCUS: Record<PhaseArt, SceneFocus> = {
+  phase_foundation: DEFAULT_SCENE_FOCUS,
+  phase_building: { x: 0.55, y: 0.3 },
+  phase_consolidation: DEFAULT_SCENE_FOCUS,
+  cycle_end: DEFAULT_SCENE_FOCUS,
+};
+
+export function phaseArt(name: PhaseArt, art: ExtraArtSources = EXTRA_ART): SceneArt {
+  return { source: pickScene(art, name), focus: PHASE_SCENE_FOCUS[name] };
+}
+
+export function streakMedal(days: StreakContract, art: ExtraArtSources = EXTRA_ART): SceneSource {
+  return pickScene(art, `streak_${days}`);
 }

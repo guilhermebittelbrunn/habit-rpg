@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG } from "@/engine/catalog/quests";
-import { ENERGY_LEVELS } from "@/engine/types";
+import { ENERGY_LEVELS, STREAK_CONTRACTS } from "@/engine/types";
 import {
   AVATAR_FACE_CROP,
   CELEBRATION_SCENE_FOCUS,
@@ -26,6 +26,8 @@ import {
   ONBOARDING_SCENE_NAMES,
   ONBOARDING_SCENES,
   onboardingScene,
+  PHASE_SCENE_FOCUS,
+  phaseArt,
   pickScene,
   QUEST_SCENE_FOCUS,
   QUEST_SCENES,
@@ -33,6 +35,7 @@ import {
   questSceneFocus,
   rescueNoticeScene,
   type SceneSource,
+  streakMedal,
 } from "../scenes";
 
 const QUESTS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/quests", import.meta.url));
@@ -180,7 +183,7 @@ describe("ponto de foco das cenas", () => {
 });
 
 describe("artes extras das celebrações", () => {
-  it("o registro tem a celebração, a folha, as faixas, as artes da Hoje e da energia, o avatar e as classes", () => {
+  it("o registro tem a celebração, a folha, as faixas, as artes da Hoje e da energia, o avatar, as classes, as medalhas e as fases", () => {
     expect(Object.keys(EXTRA_ART)).toEqual([...EXTRA_ART_NAMES]);
     expect(EXTRA_ART_NAMES).toEqual([
       "celebration",
@@ -205,6 +208,14 @@ describe("artes extras das celebrações", () => {
       "optimizer",
       "seeker",
       "challenger",
+      "streak_7",
+      "streak_14",
+      "streak_30",
+      "streak_50",
+      "phase_foundation",
+      "phase_building",
+      "phase_consolidation",
+      "cycle_end",
     ]);
     expect(celebrationScene()).toBe(EXTRA_ART.celebration);
   });
@@ -409,5 +420,44 @@ describe("retratos do personagem", () => {
   it("as boas-vindas têm a arte delas ligada", () => {
     expect(onboardingScene("welcome")).not.toBeNull();
     expect(onboardingScene("welcome")).toBe(ONBOARDING_SCENES.welcome);
+  });
+});
+
+describe("medalhas de streak e cenas das fases", () => {
+  it("cada contrato tem a medalha dele ligada no registro", () => {
+    expect(STREAK_CONTRACTS.map((days) => streakMedal(days))).toEqual([
+      EXTRA_ART.streak_7,
+      EXTRA_ART.streak_14,
+      EXTRA_ART.streak_30,
+      EXTRA_ART.streak_50,
+    ]);
+    expect(STREAK_CONTRACTS.every((days) => streakMedal(days) !== null)).toBe(true);
+  });
+
+  it("sem a medalha, o contrato não tem arte", () => {
+    expect(streakMedal(14, {})).toBeNull();
+    expect(streakMedal(30, { streak_30: null })).toBeNull();
+  });
+
+  it("a cena de fase devolve a arte e o foco dela", () => {
+    const fake = { uri: "phase_building.webp" };
+
+    expect(phaseArt("phase_building", { phase_building: fake })).toEqual({
+      source: fake,
+      focus: PHASE_SCENE_FOCUS.phase_building,
+    });
+    expect(phaseArt("phase_foundation")).toEqual({
+      source: EXTRA_ART.phase_foundation,
+      focus: PHASE_SCENE_FOCUS.phase_foundation,
+    });
+    expect(phaseArt("cycle_end", {}).source).toBeNull();
+  });
+
+  it("o foco das cenas de fase fica dentro da imagem", () => {
+    const outside = Object.entries(PHASE_SCENE_FOCUS)
+      .filter(([, focus]) => [focus.x, focus.y].some((value) => value < 0 || value > 1))
+      .map(([name]) => name);
+
+    expect(outside).toEqual([]);
   });
 });
