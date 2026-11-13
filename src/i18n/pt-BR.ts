@@ -63,6 +63,7 @@ const ptBR = {
         "Os {{days}} dias terminaram. Para seguir, refaça o questionário e comece um ciclo novo; o histórico, o XP e o nível continuam.",
     },
     newCycle: "Começar um ciclo novo",
+    cycleSummary: "Ver o resumo do ciclo",
     notStarted: {
       title_one: "Começa amanhã",
       title_other: "Começa em {{count}} dias",
@@ -314,6 +315,8 @@ const ptBR = {
   insight: {
     title: "Insight",
     empty: "Seus atributos e sua constância aparecem aqui quando o programa começar.",
+    dayLabel: "Dia {{day}} de {{total}} · {{phase}}",
+    dayLabelAfter: "Ciclo completo",
     attributes: {
       label: "Atributos",
       radarA11y: "Gráfico dos 5 atributos. {{summary}}",
@@ -1108,6 +1111,45 @@ const ptBR = {
     sign: "Segure para assinar",
     signHint_one: "Segure por {{count}} segundo para assinar o compromisso e a meta.",
     signHint_other: "Segure por {{count}} segundos para assinar o compromisso e a meta.",
+  },
+  milestones: {
+    phaseName: {
+      foundation: "Fundação",
+      building: "Construção",
+      consolidation: "Consolidação",
+    },
+    phase: {
+      a11y: "Nova fase do programa",
+      eyebrow: "Dia {{day}} · fase {{number}} de {{count}}",
+      body: {
+        building:
+          "Os {{days}} dias de fundação acabaram. A partir de hoje cabem até {{max}} quests novas, por sugestão aceita na revisão ou por vaga aberta quando um hábito se forma. As quests do começo saem da versão mínima e as metas começam a subir.",
+        consolidation:
+          "Daqui até o Dia {{last}} não entram quests novas. O foco agora é levar cada meta até o alvo.",
+      },
+      timelineA11y: "Fase {{number}} de {{count}}, {{phase}}: dia {{dayIn}} de {{days}}",
+      continue: "Seguir para o Dia {{day}}",
+    },
+    cycleEnd: {
+      screenTitle: "Fim do ciclo",
+      eyebrow: "Dia {{days}} · ciclo completo",
+      title: "Não é a linha de chegada",
+      body_zero:
+        "Nenhum hábito se formou ainda, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
+      body_one:
+        "{{count}} hábito formado. O resto ainda está em formação, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
+      body_other:
+        "{{count}} hábitos formados. O resto ainda está em formação, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
+      levelLabel: "Nível",
+      doneLabel: "Feitas",
+      formedLabel: "Formados",
+      inProgressLabel: "Ainda em formação",
+      inProgressItem: "{{name}} · {{goal}}",
+      inProgressEmpty: "Todas as quests do ciclo se formaram ou saíram do plano.",
+      start: "Começar um ciclo novo",
+      startNote: "O ciclo novo começa pelo questionário. Seu XP e seu nível continuam.",
+      back: "Voltar para a Hoje",
+    },
   },
   pillars: {
     body: "Corpo",

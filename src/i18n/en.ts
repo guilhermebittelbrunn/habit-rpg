@@ -65,6 +65,7 @@ const en: Dictionary = {
         "The {{days}} days are over. To keep going, retake the questionnaire and start a new cycle; your history, XP and level stay.",
     },
     newCycle: "Start a new cycle",
+    cycleSummary: "See the cycle summary",
     notStarted: {
       title_one: "Starts tomorrow",
       title_other: "Starts in {{count}} days",
@@ -316,6 +317,8 @@ const en: Dictionary = {
   insight: {
     title: "Insight",
     empty: "Your attributes and consistency show up here once the program starts.",
+    dayLabel: "Day {{day}} of {{total}} · {{phase}}",
+    dayLabelAfter: "Cycle complete",
     attributes: {
       label: "Attributes",
       radarA11y: "Chart of the 5 attributes. {{summary}}",
@@ -1109,6 +1112,44 @@ const en: Dictionary = {
     sign: "Hold to sign",
     signHint_one: "Hold for {{count}} second to sign the commitment and the goal.",
     signHint_other: "Hold for {{count}} seconds to sign the commitment and the goal.",
+  },
+  milestones: {
+    phaseName: {
+      foundation: "Foundation",
+      building: "Building",
+      consolidation: "Consolidation",
+    },
+    phase: {
+      a11y: "New program phase",
+      eyebrow: "Day {{day}} · phase {{number}} of {{count}}",
+      body: {
+        building:
+          "The {{days}} foundation days are over. From today there is room for up to {{max}} new quests, from a suggestion you accept in the review or from a slot that opens when a habit forms. The first quests leave the minimal version and the goals start to rise.",
+        consolidation:
+          "From now until Day {{last}}, no new quests come in. The focus now is taking each goal all the way to its target.",
+      },
+      timelineA11y: "Phase {{number}} of {{count}}, {{phase}}: day {{dayIn}} of {{days}}",
+      continue: "Go on to Day {{day}}",
+    },
+    cycleEnd: {
+      screenTitle: "End of the cycle",
+      eyebrow: "Day {{days}} · cycle complete",
+      title: "Not the finish line",
+      body_zero: "No habit has formed yet, and that's fine: a habit takes 4 to 335 days to become automatic.",
+      body_one:
+        "{{count}} habit formed. The rest are still forming, and that's fine: a habit takes 4 to 335 days to become automatic.",
+      body_other:
+        "{{count}} habits formed. The rest are still forming, and that's fine: a habit takes 4 to 335 days to become automatic.",
+      levelLabel: "Level",
+      doneLabel: "Done",
+      formedLabel: "Formed",
+      inProgressLabel: "Still forming",
+      inProgressItem: "{{name}} · {{goal}}",
+      inProgressEmpty: "Every quest of the cycle has formed or left the plan.",
+      start: "Start a new cycle",
+      startNote: "The new cycle starts with the questionnaire. Your XP and level carry over.",
+      back: "Back to Today",
+    },
   },
   pillars: {
     body: "Body",
