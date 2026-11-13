@@ -72,6 +72,7 @@ export function backupTablesFixture(): BackupTables {
         created_at: "2026-08-01T09:00:00.000Z",
         streak_contract: 14,
         commitment_signed_at: "2026-08-01T09:05:00.000Z",
+        phase_shown: "after",
       },
       {
         id: 2,
@@ -82,6 +83,7 @@ export function backupTablesFixture(): BackupTables {
         created_at: "2026-10-10T09:00:00.000Z",
         streak_contract: null,
         commitment_signed_at: null,
+        phase_shown: "building",
       },
     ],
     quests_state: [

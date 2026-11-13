@@ -254,6 +254,49 @@ describe("parseBackup — versão", () => {
     ).toBe("BACKUP_INVALID");
   });
 
+  it("a subida da versão 8 põe a fase vista em nulo em cada programa", () => {
+    const upgrade = BACKUP_UPGRADES[8];
+    if (!upgrade) throw new Error("missing step 8");
+
+    expect(upgrade({ programs: [{ id: 1, streak_contract: 14 }], skips: [] })).toEqual({
+      programs: [{ id: 1, streak_contract: 14, phase_shown: null }],
+      skips: [],
+    });
+  });
+
+  it("a subida da versão 8 deixa para a validação o que não tem formato de tabela", () => {
+    const upgrade = BACKUP_UPGRADES[8];
+    if (!upgrade) throw new Error("missing step 8");
+
+    expect(upgrade({ programs: "x" })).toEqual({ programs: "x" });
+    expect(upgrade({ programs: [42] })).toEqual({ programs: [42] });
+  });
+
+  it("um arquivo da versão 8 importa como versão atual, sem fase vista", () => {
+    const text = backupTextWith((document) => {
+      document.schemaVersion = 8;
+      for (const program of document.tables.programs ?? []) delete program.phase_shown;
+    });
+
+    const parsed = parseBackup(text);
+
+    expect(parsed.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(parsed.tables.programs.map((program) => program.phase_shown)).toEqual([null, null]);
+    expect(parsed.tables.programs.map((program) => program.commitment_signed_at)).toEqual(
+      backupTablesFixture().programs.map((program) => program.commitment_signed_at),
+    );
+  });
+
+  it("fase vista fora da lista é recusada", () => {
+    for (const phase of ["foundation", "BUILDING", 2]) {
+      expect(
+        refusalOf((document) => {
+          firstRow(document.tables, "programs").phase_shown = phase;
+        }),
+      ).toBe("BACKUP_INVALID");
+    }
+  });
+
   it("falta de um passo de subida recusa o arquivo", () => {
     expect(() => upgradeTables({}, 3, 6, { 3: (tables) => tables })).toThrow(
       expect.objectContaining({ code: "BACKUP_INVALID" }),

@@ -106,6 +106,7 @@ describe("ProgramRepository", () => {
       doseLevel: PLAN.doseLevel,
       streakContract: null,
       commitmentSignedAt: null,
+      phaseShown: null,
       createdAt: "2026-11-09T10:00:00.000Z",
     });
     expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: PLAN.quests.length });
@@ -248,6 +249,50 @@ describe("ProgramRepository", () => {
     });
 
     await expect(broken.signContract(1, 7, NOW)).rejects.toMatchObject({ code: "DB_WRITE_FAILED" });
+  });
+
+  it("programa novo nasce com phase_shown nulo", async () => {
+    await repo.create({ profileId, plan: PLAN }, NOW);
+    const latestId = await repo.create({ profileId, plan: PLAN }, NOW);
+
+    expect(await repo.getLatest()).toMatchObject({ id: latestId, phaseShown: null });
+  });
+
+  it("markPhaseShown grava a tela de fase e getLatest lê de volta", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+
+    await repo.markPhaseShown(id, "building");
+    expect((await repo.getLatest())?.phaseShown).toBe("building");
+
+    await repo.markPhaseShown(id, "after");
+    expect((await repo.getLatest())?.phaseShown).toBe("after");
+  });
+
+  it("markPhaseShown só mexe no programa indicado", async () => {
+    const first = await repo.create({ profileId, plan: PLAN }, NOW);
+    await repo.create({ profileId, plan: PLAN }, NOW);
+
+    await repo.markPhaseShown(first, "consolidation");
+
+    expect((await repo.getLatest())?.phaseShown).toBeNull();
+  });
+
+  it("phase_shown fora da lista é lido como null", async () => {
+    const id = await repo.create({ profileId, plan: PLAN }, NOW);
+    await db.run("UPDATE programs SET phase_shown = 'foundation' WHERE id = ?", [id]);
+
+    expect((await repo.getLatest())?.phaseShown).toBeNull();
+  });
+
+  it("markPhaseShown que falha vira DB_WRITE_FAILED", async () => {
+    const broken = new ProgramRepository({
+      ...db,
+      run: async () => {
+        throw new Error("disk full");
+      },
+    });
+
+    await expect(broken.markPhaseShown(1, "building")).rejects.toMatchObject({ code: "DB_WRITE_FAILED" });
   });
 
   it("devolve null para uma semana que ainda não foi gravada", async () => {

@@ -644,6 +644,46 @@ describe("runMigrations", () => {
 
     expect(await db.get("SELECT COUNT(*) AS total FROM quest_amounts")).toEqual({ total: 0 });
   });
+
+  it("a 0009 acrescenta ao programa a última tela de fase vista, anulável", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+
+    const columns = await db.all<{ name: string; notnull: number; type: string }>(
+      "PRAGMA table_info(programs)",
+    );
+
+    expect(columns.find((column) => column.name === "phase_shown")).toMatchObject({
+      type: "TEXT",
+      notnull: 0,
+    });
+  });
+
+  it("aplica a 0009 sobre um banco na versão 8 e mantém o programa com a fase vista em NULL", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db, MIGRATIONS.slice(0, 8));
+    const programId = await seedProgram(db);
+    await db.run("UPDATE programs SET streak_contract = 30, commitment_signed_at = ? WHERE id = ?", [
+      "2026-11-09T10:00:00.000Z",
+      programId,
+    ]);
+
+    const version = await runMigrations(db, MIGRATIONS.slice(0, 9));
+
+    expect(version).toBe(9);
+    expect(
+      await db.get(
+        "SELECT start_date, streak_contract, commitment_signed_at, phase_shown FROM programs WHERE id = ?",
+        [programId],
+      ),
+    ).toEqual({
+      start_date: "2026-11-09",
+      streak_contract: 30,
+      commitment_signed_at: "2026-11-09T10:00:00.000Z",
+      phase_shown: null,
+    });
+    expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: 2 });
+  });
 });
 
 async function uniqueColumns(db: DbAdapter, table: string): Promise<string[][]> {

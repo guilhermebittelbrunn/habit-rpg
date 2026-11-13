@@ -3,6 +3,7 @@ import {
   DOSE_LEVELS,
   ENERGY_LEVELS,
   type LocalDate,
+  PHASE_SCREENS,
   PILLARS,
   QUEST_ORIGINS,
   QUEST_STATUSES,
@@ -140,6 +141,7 @@ export const BACKUP_TABLES: readonly BackupTableSpec[] = [
       CREATED_AT,
       nullable(integer("streak_contract", { kind: "oneOf", values: STREAK_CONTRACTS })),
       nullable(text("commitment_signed_at", INSTANT)),
+      nullable(text("phase_shown", { kind: "oneOf", values: PHASE_SCREENS })),
     ],
   },
   {

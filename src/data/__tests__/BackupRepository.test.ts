@@ -328,6 +328,30 @@ describe("BackupRepository", () => {
       });
     });
 
+    it("a tela de fase já vista volta igual pelo backup", async () => {
+      const programId = await seedHistory(db);
+      await new ProgramRepository(db).markPhaseShown(programId, "consolidation");
+      const exported = await repo.export(NOW);
+
+      await repo.eraseAll();
+      await repo.replaceAll(parseBackup(serializeBackup(exported)), NOW);
+
+      expect((await new ProgramRepository(db).getLatest())?.phaseShown).toBe("consolidation");
+    });
+
+    it("backup da versão 8 importa com o programa sem tela de fase vista", async () => {
+      const document = JSON.parse(serializeBackup(backupDocumentFixture()));
+      document.schemaVersion = 8;
+      for (const program of document.tables.programs) delete program.phase_shown;
+
+      await repo.replaceAll(parseBackup(JSON.stringify(document)), NOW);
+
+      expect(await db.all("SELECT id, phase_shown FROM programs ORDER BY id")).toEqual([
+        { id: 1, phase_shown: null },
+        { id: 2, phase_shown: null },
+      ]);
+    });
+
     it("importar grava a data do último backup", async () => {
       await repo.replaceAll(backupDocumentFixture(), NOW);
 
