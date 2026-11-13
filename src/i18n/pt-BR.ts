@@ -516,6 +516,11 @@ const ptBR = {
       value_other: "{{count}} dias",
       hint: "Dias seguidos com pelo menos {{percent}}% das quests do dia.",
     },
+    contract: {
+      label: "Contrato cumprido",
+      value: "{{days}} dias seguidos",
+      a11y: "Contrato de {{days}} dias seguidos cumprido",
+    },
     day: {
       label: "Dia",
       value: "{{day}}/{{total}}",

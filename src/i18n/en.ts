@@ -518,6 +518,11 @@ const en: Dictionary = {
       value_other: "{{count}} days",
       hint: "Days in a row with at least {{percent}}% of the day's quests.",
     },
+    contract: {
+      label: "Contract kept",
+      value: "{{days}} days in a row",
+      a11y: "{{days}}-day streak contract kept",
+    },
     day: {
       label: "Day",
       value: "{{day}}/{{total}}",
