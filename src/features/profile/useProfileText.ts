@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { PILLAR_SCALE } from "@/engine/constants";
-import type { Pillar, Profile, ProfileProgress, ResetType } from "@/engine/types";
+import type { Pillar, Profile, ProfileProgress, ResetType, StreakContract } from "@/engine/types";
 import type { LevelProgress } from "@/engine/xp";
 
 export interface ProfileText {
@@ -24,6 +24,10 @@ export interface ProfileText {
   pillarA11y(pillar: Pillar, value: number, focus: boolean): string;
   /** Reset type and focus, at the head of the formed habits. */
   formedMeta(profile: Profile): string;
+  /** "Contract kept": above the kept contract's streak on the profile. */
+  contractLabel: string;
+  contractValue(days: StreakContract): string;
+  contractA11y(days: StreakContract): string;
 }
 
 const nextLevelXp = (level: LevelProgress, totalXp: number) => totalXp + level.nextLevelXp - level.levelXp;
@@ -67,5 +71,8 @@ export function useProfileText(): ProfileText {
         type: t(`resetTypes.${profile.resetType}`),
         pillar: t(`pillars.${profile.focus}`),
       }),
+    contractLabel: t("profile.contract.label"),
+    contractValue: (days) => t("profile.contract.value", { days }),
+    contractA11y: (days) => t("profile.contract.a11y", { days }),
   };
 }
