@@ -36,6 +36,7 @@ export * from "./components/Sheet";
 export * from "./components/StatTile";
 export * from "./components/XpRise";
 export * from "./icons/ChevronIcons";
+export * from "./icons/flamePath";
 export * from "./icons/OnboardingIcons";
 export * from "./icons/PillarIcons";
 export * from "./icons/QuestIcons";
