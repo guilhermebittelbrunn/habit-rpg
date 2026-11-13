@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "@/engine/calendar";
-import { contractOptions, needsContract, reachedMilestones } from "@/engine/xp";
+import { contractOptions, keptContract, needsContract, reachedMilestones } from "@/engine/xp";
 import { programInfoBuilder } from "./fixtures/builders";
 
 const PROGRAM = programInfoBuilder();
@@ -59,5 +59,30 @@ describe("marcos atingidos", () => {
 
   it("lista todos a partir de 50", () => {
     expect(reachedMilestones(66)).toEqual([7, 14, 30, 50]);
+  });
+});
+
+describe("contrato cumprido (AM-R1)", () => {
+  const milestone = (streakDays: number) => ({ kind: "streak_milestone" as const, streakDays });
+  const fullDay = { kind: "full_day" as const, streakDays: null };
+
+  it("programa sem contrato não tem contrato cumprido, mesmo com um bônus de marco no livro", () => {
+    expect(keptContract(programInfoBuilder(), [milestone(14)])).toBeNull();
+  });
+
+  it("contrato de 14 sem o bônus do marco ainda não foi cumprido", () => {
+    expect(keptContract(programInfoBuilder({ streakContract: 14 }), [fullDay])).toBeNull();
+  });
+
+  it("contrato de 14 com o bônus do marco de 14 no livro está cumprido", () => {
+    expect(keptContract(programInfoBuilder({ streakContract: 14 }), [fullDay, milestone(14)])).toBe(14);
+  });
+
+  it("um bônus de marco de outro número não cumpre o contrato", () => {
+    expect(keptContract(programInfoBuilder({ streakContract: 14 }), [milestone(7)])).toBeNull();
+  });
+
+  it("desfazer o dia que pagou o bônus deixa o livro sem ele e o contrato volta a não cumprido", () => {
+    expect(keptContract(programInfoBuilder({ streakContract: 14 }), [])).toBeNull();
   });
 });

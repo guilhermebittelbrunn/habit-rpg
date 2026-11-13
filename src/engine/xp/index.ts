@@ -15,7 +15,7 @@ export {
   reviewCelebrations,
   type StreakMilestoneCelebration,
 } from "./celebrations";
-export { contractOptions, needsContract, reachedMilestones } from "./contract";
+export { contractOptions, keptContract, needsContract, reachedMilestones } from "./contract";
 export {
   type CompletionPlan,
   type CompletionPlanInput,
