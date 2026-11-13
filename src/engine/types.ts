@@ -373,6 +373,13 @@ export interface CompletionRecord {
   minimal: boolean;
 }
 
+/** Amount recorded by hand for a quest on a day, in the goal's unit. */
+export interface AmountRecord {
+  questId: QuestId;
+  date: LocalDate;
+  amount: number;
+}
+
 export interface QuestNotes {
   automaticity: number | null;
   liking: number | null;
@@ -558,6 +565,20 @@ export interface BoardQuest extends DayQuest {
   goalDisplay: GoalDisplay;
   /** Streak of the quest as of today. */
   streak: number;
+  /** null for quests without partial amounts. */
+  amount: QuestAmountView | null;
+}
+
+/** Progress of a quest that accepts partial amounts. */
+export interface QuestAmountView {
+  /** Recorded on the day, in the goal's unit. */
+  amount: number;
+  /** The day's goal: the minimal version in weeks 1 to 3 and on difficult days. */
+  goal: number;
+  /** One tap. */
+  step: number;
+  /** amount / goal, from 0 to 1. */
+  progress: number;
 }
 
 export interface AnchorGroup {

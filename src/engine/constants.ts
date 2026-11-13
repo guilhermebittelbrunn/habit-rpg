@@ -318,6 +318,9 @@ export const DIFFICULT_DAY_ENERGY: Energy = "low";
 
 export const EDITABLE_PAST_DAYS = 1;
 
+/** Size of one tap for quests that accept partial amounts, in the goal's unit. Only water has one. */
+export const AMOUNT_STEP_BY_QUEST: Readonly<Partial<Record<QuestId, number>>> = { water: 0.25 };
+
 export const BACKUP_REMINDER_DAYS = 7;
 
 /** Days in the strip of the quest screen, ending on the day it shows. */

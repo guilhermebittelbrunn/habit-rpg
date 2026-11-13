@@ -1,6 +1,7 @@
 import { isUsageLimit } from "../planner/goals";
 import { ANCHORS, type Anchor } from "../questionnaire/options";
 import type {
+  AmountRecord,
   BoardQuest,
   CompletionRecord,
   DayBoard,
@@ -13,6 +14,7 @@ import type {
 } from "../types";
 import { questStreak } from "../xp/streaks";
 import { dayAccess } from "./access";
+import { amountView } from "./amount";
 import { isDifficultDay, type ProgramState, programQuestOf, questsForDay } from "./day";
 import { rescueStartsOn } from "./rescue";
 import { catalogQuest } from "./validate";
@@ -51,6 +53,8 @@ export interface DayBoardInput extends ProgramState {
   completions: readonly CompletionRecord[];
   /** Skips on `date`. */
   skips: readonly SkipRecord[];
+  /** Amounts recorded on `date`. */
+  amounts?: readonly AmountRecord[];
 }
 
 function statusOf(completion: CompletionRecord | undefined, skip: SkipRecord | undefined): QuestDayStatus {
@@ -82,6 +86,7 @@ export function buildDayBoard(input: DayBoardInput): DayBoard {
         completions: input.completions,
         today: input.today,
       }),
+      amount: amountView(dayQuest, input.date, input.amounts ?? []),
     };
   });
   const byStatus = (status: QuestDayStatus) =>

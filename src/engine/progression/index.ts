@@ -6,6 +6,13 @@ export {
   isEditableDay,
   requireEditableDay,
 } from "./access";
+export {
+  type AmountChange,
+  type AmountChangeInput,
+  amountStepOf,
+  amountView,
+  planAmountChange,
+} from "./amount";
 export { buildDayBoard, type DayBoardInput, goalDisplay, groupByAnchor } from "./board";
 export { ratePercent, reviewCards, suggestionStart } from "./cards";
 export {
