@@ -5,6 +5,10 @@ const ptBR = {
     retry: "Tentar de novo",
     back: "Voltar",
   },
+  boot: {
+    programDays_one: "{{count}} dia",
+    programDays_other: "{{count}} dias",
+  },
   tabs: {
     today: "Hoje",
     insight: "Insight",
@@ -659,7 +663,8 @@ const ptBR = {
   notifications: {
     rescue: {
       title: "{{quest}}: só o mínimo hoje",
-      body: "Ficou {{misses}} vezes seguidas sem fazer. Hoje basta isto: {{minimal}}.",
+      body_one: "{{count}} falta seguida. Hoje a versão mínima já basta: {{minimal}}.",
+      body_other: "{{count}} faltas seguidas. Hoje a versão mínima já basta: {{minimal}}.",
     },
   },
   onboarding: {
@@ -1183,11 +1188,17 @@ const ptBR = {
     challenger: "Desafiante",
   },
   quests: {
-    water: { name: "Beber água", minimal: "Um copo de água", action: "beber água" },
+    water: {
+      name: "Beber água",
+      minimal: "Um copo de água",
+      action: "beber água",
+      minimalAction: "beber um copo de água",
+    },
     social_media: {
       name: "Limite de redes sociais",
       minimal: "Ficar dentro do limite de hoje",
       action: "ficar dentro do limite de redes sociais",
+      minimalAction: "ficar dentro do limite de hoje",
     },
     wake_on_time: {
       name: "Acordar no horário",
@@ -1208,36 +1219,76 @@ const ptBR = {
       name: "Luz do sol pela manhã",
       minimal: "2 minutos na janela ou na rua",
       action: "pegar luz do sol",
+      minimalAction: "pegar 2 minutos de sol na janela ou na rua",
     },
     steps: { name: "Caminhar", minimal: "Uma volta de 2 minutos", action: "caminhar" },
-    push_ups: { name: "Flexões", minimal: "1 flexão", action: "fazer flexões" },
-    sit_ups: { name: "Abdominais", minimal: "1 abdominal", action: "fazer abdominais" },
+    push_ups: {
+      name: "Flexões",
+      minimal: "1 flexão",
+      action: "fazer flexões",
+      minimalAction: "fazer 1 flexão",
+    },
+    sit_ups: {
+      name: "Abdominais",
+      minimal: "1 abdominal",
+      action: "fazer abdominais",
+      minimalAction: "fazer 1 abdominal",
+    },
     strength_training: {
       name: "Treino de força (academia)",
       minimal: "Vestir a roupa de treino e fazer 2 minutos",
       action: "treinar força",
+      minimalAction: "vestir a roupa de treino e treinar 2 minutos",
     },
-    walk_run: { name: "Caminhada ou corrida", minimal: "Caminhar 200 metros", action: "caminhar ou correr" },
-    cycling: { name: "Pedalar", minimal: "Pedalar 2 minutos", action: "pedalar" },
+    walk_run: {
+      name: "Caminhada ou corrida",
+      minimal: "Caminhar 200 metros",
+      action: "caminhar ou correr",
+      minimalAction: "caminhar 200 metros",
+    },
+    cycling: {
+      name: "Pedalar",
+      minimal: "Pedalar 2 minutos",
+      action: "pedalar",
+      minimalAction: "pedalar 2 minutos",
+    },
     stretching: {
       name: "Alongamento ou mobilidade",
       minimal: "Alongar 2 minutos",
       action: "alongar o corpo",
+      minimalAction: "alongar 2 minutos",
     },
     balanced_meal: {
       name: "Refeição com proteína e vegetais",
       minimal: "Pôr um vegetal no prato",
       action: "comer uma refeição com proteína e vegetais",
+      minimalAction: "pôr um vegetal no prato",
     },
-    meditate: { name: "Meditar", minimal: "1 minuto de meditação", action: "meditar" },
-    journal: { name: "Diário", minimal: "Escrever 1 linha", action: "escrever no diário" },
+    meditate: {
+      name: "Meditar",
+      minimal: "1 minuto de meditação",
+      action: "meditar",
+      minimalAction: "meditar 1 minuto",
+    },
+    journal: {
+      name: "Diário",
+      minimal: "Escrever 1 linha",
+      action: "escrever no diário",
+      minimalAction: "escrever 1 linha no diário",
+    },
     breathing: {
       name: "Respiração guiada",
       minimal: "1 minuto de respiração",
       action: "fazer a respiração guiada",
+      minimalAction: "respirar com calma por 1 minuto",
     },
-    gratitude: { name: "3 gratidões", minimal: "Anotar 1 gratidão", action: "anotar 3 gratidões" },
-    reading: { name: "Ler", minimal: "1 página", action: "ler" },
+    gratitude: {
+      name: "3 gratidões",
+      minimal: "Anotar 1 gratidão",
+      action: "anotar 3 gratidões",
+      minimalAction: "anotar 1 gratidão",
+    },
+    reading: { name: "Ler", minimal: "1 página", action: "ler", minimalAction: "ler 1 página" },
     focus_block: {
       name: "Bloco de foco (Pomodoro)",
       minimal: "Abrir a tarefa e trabalhar 2 minutos",
@@ -1252,6 +1303,7 @@ const ptBR = {
       name: "Falar com alguém próximo",
       minimal: "Mandar uma mensagem",
       action: "falar com alguém próximo",
+      minimalAction: "mandar uma mensagem para alguém próximo",
     },
     no_porn: {
       name: "Sem pornografia",
@@ -1272,6 +1324,7 @@ const ptBR = {
       name: "Limite de games",
       minimal: "Ficar dentro do limite de hoje",
       action: "ficar dentro do limite de games",
+      minimalAction: "ficar dentro do limite de games de hoje",
     },
     environment: {
       name: "Ajustar o ambiente",
@@ -1290,22 +1343,26 @@ const ptBR = {
       description: "Idioma, curso, instrumento",
       minimal: "2 minutos de prática",
       action: "estudar ou praticar algo novo",
+      minimalAction: "praticar 2 minutos",
     },
     post_meal_walk: {
       name: "Caminhar depois de uma refeição",
       minimal: "2 minutos de caminhada",
       action: "caminhar depois da refeição",
+      minimalAction: "caminhar 2 minutos",
     },
     values_review: {
       name: "Revisão de valores e metas",
       description: "O que importa nesta semana",
       minimal: "Escrever em 1 frase o que importa nesta semana",
       action: "revisar meus valores e metas",
+      minimalAction: "escrever em 1 frase o que importa nesta semana",
     },
     kindness: {
       name: "Ajudar alguém ou um gesto de gentileza",
       minimal: "Um gesto pequeno",
       action: "fazer um gesto de gentileza",
+      minimalAction: "fazer um gesto pequeno de gentileza",
     },
   },
   substitutes: {

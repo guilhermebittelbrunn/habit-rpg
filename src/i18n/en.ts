@@ -7,6 +7,10 @@ const en: Dictionary = {
     retry: "Try again",
     back: "Back",
   },
+  boot: {
+    programDays_one: "{{count}} day",
+    programDays_other: "{{count}} days",
+  },
   tabs: {
     today: "Today",
     insight: "Insight",
@@ -660,7 +664,8 @@ const en: Dictionary = {
   notifications: {
     rescue: {
       title: "{{quest}}: just the minimum today",
-      body: "Missed {{misses}} times in a row. Today this is enough: {{minimal}}.",
+      body_one: "{{count}} miss in a row. Today the minimal version is enough: {{minimal}}.",
+      body_other: "{{count}} misses in a row. Today the minimal version is enough: {{minimal}}.",
     },
   },
   onboarding: {
@@ -1183,11 +1188,17 @@ const en: Dictionary = {
     challenger: "Challenger",
   },
   quests: {
-    water: { name: "Drink water", minimal: "One glass of water", action: "drink water" },
+    water: {
+      name: "Drink water",
+      minimal: "One glass of water",
+      action: "drink water",
+      minimalAction: "drink one glass of water",
+    },
     social_media: {
       name: "Social media limit",
       minimal: "Stay within today's limit",
       action: "stay within my social media limit",
+      minimalAction: "stay within today's limit",
     },
     wake_on_time: {
       name: "Wake up on time",
@@ -1208,32 +1219,71 @@ const en: Dictionary = {
       name: "Morning sunlight",
       minimal: "2 minutes by the window or outside",
       action: "get some sunlight",
+      minimalAction: "get 2 minutes of sunlight by the window or outside",
     },
     steps: { name: "Walk", minimal: "A 2-minute stroll", action: "go for a walk" },
-    push_ups: { name: "Push-ups", minimal: "1 push-up", action: "do push-ups" },
-    sit_ups: { name: "Sit-ups", minimal: "1 sit-up", action: "do sit-ups" },
+    push_ups: {
+      name: "Push-ups",
+      minimal: "1 push-up",
+      action: "do push-ups",
+      minimalAction: "do 1 push-up",
+    },
+    sit_ups: { name: "Sit-ups", minimal: "1 sit-up", action: "do sit-ups", minimalAction: "do 1 sit-up" },
     strength_training: {
       name: "Strength training (gym)",
       minimal: "Put on your workout clothes and do 2 minutes",
       action: "do strength training",
+      minimalAction: "put on my workout clothes and train for 2 minutes",
     },
-    walk_run: { name: "Walk or run", minimal: "Walk 200 meters", action: "walk or run" },
-    cycling: { name: "Cycling", minimal: "Ride for 2 minutes", action: "go for a ride" },
-    stretching: { name: "Stretching or mobility", minimal: "Stretch for 2 minutes", action: "stretch" },
+    walk_run: {
+      name: "Walk or run",
+      minimal: "Walk 200 meters",
+      action: "walk or run",
+      minimalAction: "walk 200 meters",
+    },
+    cycling: {
+      name: "Cycling",
+      minimal: "Ride for 2 minutes",
+      action: "go for a ride",
+      minimalAction: "ride for 2 minutes",
+    },
+    stretching: {
+      name: "Stretching or mobility",
+      minimal: "Stretch for 2 minutes",
+      action: "stretch",
+      minimalAction: "stretch for 2 minutes",
+    },
     balanced_meal: {
       name: "Meal with protein and vegetables",
       minimal: "Put one vegetable on your plate",
       action: "eat a meal with protein and vegetables",
+      minimalAction: "put one vegetable on my plate",
     },
-    meditate: { name: "Meditate", minimal: "1 minute of meditation", action: "meditate" },
-    journal: { name: "Journal", minimal: "Write 1 line", action: "write in my journal" },
-    breathing: { name: "Guided breathing", minimal: "1 minute of breathing", action: "do guided breathing" },
+    meditate: {
+      name: "Meditate",
+      minimal: "1 minute of meditation",
+      action: "meditate",
+      minimalAction: "meditate for 1 minute",
+    },
+    journal: {
+      name: "Journal",
+      minimal: "Write 1 line",
+      action: "write in my journal",
+      minimalAction: "write 1 line in my journal",
+    },
+    breathing: {
+      name: "Guided breathing",
+      minimal: "1 minute of breathing",
+      action: "do guided breathing",
+      minimalAction: "breathe slowly for 1 minute",
+    },
     gratitude: {
       name: "3 things you're grateful for",
       minimal: "Write down 1 thing you're grateful for",
       action: "write down 3 things I'm grateful for",
+      minimalAction: "write down 1 thing I'm grateful for",
     },
-    reading: { name: "Read", minimal: "1 page", action: "read" },
+    reading: { name: "Read", minimal: "1 page", action: "read", minimalAction: "read 1 page" },
     focus_block: {
       name: "Focus block (Pomodoro)",
       minimal: "Open the task and work for 2 minutes",
@@ -1244,7 +1294,12 @@ const en: Dictionary = {
       minimal: "Write down only your top priority",
       action: "plan my day",
     },
-    reach_out: { name: "Talk to someone close", minimal: "Send a message", action: "talk to someone close" },
+    reach_out: {
+      name: "Talk to someone close",
+      minimal: "Send a message",
+      action: "talk to someone close",
+      minimalAction: "send a message to someone close",
+    },
     no_porn: {
       name: "No porn",
       minimal: "Do the substitute when the urge comes",
@@ -1264,6 +1319,7 @@ const en: Dictionary = {
       name: "Gaming limit",
       minimal: "Stay within today's limit",
       action: "stay within my gaming limit",
+      minimalAction: "stay within today's gaming limit",
     },
     environment: {
       name: "Set up your environment",
@@ -1282,22 +1338,26 @@ const en: Dictionary = {
       description: "A language, a course, an instrument",
       minimal: "2 minutes of practice",
       action: "study or practice something new",
+      minimalAction: "practice for 2 minutes",
     },
     post_meal_walk: {
       name: "Walk after a meal",
       minimal: "A 2-minute walk",
       action: "take a walk after the meal",
+      minimalAction: "walk for 2 minutes",
     },
     values_review: {
       name: "Values and goals review",
       description: "What matters this week",
       minimal: "Write in 1 sentence what matters this week",
       action: "review my values and goals",
+      minimalAction: "write in 1 sentence what matters this week",
     },
     kindness: {
       name: "Help someone or do something kind",
       minimal: "One small gesture",
       action: "do something kind",
+      minimalAction: "do one small kind gesture",
     },
   },
   substitutes: {
