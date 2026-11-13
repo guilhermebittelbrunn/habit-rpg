@@ -163,3 +163,20 @@ describe("item da semana 1", () => {
     });
   });
 });
+
+describe('resumo da jornada com a resposta de "você já faz isso?"', () => {
+  it("o resumo da jornada usa a resposta: meditar com 5 dias aparece em 5× no plano do resumo", () => {
+    const summary = journeySummary({
+      planner: plannerInputBuilder({ startDate: MONDAY }),
+      selection: [
+        { questId: "water", step: "base", score: null },
+        { questId: "meditate", step: "area", score: 0.5, currentDays: 5 },
+      ],
+      day1: DAY1,
+    });
+    const meditate = summary.plan.quests.find((planned) => planned.questId === "meditate");
+
+    expect(meditate?.frequency).toBe(5);
+    expect(meditate?.days).toHaveLength(5);
+  });
+});

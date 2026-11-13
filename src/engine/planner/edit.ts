@@ -1,10 +1,13 @@
 import { MIN_PLAN_QUESTS } from "../constants";
 import { EngineError } from "../errors";
 import { ANCHORS, type Anchor } from "../questionnaire/options";
-import type { QuestId, QuestionnaireSignals, QuestSelection } from "../types";
+import type { CurrentDaysQuestion, Plan, QuestId, QuestionnaireSignals, QuestSelection } from "../types";
 import { questAlternatives } from "./alternatives";
-import type { PlannerInput } from "./context";
+import { isValidCurrentDays, type PlannerInput, questById } from "./context";
+import { weekFrequency } from "./goals";
+import { availableDays } from "./schedule";
 import { dropEnvironmentWithoutVice } from "./select";
+import { asksCurrentDays, currentTrainingDays, suggestedCurrentDays } from "./training";
 
 function invalidSelection(): EngineError {
   return new EngineError("INVALID_PLAN_INPUT", { field: "selection" });
@@ -58,4 +61,32 @@ export function setQuestAnchor(
 ): QuestSelection[] {
   if (!signals.anchors.includes(anchor) || !hasQuest(selection, questId)) throw invalidSelection();
   return selection.map((item) => (item.questId === questId ? { ...item, anchor } : item));
+}
+
+/** The question for one planned quest; null when no answer could change its week-1 frequency. */
+export function currentDaysQuestion(
+  input: PlannerInput,
+  plan: Plan,
+  selection: readonly QuestSelection[],
+  questId: QuestId,
+): CurrentDaysQuestion | null {
+  const quest = questById(questId);
+  if (!asksCurrentDays(quest)) return null;
+  const available = availableDays(quest, plan.startDate).length;
+  const max = Math.min(quest.frequency.target, available);
+  const byDoseAlone = weekFrequency(quest, plan.doseLevel, available, 0, 0);
+  if (max <= byDoseAlone) return null;
+  const answered = selection.find((item) => item.questId === questId)?.currentDays;
+  const value = answered ?? suggestedCurrentDays(quest, currentTrainingDays(input));
+  return { value: Math.min(value, max), max };
+}
+
+export function setQuestCurrentDays(
+  selection: readonly QuestSelection[],
+  questId: QuestId,
+  days: number,
+): QuestSelection[] {
+  if (!hasQuest(selection, questId) || !isValidCurrentDays(questById(questId), days))
+    throw invalidSelection();
+  return selection.map((item) => (item.questId === questId ? { ...item, currentDays: days } : item));
 }

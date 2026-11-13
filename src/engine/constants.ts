@@ -142,6 +142,8 @@ export const TRAINING_QUESTS: readonly QuestId[] = [
   "cycling",
   "stretching",
 ];
+/** Days a week assumed for a habit the person did not report: none, so the dose rule alone sets week 1. */
+export const DEFAULT_CURRENT_DAYS = 0;
 export const PROGRAM_DAYS = 66;
 /** Day 1 is picked from today up to this many days ahead, never in the past. */
 export const START_DATE_MAX_DAYS_AHEAD = 14;

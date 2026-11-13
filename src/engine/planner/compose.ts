@@ -35,7 +35,13 @@ export function composePlan(input: PlannerInput, selection: readonly QuestSelect
     const quest = questById(item.questId);
     const goal = planGoal(quest, doseLevel, input);
     const available = availableDays(quest, startDate);
-    const frequency = weekFrequency(quest, doseLevel, available.length, trainingDays);
+    const frequency = weekFrequency(
+      quest,
+      doseLevel,
+      available.length,
+      trainingDays,
+      item.currentDays ?? null,
+    );
     const shift = frequency < available.length ? spreadShift++ : 0;
     return {
       questId: quest.id,

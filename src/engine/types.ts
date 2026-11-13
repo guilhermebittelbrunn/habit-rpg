@@ -263,6 +263,16 @@ export interface QuestSelection {
   score: number | null;
   /** Anchor picked by the person during review; wins over the anchor rule. */
   anchor?: Anchor;
+  /** Days a week the person said they already do the quest, during review; wins over the suggestion. */
+  currentDays?: number;
+}
+
+/** The "do you already do this?" question of one quest in the plan. */
+export interface CurrentDaysQuestion {
+  /** The answer in effect: the person's, else the suggestion, never above `max`. */
+  value: number;
+  /** Highest option: the quest target or the days available, whichever is lower. */
+  max: number;
 }
 
 export interface PlannedQuest {

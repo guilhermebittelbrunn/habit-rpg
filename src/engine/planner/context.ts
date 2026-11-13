@@ -1,6 +1,13 @@
 import { isLocalDate, parseClock } from "../calendar";
 import { availableQuests, isQuestAllowed, QUEST_CATALOG } from "../catalog";
-import { BEDTIME_QUEST, MIN_PLAN_QUESTS, PILLAR_BY_AREA, STEPS_QUEST, WAKE_QUEST } from "../constants";
+import {
+  BEDTIME_QUEST,
+  DAYS_PER_WEEK,
+  MIN_PLAN_QUESTS,
+  PILLAR_BY_AREA,
+  STEPS_QUEST,
+  WAKE_QUEST,
+} from "../constants";
 import { EngineError } from "../errors";
 import type {
   Attribute,
@@ -14,6 +21,7 @@ import type {
   QuestionnaireSignals,
   QuestSelection,
 } from "../types";
+import { asksCurrentDays } from "./training";
 
 export interface PlannerInput {
   signals: QuestionnaireSignals;
@@ -75,5 +83,12 @@ export function validateSelection(input: PlannerInput, selection: readonly Quest
     const isSleepQuest = quest.id === WAKE_QUEST || quest.id === BEDTIME_QUEST;
     if (isSleepQuest && input.signals.wakeTarget === null) throw invalidSelection();
     if (quest.id === STEPS_QUEST && !hasStepsBaseline(input)) throw invalidSelection();
+    if (item.currentDays !== undefined && !isValidCurrentDays(quest, item.currentDays))
+      throw invalidSelection();
   }
+}
+
+/** A whole number of days in a week, for a quest that asks how often the person already does it. */
+export function isValidCurrentDays(quest: Quest, days: number): boolean {
+  return asksCurrentDays(quest) && Number.isInteger(days) && days >= 0 && days <= DAYS_PER_WEEK;
 }
