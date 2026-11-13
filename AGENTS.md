@@ -200,6 +200,9 @@ src/data/
 - Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
   `src/features/illustrations/scenes.ts` por `import` estático, com o ponto de foco de cada cena em
   `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo.
+- Abertura: `AppMark` (o ícone do app desenhado no app, com a chama de `icons/flamePath.ts` e as medidas
+  `APP_MARK_*` do `tokens.ts`), mostrado pelo `AppOpening` (`src/features/app`) enquanto o app abre; as outras
+  telas carregam com o `BootLoading`. O ícone e o favicon saem de `assets/icon.svg` (guia em `assets/README.md`).
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
 
