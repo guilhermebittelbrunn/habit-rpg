@@ -3,8 +3,9 @@
 Ícones do app (`icon.png`, `favicon.png`) e as ilustrações. As fontes vêm dos pacotes `@expo-google-fonts`, não
 desta pasta. Este arquivo trata das ilustrações: como gerar cada imagem, em que formato salvar e como ligar no app. A regra de onde elas vêm está no `docs/PRODUCT-SPEC.md`, § Ilustrações.
 
-As 32 cenas de quest, as 4 telas do onboarding, a cena de celebração, a folha do personagem, as 4 cenas de estado (dia
-difícil, resgate, dia completo e abertura da revisão) e os 3 retratos de energia estão nesta pasta e ligadas no registro `src/features/illustrations/scenes.ts`. Os originais ficam em `docs/design/scenes/`, e os prompts usados para gerá-los em `docs/design/art-prompts.md`. A cena de quest é 3:2: o card da Hoje a recorta em volta
+As 32 cenas de quest, as 5 telas do onboarding (com as boas-vindas), a cena de celebração, a folha do personagem, as 4
+cenas de estado (dia difícil, resgate, dia completo e abertura da revisão), os 3 retratos de energia, o avatar, os 4
+retratos de faixa de nível e os 8 retratos de classe estão nesta pasta e ligados no registro `src/features/illustrations/scenes.ts`. Os originais ficam em `docs/design/scenes/`, e os prompts usados para gerá-los em `docs/design/art-prompts.md`. A cena de quest é 3:2: o card da Hoje a recorta em volta
 de um ponto de foco por quest, definido em `QUEST_SCENE_FOCUS` no mesmo registro. Quest sem imagem, ou com imagem que
 não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o fundo escuro de sempre.
 
@@ -27,24 +28,24 @@ não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o f
 | O quê | Proporção | Tamanho | Formato | Limite | Caminho |
 |-------|-----------|---------|---------|--------|---------|
 | Cena de quest (32) | 3:2 | 1200 × 800 px (`walk_run` tem 1200 × 800; as outras 31, cerca de 760 × 505) | WebP | 100 KB | `assets/illustrations/quests/<id>.webp` |
-| Tela do onboarding (4) | 9:16 | 1080 × 1920 px | WebP | 250 KB | `assets/illustrations/onboarding/<tela>.webp` |
+| Tela do onboarding (5) | 9:16 | 1080 × 1920 px (`welcome` tem 941 × 1672) | WebP | 250 KB | `assets/illustrations/onboarding/<tela>.webp` |
 | Cena de celebração (1) | 3:2 | cerca de 760 × 505 px | WebP | 100 KB | `assets/illustrations/extras/celebration.webp` |
 | Folha do personagem (1) | 1:1 | 1024 × 1024 px | WebP | 100 KB | `assets/illustrations/extras/character_sheet.webp` |
 | Estado da Hoje e abertura da revisão (4) | 3:2 | cerca de 755 × 500 px | WebP | 100 KB | `assets/illustrations/extras/{hard_day,rescue,all_done,review_intro}.webp` |
 | Retrato de energia (3) | 1:1 | cerca de 613 × 613 px | WebP | 100 KB | `assets/illustrations/extras/energy_{low,normal,high}.webp` |
-| Retrato de faixa de nível (4, ainda não gerados) | 1:1 | 1024 × 1024 px | WebP | 100 KB | `assets/illustrations/extras/tier_<n>.webp` |
-| Avatar (1) | 1:1 | 1024 × 1024 px | WebP | sem limite | `assets/illustrations/reference/avatar.webp` |
+| Retrato de faixa de nível (4) | 1:1 | cerca de 613 × 613 px | WebP | 100 KB | `assets/illustrations/extras/tier_<n>.webp` |
+| Avatar (1) | 1:1 | cerca de 613 × 613 px | WebP | 100 KB | `assets/illustrations/extras/avatar.webp` |
+| Retrato de classe (8) | 1:1 | cerca de 613 × 613 px | WebP | 100 KB | `assets/illustrations/extras/<tipo de reset>.webp` |
 
 O nome do arquivo é o id da quest como está no catálogo (`src/engine/catalog/quests.ts`), por exemplo
 `phone_out_of_bedroom.webp`. O `pnpm test` reprova arquivo com nome desconhecido, extensão diferente de `.webp`, peso
 acima do limite ou sem linha no registro.
 
-O avatar em `reference/` fica fora do app: nenhum código importa esse arquivo. Ele serve de referência para gerar as
-cenas com o mesmo personagem. A folha do personagem entra no app por `extras/character_sheet.webp`: a tela "Subiu de
-nível" recorta dela o rosto sorrindo (`CHARACTER_FACE_CROP`, no registro) e o Perfil, o rosto calmo do canto superior
-direito (`AVATAR_FACE_CROP`), enquanto os retratos de faixa não existem. Os arquivos de `extras/` ficam no registro
-`EXTRA_ART`, com os retratos `tier_1` a `tier_4` em `null` até serem gerados; ao gerar um, ligue a linha dele e a tela
-de nível e o Perfil passam a mostrá-lo no lugar do rosto.
+A pasta `reference/` guarda material de referência para gerar as cenas com o mesmo personagem; nenhum código importa
+o que fica nela. Os arquivos de `extras/` ficam no registro `EXTRA_ART`. A folha do personagem entra no app por
+`extras/character_sheet.webp` e só aparece quando falta o retrato da faixa: a tela "Subiu de nível" recorta dela o
+rosto sorrindo (`CHARACTER_FACE_CROP`, no registro) e o Perfil, quando também falta a arte `avatar`, o rosto calmo do
+canto superior direito (`AVATAR_FACE_CROP`).
 
 As cenas de estado e os retratos de energia também ficam no `EXTRA_ART`. A Hoje usa `hard_day` no aviso de dia difícil,
 `rescue` no aviso de resgate e `all_done` acima de "Tudo feito por hoje."; a abertura da revisão usa `review_intro` de
@@ -52,8 +53,17 @@ fundo; a folha de check-in mostra `energy_low`, `energy_normal` e `energy_high` 
 ombros (`ENERGY_PORTRAIT_CROP`). Com a entrada em `null`, o lugar volta ao visual anterior: aviso só com texto, cena da
 quest no resgate, aba vazia só com texto, cena de `plan_day` na revisão e o ícone vetorial na folha.
 
-Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 45 imagens somam cerca de 2,15 MB; no
-limite de peso, chegariam a cerca de 5,3 MB.
+Os retratos do personagem também ficam no `EXTRA_ART`. O Perfil e a tela "Subiu de nível" mostram, inteiro, o retrato
+da faixa atual (`tier_1` nos níveis 1 a 4, `tier_2` de 5 a 8, `tier_3` de 9 a 12 e `tier_4` do 13 em diante). Sem ele,
+o Perfil usa a arte `avatar` inteira e, sem ela também, o rosto calmo da folha; a tela de nível volta direto ao rosto
+sorrindo da folha. Cada tipo de reset tem um retrato com o mesmo nome (`rebuilder`, `starter`, `fighter`, `striver`,
+`disciplined`, `optimizer`, `seeker`, `challenger`), recortado em cabeça e ombros (`CLASS_PORTRAIT_CROP`, em
+`src/features/illustrations/classArt.ts`). Ele aparece num círculo ao lado do tipo de reset, no resultado do
+questionário, e no selo da classe, acima do nível no Perfil. Com a entrada em `null`, o card e o selo ficam só com o
+texto. As boas-vindas usam `onboarding/welcome.webp` de fundo, sob o mesmo véu da abertura da revisão.
+
+Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 59 imagens somam cerca de 2,83 MB; no
+limite de peso, chegariam a cerca de 6,65 MB.
 
 ## Composição
 
@@ -93,7 +103,7 @@ the same original character in every scene: a young adult with short dark hair, 
 detail, relaxed and focused expression
 ```
 
-**Avatar** (1:1, `reference/avatar.webp`)
+**Folha do personagem** (1:1, `extras/character_sheet.webp`)
 
 ```
 Character reference sheet of [AVATAR]: front view, side view and three-quarter view, full body, neutral standing pose,
@@ -150,6 +160,7 @@ Complemento do formato: `tall 9:16 frame, subject in the upper half, lower half 
 | `health` | `onboarding/health.webp` | `health` | checking a smartwatch by a window at dawn |
 | `result` | `onboarding/result.webp` | `result` | standing on a rooftop at dusk looking at the horizon |
 | `plan` | `onboarding/plan.webp` | `if-then`, `plan-review` | pinning a short handwritten plan on a wall above a desk under a warm lamp |
+| `welcome` | `onboarding/welcome.webp` | `welcome` | standing on a quiet street at sunrise, looking toward the camera with a small confident smile, the whole city waking up behind him |
 
 As rotas `if-then` e `plan-review` usam a mesma imagem: as duas são o fechamento do plano.
 
