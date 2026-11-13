@@ -386,6 +386,14 @@ Formato de cada item:
   duas vezes no botão, o que assina e segue para os lembretes ou para a Hoje. Só há uma assinatura por programa,
   então faça nessa ordem. Sem isso: o `/test` marca esses pontos como 🔒. Para conferir: o toque duplo do
   VoiceOver assina uma vez só, e o rótulo do botão continua legível enquanto a barra passa por baixo dele.
+- [ ] **Abrir no Expo Go a versão com a água em passos** — origem: `quantity-progress` · quando: depois do merge da `quantity-progress` (uma abertura cobre também os itens das migrations anteriores)
+  Por quê: a migration `0008` cria a tabela `quest_amounts` no primeiro boot sobre o banco do iPhone, e o `/test`
+  só mede no `node:sqlite` e no `expo-sqlite` do navegador. Como: `pnpm start`, ler o QR com a câmera, esperar a
+  Hoje carregar sem a tela de erro de boot e tocar "+250 ml" na água; fechar o Expo Go por completo (deslizar para
+  cima no seletor de apps) e reabrir. Sem isso: um erro da `0008` no SQLite nativo só aparece no uso real. Para
+  conferir: depois de reabrir, o card da água mostra o mesmo total. Não precisa de backup: a `0008` só cria uma
+  tabela e não toca dado existente; um backup exportado pela versão nova (formato 8) só não abre numa versão
+  anterior do app.
 
 ## Feito
 
