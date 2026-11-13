@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { FOUNDATION_LAST_DAY, MINIMAL_VERSION_WEEKS, RESCUE_AFTER_MISSES } from "@/engine/constants";
 import type { BoardQuest, QuestId } from "@/engine/types";
-import { questScene, questSceneFocus } from "@/features/illustrations/scenes";
+import { extraScene, rescueNoticeScene } from "@/features/illustrations/scenes";
 import { Notice } from "@/ui/components/Notice";
 import { SceneThumb } from "@/ui/components/Scene";
 import { NOTICE_THUMB_SIZE } from "@/ui/tokens";
@@ -35,24 +35,20 @@ export function TodayNotices({
 }: TodayNoticesProps) {
   const { t } = useTranslation();
   const text = useQuestText();
+  const hardDay = extraScene("hard_day");
 
   return (
     <>
       {rescue.map((quest) => {
         const name = text.name(quest);
+        const scene = rescueNoticeScene(quest.questId);
         return (
           <Notice
             key={quest.questId}
             tone="accent"
             eyebrow={t("today.rescue.eyebrow", { quest: name })}
             title={t("today.rescue.body", { count: RESCUE_AFTER_MISSES, minimal: text.minimal(quest) })}
-            leading={
-              <SceneThumb
-                source={questScene(quest.questId)}
-                focus={questSceneFocus(quest.questId)}
-                size={NOTICE_THUMB_SIZE}
-              />
-            }
+            leading={<SceneThumb source={scene.source} focus={scene.focus} size={NOTICE_THUMB_SIZE} />}
             action={{
               kind: "button",
               label: t("today.rescue.action"),
@@ -69,6 +65,11 @@ export function TodayNotices({
           tone="accent"
           title={t("today.difficult.title")}
           body={t("today.difficult.body", { weeks: MINIMAL_VERSION_WEEKS })}
+          leading={
+            hardDay.source !== null ? (
+              <SceneThumb source={hardDay.source} focus={hardDay.focus} size={NOTICE_THUMB_SIZE} />
+            ) : undefined
+          }
           action={
             canLeaveDifficult
               ? {
