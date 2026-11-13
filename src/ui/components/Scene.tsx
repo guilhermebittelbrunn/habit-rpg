@@ -49,16 +49,23 @@ export interface SceneImageProps {
   source: ImageSourcePropType;
   focus: SceneFocus;
   onFailed: () => void;
+  /** Width / height of the image file; quest scenes by default. */
+  aspectRatio?: number;
 }
 
 /** Quest scene filling its parent, cropped around the focus point; decorative, hidden from assistive tech. */
-export function SceneImage({ source, focus, onFailed }: SceneImageProps) {
+export function SceneImage({
+  source,
+  focus,
+  onFailed,
+  aspectRatio = QUEST_SCENE_ASPECT_RATIO,
+}: SceneImageProps) {
   const [box, setBox] = useState<SceneBox>({ width: 0, height: 0 });
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setBox({ width, height });
   };
-  const frame = coverFrame(box, QUEST_SCENE_ASPECT_RATIO, focus);
+  const frame = coverFrame(box, aspectRatio, focus);
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.noTouch]} onLayout={onLayout} {...hiddenFromAccessibility}>
@@ -204,17 +211,24 @@ export interface CelebrationBackdropProps {
   source: ImageSourcePropType | null;
   focus: SceneFocus;
   veil: keyof typeof CELEBRATION_VEILS;
+  /** Width / height of the image file; quest scenes by default. */
+  aspectRatio?: number;
 }
 
 /** Scene behind a whole celebration screen, solid dark under the text and lighter toward the top. */
-export function CelebrationBackdrop({ source, focus, veil }: CelebrationBackdropProps) {
+export function CelebrationBackdrop({ source, focus, veil, aspectRatio }: CelebrationBackdropProps) {
   const [failed, setFailed] = useState(false);
   const veilId = useGradientId("celebrationVeil");
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.noTouch]} {...hiddenFromAccessibility}>
       {source != null && !failed ? (
-        <SceneImage source={source} focus={focus} onFailed={() => setFailed(true)} />
+        <SceneImage
+          source={source}
+          focus={focus}
+          aspectRatio={aspectRatio}
+          onFailed={() => setFailed(true)}
+        />
       ) : null}
       <Svg style={[StyleSheet.absoluteFill, styles.noTouch]} width="100%" height="100%">
         <Defs>
