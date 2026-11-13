@@ -37,7 +37,12 @@ export default function ProfileScreen() {
   const { profile } = data;
   return (
     <Screen scroll title={t("profile.title")}>
-      <ProfileHeader summary={data.summary} totalXp={data.totalXp} tier={data.tier} />
+      <ProfileHeader
+        summary={data.summary}
+        totalXp={data.totalXp}
+        tier={data.tier}
+        resetType={profile.resetType}
+      />
       <ProfileStats summary={data.summary} progress={data.progress} />
       <PillarList profile={profile} />
       <FormedHabitList formed={data.formed} meta={text.formedMeta(profile)} />

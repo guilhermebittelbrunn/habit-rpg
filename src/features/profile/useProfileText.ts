@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { PILLAR_SCALE } from "@/engine/constants";
-import type { Pillar, Profile, ProfileProgress } from "@/engine/types";
+import type { Pillar, Profile, ProfileProgress, ResetType } from "@/engine/types";
 import type { LevelProgress } from "@/engine/xp";
 
 export interface ProfileText {
@@ -10,6 +10,8 @@ export interface ProfileText {
   /** "Level 8 · 2,560": the next level and the total XP it starts at. */
   levelNext(level: LevelProgress, totalXp: number): string;
   levelA11y(level: LevelProgress, totalXp: number): string;
+  /** "Starter type": the class badge above the level. */
+  resetType(type: ResetType): string;
   dayLabel: string;
   dayValue(progress: ProfileProgress): string;
   dayA11y(progress: ProfileProgress): string;
@@ -41,6 +43,7 @@ export function useProfileText(): ProfileText {
         next: level.level + 1,
         nextXp: nextLevelXp(level, totalXp),
       }),
+    resetType: (type) => t("profile.resetType", { type: t(`resetTypes.${type}`) }),
     dayLabel: t("profile.day.label"),
     dayValue: ({ dayNumber, totalDays }) => t("profile.day.value", { day: dayNumber, total: totalDays }),
     dayA11y: ({ dayNumber, totalDays }) => t("profile.day.a11y", { day: dayNumber, total: totalDays }),

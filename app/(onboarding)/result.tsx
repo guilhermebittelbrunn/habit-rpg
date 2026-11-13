@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { ClassPortrait } from "@/features/illustrations/ClassPortrait";
 import { PillarIcon } from "@/features/illustrations/PillarIcon";
 import { onboardingScene } from "@/features/illustrations/scenes";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
@@ -13,7 +14,7 @@ import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
 import { ProgressBar } from "@/ui/components/ProgressBar";
 import { RadarChart } from "@/ui/components/RadarChart";
 import { SectionLabel } from "@/ui/components/SectionLabel";
-import { colors, RADAR_MAX_SIZE, space } from "@/ui/tokens";
+import { CLASS_PORTRAIT_SIZE, colors, RADAR_MAX_SIZE, space } from "@/ui/tokens";
 
 export default function ResultScreen() {
   const { t } = useTranslation();
@@ -57,10 +58,13 @@ export default function ResultScreen() {
         </AppText>
         <AppText tone="muted">{t("onboardingResult.focusBody", { pillar: focusName })}</AppText>
       </Card>
-      <Card>
-        <SectionLabel>{t("onboardingResult.resetTypeLabel")}</SectionLabel>
-        <AppText variant="heading">{t(`resetTypes.${profile.resetType}`)}</AppText>
-        <AppText tone="muted">{t("onboardingResult.resetTypeBody")}</AppText>
+      <Card style={styles.resetType}>
+        <ClassPortrait type={profile.resetType} size={CLASS_PORTRAIT_SIZE} />
+        <View style={styles.resetTypeText}>
+          <SectionLabel>{t("onboardingResult.resetTypeLabel")}</SectionLabel>
+          <AppText variant="heading">{t(`resetTypes.${profile.resetType}`)}</AppText>
+          <AppText tone="muted">{t("onboardingResult.resetTypeBody")}</AppText>
+        </View>
       </Card>
       <Card>
         <SectionLabel>{t("onboardingResult.pillarsLabel")}</SectionLabel>
@@ -89,6 +93,8 @@ const styles = StyleSheet.create({
   radar: { alignItems: "center" },
   focus: { borderColor: colors.gold },
   gold: { color: colors.gold },
+  resetType: { flexDirection: "row", alignItems: "flex-start", gap: space[3] },
+  resetTypeText: { flex: 1, minWidth: 0, gap: space[2] },
   pillar: { gap: space[1] },
   pillarHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   pillarName: { flexDirection: "row", alignItems: "center", gap: space[2], flexShrink: 1 },
