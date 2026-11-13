@@ -3,8 +3,8 @@
 Ícones do app (`icon.png`, `favicon.png`) e as ilustrações. As fontes vêm dos pacotes `@expo-google-fonts`, não
 desta pasta. Este arquivo trata das ilustrações: como gerar cada imagem, em que formato salvar e como ligar no app. A regra de onde elas vêm está no `docs/PRODUCT-SPEC.md`, § Ilustrações.
 
-As 32 cenas de quest, as 4 telas do onboarding, a cena de celebração e a folha do personagem estão nesta pasta e
-ligadas no registro `src/features/illustrations/scenes.ts`. Os originais ficam em `docs/design/scenes/`, e os prompts usados para gerá-los em `docs/design/art-prompts.md`. A cena de quest é 3:2: o card da Hoje a recorta em volta
+As 32 cenas de quest, as 4 telas do onboarding, a cena de celebração, a folha do personagem, as 4 cenas de estado (dia
+difícil, resgate, dia completo e abertura da revisão) e os 3 retratos de energia estão nesta pasta e ligadas no registro `src/features/illustrations/scenes.ts`. Os originais ficam em `docs/design/scenes/`, e os prompts usados para gerá-los em `docs/design/art-prompts.md`. A cena de quest é 3:2: o card da Hoje a recorta em volta
 de um ponto de foco por quest, definido em `QUEST_SCENE_FOCUS` no mesmo registro. Quest sem imagem, ou com imagem que
 não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o fundo escuro de sempre.
 
@@ -30,6 +30,8 @@ não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o f
 | Tela do onboarding (4) | 9:16 | 1080 × 1920 px | WebP | 250 KB | `assets/illustrations/onboarding/<tela>.webp` |
 | Cena de celebração (1) | 3:2 | cerca de 760 × 505 px | WebP | 100 KB | `assets/illustrations/extras/celebration.webp` |
 | Folha do personagem (1) | 1:1 | 1024 × 1024 px | WebP | 100 KB | `assets/illustrations/extras/character_sheet.webp` |
+| Estado da Hoje e abertura da revisão (4) | 3:2 | cerca de 755 × 500 px | WebP | 100 KB | `assets/illustrations/extras/{hard_day,rescue,all_done,review_intro}.webp` |
+| Retrato de energia (3) | 1:1 | cerca de 613 × 613 px | WebP | 100 KB | `assets/illustrations/extras/energy_{low,normal,high}.webp` |
 | Retrato de faixa de nível (4, ainda não gerados) | 1:1 | 1024 × 1024 px | WebP | 100 KB | `assets/illustrations/extras/tier_<n>.webp` |
 | Avatar (1) | 1:1 | 1024 × 1024 px | WebP | sem limite | `assets/illustrations/reference/avatar.webp` |
 
@@ -44,8 +46,14 @@ direito (`AVATAR_FACE_CROP`), enquanto os retratos de faixa não existem. Os arq
 `EXTRA_ART`, com os retratos `tier_1` a `tier_4` em `null` até serem gerados; ao gerar um, ligue a linha dele e a tela
 de nível e o Perfil passam a mostrá-lo no lugar do rosto.
 
-Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 38 imagens somam cerca de 1,87 MB; no
-limite de peso, chegariam a cerca de 4,6 MB.
+As cenas de estado e os retratos de energia também ficam no `EXTRA_ART`. A Hoje usa `hard_day` no aviso de dia difícil,
+`rescue` no aviso de resgate e `all_done` acima de "Tudo feito por hoje."; a abertura da revisão usa `review_intro` de
+fundo; a folha de check-in mostra `energy_low`, `energy_normal` e `energy_high` num círculo, recortados em cabeça e
+ombros (`ENERGY_PORTRAIT_CROP`). Com a entrada em `null`, o lugar volta ao visual anterior: aviso só com texto, cena da
+quest no resgate, aba vazia só com texto, cena de `plan_day` na revisão e o ícone vetorial na folha.
+
+Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 45 imagens somam cerca de 2,15 MB; no
+limite de peso, chegariam a cerca de 5,3 MB.
 
 ## Composição
 
