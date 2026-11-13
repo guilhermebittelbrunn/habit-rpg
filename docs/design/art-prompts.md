@@ -37,8 +37,21 @@ quadro da grade tem cerca de 756 × 502 px e entre 20 e 48 KB em WebP.
 | 8 | `balanced_meal`, `environment`, `kindness`, `celebration` | `celebration` não é quest: é o fundo das telas de marco |
 | avulsas | `onboarding/questionnaire`, `onboarding/health`, `onboarding/result`, `onboarding/plan` | 9:16 |
 
-Faltam só as artes extras: classes (lotes 9 e 10), fases (11), medalhas (12) e faixas de nível (13), na
-seção "Artes extras".
+As artes extras chegaram em 2026-11-12, pela fila automática, e estão em `docs/design/scenes/extras/` (as
+boas-vindas em `docs/design/scenes/onboarding/welcome.webp`):
+
+| Lote | Artes | Observação |
+|------|-------|------------|
+| 14 | `hard_day`, `rescue`, `all_done`, `review_intro` | 3:2 |
+| 15 | `energy_low`, `energy_normal`, `energy_high`, `avatar` | quadradas |
+| 9 | `rebuilder`, `starter`, `fighter`, `striver` | quadradas |
+| 10 | `disciplined`, `optimizer`, `seeker`, `challenger` | quadradas |
+| 12 | `streak_7`, `streak_14`, `streak_30`, `streak_50` | quadradas, sem personagem |
+| 11 | `phase_foundation`, `phase_building`, `phase_consolidation`, `cycle_end` | `phase_consolidation` saiu com uma faixa escura sobre os olhos; refazer (fila: `redo 6 panel 3`) |
+| 13 | `tier_1`, `tier_2`, `tier_3`, `tier_4` | quadradas |
+| 16 | `onboarding/welcome` | 9:16 |
+
+As specs que usam essas artes são `art-today-states`, `art-character-identity` e `art-milestones`.
 
 O card guarda a cena inteira (3:2) e escolhe o recorte com um ponto de foco, em vez de cortar a imagem em
 2,3:1 antes. Assim o mesmo arquivo serve ao card e ao topo da tela da quest.
@@ -366,3 +379,126 @@ Reply now only with: "Ready. 8 items in the queue. Write next to start."
 
 Mapa dos itens para os lotes deste arquivo: item 1 = lote 14, item 2 = lote 15, itens 3 e 4 = lotes 9 e 10,
 item 5 = lote 12, item 6 = lote 11, item 7 = lote 13, item 8 = lote 16.
+
+## Fila RPG (prompt mestre 2)
+
+Segunda fila, para os elementos de RPG propostos em 2026-11-12. Nenhum deles tem spec ainda: as specs saem
+depois que as imagens chegarem. Os elementos 1 e 2 precisam de uma regra curta no PRODUCT-SPEC (só visual,
+sem mexer no motor); os itens cosméticos tocam em conquistas, que o PRODUCT-SPEC deixa para a v2.
+
+| Itens | Elemento | Onde entraria |
+|-------|----------|---------------|
+| 1 a 4 | Sombras dos vícios: 7 vícios mais a sombra da recaída, forte e enfraquecida | Card e tela das quests de abstinência, aviso de resgate, revisão |
+| 5 a 7 | Mapa da jornada: três trechos verticais que se encaixam (fundação, construção, consolidação) | Insight ou topo da Hoje, com o personagem andando pelo Dia N |
+| 8 a 10 | Companheiro (raposa com cauda de chama): folha, crescimento por fase, cenas com o personagem | Resgate, revisão, celebrações; cresce nas fases |
+| 11 a 13 | Capas de capítulo: prólogo, semanas 1 a 10 e epílogo | Abertura de cada revisão semanal |
+| 14 e 15 | Brasões dos 7 pilares e a moldura do pilar foco | Resultado do questionário, Perfil, radar |
+| 16 e 17 | Itens cosméticos de inventário | Perfil (v2: conquistas) |
+
+Esta fila também corrige a repetição das artes anteriores: cada item define câmera, clima e luz próprios, e a
+regra "VARIETY RULE" proíbe repetir o personagem parado diante da cidade ao pôr do sol. Use a mesma conversa
+do gerador ou uma nova, sempre com a folha do personagem anexada.
+
+```
+You will generate a second queue of images for the same mobile app, ONE image per message. Do not generate anything until I write "next" (or "próximo"). Each time I write it, generate the next item and, before the image, write one short line: "Item N — <name>". If I write "redo N", generate item N again. If I write "redo N panel K", generate only that panel as a single image with the aspect of one panel.
+
+HERO: use the attached character sheet whenever the hero appears: same face, same hair, same outfit (black techwear hoodie with orange straps, black joggers, cream sneakers).
+
+COMPANION: item 8 creates a small fox spirit companion. From item 9 on, reuse that exact companion from item 8 in this conversation: same shape, same colors, same flame tail.
+
+STYLE for every image: anime illustration, modern Japanese anime key-visual style, crisp clean ink linework, cel shading with soft painted gradients, deep near-black warm shadows, subtle film grain. Orange (#FC6A00) and cream (#EEE4D1) stay the main accents, but each item below sets its own lighting and secondary color.
+
+VARIETY RULE: the earlier images were too similar (hero standing, orange sunset, city skyline). In this queue, vary on purpose: camera (close-up, over-the-shoulder, low angle, high angle, wide establishing shot), time and weather (blue night, rain, fog, morning haze, indoor lamp light), and pose (mid-action, mid-gesture). Do not repeat "hero standing still looking at a city at sunset".
+
+RULES for every image: no text, no letters, no numbers, no clocks with digits, no logos, no watermark. No gore, no nudity, nothing sexual. Avoid chibi, cartoon, 3D render, photorealistic, bright white background, oversaturated colors, extra fingers, distorted hands.
+
+FORMATS:
+- CREATURE GRID: one square image 1024x1024 split into a 2x2 grid of four equal panels separated by thin straight black gutters; each panel shows one creature, full body, centered, on a near-black background with drifting smoke; no hero.
+- BADGE GRID: one square image 1024x1024 split into a 2x2 grid of four equal panels separated by thin straight black gutters; each panel shows one centered emblem or item icon on a plain near-black background, game UI art, crisp linework, cel shading, warm glow; no hero.
+- PORTRAIT GRID: one square image 1024x1024 split into a 2x2 grid of four equal panels separated by thin straight black gutters; one subject per panel, centered.
+- LANDSCAPE GRID: one landscape image 1536x1024 (3:2) split into a 2x2 grid of four equal panels separated by thin straight black gutters; each panel is an independent wide shot with its own background; left third and bottom third of each panel darker with little detail.
+- MAP TILE: one vertical image 941x1672 (9:16), a hand-painted top-down fantasy-style map of a modern city district, slight isometric angle, a single winding path that enters at the bottom center edge and leaves at the top center edge so the tiles connect, small landmarks along the path, no labels, no hero.
+- SHEET: one square image 1024x1024 on a plain near-black background.
+
+QUEUE (grid panels in order: top-left, top-right, bottom-left, bottom-right):
+
+Item 1 — Vice shadows, strong, A (CREATURE GRID). Shadow spirits made of black smoke with glowing ember eyes; menacing but not scary, no blood.
+1) a smoke creature whose body is a swarm of small glowing phone screens and notification bubbles, cold blue glow
+2) a faceless smoke creature with a glowing screen for a face, wrapped in tangled cables, magenta glow, fully covered, nothing sexual
+3) a long smoke serpent coiling out of a giant cigarette, ash flaking from its scales, grey and orange glow
+4) a hunched smoke creature with game-controller hands and tangled cable tails, green glow
+
+Item 2 — Vice shadows, strong, B (CREATURE GRID). Same style as item 1.
+1) a greasy blob creature built from burgers, fries and soda cups dripping dark sauce, yellow glow
+2) a swaying smoke creature shaped like a tall bottle, liquid sloshing inside its chest, amber glow
+3) a slow sloth-like smoke creature draped in blankets, holding a melting hourglass, dull purple glow
+4) a huge shapeless shadow with many small ember eyes, the shadow of relapse, deep red glow
+
+Item 3 — Vice shadows, weakened, A (CREATURE GRID). The same four creatures as item 1, in the same order, now shrunken to a third of the size, cracked, translucent and breaking apart into fading embers, eyes dim.
+
+Item 4 — Vice shadows, weakened, B (CREATURE GRID). The same four creatures as item 2, in the same order, shrunken, cracked, translucent and breaking apart into fading embers, eyes dim.
+
+Item 5 — Journey map, region 1: Foundation (MAP TILE). Quiet residential streets at early morning, small houses, a bakery, a park with a running track, soft morning haze, pale gold and cream light.
+
+Item 6 — Journey map, region 2: Building (MAP TILE). Busy downtown district at sunset, long stairways, a bridge over a river, a gym, a library, market stalls, strong orange light.
+
+Item 7 — Journey map, region 3: Consolidation (MAP TILE). Calm night uptown, rooftop gardens, a hill with an observatory at the top edge, steady warm window lights, deep blue night sky.
+
+Item 8 — Companion character sheet (SHEET). A small fox spirit about knee-high: cream and soft orange fur, a tail made of a gentle orange flame, large dark amber eyes, a tiny black scarf with an orange stripe. Show front view, side view and back view, plus three head close-ups: happy, worried and proud.
+
+Item 9 — Companion growth (PORTRAIT GRID). The companion from item 8, full body, near-black background with a soft glow:
+1) a tiny kit, the flame tail only a small spark, curious
+2) a young fox, flame tail longer, playful jump
+3) an adult fox, calm and confident, tall flame tail
+4) the adult fox in a glowing spirit form surrounded by floating embers, for celebrations
+
+Item 10 — Hero and companion (LANDSCAPE GRID). Close and varied camera angles:
+1) close-up low angle: the companion pulling the hero's untied shoelace in a dark hallway at night, as if saying "let's go"
+2) over-the-shoulder at a desk under lamp light: the companion sitting on an open notebook full of checkmarks
+3) high angle on a rainy rooftop: hero and companion sharing a fist bump and paw bump, rain drops glowing orange
+4) cozy indoor night: the companion asleep curled at the foot of the hero's bed, the hero putting his phone on a shelf outside the room
+
+Item 11 — Weekly chapter covers 1–4 (LANDSCAPE GRID). Each panel is a cinematic chapter cover with a strong mood:
+1) prologue: packing a backpack on the bedroom floor at night, the companion kit watching
+2) week 1, the awakening: hand slamming an alarm at blue dawn, close-up, light cutting through blinds
+3) week 2, first full week: hero and kit running through morning fog in a park, motion blur
+4) week 3, first stumble: hero sitting on a wet curb in the rain, head down, the kit nudging his hand
+
+Item 12 — Weekly chapter covers 5–8 (LANDSCAPE GRID):
+1) week 4, the ramp: low angle, hero mid-push-up on a gym floor, sweat, harsh overhead light
+2) week 5, building: hero and young fox running up a huge public stairway at sunset, wide shot
+3) week 6, crossroads: top-down view of the hero standing at a city intersection at night, paths of light going different ways
+4) week 7, temptation: the hero facing a vice shadow in a dark alley, the young fox's flame tail blazing between them
+
+Item 13 — Weekly chapter covers 9–10 and epilogue (LANDSCAPE GRID):
+1) week 8, rhythm: night run along a river, hero and fox in perfect stride, city lights reflected in water
+2) week 9, consolidation: calm morning routine in a sunlit kitchen, hero making breakfast, adult fox on the counter
+3) week 10, the eve: hero and adult fox on a hilltop at night looking up at an observatory dome, stars
+4) epilogue: hero and the fox in spirit form walking into a new dawn on an empty road, wide shot, long shadows
+
+Item 14 — Pillar crests A (BADGE GRID). Illustrated heraldic crests, each with its own color glow:
+1) Body: a crest with a stylized dumbbell and a beating heart, red-orange glow
+2) Mind: a crest with a lotus blooming over calm water, teal glow
+3) Rest: a crest with a crescent moon over a pillow and stars, indigo glow
+4) Fuel: a crest with a leaf and a water drop, fresh green glow
+
+Item 15 — Pillar crests B (BADGE GRID):
+1) Drive: a crest with a lightning bolt crossing an arrow, amber glow
+2) Connection: a crest with two hands clasped inside a circle, rose glow
+3) Purpose: a crest with a four-point star over a compass, gold glow
+4) an empty crest frame with orange flame trim, used to highlight the focus pillar
+
+Item 16 — Cosmetic items A (BADGE GRID). Item icons as if in an RPG inventory slot, slight 3/4 view:
+1) a black headband with an orange stripe
+2) a pair of black fingerless training gloves with orange stitching
+3) a long cream scarf with an orange tip, gently floating
+4) a black smartwatch with a small glowing orange ring
+
+Item 17 — Cosmetic items B (BADGE GRID):
+1) a black cap with a small flame emblem
+2) a black jacket with thin glowing orange seams, folded
+3) cream sneakers with orange soles and glowing laces
+4) a small flame-shaped charm hanging from a backpack strap
+
+Reply now only with: "Ready. 17 items in the queue. Write next to start."
+```

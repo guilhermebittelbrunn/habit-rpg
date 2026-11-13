@@ -9,7 +9,8 @@ Claude Design. É a base visual de toda tela do app. O inventário das telas e d
 | `prototype/<Artboard>.dc.html` | Uma tela por arquivo, no tamanho de um iPhone (390 × 844 pt). O nome do arquivo é o nome do artboard usado no `docs/SCREENS.md`. |
 | `prototype/canvas.json` | Ordem e agrupamento das telas no canvas (as seis linhas de fluxo). |
 | `scenes/<id>.webp` | As 32 cenas de quest (3:2), a cena de celebração e a folha do personagem. |
-| `scenes/onboarding/<tela>.webp` | As 4 telas do onboarding (9:16). |
+| `scenes/onboarding/<tela>.webp` | As 5 telas do onboarding (9:16), com as boas-vindas. |
+| `scenes/extras/<id>.webp` | Estados da Hoje, energia, avatar, classes, medalhas, fases e faixas de nível. |
 | `tokens.json` | Cópia dos tokens do design system, com o uso de cada cor e fonte. |
 | `art-prompts.md` | Como gerar as imagens: estilo, formato e prompt de cada uma, inclusive as artes extras que faltam. |
 
