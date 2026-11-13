@@ -275,6 +275,12 @@ export const MEDAL_HALO = 10;
 
 export const MEDAL_HALO_OPACITY = 0.18;
 
+/** Largest side of a streak medal art on the milestone screen; it shrinks to fit the free space. */
+export const STREAK_MEDAL_SIZE = 200;
+
+/** Side of the kept-contract medal on the profile. */
+export const PROFILE_MEDAL_SIZE = 56;
+
 /** Entry of the face, the badge and the medal: grows past full size, then settles. */
 export const POP_FROM_SCALE = 0.4;
 
