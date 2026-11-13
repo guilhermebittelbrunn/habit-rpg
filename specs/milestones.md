@@ -8,9 +8,9 @@ effort: M
 area: [ui, app, data, engine, i18n]
 expo_go: sim
 depends_on: [celebrations, onboarding-questionnaire]
-contends_on: [app/_layout.tsx, app/(tabs)/today.tsx, app/(onboarding)/plan-review.tsx]
+contends_on: [app/_layout.tsx, app/(tabs)/today.tsx, app/(tabs)/insight.tsx]
 feature: milestones
-updated: 2026-11-11
+updated: 2026-11-13
 ---
 
 # Contrato e compromisso dos 66 dias, marcos de streak, fases e Dia 66
@@ -60,6 +60,9 @@ Esta fatia liga essas regras a telas.
 - **Lacuna:** a escolha do contrato, a assinatura do compromisso, o andamento do compromisso, a tela do
   marco, a tela de fase e o resumo do Dia 66.
 
+A lista acima é o retrato de antes da fatia 1, que entrou em `main` na PR #4. A evidência atual está na nota
+da auditoria, logo abaixo do corte.
+
 ## Proposta — corte mínimo
 
 Entrega em duas fatias, nesta ordem: (1) contrato, compromisso e tela do marco do contrato; (2) troca de
@@ -67,13 +70,13 @@ fase e Dia 66. A primeira libera o bônus de marco, que hoje nunca é pago.
 
 ### Fatia 1: contrato, compromisso e marco
 
-- [ ] No fim do onboarding, uma tela pede o contrato de streak (7, 14, 30 ou 50 dias), com o bônus de cada
+- [x] No fim do onboarding, uma tela pede o contrato de streak (7, 14, 30 ou 50 dias), com o bônus de cada
       um, e grava a escolha.
-- [ ] Na mesma tela, o compromisso dos 66 dias: "vou cumprir pelo menos 70% do meu plano até <data do Dia
+- [x] Na mesma tela, o compromisso dos 66 dias: "vou cumprir pelo menos 70% do meu plano até <data do Dia
       66>". Você assina na tela (o gesto está nas perguntas em aberto); a data da assinatura fica
       gravada. Não vale XP nem muda o plano.
-- [ ] O Insight mostra o andamento do compromisso: a porcentagem do plano cumprida até ontem contra os 70%.
-- [ ] Quando o streak geral atinge o marco do contrato, abre a tela do marco com o bônus e os próximos
+- [x] O Insight mostra o andamento do compromisso: a porcentagem do plano cumprida até ontem contra os 70%.
+- [x] Quando o streak geral atinge o marco do contrato, abre a tela do marco com o bônus e os próximos
       marcos, ao fechar o dia, depois de "Dia completo" e "Subiu de nível".
 
 ### Fatia 2: fases e Dia 66
@@ -83,6 +86,67 @@ fase e Dia 66. A primeira libera o bônus de marco, que hoje nunca é pago.
 - [ ] No Dia 66, uma tela resume o ciclo (nível, conclusões, hábitos formados, compromisso cumprido ou não,
       com a porcentagem), lista as quests que seguem para o ciclo seguinte e oferece começar o ciclo 2 ou
       refazer o questionário.
+
+### Nota da auditoria de 2026-11-12
+
+`origin/main` em `3f0689d` (PR #4). A fatia 1 está inteira no código; a fatia 2 não.
+
+- A tela `/contract` (`app/(onboarding)/contract.tsx`) vem depois do resumo da jornada
+  (`src/features/onboarding/afterOnboarding.ts:8`). Ela mostra o compromisso em cima
+  (`CommitmentPledgeCard`, linha `:70`) e as metas de 7, 14, 30 e 50 dias embaixo (`ContractOptions`, `:71`,
+  com `contractOptions` em `src/engine/xp/contract.ts:11`). A assinatura é segurar o `HoldButton` (`:48`) e
+  grava o contrato e a data em `programs.commitment_signed_at` de uma vez (`signContract` em
+  `src/data/repositories/ProgramRepository.ts:138`; migration `src/data/migrations/0007_commitment.ts`; o
+  backup leva a coluna, `src/data/backup/upgrade.ts:13`).
+- Programa sem contrato volta ao `/contract` até o Dia 66 (`needsContract` em `contract.ts:16`, usado em
+  `src/features/onboarding/entryRoute.ts:12`). Isso não estava no corte; foi decisão do plano.
+- O Insight mostra o andamento contra os 70% (`CommitmentCard` em `app/(tabs)/insight.tsx:41`;
+  `commitmentProgress` em `src/engine/insight/commitment.ts:12`, com `COMMITMENT_MIN_RATE = 0.7`, provisória,
+  em `src/engine/constants.ts:315`).
+- O marco do contrato entra na fila depois de "Dia completo" e "Subiu de nível"
+  (`src/engine/xp/celebrations.ts:196`) e abre a `StreakMilestoneView`
+  (`src/features/celebrations/CelebrationHost.tsx:53`). Testes em `src/engine/__tests__/contract.test.ts`,
+  `commitment.test.ts` e `celebrations.test.ts`.
+
+Falta a fatia 2: não há tela de fase nem resumo do Dia 66 em `app/` ou `src/features/`. Nenhuma feature cuida
+dela agora, então é entrega parcial órfã; ela precisa de um `/analyze` próprio. Ao abrir `/today` direto pela
+URL, um programa sem contrato não é levado ao `/contract`. O review da `milestones` deixou assim de propósito,
+porque no iPhone a entrada é sempre o `/`.
+
+Deriva: a spec pedia o texto do compromisso no `PRODUCT-SPEC.md` antes do `/analyze`. Isso não aconteceu. O
+código foi para `main` com a constante provisória (pergunta MS-Q1 do plano), e o `PRODUCT-SPEC.md` § XP ›
+Streaks não fala do compromisso. O texto proposto continua válido e está no fim desta spec. O resumo do Dia 66
+da fatia 2 depende dele.
+
+O `contends_on` passou a listar o que a fatia 2 altera: `app/(onboarding)/plan-review.tsx` saiu, porque só
+a fatia 1 mexia nele, e entrou `app/(tabs)/insight.tsx`, onde a fase vai aparecer.
+
+### Nota da auditoria de 2026-11-13
+
+A feature `milestones-phases` implementou parte da fatia 2 no working tree, sem commit nem merge
+(`origin/main` continua em `3f0689d`). Os itens não foram marcados porque o código não está em `main`.
+
+- Item 1 da fatia 2, no working tree: a tela `PhaseChange` entra na fila de celebrações na primeira abertura a
+  partir do Dia 22 e do Dia 45, e o Insight mostra "Dia N de 66 · fase". A marca de tela vista fica em
+  `programs.phase_shown` (migration `0009`, backup no formato 9). O `/test` passou com 20 critérios ✅ e 3 🔒
+  (`docs/features/milestones-phases/test/report.md`). A correção do rótulo em caixa alta, feita depois, ainda
+  espera reteste.
+- Item 2, em parte: a rota `/cycle-end` mostra nível, feitas, formados, o compromisso e as quests ainda em
+  formação. A única saída é refazer o questionário. Levar as quests não graduadas para o ciclo 2 ficou para uma
+  fatia 2c (pergunta MP-Q1 do plano), que precisa das respostas da seção 11 do
+  `docs/features/milestones-phases/analyze/plan.md` antes do `/analyze`: versão mínima, lembrete diário e
+  bônus de início da quest que continua, como marcar essa quest, rampa da meta e data do Dia 1 do ciclo 2.
+- Deriva a decidir: o `CycleEnd` abre na primeira abertura **depois** do Dia 66, com a última revisão feita, e
+  não no Dia 66 (MP-D3). No Dia 66 o compromisso e os formados ainda mudam. Há texto proposto ao PRODUCT-SPEC
+  na MP-Q2.
+- O PRODUCT-SPEC § Fases › Ciclo seguinte diz que atributos e hábitos formados continuam; o Perfil e o Insight
+  leem só o programa mais recente (`formedHabits` em `src/engine/insight/formed.ts:4`, chamado em
+  `src/features/profile/useProfileOverview.ts:51`). A nota do `CycleEnd` fala só de XP e nível. Isso entra na
+  fatia 2c.
+
+A spec continua `in-progress` depois do merge, com a fatia 2c em aberto. Na 2c, o `contends_on` provável passa a
+ser o planner (`src/engine/planner/compose.ts`), `app/cycle-end.tsx` e
+`src/features/milestones/CycleEndView.tsx`; o `/analyze` dela confirma.
 
 ### Telas
 

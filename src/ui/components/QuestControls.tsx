@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { withOpacity } from "../color";
-import { CheckIcon, UndoIcon } from "../icons/QuestIcons";
+import { CheckIcon, MinusIcon, UndoIcon } from "../icons/QuestIcons";
 import { NATIVE_DRIVER, useReducedMotion } from "../motion";
 import {
   CHECK_POP_DURATION_MS,
@@ -24,7 +24,10 @@ import {
   QUEST_CHECK_FILL_OPACITY,
   QUEST_CHECK_SIZE,
   radius,
+  space,
 } from "../tokens";
+import { AppText } from "./AppText";
+import { ProgressBar } from "./ProgressBar";
 
 export interface QuestCardCheck {
   /** complete: todo quest; undo: done quest; unskip: skipped quest. */
@@ -117,6 +120,83 @@ export function QuestCheck({ check, size = QUEST_CHECK_SIZE, popping = false }: 
   );
 }
 
+export interface QuestAmountButton {
+  accessibilityLabel: string;
+  onPress: () => void;
+  loading: boolean;
+  disabled: boolean;
+}
+
+export interface QuestCardAmount {
+  /** Share of the day's goal already recorded, from 0 to 1. */
+  progress: number;
+  /** Adds one step; with it the controls take the place of the check. */
+  add?: QuestAmountButton & { label: string };
+  /** Removes the last step; left out while nothing is recorded. */
+  remove?: QuestAmountButton;
+}
+
+/** Bar of a quest that accepts partial amounts. The mono line next to it already reads the amount aloud. */
+export function QuestAmountBar({ progress }: { progress: number }) {
+  return (
+    <View style={styles.bar}>
+      <ProgressBar value={progress} />
+    </View>
+  );
+}
+
+interface AmountButtonProps {
+  button: QuestAmountButton;
+  size: number;
+  children: ReactNode;
+}
+
+function AmountButton({ button, size, children }: AmountButtonProps) {
+  return (
+    <Pressable
+      onPress={button.onPress}
+      disabled={button.disabled || button.loading}
+      accessibilityRole="button"
+      accessibilityLabel={button.accessibilityLabel}
+      aria-busy={button.loading}
+      style={({ pressed }) => [
+        styles.check,
+        styles.checkOpen,
+        styles.amountButton,
+        { minWidth: size, height: size },
+        pressed && styles.pressed,
+        button.disabled && !button.loading && styles.disabled,
+      ]}
+    >
+      {button.loading ? <ActivityIndicator color={colors.text} /> : children}
+    </Pressable>
+  );
+}
+
+export interface QuestAmountControlsProps {
+  amount: QuestCardAmount;
+  /** QUEST_CHECK_SIZE on the scene card, MIN_TOUCH_SIZE in a chain row. */
+  size?: number;
+}
+
+/** "−" and "+250 ml" in the place of the check, for a quest done in steps. */
+export function QuestAmountControls({ amount, size = QUEST_CHECK_SIZE }: QuestAmountControlsProps) {
+  const { add, remove } = amount;
+  if (!add) return null;
+  return (
+    <View style={styles.amountControls}>
+      {remove ? (
+        <AmountButton button={remove} size={size}>
+          <MinusIcon color={colors.text} />
+        </AmountButton>
+      ) : null}
+      <AmountButton button={add} size={size}>
+        <AppText variant="label">{add.label}</AppText>
+      </AmountButton>
+    </View>
+  );
+}
+
 const SKIP_ACTION = "skip";
 
 export interface QuestCardOpen {
@@ -182,4 +262,7 @@ const styles = StyleSheet.create({
   checkDone: { backgroundColor: colors.accent, borderColor: colors.accent },
   pressed: { opacity: PRESSED_OPACITY },
   disabled: { opacity: DISABLED_OPACITY },
+  bar: { marginTop: space[1] },
+  amountControls: { flexDirection: "row", alignItems: "center", gap: space[2] },
+  amountButton: { paddingHorizontal: space[3] },
 });

@@ -10,6 +10,7 @@ import {
   removeQuest,
   selectQuests,
   setQuestAnchor,
+  setQuestCurrentDays,
   swapQuest,
 } from "@/engine/planner";
 import { buildProfile } from "@/engine/profile";
@@ -184,6 +185,33 @@ describe("R148: a âncora editada é uma das marcadas em S11", () => {
       "dinner",
       "dinner",
     ]);
+  });
+});
+
+describe('BCF-R9: a resposta de "você já faz isso?" sai na troca e fica na mudança de âncora', () => {
+  const input = plannerInputBuilder({ signals: signalsBuilder({ anchors: ["wake_up", "dinner"] }) });
+  const selection: readonly QuestSelection[] = [
+    { questId: "meditate", step: "focus", score: 0.5 },
+    { questId: "water", step: "base", score: null },
+  ];
+
+  it("a troca leva a quest nova sem resposta", () => {
+    const answered = setQuestCurrentDays(selection, "meditate", 5);
+    const [alternative] = questAlternatives(input, answered, "meditate");
+    if (!alternative) throw new Error("expected an alternative for meditate");
+
+    const swapped = swapQuest(input, answered, "meditate", alternative);
+
+    expect(swapped[0]?.currentDays).toBeUndefined();
+  });
+
+  it("mudar a âncora mantém a resposta", () => {
+    const answered = setQuestCurrentDays(selection, "meditate", 5);
+
+    const moved = setQuestAnchor(input.signals, answered, "meditate", "dinner");
+
+    expect(moved[0]).toMatchObject({ anchor: "dinner", currentDays: 5 });
+    expect(planned(composePlan(input, moved), "meditate").frequency).toBe(5);
   });
 });
 

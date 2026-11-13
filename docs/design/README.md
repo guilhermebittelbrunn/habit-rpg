@@ -9,7 +9,8 @@ Claude Design. É a base visual de toda tela do app. O inventário das telas e d
 | `prototype/<Artboard>.dc.html` | Uma tela por arquivo, no tamanho de um iPhone (390 × 844 pt). O nome do arquivo é o nome do artboard usado no `docs/SCREENS.md`. |
 | `prototype/canvas.json` | Ordem e agrupamento das telas no canvas (as seis linhas de fluxo). |
 | `scenes/<id>.webp` | As 32 cenas de quest (3:2), a cena de celebração e a folha do personagem. |
-| `scenes/onboarding/<tela>.webp` | As 4 telas do onboarding (9:16). |
+| `scenes/onboarding/<tela>.webp` | As 5 telas do onboarding (9:16), com as boas-vindas. |
+| `scenes/extras/<id>.webp` | Estados da Hoje, energia, avatar, classes, medalhas, fases e faixas de nível. |
 | `tokens.json` | Cópia dos tokens do design system, com o uso de cada cor e fonte. |
 | `art-prompts.md` | Como gerar as imagens: estilo, formato e prompt de cada uma, inclusive as artes extras que faltam. |
 
@@ -79,6 +80,7 @@ artifact do protótipo.
 | `#eee4d1` | `text` | Texto principal |
 | `#a39a8c` | `textMuted` | Texto secundário e rótulos |
 | `#fc6a00` | `accent` | Ação principal, check feito, foco, streak |
+| `#b34a00` | `accent` com `background` a 30% por cima (`APP_MARK_SHADE_OPACITY`) | Fim do gradiente da marca da abertura e do ícone do app |
 | `#d9a43f` | `gold` | XP, nível, conquista |
 | `#629f3d` | `success` | Conclusão alta, Apple Health conectado |
 | `#d9534f` | `danger` | Ação que apaga ou substitui dado |
@@ -108,7 +110,7 @@ por um ponto de foco, em vez de cortar a imagem antes. O ponto de foco usado no 
 | `prepare_tomorrow.webp` | Preparar o amanhã | centro, 30% |
 | `in_bed_on_time.webp` | Na cama no horário | centro, 30% |
 | `phone_out_of_bedroom.webp` | Celular fora do quarto | centro, 30% |
-| `character-sheet.webp` | Folha do personagem: corpo inteiro e três rostos | usada no avatar, nas boas-vindas e no nível |
+| `character-sheet.webp` | Folha do personagem: corpo inteiro e três rostos | último recurso do avatar do Perfil e da tela de nível, quando falta o retrato da faixa |
 
 Os arquivos aqui são a fonte. Eles entram em `assets/illustrations/` pela spec que liga as cenas ao app,
 com o nome do id da quest no catálogo. A tabela acima traz o foco das 13 cenas usadas no protótipo; nas

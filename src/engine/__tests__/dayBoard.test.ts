@@ -486,3 +486,57 @@ describe("determinismo do quadro", () => {
     );
   });
 });
+
+describe("quantidade da água no quadro (R1, R4)", () => {
+  const boardQuestOf = (result: DayBoard, questId: QuestId) =>
+    [...result.todo, ...result.done, ...result.skipped]
+      .flatMap((group) => group.quests)
+      .find((quest) => quest.questId === questId);
+  const water2L = weekItemBuilder("water", { goal: 2 });
+
+  it("na semana 1 a meta da barra é a versão mínima de 0,25 L", () => {
+    const result = board({ amounts: [{ questId: "water", date: START, amount: 0 }] });
+
+    expect(boardQuestOf(result, "water")?.amount).toEqual({ amount: 0, goal: 0.25, step: 0.25, progress: 0 });
+  });
+
+  it("na semana 4 a barra mede o total contra a meta de 2 L", () => {
+    const result = board({
+      weeks: [weekPlanBuilder(4, [water2L, PUSH_UPS])],
+      date: day(22),
+      today: day(22),
+      amounts: [{ questId: "water", date: day(22), amount: 1.5 }],
+    });
+
+    expect(boardQuestOf(result, "water")?.amount).toEqual({
+      amount: 1.5,
+      goal: 2,
+      step: 0.25,
+      progress: 0.75,
+    });
+  });
+
+  it("o progresso para em 1 quando o total passa da meta", () => {
+    const result = board({ amounts: [{ questId: "water", date: START, amount: 0.75 }] });
+
+    expect(boardQuestOf(result, "water")?.amount).toMatchObject({ amount: 0.75, progress: 1 });
+  });
+
+  it("sem registro o total é 0, e o registro de outro dia não entra", () => {
+    const result = board({ amounts: [{ questId: "water", date: day(2), amount: 1 }] });
+
+    expect(boardQuestOf(result, "water")?.amount).toMatchObject({ amount: 0, progress: 0 });
+    expect(boardQuestOf(board(), "water")?.amount).toMatchObject({ amount: 0, progress: 0 });
+  });
+
+  it("as outras quests não têm quantidade", () => {
+    expect(boardQuestOf(board(), "push_ups")?.amount).toBeNull();
+  });
+
+  it("a quantidade não conclui a quest: o estado vem só das conclusões", () => {
+    const result = board({ amounts: [{ questId: "water", date: START, amount: 0.25 }] });
+
+    expect(boardQuestOf(result, "water")?.status).toBe("todo");
+    expect(result.fullDay).toBe(false);
+  });
+});

@@ -1,6 +1,6 @@
 import i18next from "i18next";
 import { describe, expect, it } from "vitest";
-import { RESCUE_AFTER_MISSES, STREAK_FORGIVE_AFTER } from "@/engine/constants";
+import { PROGRAM_DAYS, RESCUE_AFTER_MISSES, STREAK_FORGIVE_AFTER } from "@/engine/constants";
 import en from "@/i18n/en";
 import ptBR from "@/i18n/pt-BR";
 
@@ -73,9 +73,23 @@ describe("plural dos avisos de resgate e de pular", () => {
       lng,
       interpolation: { escapeValue: false },
     });
-    return (key: "today.rescue.body" | "today.skipSheet.rule", count: number) =>
+    return (key: "today.rescue.body" | "today.skipSheet.rule" | "notifications.rescue.body", count: number) =>
       instance.t(key, { count, minimal: "1 copo" });
   }
+
+  it("a notificação de resgate concorda com o número de faltas seguidas", async () => {
+    const pt = await noticeTranslator("pt-BR");
+    const enT = await noticeTranslator("en");
+
+    expect([1, RESCUE_AFTER_MISSES].map((count) => pt("notifications.rescue.body", count))).toEqual([
+      "1 falta seguida. Hoje a versão mínima já basta: 1 copo.",
+      "2 faltas seguidas. Hoje a versão mínima já basta: 1 copo.",
+    ]);
+    expect([1, RESCUE_AFTER_MISSES].map((count) => enT("notifications.rescue.body", count))).toEqual([
+      "1 miss in a row. Today the minimal version is enough: 1 copo.",
+      "2 misses in a row. Today the minimal version is enough: 1 copo.",
+    ]);
+  });
 
   it("o resgate concorda com o número de faltas seguidas", async () => {
     const pt = await noticeTranslator("pt-BR");
@@ -120,5 +134,24 @@ describe("plural do backup", () => {
       ["No cycles", "1 cycle", "8 cycles"],
       ["Last backup 0 days ago.", "Last backup 1 day ago.", "Last backup 8 days ago."],
     ]);
+  });
+});
+
+describe("plural da abertura", () => {
+  it("a duração do programa concorda com o número de dias nos dois idiomas", async () => {
+    const translate = async (lng: "pt-BR" | "en") => {
+      const instance = i18next.createInstance();
+      await instance.init({
+        resources: { "pt-BR": { translation: ptBR }, en: { translation: en } },
+        lng,
+        interpolation: { escapeValue: false },
+      });
+      return (count: number) => instance.t("boot.programDays", { count });
+    };
+    const pt = await translate("pt-BR");
+    const enT = await translate("en");
+
+    expect([1, PROGRAM_DAYS].map(pt)).toEqual(["1 dia", "66 dias"]);
+    expect([1, PROGRAM_DAYS].map(enT)).toEqual(["1 day", "66 days"]);
   });
 });

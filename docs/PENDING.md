@@ -313,17 +313,38 @@ Formato de cada item:
   comportamento antes do Dia 1 fica provado só no motor e no navegador. Para conferir: nenhum lembrete chega no dia
   da escolha, e o primeiro chega no Dia 1, na hora da âncora da quest.
 
-- [ ] **Gerar as artes extras: estados da Hoje, energia, avatar, classes, medalhas, fases, faixas de nível e boas-vindas** — origem: prototipação de telas · quando: quando o gerador de imagem liberar de novo (nenhuma spec espera por elas)
-  Por quê: as 32 cenas de quest, a cena de celebração e as 4 telas do onboarding já existem, mas faltam 29 imagens
-  extras. São 4 estados da Hoje (lote 14), 3 retratos de energia e 1 avatar (lote 15), 8 retratos de classe (lotes 9
-  e 10), 4 cenas de fase (lote 11), 4 medalhas de streak (lote 12), 4 retratos de faixa de nível (lote 13) e as
-  boas-vindas em 9:16 (lote 16). As dos lotes 14 a 16 ainda não têm spec: viram tarefa pelo `/spec` quando chegarem. Sem elas, as telas usam o que já existe: o rosto da folha do personagem
-  no Perfil e na tela de nível, e cenas de quest nas telas de fase. Como: colar uma vez o prompt da seção "Fila automática"
-  de `docs/design/art-prompts.md` (8 itens, lotes 9 a 16) e depois escrever `próximo` a cada vez que o limite
-  liberar; ou copiar o prompt de cada lote da seção "Artes extras" de `docs/design/art-prompts.md`, anexar a folha do personagem (menos nas medalhas) e trazer a
-  imagem para a conversa dizendo o número do lote. Os quadros são recortados e salvos em `docs/design/scenes/`.
-  Para conferir: `ls docs/design/scenes/` mostra `rebuilder.webp`, `phase_foundation.webp`, `streak_7.webp` e
-  `tier_1.webp`, entre outros. Conferido em 2026-11-11: nenhuma delas existe ainda.
+- [ ] **Gerar a fila RPG: sombras dos vícios, mapa da jornada, companheiro, capítulos, brasões e itens** — origem: prototipação de telas · quando: quando o gerador de imagem liberar (nenhuma spec espera por elas)
+  Por quê: as artes atuais repetem o mesmo enquadramento; estes elementos dão variedade e cara de RPG. São 17 imagens,
+  descritas na seção "Fila RPG (prompt mestre 2)" de `docs/design/art-prompts.md`. Como: anexar a folha do personagem,
+  colar o prompt mestre 2 uma vez e escrever `próximo` a cada vez que o limite liberar; trazer as imagens dizendo o
+  número do item. Depois que chegarem, as specs são escritas em cima delas. Para conferir: `ls docs/design/scenes/rpg/`
+  mostra os arquivos recortados.
+
+- [ ] **Refazer a cena `phase_consolidation`** — origem: `art-milestones` · quando: quando o gerador de imagem liberar (não bloqueia nada)
+  Por quê: as 28 artes extras chegaram em 2026-11-12, mas na `phase_consolidation` o personagem saiu com uma faixa
+  escura sobre os olhos. Até ser refeita, a tela da consolidação usa `phase_building`. Como: na conversa da fila
+  automática (`docs/design/art-prompts.md`), escrever `redo 6 panel 3`, ou gerar a cena avulsa com o prompt de
+  cena única e a descrição do quadro 3 do lote 11. Depois de salvar a arte refeita, copiar
+  `docs/design/scenes/extras/phase_consolidation.webp` para `assets/illustrations/extras/`, importar o arquivo em
+  `src/features/illustrations/scenes.ts` e trocar o `null` de `phase_consolidation` no `EXTRA_ART` pelo import, na
+  mesma mudança: o teste do registro reprova arquivo copiado com a entrada ainda em `null`. Para conferir: o rosto
+  aparece inteiro em `docs/design/scenes/extras/phase_consolidation.webp`, e a tela "Consolidação" (Dia 45) mostra a
+  arte nova no lugar de `phase_building`.
+- [ ] **Refazer a cena `cycle_end` com o personagem no terço de baixo** — origem: `art-milestones` · quando: quando o gerador de imagem liberar (não bloqueia nada)
+  Por quê: na tela de fim do ciclo a cena ocupa a altura inteira, e o rosto do personagem, que está entre 20% e 28%
+  da altura da arte, fica atrás do rótulo e do título. Mudar o foco não desloca a arte nessa proporção. Como: gerar a
+  cena avulsa com o prompt de cena única e a descrição do quadro 4 do lote 11 de `docs/design/art-prompts.md`,
+  acrescentando `character small in the lower third of the frame, open sky in the upper half`. Salvar em
+  `docs/design/scenes/extras/cycle_end.webp` e copiar por cima de `assets/illustrations/extras/cycle_end.webp`; o
+  registro já importa esse arquivo. Para conferir: na tela de fim do ciclo (Dia 67, depois da revisão da semana 10),
+  a 390 × 844 e a 375 × 667, o rosto aparece abaixo do texto ou entre os blocos, sem nada escrito por cima.
+- [ ] **Reexportar as medalhas de streak com fundo `#0C0A08`** — origem: `art-milestones` · quando: quando for conveniente (opcional)
+  Por quê: o fundo das quatro medalhas é um quase preto mais escuro que o do app (`rgb(7, 5, 4)` contra
+  `rgb(12, 10, 8)`); na tela do marco aparece um quadrado de 200 pt levemente mais escuro, com as faíscas cortadas na
+  borda reta. No Perfil a medalha já sai em recorte redondo. Como: num editor de imagem, trocar o fundo quase preto de
+  `assets/illustrations/extras/streak_7.webp`, `streak_14.webp`, `streak_30.webp` e `streak_50.webp` por `#0C0A08`,
+  sem mexer no desenho, e salvar em webp com o mesmo tamanho (616 × 616). Para conferir: na tela do marco o quadrado
+  some contra o fundo.
 
 - [ ] **Terminar o questionário que estiver pela metade antes de abrir a versão nova** — origem: `questionnaire-v2` · quando: antes de abrir no Expo Go a versão com a `questionnaire-v2`
   Por quê: o rascunho gravado pela versão 1 do questionário é descartado na leitura, e o questionário recomeça da
@@ -336,7 +357,9 @@ Formato de cada item:
   obriga a `engine-baseline-frequency` a criar a versão 3 e um segundo passo de conversão. Como: não usar
   "Refazer o questionário" nos Ajustes nem apagar os dados do app nesse intervalo. Sem isso: a próxima feature
   precisa tratar um formato a mais de resposta. Para conferir: no banco do aparelho, nenhuma linha de `answers`
-  com `questionnaire_version = 2` antes da `engine-baseline-frequency` entrar.
+  com `questionnaire_version = 2` antes da `engine-baseline-frequency` entrar. Conferido em 2026-11-12: as duas
+  entraram juntas em `main` na PR #4 (`3f0689d`, `git show --stat 3f0689d`), então a janela de risco não chegou a
+  abrir. Pode marcar como feito.
 - [ ] **Conferir no iPhone as opções em frase com o texto grande do iOS** — origem: `questionnaire-v2` · quando: depois de abrir a versão nova no Expo Go
   Por quê: o navegador não reproduz o tamanho de texto do iOS, e as frases mais longas (B1 "Quero mais energia no
   dia e um sono melhor", C2, S6) quebram em duas linhas. Como: Ajustes do iPhone → Acessibilidade → Tela e Tamanho
@@ -368,6 +391,25 @@ Formato de cada item:
   se 0 treinos medidos deve ceder ao B2. Sem isso: o treino de quem não registra treino no Apple Health começa pela
   dose, e uma sugestão aceita na revisão pode partir do número simulado. Para conferir: o plano novo mostra o
   treino de força com a frequência dos treinos medidos (arredondada para baixo, no máximo o alvo da quest).
+- [ ] **Refazer o questionário para o programa partir dos dias que você já faz cada hábito (opcional)** — origem: `baseline-current-frequency` · quando: quando quiser, depois de abrir a versão com a pergunta "Já faço isso"
+  Por quê: a resposta só existe enquanto o plano é montado no onboarding; o programa em andamento não muda. Como:
+  Ajustes → "Refazer o questionário"; na tela do plano, tocar em "Já faço isso" em cada quest que você já pratica
+  e escolher os dias por semana. Sem isso: nada quebra, o programa atual segue com a semana 1 que já tinha. Para
+  conferir: a quest respondida aparece na semana 1 com a frequência escolhida (até o alvo dela) e o mesmo número
+  de dias marcados.
+- [ ] **Conferir no iPhone o seletor "Já faço isso" com texto grande e no VoiceOver** — origem: `baseline-current-frequency` · quando: depois de abrir a versão nova no Expo Go
+  Por quê: o navegador não reproduz o tamanho de texto do iOS nem o VoiceOver, e a fileira de até 8 opções precisa
+  caber no card em 375 pt. Como: Texto Maior no máximo (Ajustes do iPhone → Acessibilidade → Tela e Tamanho do
+  Texto); refazer o questionário com Saúde e Mente; na tela do plano, abrir "Já faço isso" de uma quest de alvo 7
+  (diário ou sol pela manhã) e olhar a fileira; depois ligar o VoiceOver e passar o dedo pelas opções. Para
+  conferir: nenhum número corta, cada opção tem pelo menos 44 pt, e o VoiceOver lê cada uma com o nome da quest
+  (por exemplo "Meditar: 5 dias por semana") e diz qual está marcada.
+- [ ] **Na F9, conferir a sugestão do treino vinda do Apple Health e decidir se ela vence a sua resposta** — origem: `baseline-current-frequency` · quando: na F9 (`native-healthkit`)
+  Por quê: até a F9 a sugestão do treino vem do B2; com o Apple Health real, ela passa a vir dos treinos medidos,
+  e hoje a resposta que você muda à mão vence o dado medido. Como: no build da F9, com treinos registrados, refazer
+  o questionário e ver a sugestão do "Já faço isso" no treino de força; mudar o valor e ver se o plano segue a sua
+  resposta. Depois decidir se o dado medido deve vencer ou se o botão deve sumir no treino quando houver dado real.
+  Para conferir: a sugestão bate com os treinos dos últimos 30 dias (no máximo o alvo da quest).
 - [ ] **Exportar um backup antes de abrir a versão com o contrato** — origem: `milestones` · quando: antes de abrir no Expo Go a versão com a migration 0007
   Por quê: a 0007 acrescenta a coluna `commitment_signed_at` em `programs`. Ela não reescreve dado nenhum, mas a
   regra do repo pede backup antes de toda migration, e um backup exportado pela versão nova não importa na antiga.
@@ -382,6 +424,72 @@ Formato de cada item:
   duas vezes no botão, o que assina e segue para os lembretes ou para a Hoje. Só há uma assinatura por programa,
   então faça nessa ordem. Sem isso: o `/test` marca esses pontos como 🔒. Para conferir: o toque duplo do
   VoiceOver assina uma vez só, e o rótulo do botão continua legível enquanto a barra passa por baixo dele.
+- [ ] **Abrir no Expo Go a versão com a água em passos** — origem: `quantity-progress` · quando: depois do merge da `quantity-progress` (uma abertura cobre também os itens das migrations anteriores)
+  Por quê: a migration `0008` cria a tabela `quest_amounts` no primeiro boot sobre o banco do iPhone, e o `/test`
+  só mede no `node:sqlite` e no `expo-sqlite` do navegador. Como: `pnpm start`, ler o QR com a câmera, esperar a
+  Hoje carregar sem a tela de erro de boot e tocar "+250 ml" na água; fechar o Expo Go por completo (deslizar para
+  cima no seletor de apps) e reabrir. Sem isso: um erro da `0008` no SQLite nativo só aparece no uso real. Para
+  conferir: depois de reabrir, o card da água mostra o mesmo total. Não precisa de backup: a `0008` só cria uma
+  tabela e não toca dado existente; um backup exportado pela versão nova (formato 8) só não abre numa versão
+  anterior do app.
+- [ ] **Conferir no Expo Go as artes da Hoje, do check-in e da revisão** — origem: `art-today-states` · quando: depois do merge (opcional)
+  Por quê: o `/test` mede no navegador; a nitidez na tela 3x, o VoiceOver e a rolagem só aparecem no iPhone. Como:
+  `pnpm start` e ler o QR. Na Hoje, abrir a folha de energia pelo selo do cabeçalho e ver se os três rostos são
+  reconhecíveis no círculo de 56 pt (no iPhone SE, se tiver); escolher "Baixa" e ver a miniatura do aviso; voltar ao
+  plano normal. Concluir as quests do dia e rolar a Hoje até a cena no fim da aba A fazer. Com o VoiceOver ligado,
+  conferir que as imagens não são anunciadas. A abertura da revisão só aparece no Dia 8, 15 e seguintes. Sem isso:
+  um recorte ruim no rosto ou uma imagem anunciada pelo VoiceOver só aparecem no uso. Para conferir: os três rostos
+  inteiros no círculo e nenhuma imagem lida pelo VoiceOver.
+- [ ] **Conferir no Expo Go os retratos do personagem e o fundo das boas-vindas** — origem: `art-character-identity` · quando: depois do merge (opcional)
+  Por quê: o `/test` mede no navegador; a nitidez dos retratos na tela 3x, o VoiceOver e o fundo das boas-vindas
+  sob a ilha dinâmica só aparecem no iPhone. Como: `pnpm start` e ler o QR. No Perfil, ver o retrato da faixa no
+  anel e o selo da classe acima do nível, com o rosto reconhecível no círculo de 24 pt. Em Ajustes, "Refazer o
+  questionário": olhar as boas-vindas (rosto no topo, texto legível, nada escondido pela ilha dinâmica), responder
+  até o resultado e ver o retrato da classe no card do tipo de reset; sair com "Descartar respostas novas", sem
+  confirmar o plano novo. Repetir o Perfil e as boas-vindas com o VoiceOver ligado. "Subiu de nível" só aparece
+  quando você sobe de nível; quando aparecer, ver se o retrato da faixa está nítido no anel dourado. Sem isso: um
+  retrato borrado, um rosto cortado no círculo ou uma imagem anunciada pelo VoiceOver só aparecem no uso. Para
+  conferir: retratos nítidos com o rosto inteiro, o texto das boas-vindas fora da ilha dinâmica e o VoiceOver lendo
+  o selo como "Tipo" seguido do nome da classe, sem anunciar as imagens.
+- [ ] **Exportar um backup antes de abrir a versão com as telas de fase** — origem: `milestones-phases` · quando: antes de abrir no Expo Go a versão com a migration `0009`
+  Por quê: a `0009` acrescenta a coluna `phase_shown` à tabela `programs`. Ela não reescreve dado, mas a regra do
+  repo pede backup antes de toda migration, e um backup exportado pela versão nova (formato 9) não abre numa versão
+  anterior do app. Como: Ajustes → Exportar backup → salvar no Arquivos; depois abrir a versão nova. Se a
+  `quantity-progress` entrar junto, o mesmo backup cobre a `0008`. Sem isso: voltar para a versão anterior com os
+  seus dados fica sem caminho. Para conferir: o arquivo exportado aparece no app Arquivos antes da primeira abertura
+  da versão nova.
+- [ ] **Conferir no iPhone a tela da fase com o relógio real** — origem: `milestones-phases` · quando: na primeira abertura do Dia 22 do seu programa (ou na primeira abertura desta versão, se o programa já passou do Dia 22)
+  Por quê: o `/test` simula o dia por script no navegador; a primeira abertura real, a volta do segundo plano na
+  virada do dia e a `0009` no SQLite nativo não são medidas lá. Como: no Dia 22, abrir o app, fazer a revisão da
+  semana 3 e ver a tela "Construção" ao voltar para a Hoje; fechar o Expo Go por completo (deslizar para cima no
+  seletor de apps), reabrir e ver que ela não volta. Se o programa já passou do Dia 22 quando esta versão chegar, a
+  tela da fase atual aparece uma vez na primeira abertura, com o dia de hoje. Sem isso: uma tela repetida ou perdida
+  só aparece no uso real. Para conferir: a tela aparece uma vez e não volta depois de reabrir o app.
+- [ ] **Conferir no Expo Go as medalhas de streak, as cenas das fases e a miniatura da fundação** — origem: `art-milestones` · quando: na primeira abertura no Expo Go da versão com esta feature (opcional)
+  Por quê: o `/test` mede no navegador; a nitidez das artes numa tela 3x e o VoiceOver só aparecem no iPhone. Como:
+  `pnpm start` e ler o QR. Num dia da fundação (Dias 1 a 21), ver na Hoje a miniatura `phase_foundation` à esquerda
+  do aviso dourado. Se o contrato do programa atual já foi cumprido, abrir o Perfil e ver a medalha na linha
+  "Contrato cumprido"; ligar o VoiceOver e passar o dedo por essa linha. A tela do marco só aparece ao fechar o dia
+  que completa o contrato, e a tela "Construção" na primeira abertura a partir do Dia 22; quando aparecerem, olhar a
+  medalha e a cena de fundo. Sem isso: uma medalha borrada ou uma imagem anunciada pelo VoiceOver só aparecem no uso.
+  Para conferir: medalha, miniatura e cenas sem serrilhado, e o VoiceOver lendo só a frase (por exemplo "Contrato de
+  14 dias seguidos cumprido"), sem anunciar imagem.
+- [ ] **Conferir o ícone e a abertura no primeiro build de desenvolvimento** — origem: `app-icon-splash` · quando: na F9 (`native-healthkit`), depois de instalar o primeiro build de desenvolvimento
+  Por quê: no Expo Go aparecem o ícone e a abertura do próprio Expo Go; o `icon` do `app.json` só entra no
+  prebuild. Como: instalar o build, olhar a tela inicial e abrir o app frio. Sem isso: o critério do ícone fica 🔒.
+  Para conferir: na tela inicial, o quadrado laranja com a chama escura, sem borda branca; ao abrir, a marca, o nome
+  e "66 dias" no fundo escuro antes da Hoje.
+- [ ] **Decidir a tela de abertura nativa** — origem: `app-icon-splash` · quando: na análise da F9
+  Por quê: sem o `expo-splash-screen`, ninguém viu o que o iOS mostra antes de o JavaScript carregar. Como: no build
+  de desenvolvimento, abrir o app frio e olhar se há um clarão branco antes da abertura escura. Se houver,
+  `npx expo install expo-splash-screen` e o plugin com `backgroundColor: "#0C0A08"` (o `colors.background`),
+  `image: "./assets/icon.png"` e `imageWidth: 120`, mais um caso no `src/ui/__tests__/appIcon.test.ts` que compara
+  essa cor com o token. Para conferir: abrir o app frio duas vezes sem ver tela branca.
+- [ ] **Ver no iPhone o texto de um lembrete diário** — origem: `app-icon-splash` · quando: depois do merge (opcional)
+  Por quê: o Vitest prova o texto, mas a tela bloqueada do iPhone não foi vista. Como: no Expo Go, com os lembretes
+  ligados e uma quest na semana 1, mudar nos Ajustes o horário da âncora dela para dois minutos depois e bloquear o
+  iPhone. Os lembretes antigos são trocados na primeira abertura, sem reinstalar. Para conferir: o corpo traz a
+  versão mínima, por exemplo "Depois de acordar, eu vou fazer 1 flexão.".
 
 ## Feito
 
@@ -391,11 +499,11 @@ Formato de cada item:
   cards da Hoje continuam lisos, as telas do onboarding ficam com o fundo escuro de sempre e o sinal de pronto da
   spec `illustrations` ("todos os cards da Hoje têm cena; texto legível no iPhone SE") fica aberto. Como:
   1. Escolha o gerador de imagem e confira que a licença permite uso pessoal do que ele gera.
-  2. Gere a folha do avatar com o prompt do `assets/README.md` e escolha uma. Reescreva o `[AVATAR]` do README
+  2. Gere a folha do personagem com o prompt do `assets/README.md` e escolha uma. Reescreva o `[AVATAR]` do README
      para descrever o personagem escolhido e salve a folha em 1024 × 1024 como
-     `assets/illustrations/reference/avatar.webp`.
+     `assets/illustrations/extras/character_sheet.webp`.
   3. Para cada uma das 32 quests e das 4 telas, junte o prompt base, o `[AVATAR]`, a cena da tabela e o
-     complemento do formato. Se a ferramenta aceitar, mande a folha do avatar como imagem de referência. Recorte
+     complemento do formato. Se a ferramenta aceitar, mande a folha do personagem como imagem de referência. Recorte
      o resultado para 2,5:1 (quest) ou 9:16 (tela) antes de converter.
   4. Converta e confira o peso. O `brew install webp` só na primeira vez; troque `<id>` e `<tela>` pelo nome da
      tabela do README:

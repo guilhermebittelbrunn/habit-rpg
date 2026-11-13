@@ -263,6 +263,16 @@ export interface QuestSelection {
   score: number | null;
   /** Anchor picked by the person during review; wins over the anchor rule. */
   anchor?: Anchor;
+  /** Days a week the person said they already do the quest, during review; wins over the suggestion. */
+  currentDays?: number;
+}
+
+/** The "do you already do this?" question of one quest in the plan. */
+export interface CurrentDaysQuestion {
+  /** The answer in effect: the person's, else the suggestion, never above `max`. */
+  value: number;
+  /** Highest option: the quest target or the days available, whichever is lower. */
+  max: number;
 }
 
 export interface PlannedQuest {
@@ -318,6 +328,13 @@ export type QuestOrigin = (typeof QUEST_ORIGINS)[number];
 export const PROGRAM_PHASES = ["foundation", "building", "consolidation", "after"] as const;
 export type ProgramPhase = (typeof PROGRAM_PHASES)[number];
 
+/** Program phases that open a screen the first time the app opens in them; "after" is the end of the cycle. */
+export const PHASE_SCREENS = ["building", "consolidation", "after"] as const;
+export type PhaseScreen = (typeof PHASE_SCREENS)[number];
+
+/** Phases inside the 66 days. */
+export type ActivePhase = Exclude<ProgramPhase, "after">;
+
 export const STREAK_CONTRACTS = [7, 14, 30, 50] as const;
 export type StreakContract = (typeof STREAK_CONTRACTS)[number];
 
@@ -371,6 +388,13 @@ export interface CompletionRecord {
   date: LocalDate;
   /** Done as the minimal version on a difficult day. */
   minimal: boolean;
+}
+
+/** Amount recorded by hand for a quest on a day, in the goal's unit. */
+export interface AmountRecord {
+  questId: QuestId;
+  date: LocalDate;
+  amount: number;
 }
 
 export interface QuestNotes {
@@ -558,6 +582,20 @@ export interface BoardQuest extends DayQuest {
   goalDisplay: GoalDisplay;
   /** Streak of the quest as of today. */
   streak: number;
+  /** null for quests without partial amounts. */
+  amount: QuestAmountView | null;
+}
+
+/** Progress of a quest that accepts partial amounts. */
+export interface QuestAmountView {
+  /** Recorded on the day, in the goal's unit. */
+  amount: number;
+  /** The day's goal: the minimal version in weeks 1 to 3 and on difficult days. */
+  goal: number;
+  /** One tap. */
+  step: number;
+  /** amount / goal, from 0 to 1. */
+  progress: number;
 }
 
 export interface AnchorGroup {
@@ -794,6 +832,8 @@ export interface ReminderItem {
   minutes: ClockMinutes;
   /** Time the sleep quests ask for that week; null for the others. */
   clock: ClockMinutes | null;
+  /** True when the goal of `date` is the quest's minimal version: weeks 1 to 3 of a quest that has one. */
+  minimal: boolean;
 }
 
 export interface BackupReminderInput {

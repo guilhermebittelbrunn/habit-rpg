@@ -1,18 +1,20 @@
 import { plannedWeekItem } from "@/engine/planner";
 import type { Anchor } from "@/engine/questionnaire";
-import type {
-  DoseLevel,
-  PlanGoal,
-  PlannedQuest,
-  ProgramInfo,
-  ProgramQuest,
-  QuestId,
-  QuestOrigin,
-  QuestStatus,
-  StreakContract,
-  SubstituteAction,
-  WeekItem,
-  WeekPlan,
+import {
+  type DoseLevel,
+  PHASE_SCREENS,
+  type PhaseScreen,
+  type PlanGoal,
+  type PlannedQuest,
+  type ProgramInfo,
+  type ProgramQuest,
+  type QuestId,
+  type QuestOrigin,
+  type QuestStatus,
+  type StreakContract,
+  type SubstituteAction,
+  type WeekItem,
+  type WeekPlan,
 } from "@/engine/types";
 import type { SqlValue } from "../adapter";
 
@@ -24,6 +26,7 @@ export interface ProgramRow {
   dose_level: number;
   streak_contract: number | null;
   commitment_signed_at: string | null;
+  phase_shown: string | null;
   created_at: string;
 }
 
@@ -57,6 +60,8 @@ export interface StoredProgram extends ProgramInfo {
   profileId: number;
   /** Instant the 66-day commitment was signed; null before signing. */
   commitmentSignedAt: string | null;
+  /** Last phase screen shown for this program; null before Day 22. */
+  phaseShown: PhaseScreen | null;
   createdAt: string;
 }
 
@@ -90,6 +95,10 @@ export function programQuestToParams(programId: number, quest: ProgramQuest): Sq
   ];
 }
 
+function parsePhaseShown(value: string | null): PhaseScreen | null {
+  return PHASE_SCREENS.find((phase) => phase === value) ?? null;
+}
+
 export function rowToStoredProgram(row: ProgramRow): StoredProgram {
   return {
     id: row.id,
@@ -99,6 +108,7 @@ export function rowToStoredProgram(row: ProgramRow): StoredProgram {
     doseLevel: row.dose_level as DoseLevel,
     streakContract: row.streak_contract as StreakContract | null,
     commitmentSignedAt: row.commitment_signed_at,
+    phaseShown: parsePhaseShown(row.phase_shown),
     createdAt: row.created_at,
   };
 }

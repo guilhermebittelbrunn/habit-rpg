@@ -58,6 +58,36 @@ describe("recorte da cena pelo ponto de foco", () => {
     expect(right ? right.left + right.width : null).toBeCloseTo(390, 10);
   });
 
+  describe("arte 9:16 na tela inteira", () => {
+    const PORTRAIT_RATIO = 9 / 16;
+    const TOP_FOCUS = { x: 0.5, y: 0.3 };
+
+    it("a 390 × 844 perde uns 42 pt de cada lado e mantém o topo", () => {
+      const frame = coverFrame({ width: 390, height: 844 }, PORTRAIT_RATIO, TOP_FOCUS);
+
+      expect(frame?.width).toBeCloseTo(474.75, 3);
+      expect(frame?.height).toBe(844);
+      expect(frame?.left).toBeCloseTo(-42.375, 3);
+      expect(frame?.top).toBeCloseTo(0, 10);
+    });
+
+    it("a 375 × 667 quase não corta", () => {
+      const frame = coverFrame({ width: 375, height: 667 }, PORTRAIT_RATIO, TOP_FOCUS);
+
+      expect(frame?.width).toBeCloseTo(375.1875, 4);
+      expect(frame?.height).toBe(667);
+      expect(frame?.left).toBeCloseTo(-0.09375, 5);
+      expect(frame?.top).toBeCloseTo(0, 10);
+    });
+
+    it("tratada como 3:2, a mesma tela fica com um quadro mais de três vezes mais largo", () => {
+      const frame = coverFrame({ width: 390, height: 844 }, SCENE_RATIO, TOP_FOCUS);
+
+      expect(frame?.width).toBe(1266);
+      expect(frame?.left).toBe(-438);
+    });
+  });
+
   it("caixa sem largura ou sem altura não tem recorte", () => {
     expect(coverFrame({ width: 0, height: 156 }, SCENE_RATIO, CENTER)).toBeNull();
     expect(coverFrame({ width: 358, height: 0 }, SCENE_RATIO, CENTER)).toBeNull();

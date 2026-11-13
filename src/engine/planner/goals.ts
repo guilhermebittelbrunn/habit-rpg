@@ -11,13 +11,13 @@ import {
   MIN_WEEKLY_FREQUENCY,
   MINUTES_PER_DAY,
   MINUTES_PER_HOUR,
-  TRAINING_QUESTS,
   UNTIMED_QUEST_MINUTES,
   WAKE_WINDOW_BY_TARGET,
 } from "../constants";
 import { EngineError } from "../errors";
 import type { AmountUnit, ClockMinutes, DoseLevel, PlanGoal, Quest } from "../types";
 import type { PlannerInput } from "./context";
+import { suggestedCurrentDays } from "./training";
 
 /** Rounds toward the start of the range, so the rounded goal is never harder than the exact one. */
 export function roundTowardStart(value: number, start: number, target: number, unit: AmountUnit): number {
@@ -96,17 +96,21 @@ export function planGoal(quest: Quest, dose: DoseLevel, input: PlannerInput): Pl
   }
 }
 
-/** Week-1 times: the catalog start moved by the dose, raised to the days already trained for workouts. */
+/**
+ * Week-1 times: the catalog start moved by the dose, raised to the days the person already does the quest.
+ * `answeredDays` is the person's answer; without it, workouts use `trainingDays` and the rest the default.
+ */
 export function weekFrequency(
   quest: Quest,
   dose: DoseLevel,
   availableDays: number,
   trainingDays: number,
+  answeredDays: number | null = null,
 ): number {
   if (isBaseQuest(quest)) return DAYS_PER_WEEK;
   if (quest.substitute) return quest.frequency.start;
   const byDose = quest.frequency.start + DOSE_FREQUENCY_DELTA[dose];
-  const adjusted = TRAINING_QUESTS.includes(quest.id) ? Math.max(byDose, trainingDays) : byDose;
+  const adjusted = Math.max(byDose, answeredDays ?? suggestedCurrentDays(quest, trainingDays));
   const ceiling = Math.min(quest.frequency.target, availableDays);
   return Math.max(MIN_WEEKLY_FREQUENCY, Math.min(ceiling, adjusted));
 }

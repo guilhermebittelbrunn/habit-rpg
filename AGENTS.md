@@ -145,11 +145,12 @@ src/data/
 - `tokens.ts`: cores (fundo `#0C0A08`, card `#1A1613`, laranja `#FC6A00`, creme `#EEE4D1`, dourado
   `#D9A43F`, verde `#629F3D`; provisórias: texto secundário `#A39A8C`, borda `#2B241E`, perigo `#D9534F`),
   tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
-- Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal; `contentKey` remonta só o
-  conteúdo e zera a rolagem, mantendo fundo e rodapé; `centerContent` centra o conteúdo curto), `Card`, `QuestCard` (cena
+- Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal; `eyebrow` para o rótulo acima do
+  título; `contentKey` remonta só o conteúdo e zera a rolagem, mantendo fundo e rodapé; `centerContent` centra o
+  conteúdo curto), `Card`, `QuestCard` (cena
   de fundo, selo de streak, botão de concluir de 48 pt e o "+XP" que sobe ao concluir), `Chip`, `Button`,
   `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar` (preenchimento
-  dourado com `tone="gold"`), `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada),
+  dourado com `tone="gold"`; sem `accessibilityLabel`, some do leitor de tela), `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada),
   `StatTile` (valor dourado com `tone="gold"`, laranja com `tone="accent"` para o que pede ação, ícone antes do
   valor com `icon`), `SectionLabel`, `IconButton` (ícone com área de toque de 44 pt; com `backdrop`, fundo escuro e
   borda fraca para ficar sobre uma cena), `CalendarGrid` (grade de dias, por semana ou por mês: um estado
@@ -169,8 +170,9 @@ src/data/
   (selo do cabeçalho, opcionalmente botão, com `trailing` para um ícone depois do rótulo, como o `ChevronDownIcon`
   de quem abre uma escolha), `Notice` (aviso em card com borda laranja ou dourada e ação em link ou
   botão), `ChainCard` (quests da mesma âncora num card só),
-  `QuestControls.tsx` (`QuestCheck` com o pop ao concluir e `QuestPressArea`, a área de texto do card: toque abre a
-  quest, toque longo abre o Pular), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
+  `QuestControls.tsx` (`QuestCheck` com o pop ao concluir, `QuestPressArea`, a área de texto do card: toque abre a
+  quest, toque longo abre o Pular, e `QuestAmountBar` e `QuestAmountControls`, a barra e os botões "−" e "+250 ml"
+  da quest feita em passos, que entram no `QuestCard` e no `ChainCard` pela prop `amount` no lugar do check), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
   miniatura da cena e camadas da cena apagada) e os ícones de `icons/TodayIcons.tsx` (troféu, estrela, barras de
   energia).
 - Celebrações (dia completo, nível, hábito formado; os marcos usam o mesmo padrão): `CelebrationScreen` (tela
@@ -182,10 +184,11 @@ src/data/
   o rosto na folha do personagem), `PopIn` (entrada em escala, com giro opcional), `LevelBar` e `LevelBadge` (barra
   dourada de nível com dois rótulos e o número do nível em anel ou disco) e `Button variant="gold"`. As telas são
   mostradas pela fila `src/state/celebrations.ts` e pelo `CelebrationHost`, montado em `app/_layout.tsx`.
-- Telas de apresentação (boas-vindas e pedido de lembretes): `SceneSky` (cena no topo da tela com véu de baixo para
-  cima, decorativa), `CharacterFigure` (recorte retangular da folha do personagem com as bordas e os pés esmaecidos
-  por máscara SVG e flutuação lenta, parada com "reduzir movimento"), `IconTile` (quadrado com ícone acima do
-  título) e `BellIcon` (`icons/OnboardingIcons.tsx`). As boas-vindas usam o layout do `CelebrationScreen`.
+- Telas de apresentação (boas-vindas e pedido de lembretes): `IconTile` (quadrado com ícone acima do título) e
+  `BellIcon` (`icons/OnboardingIcons.tsx`). As boas-vindas usam o `CelebrationScreen` com a arte `welcome` no
+  `CelebrationBackdrop`.
+- Retratos do personagem: `ClassPortrait` (`src/features/illustrations`, retrato redondo do tipo de reset, recortado
+  em cabeça e ombros; sem a arte, não desenha nada) no resultado do questionário e no selo da classe do Perfil.
 - Animação: `Animated` do React Native, sem Reanimated. `motion.ts` traz `useReducedMotion()` (com "reduzir
   movimento" ligado, a animação não roda e o estado muda direto) e `NATIVE_DRIVER` (desligado no web).
 - Gráficos e medidores do Insight e do Perfil: `MeterRow` (linha com rótulo que quebra, barra curta, número e,
@@ -197,6 +200,9 @@ src/data/
 - Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
   `src/features/illustrations/scenes.ts` por `import` estático, com o ponto de foco de cada cena em
   `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo.
+- Abertura: `AppMark` (o ícone do app desenhado no app, com a chama de `icons/flamePath.ts` e as medidas
+  `APP_MARK_*` do `tokens.ts`), mostrado pelo `AppOpening` (`src/features/app`) enquanto o app abre; as outras
+  telas carregam com o `BootLoading`. O ícone e o favicon saem de `assets/icon.svg` (guia em `assets/README.md`).
 - Componente novo reaproveitável vai para `src/ui/components` e é reexportado em `src/ui/index.ts`.
 - Tema escuro único. Nenhum hex fora de `tokens.ts`.
 

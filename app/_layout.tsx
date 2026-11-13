@@ -4,8 +4,8 @@ import { HeaderBackButton } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
+import { AppOpening } from "@/features/app/AppOpening";
 import { BootError } from "@/features/app/BootError";
-import { BootLoading } from "@/features/app/BootLoading";
 import { useAppBootstrap } from "@/features/app/useAppBootstrap";
 import { CelebrationHost } from "@/features/celebrations/CelebrationHost";
 import { useReminderSync } from "@/features/reminders/useReminderSync";
@@ -29,7 +29,7 @@ export default function RootLayout() {
   const { t } = useTranslation();
   useReminderSync(bootstrap.status === "ready");
 
-  if (bootstrap.status === "loading") return <BootLoading />;
+  if (bootstrap.status === "loading") return <AppOpening />;
   if (bootstrap.errorCode) return <BootError errorCode={bootstrap.errorCode} onRetry={bootstrap.retry} />;
 
   return (
@@ -47,6 +47,10 @@ export default function RootLayout() {
         <Stack.Screen name="(onboarding)" options={{ headerShown: false, title: t("common.appName") }} />
         <Stack.Screen name="review" options={{ headerShown: false, title: t("review.screenTitle") }} />
         <Stack.Screen name="quest" options={{ headerShown: false, title: t("quest.screenTitle") }} />
+        <Stack.Screen
+          name="cycle-end"
+          options={{ headerShown: false, title: t("milestones.cycleEnd.screenTitle") }}
+        />
         <Stack.Screen
           name="settings"
           options={{

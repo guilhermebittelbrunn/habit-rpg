@@ -60,13 +60,13 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 | `Main` | Hoje | `(tabs)/today` | today-screen → today-visual, quest-card-scenes | Streak, nível, XP, Dia N de 66, barra do dia, abas A fazer / Feitas / Puladas, cards com cena de fundo, check com +25 XP | QuestDetail, PastDay, Settings, DayComplete |
 | `EnergyCheckin` | Check-in de energia | folha na Hoje | today-screen → today-visual | Pergunta opcional ao abrir: energia baixa, normal ou alta | Baixa → HardDay; normal ou alta → Hoje |
 | `HardDay` | Hoje no modo dia difícil | estado da Hoje | today-screen → today-visual | Só versões mínimas, metade do XP, aviso com saída para o plano normal | Hoje |
-| `TodayStates` | Hoje com avisos | estados da Hoje | today-visual, quantity-progress, native-healthkit, backup-settings | Aviso de resgate, sequência encadeada por âncora, água com +250 ml, conclusão via Apple Health, lembrete de backup | Settings |
+| `TodayStates` | Hoje com avisos | estados da Hoje | today-visual, quantity-progress, native-healthkit, backup-settings | Aviso de resgate, sequência encadeada por âncora, água com +250 ml, barra e − para tirar o último incremento, conclusão via Apple Health, lembrete de backup | Settings |
 | `QuestDetail` | Detalhe da quest | `quest/[questId]` (parâmetro `date`, padrão hoje) | quest-detail | Cena grande, frase se–então, meta do dia, semana, XP, versão mínima, últimos 7 dias, atributos; Concluir e Pular só em hoje e ontem | Hoje, SkipSheet, QuestHistory; DayComplete e LevelUp por cima da Hoje |
 | `SkipSheet` | Pular quest | folha na Hoje e no detalhe | today-screen → today-visual | Motivo opcional, regra da falta isolada, atalho para a versão mínima | Hoje |
 | `QuestHistory` | Histórico da quest | `quest/[questId]/history` | insight-profile → quest-detail | Calendário do mês só com os dias agendados, taxa, sequência, meta por semana | QuestDetail, Insight |
 | `PastDay` | Ontem | `(tabs)/today` com o seletor de dia | today-screen | Ontem ainda editável, dias anteriores só leitura, prévia de amanhã | Hoje |
 | `DayComplete` | Dia completo | modal sobre qualquer tela, pela fila de celebrações (`CelebrationHost` em `app/_layout.tsx`) | celebrations | Dia N de 66, quests do dia, XP do dia (quests + bônus), streak, nível e barra até o próximo | LevelUp, a tela de baixo |
-| `LevelUp` | Subiu de nível | modal sobre qualquer tela, pela fila de celebrações | celebrations | Rosto do personagem (ou o retrato da faixa, quando existir), nível novo, atributos, barra para o próximo nível | A tela de baixo |
+| `LevelUp` | Subiu de nível | modal sobre qualquer tela, pela fila de celebrações | celebrations, art-character-identity | Retrato da faixa (sem ele, o rosto sorrindo da folha do personagem), nível novo, atributos, barra para o próximo nível | A tela de baixo |
 
 ### 2. Revisão semanal
 
@@ -81,18 +81,18 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `Welcome` | Boas-vindas | `(onboarding)/welcome` | onboarding-polish, onboarding-language-toggle | Personagem, o que é o programa, tempo estimado; seletor de idioma no canto superior direito | Question |
+| `Welcome` | Boas-vindas | `(onboarding)/welcome` | onboarding-polish, onboarding-language-toggle, art-character-identity | Arte das boas-vindas de fundo, o que é o programa, tempo estimado; seletor de idioma no canto superior direito | Question |
 | `Question` | Pergunta de múltipla escolha | `(onboarding)/questions` | onboarding-questionnaire, onboarding-language-toggle, questionnaire-v2, engine-baseline-frequency | Progresso com o seletor de idioma na mesma linha, à direita; opções em frase; até 3 escolhas em ordem (A2), até 2 em B1, C1, F1 e H1, várias em ordem em D1; B2 pergunta quantos dias por semana você já se exercita | QuestionScale |
 | `QuestionScale` | Pergunta de escala | `(onboarding)/questions` | onboarding-questionnaire | Escala de 1 a 10 (S7) | Health |
 | `Health` | Apple Health | `(onboarding)/health` | onboarding-questionnaire, native-healthkit | O que é lido nos 30 dias, permitir ou pular | Result, HealthEmpty |
 | `HealthEmpty` | Sem dados do Apple Health | estado `noData` de `(onboarding)/health` | onboarding-polish | Acesso negado ou sem histórico; o plano usa as respostas | Result |
-| `Result` | Seu perfil | `(onboarding)/result` | onboarding-questionnaire | Radar dos 7 pilares, tipo de reset, foco | Plan |
-| `Plan` | Seu plano | `(onboarding)/if-then`, `(onboarding)/plan-review` | onboarding-questionnaire, engine-baseline-frequency | Quests no formato "Depois de X, eu vou Y", com os dias de cada quest na semana 1 (fileira de 7 a partir do Dia 1, só no `if-then`); plano para obstáculo, troca por alternativa do mesmo pilar | AnchorEdit, JourneySummary |
+| `Result` | Seu perfil | `(onboarding)/result` | onboarding-questionnaire, art-character-identity | Radar dos 7 pilares, tipo de reset com o retrato da classe, foco | Plan |
+| `Plan` | Seu plano | `(onboarding)/if-then`, `(onboarding)/plan-review` | onboarding-questionnaire, engine-baseline-frequency | Quests no formato "Depois de X, eu vou Y", com os dias de cada quest na semana 1 (fileira de 7 a partir do Dia 1, só no `if-then`) e, em cada quest de frequência variável, a pergunta "você já faz isso?" com o valor sugerido, que refaz a frequência e os dias da semana 1 (só no `if-then`); plano para obstáculo, troca por alternativa do mesmo pilar | AnchorEdit, JourneySummary |
 | `JourneySummary` | Resumo da jornada | `(onboarding)/journey-summary`, sem artboard | journey-summary | Data do Dia 1 (de hoje até 14 dias à frente) e do Dia 66, semana 1 com N× e os dias marcados, radar dos atributos do Dia 1 com a projeção do Dia 66. Grava o programa ao confirmar, também no refazer do questionário | Contract |
 | `AnchorEdit` | Editar âncora | inline em `(onboarding)/if-then` | onboarding-questionnaire | Momentos marcados em S11, prévia da frase, remover a quest | Plan |
 | `Contract` | Contrato e compromisso | `(onboarding)/contract` | milestones | Compromisso de cumprir 70% do plano até o Dia 66 e meta de streak de 7, 14, 30 ou 50 dias com o bônus de cada uma, nenhuma marcada de início. As duas são assinadas juntas segurando o botão por 1 s (o VoiceOver assina no toque duplo) | NotifPermission, Hoje |
 | `NotifPermission` | Permissão de lembretes | `(onboarding)/reminders`, só com a permissão ainda não pedida | onboarding-polish | Por que os lembretes têm prazo, antes do pedido do iOS | FirstDay |
-| `FirstDay` | Hoje no Dia 1 | estado da Hoje | today-visual | Aviso da fase de fundação, meta e versão mínima nos cards | Hoje |
+| `FirstDay` | Hoje no Dia 1 | estado da Hoje | today-visual, art-milestones | Aviso da fase de fundação com a miniatura `phase_foundation`, meta e versão mínima nos cards | Hoje |
 | `NotStarted` | Hoje antes do Dia 1 | estado da Hoje, sem artboard | journey-summary | Quando o programa começa, quantos dias faltam e as quests do Dia 1 só para leitura | Hoje |
 
 O fim do onboarding é `Plan → JourneySummary → Contract → NotifPermission`, e a Hoje mostra o estado
@@ -109,8 +109,8 @@ só; juntar fica fora do corte da `onboarding-polish`.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish | Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico. Com o compromisso assinado, o primeiro card mostra quanto do plano foi cumprido até ontem contra a meta de 70% | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
-| `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish | Avatar (rosto da folha do personagem até existir a arte da faixa), nível e XP, sequência, dia, total feito, pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
+| `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish, milestones | Rótulo acima do título com o dia e a fase ("Dia 14 de 66 · Fundação"; "Ciclo completo" depois do Dia 66). Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico. Com o compromisso assinado, o primeiro card mostra quanto do plano foi cumprido até ontem contra a meta de 70% | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
+| `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish, art-character-identity, art-milestones | Avatar da faixa (sem ele, a arte `avatar`; sem as duas, o rosto da folha do personagem), selo da classe acima do nível, nível e XP, sequência, dia, total feito, a medalha do contrato cumprido no programa atual (só quando o bônus do marco foi pago), pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
 | `Settings` | Ajustes | `settings` | backup-settings → settings-polish | Idioma, horários, lembretes, Apple Health (fonte dos dados), backup, refazer o questionário | ImportBackup, RedoQuestionnaire, Hoje |
 | `ImportBackup` | Importar backup | inline em `settings` | backup-settings | Resumo do arquivo e aviso do que vai ser substituído | Hoje, Settings |
 | `RedoQuestionnaire` | Refazer questionário | diálogo em `settings` (`ConfirmDialog`) | settings-polish | O que muda e o que fica guardado | Welcome, Settings |
@@ -119,15 +119,15 @@ só; juntar fica fora do corte da `onboarding-polish`.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `StreakMilestone` | Marco de streak | modal na fila do `CelebrationHost` | milestones | Só o marco do contrato escolhido: dias seguidos, bônus e as pílulas 7/14/30/50 com as já atingidas marcadas. Abre uma vez por programa, também quando o bônus sai ao completar ontem | Hoje |
-| `PhaseChange` | Nova fase | a criar (modal) | milestones | Entrada na construção (Dia 22) ou na consolidação (Dia 45) e o que muda | Hoje |
-| `CycleEnd` | Dia 66 | a criar (modal; hoje há só um texto na Hoje) | milestones | Resumo do ciclo, hábitos formados, quests que seguem para o ciclo 2 | Hoje, RedoQuestionnaire |
+| `StreakMilestone` | Marco de streak | modal na fila do `CelebrationHost` | milestones, art-milestones | Só o marco do contrato escolhido: medalha do contrato com o número abaixo, sobre o fundo liso (sem a medalha, a chama com o número sobre a cena de celebração), dias seguidos, bônus e as pílulas 7/14/30/50 com as já atingidas marcadas. Abre uma vez por programa, também quando o bônus sai ao completar ontem | Hoje |
+| `PhaseChange` | Nova fase | modal na fila do `CelebrationHost` | milestones, art-milestones | Entrada na construção ou na consolidação sobre a cena `phase_building` (a consolidação ainda não tem arte própria), o que muda e a linha das três fases. Abre uma vez por programa, na primeira abertura da Hoje a partir do Dia 22 e do Dia 45; quem pula uma fase vê só a atual | Hoje |
+| `CycleEnd` | Fim do ciclo | `cycle-end` | milestones, art-milestones | Cena `cycle_end` de fundo. Nível, quests feitas, hábitos formados, compromisso cumprido ou não com a porcentagem e as quests ainda em formação com a meta. Abre sozinha uma vez, na primeira abertura da Hoje depois do Dia 66 e com a última revisão salva; depois, pelo botão "Ver o resumo do ciclo" da Hoje | Hoje, Welcome |
 
 ### 6. Sistema
 
 | Artboard | Tela | Spec | O que mostra |
 | --- | --- | --- | --- |
-| `Splash` | Abertura | app-icon-splash | Ícone e nome |
+| `Splash` | Abertura | app-icon-splash | Marca (o ícone do app desenhado no app), nome e "66 dias" no fundo do tema. Aparece enquanto o app abre (`AppOpening`, no boot e na escolha da rota inicial), antes das boas-vindas ou da Hoje. As outras telas carregam com o `BootLoading` |
 | `Notifications` | Notificações | reminders → app-icon-splash | Texto do lembrete diário e do aviso de resgate na tela bloqueada |
 
 ## Fluxos
@@ -207,9 +207,9 @@ coleta as duas notas.
 | --- | --- |
 | Primeira conclusão ou revisão que leva o XP total a um nível ainda não celebrado | `LevelUp`, depois do `DayComplete` ou da `Graduation` |
 | Streak geral chega ao contrato escolhido (7, 14, 30 ou 50 dias) | `StreakMilestone`, depois do `DayComplete` e do `LevelUp` |
-| Dia 22 e Dia 45 | `PhaseChange` |
+| Primeira abertura da Hoje a partir do Dia 22 e do Dia 45 | `PhaseChange`, depois das celebrações já na fila |
 | Quest gradua na revisão | `Graduation`, ao voltar para a Hoje |
-| Dia 66 | `CycleEnd` |
+| Primeira abertura da Hoje depois do Dia 66, com a revisão da semana 10 salva | `CycleEnd` |
 
 Se dois marcos caírem no mesmo dia, a ordem sugerida é: dia completo, nível, streak, fase.
 
@@ -225,7 +225,7 @@ flowchart LR
   Settings -- Importar --> Arquivos[App Arquivos] --> ImportBackup
   ImportBackup -- substituir --> Hoje
   Settings -- Refazer --> RedoQuestionnaire -- confirmar --> Welcome
-  CycleEnd -- refazer antes --> RedoQuestionnaire
+  CycleEnd -- começar um ciclo novo --> Welcome
 ```
 
 ## Padrões de tela

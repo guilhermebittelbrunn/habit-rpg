@@ -71,6 +71,7 @@ export function useCelebrationText(): CelebrationText {
       if (kind === "day_complete") return t("celebrate.day.a11y");
       if (kind === "level_up") return t("celebrate.level.a11y");
       if (kind === "streak_milestone") return t("celebrate.milestone.a11y");
+      if (kind === "phase_change") return t("milestones.phase.a11y");
       return t("celebrate.graduation.a11y");
     },
     dayEyebrow: (day, total) => t("celebrate.day.eyebrow", { day, total }),

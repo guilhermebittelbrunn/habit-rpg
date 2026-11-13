@@ -5,6 +5,10 @@ const ptBR = {
     retry: "Tentar de novo",
     back: "Voltar",
   },
+  boot: {
+    programDays_one: "{{count}} dia",
+    programDays_other: "{{count}} dias",
+  },
   tabs: {
     today: "Hoje",
     insight: "Insight",
@@ -63,6 +67,7 @@ const ptBR = {
         "Os {{days}} dias terminaram. Para seguir, refaça o questionário e comece um ciclo novo; o histórico, o XP e o nível continuam.",
     },
     newCycle: "Começar um ciclo novo",
+    cycleSummary: "Ver o resumo do ciclo",
     notStarted: {
       title_one: "Começa amanhã",
       title_other: "Começa em {{count}} dias",
@@ -103,6 +108,10 @@ const ptBR = {
       xpGain: "+{{xp, number}} XP",
       openHint: "Toque para abrir a quest.",
       openSkipHint: "Toque para abrir a quest. Toque e segure para pular.",
+      amountProgress: "{{amount, number}} de {{goal}}",
+      amountAdd: "+{{step}}",
+      amountAddA11y: "Somar {{step}} em {{quest}}",
+      amountRemoveA11y: "Tirar {{step}} de {{quest}}",
     },
     skipReasons: {
       no_time: "Sem tempo",
@@ -158,6 +167,8 @@ const ptBR = {
       limit: "até {{value}}",
       clock: "às {{time}}",
       steps: "{{count, number}} passos",
+      milliliters_one: "{{count, number}} ml",
+      milliliters_other: "{{count, number}} ml",
       units: {
         liters_one: "{{count, number}} L",
         liters_other: "{{count, number}} L",
@@ -308,6 +319,8 @@ const ptBR = {
   insight: {
     title: "Insight",
     empty: "Seus atributos e sua constância aparecem aqui quando o programa começar.",
+    dayLabel: "Dia {{day}} de {{total}} · {{phase}}",
+    dayLabelAfter: "Ciclo completo",
     attributes: {
       label: "Atributos",
       radarA11y: "Gráfico dos 5 atributos. {{summary}}",
@@ -499,12 +512,18 @@ const ptBR = {
       next: "Nível {{level}} · {{xp, number}}",
       a11y: "Nível {{level}}: {{xp, number}} XP; o nível {{next}} começa em {{nextXp, number}}",
     },
+    resetType: "Tipo {{type}}",
     streak: {
       label: "Sequência",
       value_zero: "{{count}} dias",
       value_one: "{{count}} dia",
       value_other: "{{count}} dias",
       hint: "Dias seguidos com pelo menos {{percent}}% das quests do dia.",
+    },
+    contract: {
+      label: "Contrato cumprido",
+      value: "{{days}} dias seguidos",
+      a11y: "Contrato de {{days}} dias seguidos cumprido",
     },
     day: {
       label: "Dia",
@@ -644,7 +663,8 @@ const ptBR = {
   notifications: {
     rescue: {
       title: "{{quest}}: só o mínimo hoje",
-      body: "Ficou {{misses}} vezes seguidas sem fazer. Hoje basta isto: {{minimal}}.",
+      body_one: "{{count}} falta seguida. Hoje a versão mínima já basta: {{minimal}}.",
+      body_other: "{{count}} faltas seguidas. Hoje a versão mínima já basta: {{minimal}}.",
     },
   },
   onboarding: {
@@ -954,7 +974,6 @@ const ptBR = {
     body: "Responda algumas perguntas. O app monta suas quests e sobe a dificuldade semana a semana.",
     start: "Começar",
     caption: "Uns 5 minutos. Tudo fica no seu iPhone, sem conta.",
-    figureA11y: "O personagem, de moletom preto com detalhes laranja, de pé e de frente.",
   },
   notifPermission: {
     title: "Um empurrão nas primeiras semanas",
@@ -1023,6 +1042,21 @@ const ptBR = {
     changeAnchor: "Mudar o momento",
     changeAnchorA11y: "Mudar o momento de {{quest}}",
     anchorOptionA11y: "Usar {{anchor}} para {{quest}}",
+    currentDays: {
+      button_zero: "Já faço isso: ainda não",
+      button_one: "Já faço isso: {{count}} dia por semana",
+      button_other: "Já faço isso: {{count}} dias por semana",
+      buttonAtLeast: "Já faço isso: {{days}} dias ou mais",
+      buttonA11y: "{{quest}}, {{answer}}. Mudar a resposta",
+      question: "Quantos dias por semana você já faz isso?",
+      hint: "A semana 1 parte do que você já faz, até {{max}}× por semana.",
+      option: "{{days}}",
+      optionAtLeast: "{{days}}+",
+      optionA11y_zero: "{{quest}}: ainda não faço",
+      optionA11y_one: "{{quest}}: {{count}} dia por semana",
+      optionA11y_other: "{{quest}}: {{count}} dias por semana",
+      optionAtLeastA11y: "{{quest}}: {{days}} dias por semana ou mais",
+    },
     continue: "Revisar o plano",
     obstacle: {
       sentence: "Se {{cue}}, então {{response}}.",
@@ -1103,6 +1137,45 @@ const ptBR = {
     signHint_one: "Segure por {{count}} segundo para assinar o compromisso e a meta.",
     signHint_other: "Segure por {{count}} segundos para assinar o compromisso e a meta.",
   },
+  milestones: {
+    phaseName: {
+      foundation: "Fundação",
+      building: "Construção",
+      consolidation: "Consolidação",
+    },
+    phase: {
+      a11y: "Nova fase do programa",
+      eyebrow: "Dia {{day}} · fase {{number}} de {{count}}",
+      body: {
+        building:
+          "Os {{days}} dias de fundação acabaram. A partir de hoje cabem até {{max}} quests novas, por sugestão aceita na revisão ou por vaga aberta quando um hábito se forma. As quests do começo saem da versão mínima e as metas começam a subir.",
+        consolidation:
+          "Daqui até o Dia {{last}} não entram quests novas. O foco agora é levar cada meta até o alvo.",
+      },
+      timelineA11y: "Fase {{number}} de {{count}}, {{phase}}: dia {{dayIn}} de {{days}}",
+      continue: "Seguir para o Dia {{day}}",
+    },
+    cycleEnd: {
+      screenTitle: "Fim do ciclo",
+      eyebrow: "Dia {{days}} · ciclo completo",
+      title: "Não é a linha de chegada",
+      body_zero:
+        "Nenhum hábito se formou ainda, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
+      body_one:
+        "{{count}} hábito formado. O resto ainda está em formação, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
+      body_other:
+        "{{count}} hábitos formados. O resto ainda está em formação, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
+      levelLabel: "Nível",
+      doneLabel: "Feitas",
+      formedLabel: "Formados",
+      inProgressLabel: "Ainda em formação",
+      inProgressItem: "{{name}} · {{goal}}",
+      inProgressEmpty: "Todas as quests do ciclo se formaram ou saíram do plano.",
+      start: "Começar um ciclo novo",
+      startNote: "O ciclo novo começa pelo questionário. Seu XP e seu nível continuam.",
+      back: "Voltar para a Hoje",
+    },
+  },
   pillars: {
     body: "Corpo",
     mind: "Mente",
@@ -1130,11 +1203,17 @@ const ptBR = {
     challenger: "Desafiante",
   },
   quests: {
-    water: { name: "Beber água", minimal: "Um copo de água", action: "beber água" },
+    water: {
+      name: "Beber água",
+      minimal: "Um copo de água",
+      action: "beber água",
+      minimalAction: "beber um copo de água",
+    },
     social_media: {
       name: "Limite de redes sociais",
       minimal: "Ficar dentro do limite de hoje",
       action: "ficar dentro do limite de redes sociais",
+      minimalAction: "ficar dentro do limite de hoje",
     },
     wake_on_time: {
       name: "Acordar no horário",
@@ -1155,36 +1234,76 @@ const ptBR = {
       name: "Luz do sol pela manhã",
       minimal: "2 minutos na janela ou na rua",
       action: "pegar luz do sol",
+      minimalAction: "pegar 2 minutos de sol na janela ou na rua",
     },
     steps: { name: "Caminhar", minimal: "Uma volta de 2 minutos", action: "caminhar" },
-    push_ups: { name: "Flexões", minimal: "1 flexão", action: "fazer flexões" },
-    sit_ups: { name: "Abdominais", minimal: "1 abdominal", action: "fazer abdominais" },
+    push_ups: {
+      name: "Flexões",
+      minimal: "1 flexão",
+      action: "fazer flexões",
+      minimalAction: "fazer 1 flexão",
+    },
+    sit_ups: {
+      name: "Abdominais",
+      minimal: "1 abdominal",
+      action: "fazer abdominais",
+      minimalAction: "fazer 1 abdominal",
+    },
     strength_training: {
       name: "Treino de força (academia)",
       minimal: "Vestir a roupa de treino e fazer 2 minutos",
       action: "treinar força",
+      minimalAction: "vestir a roupa de treino e treinar 2 minutos",
     },
-    walk_run: { name: "Caminhada ou corrida", minimal: "Caminhar 200 metros", action: "caminhar ou correr" },
-    cycling: { name: "Pedalar", minimal: "Pedalar 2 minutos", action: "pedalar" },
+    walk_run: {
+      name: "Caminhada ou corrida",
+      minimal: "Caminhar 200 metros",
+      action: "caminhar ou correr",
+      minimalAction: "caminhar 200 metros",
+    },
+    cycling: {
+      name: "Pedalar",
+      minimal: "Pedalar 2 minutos",
+      action: "pedalar",
+      minimalAction: "pedalar 2 minutos",
+    },
     stretching: {
       name: "Alongamento ou mobilidade",
       minimal: "Alongar 2 minutos",
       action: "alongar o corpo",
+      minimalAction: "alongar 2 minutos",
     },
     balanced_meal: {
       name: "Refeição com proteína e vegetais",
       minimal: "Pôr um vegetal no prato",
       action: "comer uma refeição com proteína e vegetais",
+      minimalAction: "pôr um vegetal no prato",
     },
-    meditate: { name: "Meditar", minimal: "1 minuto de meditação", action: "meditar" },
-    journal: { name: "Diário", minimal: "Escrever 1 linha", action: "escrever no diário" },
+    meditate: {
+      name: "Meditar",
+      minimal: "1 minuto de meditação",
+      action: "meditar",
+      minimalAction: "meditar 1 minuto",
+    },
+    journal: {
+      name: "Diário",
+      minimal: "Escrever 1 linha",
+      action: "escrever no diário",
+      minimalAction: "escrever 1 linha no diário",
+    },
     breathing: {
       name: "Respiração guiada",
       minimal: "1 minuto de respiração",
       action: "fazer a respiração guiada",
+      minimalAction: "respirar com calma por 1 minuto",
     },
-    gratitude: { name: "3 gratidões", minimal: "Anotar 1 gratidão", action: "anotar 3 gratidões" },
-    reading: { name: "Ler", minimal: "1 página", action: "ler" },
+    gratitude: {
+      name: "3 gratidões",
+      minimal: "Anotar 1 gratidão",
+      action: "anotar 3 gratidões",
+      minimalAction: "anotar 1 gratidão",
+    },
+    reading: { name: "Ler", minimal: "1 página", action: "ler", minimalAction: "ler 1 página" },
     focus_block: {
       name: "Bloco de foco (Pomodoro)",
       minimal: "Abrir a tarefa e trabalhar 2 minutos",
@@ -1199,6 +1318,7 @@ const ptBR = {
       name: "Falar com alguém próximo",
       minimal: "Mandar uma mensagem",
       action: "falar com alguém próximo",
+      minimalAction: "mandar uma mensagem para alguém próximo",
     },
     no_porn: {
       name: "Sem pornografia",
@@ -1219,6 +1339,7 @@ const ptBR = {
       name: "Limite de games",
       minimal: "Ficar dentro do limite de hoje",
       action: "ficar dentro do limite de games",
+      minimalAction: "ficar dentro do limite de games de hoje",
     },
     environment: {
       name: "Ajustar o ambiente",
@@ -1237,22 +1358,26 @@ const ptBR = {
       description: "Idioma, curso, instrumento",
       minimal: "2 minutos de prática",
       action: "estudar ou praticar algo novo",
+      minimalAction: "praticar 2 minutos",
     },
     post_meal_walk: {
       name: "Caminhar depois de uma refeição",
       minimal: "2 minutos de caminhada",
       action: "caminhar depois da refeição",
+      minimalAction: "caminhar 2 minutos",
     },
     values_review: {
       name: "Revisão de valores e metas",
       description: "O que importa nesta semana",
       minimal: "Escrever em 1 frase o que importa nesta semana",
       action: "revisar meus valores e metas",
+      minimalAction: "escrever em 1 frase o que importa nesta semana",
     },
     kindness: {
       name: "Ajudar alguém ou um gesto de gentileza",
       minimal: "Um gesto pequeno",
       action: "fazer um gesto de gentileza",
+      minimalAction: "fazer um gesto pequeno de gentileza",
     },
   },
   substitutes: {

@@ -1,4 +1,4 @@
-import type { LocalDate, Plan, StreakContract } from "@/engine/types";
+import type { LocalDate, PhaseScreen, Plan, StreakContract } from "@/engine/types";
 import type { DbAdapter } from "../adapter";
 import { DataError } from "../errors";
 import {
@@ -85,7 +85,8 @@ export class ProgramRepository {
 
   async getLatest(): Promise<StoredProgram | null> {
     const row = await this.db.get<ProgramRow>(
-      `SELECT id, profile_id, start_date, end_date, dose_level, streak_contract, commitment_signed_at, created_at
+      `SELECT id, profile_id, start_date, end_date, dose_level, streak_contract, commitment_signed_at, phase_shown,
+          created_at
         FROM programs ORDER BY id DESC LIMIT 1`,
     );
     return row ? rowToStoredProgram(row) : null;
@@ -142,6 +143,14 @@ export class ProgramRepository {
         signedAt.toISOString(),
         programId,
       ]);
+    } catch (cause) {
+      throw new DataError("DB_WRITE_FAILED", { cause });
+    }
+  }
+
+  async markPhaseShown(programId: number, phase: PhaseScreen): Promise<void> {
+    try {
+      await this.db.run("UPDATE programs SET phase_shown = ? WHERE id = ?", [phase, programId]);
     } catch (cause) {
       throw new DataError("DB_WRITE_FAILED", { cause });
     }

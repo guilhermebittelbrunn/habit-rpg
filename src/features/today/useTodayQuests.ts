@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
+import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { CheckinRepository } from "@/data/repositories/CheckinRepository";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
@@ -58,13 +59,14 @@ async function loadDay(date: LocalDate, today: LocalDate): Promise<TodayData | n
   const loaded = await loadProgramState(db);
   if (!loaded) return null;
   const { program, quests, weeks, completions } = loaded;
-  const [skips, energy, totalXp, lastReviewedWeek] = await Promise.all([
+  const [skips, amounts, energy, totalXp, lastReviewedWeek] = await Promise.all([
     new SkipRepository(db).listOn(program.id, date),
+    new AmountRepository(db).listOn(program.id, date),
     new CheckinRepository(db).get(date),
     new XpRepository(db).total(),
     new ReviewRepository(db).getLastReviewedWeek(program.id),
   ]);
-  const board = buildDayBoard({ program, quests, weeks, date, today, energy, completions, skips });
+  const board = buildDayBoard({ program, quests, weeks, date, today, energy, completions, skips, amounts });
   const startsIn = daysUntilStart(program, today);
   const firstDay =
     startsIn > 0

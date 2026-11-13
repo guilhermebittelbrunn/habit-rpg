@@ -58,9 +58,11 @@ export function Chip({
 const styles = StyleSheet.create({
   chip: {
     minHeight: MIN_TOUCH_SIZE,
+    minWidth: MIN_TOUCH_SIZE,
     maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: space[2],
     paddingHorizontal: space[4],
     paddingVertical: space[2],

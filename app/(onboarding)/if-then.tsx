@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { QuestId } from "@/engine/types";
 import { onboardingScene } from "@/features/illustrations/scenes";
 import { AnchorPicker } from "@/features/onboarding/AnchorPicker";
+import { CurrentDaysPicker } from "@/features/onboarding/CurrentDaysPicker";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
 import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { PlanQuestCard } from "@/features/onboarding/PlanQuestCard";
@@ -19,6 +20,7 @@ export default function IfThenScreen() {
   const text = usePlanText();
   const draft = usePlanDraft();
   const [editing, setEditing] = useState<QuestId | null>(null);
+  const [answering, setAnswering] = useState<QuestId | null>(null);
 
   if (draft.status === "loading") return <OnboardingLoading scene="plan" />;
   if (draft.status === "error") return <OnboardingError errorCode={draft.errorCode} onRetry={draft.retry} />;
@@ -38,9 +40,10 @@ export default function IfThenScreen() {
           {t(`errors.${draft.editErrorCode}`)}
         </AppText>
       ) : null}
-      {draft.quests.map(({ planned }) => {
+      {draft.quests.map(({ planned, currentDays }) => {
         const name = text.questName(planned.questId);
         const isEditing = editing === planned.questId;
+        const isAnswering = answering === planned.questId;
         return (
           <PlanQuestCard
             key={planned.questId}
@@ -57,6 +60,37 @@ export default function IfThenScreen() {
             }
             note={planned.flexible ? t("ifThen.flexible") : undefined}
           >
+            {currentDays ? (
+              <Button
+                variant="secondary"
+                label={text.currentDaysAnswer(currentDays)}
+                accessibilityLabel={t("ifThen.currentDays.buttonA11y", {
+                  quest: name,
+                  answer: text.currentDaysAnswer(currentDays),
+                })}
+                onPress={() => setAnswering(isAnswering ? null : planned.questId)}
+              />
+            ) : null}
+            {currentDays && isAnswering ? (
+              <>
+                <AppText>{t("ifThen.currentDays.question")}</AppText>
+                <AppText variant="label" tone="muted">
+                  {t("ifThen.currentDays.hint", { max: currentDays.max })}
+                </AppText>
+                <CurrentDaysPicker
+                  max={currentDays.max}
+                  value={currentDays.value}
+                  labelOf={(days) => text.currentDaysOption(days, currentDays.max)}
+                  accessibilityLabelOf={(days) =>
+                    text.currentDaysOptionA11y(planned.questId, days, currentDays.max)
+                  }
+                  onSelect={(days) => {
+                    draft.setCurrentDays(planned.questId, days);
+                    setAnswering(null);
+                  }}
+                />
+              </>
+            ) : null}
             {canChangeAnchor ? (
               <Button
                 variant="secondary"

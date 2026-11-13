@@ -1,0 +1,90 @@
+import { useTranslation } from "react-i18next";
+import { FOUNDATION_LAST_DAY, MAX_NEW_QUESTS, PROGRAM_DAYS } from "@/engine/constants";
+import type { ContinuingQuest } from "@/engine/insight";
+import type { PhaseChangeCelebration, PhaseSegment } from "@/engine/progression";
+import type { ActivePhase, ProgramPhase } from "@/engine/types";
+import { useGoalText } from "../today/useGoalText";
+
+export interface ProgramDay {
+  /** 0 or less before Day 1. */
+  dayNumber: number;
+  phase: ProgramPhase;
+}
+
+export interface MilestoneText {
+  phaseName(phase: ActivePhase): string;
+  /** "Day N of 66 · phase" inside the program; undefined before Day 1. */
+  dayLabel(day: ProgramDay): string | undefined;
+  phaseEyebrow(celebration: PhaseChangeCelebration): string;
+  phaseBody(phase: PhaseChangeCelebration["phase"]): string;
+  phaseContinue(dayNumber: number): string;
+  timelineA11y(celebration: PhaseChangeCelebration): string;
+  cycleEyebrow: string;
+  cycleTitle: string;
+  cycleBody(formed: number): string;
+  levelLabel: string;
+  doneLabel: string;
+  formedLabel: string;
+  inProgressLabel: string;
+  inProgressItem(quest: ContinuingQuest): string;
+  inProgressEmpty: string;
+  start: string;
+  startNote: string;
+  back: string;
+}
+
+function currentSegment(timeline: readonly PhaseSegment[]): PhaseSegment | undefined {
+  return timeline.find((segment) => segment.status === "current") ?? timeline[timeline.length - 1];
+}
+
+export function useMilestoneText(): MilestoneText {
+  const { t } = useTranslation();
+  const goalText = useGoalText();
+  const phaseName = (phase: ActivePhase) => t(`milestones.phaseName.${phase}`);
+
+  return {
+    phaseName,
+    dayLabel: ({ dayNumber, phase }) => {
+      if (dayNumber < 1) return undefined;
+      if (phase === "after") return t("insight.dayLabelAfter");
+      return t("insight.dayLabel", { day: dayNumber, total: PROGRAM_DAYS, phase: phaseName(phase) });
+    },
+    phaseEyebrow: ({ dayNumber, phaseNumber, phaseCount }) =>
+      t("milestones.phase.eyebrow", { day: dayNumber, number: phaseNumber, count: phaseCount }),
+    phaseBody: (phase) =>
+      phase === "building"
+        ? t("milestones.phase.body.building", { days: FOUNDATION_LAST_DAY, max: MAX_NEW_QUESTS })
+        : t("milestones.phase.body.consolidation", { last: PROGRAM_DAYS }),
+    phaseContinue: (day) => t("milestones.phase.continue", { day }),
+    timelineA11y: ({ timeline, phaseCount }) => {
+      const segment = currentSegment(timeline);
+      if (!segment) return "";
+      return t("milestones.phase.timelineA11y", {
+        number: timeline.indexOf(segment) + 1,
+        count: phaseCount,
+        phase: phaseName(segment.phase),
+        dayIn: segment.daysIn,
+        days: segment.days,
+      });
+    },
+    cycleEyebrow: t("milestones.cycleEnd.eyebrow", { days: PROGRAM_DAYS }),
+    cycleTitle: t("milestones.cycleEnd.title"),
+    cycleBody: (count) => t("milestones.cycleEnd.body", { count }),
+    levelLabel: t("milestones.cycleEnd.levelLabel"),
+    doneLabel: t("milestones.cycleEnd.doneLabel"),
+    formedLabel: t("milestones.cycleEnd.formedLabel"),
+    inProgressLabel: t("milestones.cycleEnd.inProgressLabel"),
+    inProgressItem: (quest) => {
+      const frequency = t("review.result.frequency", { count: quest.frequency });
+      const goal = quest.goal === null ? null : goalText(quest.goalDisplay, quest.goal);
+      return t("milestones.cycleEnd.inProgressItem", {
+        name: t(`quests.${quest.questId}.name`),
+        goal: goal ? t("review.result.goalWithFrequency", { goal, frequency }) : frequency,
+      });
+    },
+    inProgressEmpty: t("milestones.cycleEnd.inProgressEmpty"),
+    start: t("milestones.cycleEnd.start"),
+    startNote: t("milestones.cycleEnd.startNote"),
+    back: t("milestones.cycleEnd.back"),
+  };
+}

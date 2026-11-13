@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { DAYS_PER_WEEK } from "@/engine/constants";
 import type { Anchor } from "@/engine/questionnaire";
-import type { ClockMinutes, ObstaclePlan, PlannedQuest, QuestId } from "@/engine/types";
+import type { ClockMinutes, CurrentDaysQuestion, ObstaclePlan, PlannedQuest, QuestId } from "@/engine/types";
 import { questAction } from "./questAction";
 
 export interface PlanText {
@@ -12,6 +13,15 @@ export interface PlanText {
   anchorSentence(questId: QuestId, anchor: Anchor, clock: ClockMinutes | null): string;
   /** "If <cue>, then <response>." */
   obstacleSentence(questId: QuestId, obstacle: ObstaclePlan): string;
+  /** "Already doing it: <days>", the answer shown on the button that opens the question. */
+  currentDaysAnswer(question: CurrentDaysQuestion): string;
+  currentDaysOption(days: number, max: number): string;
+  currentDaysOptionA11y(questId: QuestId, days: number, max: number): string;
+}
+
+/** The top option also stands for every day above it, unless it is already the whole week. */
+function meansOrMore(days: number, max: number): boolean {
+  return days === max && max < DAYS_PER_WEEK;
 }
 
 export function usePlanText(): PlanText {
@@ -41,5 +51,19 @@ export function usePlanText(): PlanText {
           ? t("ifThen.obstacle.substitute", { substitute: t(`substitutes.${obstacle.substitute}`) })
           : t("ifThen.obstacle.minimal", { minimal: t(`quests.${questId}.minimal`) }),
       }),
+    currentDaysAnswer: ({ value, max }) =>
+      meansOrMore(value, max)
+        ? t("ifThen.currentDays.buttonAtLeast", { days: value })
+        : t("ifThen.currentDays.button", { count: value }),
+    currentDaysOption: (days, max) =>
+      meansOrMore(days, max)
+        ? t("ifThen.currentDays.optionAtLeast", { days })
+        : t("ifThen.currentDays.option", { days }),
+    currentDaysOptionA11y: (questId, days, max) => {
+      const quest = t(`quests.${questId}.name`);
+      return meansOrMore(days, max)
+        ? t("ifThen.currentDays.optionAtLeastA11y", { quest, days })
+        : t("ifThen.currentDays.optionA11y", { quest, count: days });
+    },
   };
 }

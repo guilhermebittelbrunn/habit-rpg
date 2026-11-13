@@ -7,7 +7,15 @@ export { questAlternatives } from "./alternatives";
 export { composePlan } from "./compose";
 export type { PlannerInput } from "./context";
 export { clampDoseLevel, computeDoseLevel, confidenceToDoseScale } from "./dose";
-export { anchorOptions, canRemoveQuest, removeQuest, setQuestAnchor, swapQuest } from "./edit";
+export {
+  anchorOptions,
+  canRemoveQuest,
+  currentDaysQuestion,
+  removeQuest,
+  setQuestAnchor,
+  setQuestCurrentDays,
+  swapQuest,
+} from "./edit";
 export {
   isUsageLimit,
   planGoal,
@@ -28,7 +36,7 @@ export { preferredQuests } from "./preferred";
 export { availableDays, spreadDays, weekOneDays } from "./schedule";
 export { type ScoreContext, scoreQuest } from "./score";
 export { selectQuests } from "./select";
-export { currentTrainingDays } from "./training";
+export { asksCurrentDays, currentTrainingDays, suggestedCurrentDays } from "./training";
 
 export function buildPlan(input: PlannerInput): Plan {
   return composePlan(input, selectQuests(input));

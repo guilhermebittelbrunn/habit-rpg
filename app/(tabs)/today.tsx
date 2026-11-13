@@ -16,12 +16,14 @@ import { useCurrentDate } from "@/features/app/useCurrentDate";
 import { BackupReminder } from "@/features/backup/BackupReminder";
 import { useBackupReminder } from "@/features/backup/useBackupReminder";
 import { useRedoQuestionnaire } from "@/features/backup/useRedoQuestionnaire";
+import { useMilestoneScreens } from "@/features/milestones/useMilestoneScreens";
 import { ReviewReminder } from "@/features/review/ReviewReminder";
 import { useReviewGate } from "@/features/review/useReviewGate";
 import { DayNavigator } from "@/features/today/DayNavigator";
 import { EnergySheet } from "@/features/today/EnergySheet";
 import { NotStartedNotice } from "@/features/today/NotStartedNotice";
 import { SkipSheet } from "@/features/today/SkipSheet";
+import { TodayAllDoneScene } from "@/features/today/TodayAllDoneScene";
 import { TodayHeader } from "@/features/today/TodayHeader";
 import { TodayNotices } from "@/features/today/TodayNotices";
 import { TodayQuestList } from "@/features/today/TodayQuestList";
@@ -73,6 +75,12 @@ export default function TodayScreen() {
   const reviewGate = useReviewGate(ready ? ready.review : null);
   const backupReminder = useBackupReminder(today);
   const redo = useRedoQuestionnaire();
+  useMilestoneScreens({
+    programId: ready ? ready.programId : null,
+    today,
+    reviewPending: ready ? ready.review !== null : true,
+    mustReview: reviewGate.mustReview,
+  });
 
   if (data.status === "loading") return <BootLoading />;
   if (data.status === "error") return <BootError errorCode={data.errorCode} onRetry={data.reload} />;
@@ -84,6 +92,7 @@ export default function TodayScreen() {
   const isToday = selected.relative === "today";
   const firstDay = isToday ? data.firstDay : null;
   const programFinished = board.access === "outside" && isToday && data.summary.phase === "after";
+  const allDone = tab === "todo" && board.fullDay && isToday;
   const checkinOpen = sheet?.kind === "checkin" || (sheet === null && prompt.due);
   const skipQuest = sheet?.kind === "skip" && editable ? findQuest(board.todo, sheet.questId) : null;
   const rescue = boardIsSelected
@@ -126,7 +135,7 @@ export default function TodayScreen() {
   };
 
   function emptyText(): string {
-    if (tab === "todo") return t(board.fullDay && isToday ? "today.empty.allDone" : "today.empty.todo");
+    if (tab === "todo") return t(allDone ? "today.empty.allDone" : "today.empty.todo");
     return t(tab === "done" ? "today.empty.done" : "today.empty.skipped");
   }
 
@@ -216,6 +225,13 @@ export default function TodayScreen() {
       ) : total === 0 && programFinished ? (
         <>
           <AppText tone="muted">{t("today.empty.finished", { days: PROGRAM_DAYS })}</AppText>
+          {data.review === null ? (
+            <Button
+              variant="secondary"
+              label={t("today.cycleSummary")}
+              onPress={() => router.push("/cycle-end")}
+            />
+          ) : null}
           <Button label={t("today.newCycle")} loading={redo.isBusy} onPress={redo.start} />
         </>
       ) : total === 0 ? (
@@ -235,7 +251,12 @@ export default function TodayScreen() {
               {t("today.fullDay", { xp: FULL_DAY_XP })}
             </AppText>
           ) : null}
-          {board[tab].length === 0 ? <AppText tone="muted">{emptyText()}</AppText> : null}
+          {board[tab].length === 0 ? (
+            <>
+              {allDone ? <TodayAllDoneScene /> : null}
+              <AppText tone="muted">{emptyText()}</AppText>
+            </>
+          ) : null}
           <TodayQuestList
             groups={board[tab]}
             editable={editable}

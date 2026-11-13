@@ -142,6 +142,8 @@ export const TRAINING_QUESTS: readonly QuestId[] = [
   "cycling",
   "stretching",
 ];
+/** Days a week assumed for a habit the person did not report: none, so the dose rule alone sets week 1. */
+export const DEFAULT_CURRENT_DAYS = 0;
 export const PROGRAM_DAYS = 66;
 /** Day 1 is picked from today up to this many days ahead, never in the past. */
 export const START_DATE_MAX_DAYS_AHEAD = 14;
@@ -317,6 +319,9 @@ export const COMMITMENT_MIN_RATE = 0.7;
 export const DIFFICULT_DAY_ENERGY: Energy = "low";
 
 export const EDITABLE_PAST_DAYS = 1;
+
+/** Size of one tap for quests that accept partial amounts, in the goal's unit. Only water has one. */
+export const AMOUNT_STEP_BY_QUEST: Readonly<Partial<Record<QuestId, number>>> = { water: 0.25 };
 
 export const BACKUP_REMINDER_DAYS = 7;
 

@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
+import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { CheckinRepository } from "@/data/repositories/CheckinRepository";
 import { CompletionRepository } from "@/data/repositories/CompletionRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
-import { requireEditableDay } from "@/engine/progression";
+import { amountStepOf, planAmountChange, requireEditableDay } from "@/engine/progression";
 import type { LocalDate, QuestId, SkipReason } from "@/engine/types";
 import { planCompletion, planUndo } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
@@ -18,7 +19,9 @@ import { type LoadedProgram, loadProgramState } from "./loadProgramState";
 
 export type QuestSaved =
   | { kind: "complete"; questId: QuestId; xp: number }
-  | { kind: "undo" | "skip" | "unskip"; questId: QuestId };
+  | { kind: "undo" | "skip" | "unskip"; questId: QuestId }
+  /** Only the day's amount changed, or the tap had nothing to write. */
+  | { kind: "amount"; questId: QuestId };
 
 export interface QuestActions {
   /** Quest whose action is being saved. */
@@ -26,7 +29,11 @@ export interface QuestActions {
   isSaving: boolean;
   errorCode: ErrorCode | null;
   complete(questId: QuestId, date: LocalDate): Promise<void>;
+  /** For quests done in steps, removes the last step; the completion goes when the amount falls below the goal. */
   undo(questId: QuestId, date: LocalDate): Promise<void>;
+  /** One more step of a quest done in steps; the step that reaches the day's goal completes it. */
+  addAmount(questId: QuestId, date: LocalDate): Promise<void>;
+  removeAmount(questId: QuestId, date: LocalDate): Promise<void>;
   skip(questId: QuestId, date: LocalDate, reason: SkipReason | null): Promise<void>;
   unskip(questId: QuestId, date: LocalDate): Promise<void>;
   clearError(): void;
@@ -69,95 +76,159 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
     }
   }
 
-  const complete = (questId: QuestId, date: LocalDate) =>
-    run(questId, async ({ db, now, today, program, quests, weeks, completions }) => {
-      const completionRepository = new CompletionRepository(db);
-      const xpRepository = new XpRepository(db);
-      const [energy, priorCompletions, paidMilestones, totalXpBefore] = await Promise.all([
-        new CheckinRepository(db).get(date),
-        completionRepository.countBefore(questId, date),
-        xpRepository.paidMilestonesBefore(program.id, date),
-        // Only the celebration needs the total before; without it the quest still completes.
-        xpRepository.total().catch(() => null),
-      ]);
-      const plan = planCompletion({
+  async function completeQuest(
+    { db, now, today, program, quests, weeks, completions }: ActionContext,
+    questId: QuestId,
+    date: LocalDate,
+    amount?: number,
+  ): Promise<QuestSaved> {
+    const completionRepository = new CompletionRepository(db);
+    const xpRepository = new XpRepository(db);
+    const [energy, priorCompletions, paidMilestones, totalXpBefore] = await Promise.all([
+      new CheckinRepository(db).get(date),
+      completionRepository.countBefore(questId, date),
+      xpRepository.paidMilestonesBefore(program.id, date),
+      // Only the celebration needs the total before; without it the quest still completes.
+      xpRepository.total().catch(() => null),
+    ]);
+    const plan = planCompletion({
+      program,
+      quests,
+      weeks,
+      questId,
+      date,
+      today,
+      energy,
+      completions,
+      priorCompletions,
+      paidMilestones,
+    });
+    const [edited, ...laterDays] = plan.days;
+    await completionRepository.complete(
+      {
+        programId: program.id,
+        questId,
+        date,
+        minimal: plan.minimal,
+        questXp: plan.questXp,
+        dayXp: edited?.entries ?? [],
+        laterDays,
+        laterQuestXp: plan.laterQuestXp,
+        amount,
+      },
+      now,
+    );
+    if (totalXpBefore !== null) {
+      await celebrateCompletion({
+        db,
+        now,
+        date,
+        today,
+        questId,
+        minimal: plan.minimal,
         program,
         quests,
         weeks,
+        completions,
+        totalXpBefore,
+        delayMs: reducedMotion ? 0 : XP_RISE_DURATION_MS,
+      });
+    }
+    const xp = plan.questXp.reduce((sum, entry) => sum + entry.amount, 0);
+    return { kind: "complete", questId, xp };
+  }
+
+  async function undoQuest(
+    { db, now, today, program, quests, weeks, completions }: ActionContext,
+    questId: QuestId,
+    date: LocalDate,
+    amount?: number,
+  ): Promise<QuestSaved> {
+    const completionRepository = new CompletionRepository(db);
+    const [priorCompletions, paidMilestones] = await Promise.all([
+      completionRepository.countBefore(questId, date),
+      new XpRepository(db).paidMilestonesBefore(program.id, date),
+    ]);
+    const plan = planUndo({
+      program,
+      quests,
+      weeks,
+      questId,
+      date,
+      today,
+      completions,
+      priorCompletions,
+      paidMilestones,
+    });
+    const [edited, ...laterDays] = plan.days;
+    await completionRepository.undo(
+      {
+        programId: program.id,
         questId,
         date,
-        today,
-        energy,
-        completions,
-        priorCompletions,
-        paidMilestones,
-      });
-      const [edited, ...laterDays] = plan.days;
-      await completionRepository.complete(
-        {
-          programId: program.id,
-          questId,
-          date,
-          minimal: plan.minimal,
-          questXp: plan.questXp,
-          dayXp: edited?.entries ?? [],
-          laterDays,
-          laterQuestXp: plan.laterQuestXp,
-        },
-        now,
-      );
-      if (totalXpBefore !== null) {
-        await celebrateCompletion({
-          db,
-          now,
-          date,
-          today,
-          questId,
-          minimal: plan.minimal,
-          program,
-          quests,
-          weeks,
-          completions,
-          totalXpBefore,
-          delayMs: reducedMotion ? 0 : XP_RISE_DURATION_MS,
-        });
-      }
-      const xp = plan.questXp.reduce((sum, entry) => sum + entry.amount, 0);
-      return { kind: "complete", questId, xp };
+        dayXp: edited?.entries ?? [],
+        laterDays,
+        laterQuestXp: plan.laterQuestXp,
+        amount,
+      },
+      now,
+    );
+    return { kind: "undo", questId };
+  }
+
+  async function changeAmount(
+    context: ActionContext,
+    questId: QuestId,
+    date: LocalDate,
+    direction: "add" | "remove",
+  ): Promise<QuestSaved> {
+    const { db, now, today, program, quests, weeks, completions } = context;
+    const amountRepository = new AmountRepository(db);
+    const [energy, recorded] = await Promise.all([
+      new CheckinRepository(db).get(date),
+      amountRepository.listOn(program.id, date),
+    ]);
+    const current = recorded.find((record) => record.questId === questId)?.amount ?? 0;
+    const change = planAmountChange({
+      program,
+      quests,
+      weeks,
+      questId,
+      date,
+      today,
+      energy,
+      current,
+      completions,
+      direction,
     });
+    switch (change.kind) {
+      case "complete":
+        return completeQuest(context, questId, date, change.amount);
+      case "undo":
+        return undoQuest(context, questId, date, change.amount);
+      case "set":
+        await amountRepository.set({ programId: program.id, questId, date, amount: change.amount }, now);
+        return { kind: "amount", questId };
+      case "unchanged":
+        return { kind: "amount", questId };
+    }
+  }
+
+  const complete = (questId: QuestId, date: LocalDate) =>
+    run(questId, (context) => completeQuest(context, questId, date));
 
   const undo = (questId: QuestId, date: LocalDate) =>
-    run(questId, async ({ db, now, today, program, quests, weeks, completions }) => {
-      const completionRepository = new CompletionRepository(db);
-      const [priorCompletions, paidMilestones] = await Promise.all([
-        completionRepository.countBefore(questId, date),
-        new XpRepository(db).paidMilestonesBefore(program.id, date),
-      ]);
-      const plan = planUndo({
-        program,
-        quests,
-        weeks,
-        questId,
-        date,
-        today,
-        completions,
-        priorCompletions,
-        paidMilestones,
-      });
-      const [edited, ...laterDays] = plan.days;
-      await completionRepository.undo(
-        {
-          programId: program.id,
-          questId,
-          date,
-          dayXp: edited?.entries ?? [],
-          laterDays,
-          laterQuestXp: plan.laterQuestXp,
-        },
-        now,
-      );
-      return { kind: "undo", questId };
-    });
+    run(questId, (context) =>
+      amountStepOf(questId) === null
+        ? undoQuest(context, questId, date)
+        : changeAmount(context, questId, date, "remove"),
+    );
+
+  const addAmount = (questId: QuestId, date: LocalDate) =>
+    run(questId, (context) => changeAmount(context, questId, date, "add"));
+
+  const removeAmount = (questId: QuestId, date: LocalDate) =>
+    run(questId, (context) => changeAmount(context, questId, date, "remove"));
 
   const skip = (questId: QuestId, date: LocalDate, reason: SkipReason | null) =>
     run(questId, async ({ db, now, today, program }) => {
@@ -179,6 +250,8 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
     errorCode,
     complete,
     undo,
+    addAmount,
+    removeAmount,
     skip,
     unskip,
     clearError: () => setErrorCode(null),

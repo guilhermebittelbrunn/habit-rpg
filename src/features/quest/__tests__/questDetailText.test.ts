@@ -45,6 +45,7 @@ function boardQuest(overrides: Partial<BoardQuest> = {}): BoardQuest {
     attributes: ["STR", "CON"],
     goalDisplay: COUNT,
     streak: 0,
+    amount: null,
     ...overrides,
   };
 }

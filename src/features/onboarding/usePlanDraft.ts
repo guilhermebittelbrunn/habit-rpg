@@ -5,15 +5,18 @@ import {
   canRemoveQuest,
   clampStartDate,
   composePlan,
+  currentDaysQuestion,
   obstaclePlan,
   questAlternatives,
   removeQuest,
   selectQuests,
   setQuestAnchor,
+  setQuestCurrentDays,
   swapQuest,
 } from "@/engine/planner";
 import type { Anchor } from "@/engine/questionnaire";
 import type {
+  CurrentDaysQuestion,
   LocalDate,
   ObstaclePlan,
   Pillar,
@@ -35,6 +38,8 @@ export interface PlanDraftQuest {
   /** Same-pillar swaps, at most two. */
   alternatives: readonly QuestId[];
   canRemove: boolean;
+  /** "Do you already do this?"; null when the quest does not ask. */
+  currentDays: CurrentDaysQuestion | null;
 }
 
 export interface ReadyPlanDraft {
@@ -50,6 +55,7 @@ export interface ReadyPlanDraft {
   swap(from: QuestId, to: QuestId): void;
   remove(questId: QuestId): void;
   setAnchor(questId: QuestId, anchor: Anchor): void;
+  setCurrentDays(questId: QuestId, days: number): void;
   restore(): void;
 }
 
@@ -86,6 +92,7 @@ function compose(
       obstacle: obstaclePlan(planned.questId, inputs.planner.signals),
       alternatives: questAlternatives(inputs.planner, selection, planned.questId),
       canRemove: canRemoveQuest(selection, planned.questId),
+      currentDays: currentDaysQuestion(inputs.planner, plan, selection, planned.questId),
     }));
     return { ok: true, selection, plan, quests };
   } catch (error) {
@@ -135,6 +142,7 @@ export function usePlanDraft(): PlanDraft {
     remove: (questId) => edit(() => removeQuest(selection, questId)),
     setAnchor: (questId, anchor) =>
       edit(() => setQuestAnchor(inputs.planner.signals, selection, questId, anchor)),
+    setCurrentDays: (questId, days) => edit(() => setQuestCurrentDays(selection, questId, days)),
     restore: () => {
       setSelection(null);
       setEditErrorCode(null);

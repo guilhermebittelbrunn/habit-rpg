@@ -162,6 +162,9 @@ export const OPTION_SELECTED_FILL_OPACITY = 0.12;
 
 export const ENERGY_ICON_SIZE = 22;
 
+/** Character portrait on each option of the energy check-in. */
+export const ENERGY_PORTRAIT_SIZE = 56;
+
 export const CHAIN_THUMB_SIZE = 40;
 
 export const CHAIN_CONNECTOR_WIDTH = 2;
@@ -272,6 +275,12 @@ export const MEDAL_HALO = 10;
 
 export const MEDAL_HALO_OPACITY = 0.18;
 
+/** Largest side of a streak medal art on the milestone screen; it shrinks to fit the free space. */
+export const STREAK_MEDAL_SIZE = 200;
+
+/** Side of the kept-contract medal on the profile. */
+export const PROFILE_MEDAL_SIZE = 56;
+
 /** Entry of the face, the badge and the medal: grows past full size, then settles. */
 export const POP_FROM_SCALE = 0.4;
 
@@ -318,39 +327,6 @@ export const ICON_TILE_ICON_SIZE = 34;
 
 export const ICON_TILE_FILL_OPACITY = 0.14;
 
-/** Welcome sky: share of the window height, and the bottom-up veil [offset from the bottom, opacity]. */
-export const WELCOME_SKY_HEIGHT_RATIO = 560 / 844;
-
-export const SKY_VEIL = [
-  [0, 1],
-  [0.35, 0.6],
-  [1, 0.25],
-] as const;
-
-/** Character figure cut from the sheet: soft side edges and a fading bottom. [offset, opacity]. */
-export const FIGURE_SIDE_FADE = [
-  [0, 0],
-  [0.08, 1],
-  [0.84, 1],
-  [1, 0],
-] as const;
-
-export const FIGURE_BOTTOM_FADE = [
-  [0, 0],
-  [0.22, 1],
-] as const;
-
-export const WELCOME_FIGURE_MAX_HEIGHT = 500;
-
-export const WELCOME_FIGURE_MIN_HEIGHT = 160;
-
-export const FIGURE_FLOAT_OFFSET = 6;
-
-export const FIGURE_FLOAT_DURATION_MS = 4000;
-
-/** Fully opaque in an SVG luminance mask; never painted on screen. */
-export const MASK_OPAQUE = "#FFFFFF";
-
 /** Height of the consistency chart in the Insight. */
 export const CONSISTENCY_CHART_HEIGHT = 96;
 
@@ -373,6 +349,12 @@ export const PROFILE_AVATAR_SIZE = 96;
 
 export const PROFILE_AVATAR_RING = 2;
 
+/** The class portrait beside the reset type on the questionnaire result. */
+export const CLASS_PORTRAIT_SIZE = 56;
+
+/** The class portrait in the profile's class badge. */
+export const CLASS_BADGE_SIZE = 24;
+
 /** How long the sign button must be held. */
 export const SIGN_HOLD_MS = 1000;
 
@@ -381,3 +363,13 @@ export const HOLD_BUTTON_TRACK_OPACITY = 0.25;
 
 /** Fill over the track; the light label sits on it mid-hold and needs 4.5:1, which full accent does not give. */
 export const HOLD_BUTTON_FILL_OPACITY = 0.5;
+
+/** Opening-screen mark: the app icon drawn in the app. */
+export const APP_MARK_SIZE = 120;
+
+export const APP_MARK_RADIUS = 28;
+
+export const APP_MARK_ICON_SIZE = 64;
+
+/** Background color laid over the accent toward the bottom of the mark; the app icon uses the same shade. */
+export const APP_MARK_SHADE_OPACITY = 0.3;

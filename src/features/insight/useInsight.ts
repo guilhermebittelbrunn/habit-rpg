@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
 import { attributeInsight, commitmentProgress, dailyConsistency, weekBreakdown } from "@/engine/insight";
+import { programDayNumber, programPhase } from "@/engine/progression";
 import type {
   AttributeInsight,
   CommitmentProgress,
@@ -13,10 +14,13 @@ import type {
 } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { toErrorCode } from "../app/toErrorCode";
+import type { ProgramDay } from "../milestones/useMilestoneText";
 import { loadProgramState } from "../today/loadProgramState";
 import { attributeScale } from "./attributeScale";
 
 export interface InsightData {
+  /** Program day and phase of today. */
+  day: ProgramDay;
   /** null when the 66-day commitment was not signed. */
   commitment: CommitmentProgress | null;
   attributes: AttributeInsight;
@@ -49,7 +53,9 @@ async function loadInsight(today: LocalDate): Promise<InsightData | null> {
     today,
   };
   const attributes = attributeInsight({ ...state, day1: stored.profile.day1Attributes });
+  const dayNumber = programDayNumber(loaded.program.startDate, today);
   return {
+    day: { dayNumber, phase: programPhase(dayNumber) },
     commitment: loaded.program.commitmentSignedAt === null ? null : commitmentProgress(state),
     attributes,
     attributeMax: attributeScale(attributes),

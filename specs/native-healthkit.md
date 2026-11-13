@@ -10,7 +10,7 @@ expo_go: não
 depends_on: [onboarding-questionnaire, today-screen]
 contends_on: [app.json, package.json, app/settings.tsx]
 feature: -
-updated: 2026-11-11
+updated: 2026-11-13
 ---
 
 # Fase nativa com Apple Health
@@ -37,6 +37,19 @@ HealthKit.
 - Nada de HealthKit, Nitro ou `expo-dev-client` no `package.json`, no `app.json` ou em `src/` (conferido em
   2026-11-11). O `app.json` também não tem `ios.bundleIdentifier` nem `locales`, que os textos de permissão em
   pt-BR e en vão pedir.
+- O planner já distingue dado real de simulado: `currentTrainingDays` (`src/engine/planner/training.ts:5` em
+  `main`, `:6` no working tree de 2026-11-13) só usa os treinos por semana quando a fonte é `appleHealth`, e a
+  fonte chega pelo `healthSource` do planner (`src/features/onboarding/useOnboardingInputs.ts:41` e
+  `src/features/review/loadReviewInput.ts:60`). Quando esta spec trocar o provider, o treino passa a partir do
+  Apple Health. Fica em aberto se 0 treino medido deve vencer a resposta de B2 (`docs/PENDING.md`, item da
+  `engine-baseline-frequency` para a F9).
+- Com a fatia 2 da `engine-baseline-frequency` (working tree, ainda sem merge), o número medido vira só a
+  sugestão marcada no "Já faço isso" de cada quest de treino (`suggestedCurrentDays`,
+  `src/engine/planner/training.ts:20`); se a pessoa mudar a resposta, vale a resposta. Decidir se o treino
+  medido vence uma resposta mudada é a BCF-Q4, registrada no `docs/PENDING.md` para a F9.
+- A `app-icon-splash` (working tree, ainda sem merge) deixou duas pendências para esta spec: conferir o ícone e
+  a abertura no primeiro build de desenvolvimento (AIS-P1) e decidir a abertura nativa, que pede o
+  `expo-splash-screen` (AIS-P2). As duas estão no `docs/PENDING.md`.
 - **Lacuna:** a implementação HealthKit e o build.
 
 ## Proposta — corte mínimo

@@ -10,6 +10,7 @@ import { ConsistencyCard } from "@/features/insight/ConsistencyCard";
 import { QuestHistoryLinks } from "@/features/insight/QuestHistoryLinks";
 import { useInsight } from "@/features/insight/useInsight";
 import { WeekRatesCard } from "@/features/insight/WeekRatesCard";
+import { useMilestoneText } from "@/features/milestones/useMilestoneText";
 import { AppText } from "@/ui/components/AppText";
 import { Screen } from "@/ui/components/Screen";
 import { REPEAT_PRESS_GUARD_MS } from "@/ui/tokens";
@@ -18,6 +19,7 @@ export default function InsightScreen() {
   const { t } = useTranslation();
   const today = useCurrentDate();
   const data = useInsight(today);
+  const milestoneText = useMilestoneText();
   const lastOpenAt = useRef(0);
 
   function open(href: Href) {
@@ -37,7 +39,7 @@ export default function InsightScreen() {
     );
 
   return (
-    <Screen scroll title={t("insight.title")}>
+    <Screen scroll title={t("insight.title")} eyebrow={milestoneText.dayLabel(data.day)}>
       {data.commitment ? <CommitmentCard commitment={data.commitment} /> : null}
       <AttributeCard attributes={data.attributes} max={data.attributeMax} />
       <ConsistencyCard consistency={data.consistency} />

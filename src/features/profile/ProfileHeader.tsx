@@ -1,10 +1,12 @@
 import { StyleSheet, View } from "react-native";
+import type { ResetType } from "@/engine/types";
 import type { LevelTier, ProgramSummary } from "@/engine/xp";
+import { ClassPortrait } from "@/features/illustrations/ClassPortrait";
 import { characterAvatar } from "@/features/illustrations/scenes";
 import { AppText } from "@/ui/components/AppText";
 import { CroppedImage } from "@/ui/components/CroppedImage";
 import { LevelBar } from "@/ui/components/LevelBar";
-import { colors, PROFILE_AVATAR_RING, PROFILE_AVATAR_SIZE, space } from "@/ui/tokens";
+import { CLASS_BADGE_SIZE, colors, PROFILE_AVATAR_RING, PROFILE_AVATAR_SIZE, space } from "@/ui/tokens";
 import { useProfileText } from "./useProfileText";
 
 export interface ProfileHeaderProps {
@@ -12,9 +14,10 @@ export interface ProfileHeaderProps {
   /** XP of every program. */
   totalXp: number;
   tier: LevelTier;
+  resetType: ResetType;
 }
 
-export function ProfileHeader({ summary, totalXp, tier }: ProfileHeaderProps) {
+export function ProfileHeader({ summary, totalXp, tier, resetType }: ProfileHeaderProps) {
   const text = useProfileText();
   const { level } = summary;
   const avatar = characterAvatar(tier);
@@ -24,14 +27,22 @@ export function ProfileHeader({ summary, totalXp, tier }: ProfileHeaderProps) {
       <View style={styles.ring}>
         <CroppedImage source={avatar.source} crop={avatar.crop} size={PROFILE_AVATAR_SIZE} round />
       </View>
-      <View style={styles.level} accessible accessibilityLabel={text.levelA11y(level, totalXp)}>
-        <AppText variant="title">{text.levelTitle(level)}</AppText>
-        <LevelBar
-          leftLabel={text.levelXp(totalXp)}
-          rightLabel={text.levelNext(level, totalXp)}
-          value={level.nextLevelXp > 0 ? level.levelXp / level.nextLevelXp : 0}
-          accessibilityLabel={text.levelA11y(level, totalXp)}
-        />
+      <View style={styles.column}>
+        <View style={styles.badge} accessible>
+          <ClassPortrait type={resetType} size={CLASS_BADGE_SIZE} />
+          <AppText variant="label" tone="muted" style={styles.badgeText}>
+            {text.resetType(resetType)}
+          </AppText>
+        </View>
+        <View style={styles.level} accessible accessibilityLabel={text.levelA11y(level, totalXp)}>
+          <AppText variant="title">{text.levelTitle(level)}</AppText>
+          <LevelBar
+            leftLabel={text.levelXp(totalXp)}
+            rightLabel={text.levelNext(level, totalXp)}
+            value={level.nextLevelXp > 0 ? level.levelXp / level.nextLevelXp : 0}
+            accessibilityLabel={text.levelA11y(level, totalXp)}
+          />
+        </View>
       </View>
     </View>
   );
@@ -49,5 +60,8 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     flexShrink: 0,
   },
-  level: { flex: 1, minWidth: 0, gap: space[2] },
+  column: { flex: 1, minWidth: 0, gap: space[2] },
+  badge: { flexDirection: "row", alignItems: "center", gap: space[2] },
+  badgeText: { textTransform: "uppercase", flexShrink: 1 },
+  level: { gap: space[2] },
 });

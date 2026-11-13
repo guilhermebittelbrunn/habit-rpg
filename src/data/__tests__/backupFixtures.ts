@@ -72,6 +72,7 @@ export function backupTablesFixture(): BackupTables {
         created_at: "2026-08-01T09:00:00.000Z",
         streak_contract: 14,
         commitment_signed_at: "2026-08-01T09:05:00.000Z",
+        phase_shown: "after",
       },
       {
         id: 2,
@@ -82,6 +83,7 @@ export function backupTablesFixture(): BackupTables {
         created_at: "2026-10-10T09:00:00.000Z",
         streak_contract: null,
         commitment_signed_at: null,
+        phase_shown: "building",
       },
     ],
     quests_state: [
@@ -189,6 +191,16 @@ export function backupTablesFixture(): BackupTables {
         date: "2026-10-10",
         reason: "no_time",
         created_at: "2026-10-10T22:00:00.000Z",
+      },
+    ],
+    quest_amounts: [
+      {
+        id: 1,
+        program_id: 2,
+        quest_id: "water",
+        date: "2026-10-11",
+        amount_milli: 1250,
+        updated_at: "2026-10-11T15:00:00.000Z",
       },
     ],
     xp_ledger: [

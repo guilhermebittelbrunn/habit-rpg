@@ -191,6 +191,7 @@ describe("parseBackup — versão", () => {
     const text = backupTextWith((document) => {
       document.schemaVersion = 6;
       for (const program of document.tables.programs ?? []) delete program.commitment_signed_at;
+      delete document.tables.quest_amounts;
     });
 
     const parsed = parseBackup(text);
@@ -199,12 +200,101 @@ describe("parseBackup — versão", () => {
     expect(parsed.tables.programs.map((program) => program.commitment_signed_at)).toEqual([null, null]);
   });
 
+  it("a subida da versão 7 acrescenta a tabela de quantidades vazia", () => {
+    const upgrade = BACKUP_UPGRADES[7];
+    if (!upgrade) throw new Error("missing step 7");
+
+    expect(upgrade({ skips: [], xp_ledger: [] })).toEqual({ skips: [], xp_ledger: [], quest_amounts: [] });
+  });
+
+  it("um arquivo da versão 7 importa como versão atual, sem quantidades", () => {
+    const text = backupTextWith((document) => {
+      document.schemaVersion = 7;
+      delete document.tables.quest_amounts;
+    });
+
+    const parsed = parseBackup(text);
+
+    expect(parsed.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(parsed.tables.quest_amounts).toEqual([]);
+    expect(parsed.tables.completions).toEqual(backupTablesFixture().completions);
+  });
+
+  it("um arquivo da versão atual sem a tabela de quantidades é recusado", () => {
+    expect(
+      refusalOf((document) => {
+        delete document.tables.quest_amounts;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
+  it("quantidade negativa ou que não é inteiro é recusada", () => {
+    for (const amount of [-250, 12.5, "1250", null]) {
+      expect(
+        refusalOf((document) => {
+          firstRow(document.tables, "quest_amounts").amount_milli = amount;
+        }),
+      ).toBe("BACKUP_INVALID");
+    }
+  });
+
+  it("quantidade de programa que não está no arquivo é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        firstRow(document.tables, "quest_amounts").program_id = 99;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
   it("assinatura do compromisso que não é instante é recusada", () => {
     expect(
       refusalOf((document) => {
         firstRow(document.tables, "programs").commitment_signed_at = "2026-11-09";
       }),
     ).toBe("BACKUP_INVALID");
+  });
+
+  it("a subida da versão 8 põe a fase vista em nulo em cada programa", () => {
+    const upgrade = BACKUP_UPGRADES[8];
+    if (!upgrade) throw new Error("missing step 8");
+
+    expect(upgrade({ programs: [{ id: 1, streak_contract: 14 }], skips: [] })).toEqual({
+      programs: [{ id: 1, streak_contract: 14, phase_shown: null }],
+      skips: [],
+    });
+  });
+
+  it("a subida da versão 8 deixa para a validação o que não tem formato de tabela", () => {
+    const upgrade = BACKUP_UPGRADES[8];
+    if (!upgrade) throw new Error("missing step 8");
+
+    expect(upgrade({ programs: "x" })).toEqual({ programs: "x" });
+    expect(upgrade({ programs: [42] })).toEqual({ programs: [42] });
+  });
+
+  it("um arquivo da versão 8 importa como versão atual, sem fase vista", () => {
+    const text = backupTextWith((document) => {
+      document.schemaVersion = 8;
+      for (const program of document.tables.programs ?? []) delete program.phase_shown;
+    });
+
+    const parsed = parseBackup(text);
+
+    expect(parsed.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(parsed.tables.programs.map((program) => program.phase_shown)).toEqual([null, null]);
+    expect(parsed.tables.programs.map((program) => program.commitment_signed_at)).toEqual(
+      backupTablesFixture().programs.map((program) => program.commitment_signed_at),
+    );
+  });
+
+  it("fase vista fora da lista é recusada", () => {
+    for (const phase of ["foundation", "BUILDING", 2]) {
+      expect(
+        refusalOf((document) => {
+          firstRow(document.tables, "programs").phase_shown = phase;
+        }),
+      ).toBe("BACKUP_INVALID");
+    }
   });
 
   it("falta de um passo de subida recusa o arquivo", () => {
