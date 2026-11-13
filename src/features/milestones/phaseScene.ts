@@ -1,16 +1,32 @@
 import type { PhaseScreen } from "@/engine/types";
-import type { SceneFocus } from "@/ui/sceneFrame";
-import { CELEBRATION_SCENE_FOCUS, celebrationScene, type SceneSource } from "../illustrations/scenes";
+import {
+  CELEBRATION_SCENE_FOCUS,
+  EXTRA_ART,
+  type ExtraArtSources,
+  type PhaseArt,
+  phaseArt,
+  pickScene,
+  type SceneArt,
+} from "../illustrations/scenes";
 
-export interface PhaseSceneArt {
-  source: SceneSource;
-  focus: SceneFocus;
+function phaseArtOr(name: PhaseArt, fallback: SceneArt, art: ExtraArtSources): SceneArt {
+  const scene = phaseArt(name, art);
+  return scene.source !== null ? scene : fallback;
 }
 
-export function phaseChangeScene(_phase: Exclude<PhaseScreen, "after">): PhaseSceneArt {
-  return { source: celebrationScene(), focus: CELEBRATION_SCENE_FOCUS };
+function celebration(art: ExtraArtSources): SceneArt {
+  return { source: pickScene(art, "celebration"), focus: CELEBRATION_SCENE_FOCUS };
 }
 
-export function cycleEndScene(): PhaseSceneArt {
-  return { source: celebrationScene(), focus: CELEBRATION_SCENE_FOCUS };
+/** Background of the phase change screen: the phase's art, then the building art, then the celebration scene. */
+export function phaseChangeScene(
+  phase: Exclude<PhaseScreen, "after">,
+  art: ExtraArtSources = EXTRA_ART,
+): SceneArt {
+  const building = phaseArtOr("phase_building", celebration(art), art);
+  return phase === "building" ? building : phaseArtOr("phase_consolidation", building, art);
+}
+
+export function cycleEndScene(art: ExtraArtSources = EXTRA_ART): SceneArt {
+  return phaseArtOr("cycle_end", celebration(art), art);
 }
