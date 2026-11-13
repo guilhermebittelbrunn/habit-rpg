@@ -162,6 +162,9 @@ export const OPTION_SELECTED_FILL_OPACITY = 0.12;
 
 export const ENERGY_ICON_SIZE = 22;
 
+/** Character portrait on each option of the energy check-in. */
+export const ENERGY_PORTRAIT_SIZE = 56;
+
 export const CHAIN_THUMB_SIZE = 40;
 
 export const CHAIN_CONNECTOR_WIDTH = 2;
