@@ -1,7 +1,7 @@
 ---
 id: journey-summary
 title: Resumo da jornada e data de início no fim do onboarding
-status: in-progress
+status: done
 roadmap: F2
 value: alto
 effort: M
@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [onboarding-polish]
 contends_on: [app/(onboarding)/plan-review.tsx, app/(tabs)/today.tsx]
 feature: journey-summary
-updated: 2026-11-11
+updated: 2026-11-12
 ---
 
 # Resumo da jornada e data de início no fim do onboarding
@@ -57,14 +57,14 @@ início entre hoje e 14 dias à frente.
 
 ## Proposta — corte mínimo
 
-- [ ] Depois de confirmar o plano, uma tela de resumo mostra a data do Dia 1 e a do Dia 66.
-- [ ] A data de início pode ser hoje ou qualquer dia até 14 dias à frente. Mudar a data atualiza na hora o
+- [x] Depois de confirmar o plano, uma tela de resumo mostra a data do Dia 1 e a do Dia 66.
+- [x] A data de início pode ser hoje ou qualquer dia até 14 dias à frente. Mudar a data atualiza na hora o
       Dia 66 e a semana 1.
-- [ ] "Sua semana 1": cada quest com "N×" e os 7 dias da semana marcados, começando no dia de início.
-- [ ] Radar dos atributos no Dia 1 com a projeção do Dia 66 tracejada, pela regra que o Insight já usa.
-- [ ] O programa só é gravado ao confirmar o resumo, com a data escolhida. Voltar do resumo para o plano
+- [x] "Sua semana 1": cada quest com "N×" e os 7 dias da semana marcados, começando no dia de início.
+- [x] Radar dos atributos no Dia 1 com a projeção do Dia 66 tracejada, pela regra que o Insight já usa.
+- [x] O programa só é gravado ao confirmar o resumo, com a data escolhida. Voltar do resumo para o plano
       não perde nada.
-- [ ] Com o início no futuro, a Hoje mostra quando o programa começa, quantos dias faltam e as quests do
+- [x] Com o início no futuro, a Hoje mostra quando o programa começa, quantos dias faltam e as quests do
       Dia 1. Antes do Dia 1 não há conclusão, check-in, streak nem revisão.
 
 ### Telas
@@ -81,6 +81,32 @@ início entre hoje e 14 dias à frente.
 - Bloco "construído a partir das suas respostas" (foco, obstáculo, horário de acordar citados de volta).
 - Data de início no passado.
 - Escolher a data de início do ciclo 2 (`milestones`).
+
+### Nota da auditoria de 2026-11-12
+
+`origin/main` em `3f0689d` (PR #4). Os seis itens estão no código:
+
+- A revisão do plano leva ao resumo (`app/(onboarding)/plan-review.tsx:39`), que mostra o Dia 1 e o Dia 66
+  (`app/(onboarding)/journey-summary.tsx:80` e `:88`), calculados por `journeySummary`
+  (`src/engine/planner/journey.ts:75`).
+- O seletor oferece hoje e mais 14 dias (`startDateOptions` em `journey.ts:22`, com
+  `START_DATE_MAX_DAYS_AHEAD = 14`, provisória, em `src/engine/constants.ts:147`), e `clampStartDate`
+  (`journey.ts:27`) não deixa a data sair da janela.
+- "Sua semana 1" reaproveita a fileira de dias da `engine-baseline-frequency` (`WeekOneCard`, em
+  `journey-summary.tsx:99`), e o radar mostra o Dia 1 com a projeção tracejada do Dia 66
+  (`src/features/onboarding/JourneyAttributesCard.tsx:36` e `:46`).
+- O programa só é gravado ao confirmar o resumo, com a data escolhida
+  (`journey-summary.tsx:40`; `src/features/onboarding/useConfirmOnboarding.ts:43`). Depois vem o contrato da
+  `milestones` (`src/features/onboarding/afterOnboarding.ts:8`).
+- Com o início no futuro, a Hoje mostra `NotStartedNotice` e as quests do Dia 1 sem edição
+  (`app/(tabs)/today.tsx:197` a `:206`), a partir de `daysUntilStart`
+  (`src/engine/progression/weeks.ts:31`, chamado em `src/features/today/useTodayQuests.ts:68`). Testes em
+  `src/engine/__tests__/journey.test.ts` e `progression.test.ts`.
+
+Deriva: a spec pedia o texto proposto no `PRODUCT-SPEC.md` antes do código. Isso não aconteceu. O código foi
+para `main` com a constante provisória (pergunta JS-Q1 do plano), e o `PRODUCT-SPEC.md` ainda diz "duas telas
+finais" (linha 121) e não fala da escolha do início (linha 244). O texto proposto continua válido e está logo
+abaixo.
 
 ## Impacto por camada
 

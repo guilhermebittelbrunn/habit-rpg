@@ -1,7 +1,7 @@
 ---
 id: onboarding-language-toggle
 title: Trocar o idioma durante o questionário
-status: in-progress
+status: done
 roadmap: F2
 value: médio
 effort: P
@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [onboarding-polish]
 contends_on: []
 feature: onboarding-language-toggle
-updated: 2026-11-11
+updated: 2026-11-12
 ---
 
 # Trocar o idioma durante o questionário
@@ -44,10 +44,20 @@ idioma no topo das boas-vindas e de cada pergunta, como faz o app de referência
 
 ## Proposta — corte mínimo
 
-- [ ] As boas-vindas e todas as perguntas mostram, no topo, a bandeira e a sigla do idioma atual.
-- [ ] Um toque abre a escolha entre pt-BR e en. Escolher muda o texto da tela na hora, sem voltar para a
+- [x] As boas-vindas e todas as perguntas mostram, no topo, a bandeira e a sigla do idioma atual.
+- [x] Um toque abre a escolha entre pt-BR e en. Escolher muda o texto da tela na hora, sem voltar para a
       primeira pergunta e sem perder respostas.
-- [ ] A escolha vale para o resto do app, igual à dos Ajustes.
+- [x] A escolha vale para o resto do app, igual à dos Ajustes.
+
+Nota da auditoria de 2026-11-12 (`origin/main` em `3f0689d`, PR #4): os três itens estão no código. O
+`LanguageToggle` (`src/features/onboarding/LanguageToggle.tsx:15`) aparece nas boas-vindas
+(`app/(onboarding)/welcome.tsx:59`, no `overlay` da `CelebrationScreen`) e na linha do contador de toda
+pergunta, inclusive as de escala (`app/(onboarding)/questions.tsx:94`). Ele mostra a bandeira e a sigla, abre
+uma `Sheet` com os dois idiomas e grava pelo mesmo `useLanguagePreference` dos Ajustes
+(`src/features/settings/useLanguagePreference.ts:27`), que agora devolve `Promise<boolean>` e pede a
+ressincronização dos lembretes. O link "Restaurar um backup" continua na primeira pergunta
+(`questions.tsx:74`), como a spec recomendava. Os textos ficam em `questionnaire.language.*`
+(`src/i18n/pt-BR.ts:943`).
 
 ### Telas
 

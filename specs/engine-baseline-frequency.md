@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: []
 contends_on: [src/engine/constants.ts, src/engine/types.ts, app/(onboarding)/if-then.tsx]
 feature: engine-baseline-frequency
-updated: 2026-11-11
+updated: 2026-11-13
 ---
 
 # Semana 1 a partir do que você já faz, com dias e meta subindo separados
@@ -57,6 +57,9 @@ isso; a ideia é do usuário.
 - **Lacuna:** a frequência atual como entrada, a regra de partida a partir dela e a subida dos dias
   separada da meta.
 
+A lista acima é o retrato de antes da fatia 1. A fatia 1 entrou em `main` na PR #4 e mudou várias dessas
+linhas; a evidência atual está na nota da auditoria, logo abaixo do corte.
+
 ## Proposta — corte mínimo
 
 Duas fatias, nesta ordem. A primeira cobre o exemplo do usuário (treino) e a regra de subida para todas as
@@ -64,23 +67,76 @@ quests; a segunda estende a frequência atual aos outros hábitos.
 
 ### Fatia 1: treino e a nova regra de subida
 
-- [ ] B2 passa a perguntar "Quantos dias por semana você se exercita hoje?", com 4 faixas (nenhum, 1, 2 ou
+- [x] B2 passa a perguntar "Quantos dias por semana você se exercita hoje?", com 4 faixas (nenhum, 1, 2 ou
       3, 4 ou mais). As faixas ocupam o lugar dos níveis atuais no pilar Body e no tipo Starter.
-- [ ] As quests de treino do pilar Body com frequência variável (flexões, abdominais, força, corrida, bike,
+- [x] As quests de treino do pilar Body com frequência variável (flexões, abdominais, força, corrida, bike,
       alongamento) começam na maior frequência entre a regra atual (catálogo mais o ajuste da dose) e os dias
       que você já treina, sem passar do alvo da quest. Os dias atuais vêm dos treinos por semana do Apple
       Health quando há dado, e da resposta de B2 quando não há.
-- [ ] Quem já treina no alvo começa no alvo: a semana 1 não pede mais dias, e só a meta sobe depois.
-- [ ] Numa semana aprovada (80% ou mais), os dias sobem 1 até o alvo de frequência desde a primeira
+- [x] Quem já treina no alvo começa no alvo: a semana 1 não pede mais dias, e só a meta sobe depois.
+- [x] Numa semana aprovada (80% ou mais), os dias sobem 1 até o alvo de frequência desde a primeira
       revisão, inclusive nas semanas de versão mínima. A meta continua subindo só a partir da semana 4 da
       quest. Na mesma semana podem subir os dois. Vale também para as quests de abstinência.
-- [ ] A revisão semanal diz, por quest, o que subiu: o dia novo, a meta nova ou os dois.
+- [x] A revisão semanal diz, por quest, o que subiu: o dia novo, a meta nova ou os dois.
 
 ### Fatia 2: a frequência atual de cada hábito
 
 - [ ] No plano, cada quest de frequência variável pergunta quantos dias por semana você já faz aquilo,
       com o valor sugerido (treino pelo B2 ou pelo Apple Health; os outros em zero). Mudar o valor refaz a
       frequência e os dias da semana 1 pela mesma regra da fatia 1.
+
+### Nota da auditoria de 2026-11-12
+
+`origin/main` em `3f0689d` (PR #4). A fatia 1 está inteira no código; a fatia 2 não.
+
+- B2 pergunta os dias por semana em quatro faixas (`TRAINING_DAYS` em
+  `src/engine/questionnaire/options.ts:19`), que valem no pilar Body (`BODY_DELTA_BY_TRAINING_DAYS`,
+  `src/engine/constants.ts:66`, lido em `src/engine/profile/pillars.ts:80`) e no tipo Starter
+  (`src/engine/profile/resetType.ts:12`). A resposta da versão 1 vira faixa pela posição
+  (`src/engine/questionnaire/upgrade.ts:24`).
+- O treino parte do maior entre a regra da dose e os dias atuais, sem passar do alvo
+  (`weekFrequency` em `src/engine/planner/goals.ts:100`, linha `:109`). Os dias atuais vêm de
+  `currentTrainingDays` (`src/engine/planner/training.ts:5`): Apple Health só quando a fonte é real; com o
+  provider simulado vale B2, como a spec recomendava.
+- Os dias sobem desde a primeira revisão aprovada (`DAYS_RAMP_START_QUEST_WEEK = 1`, `constants.ts:248`, lido
+  em `src/engine/progression/review.ts:254` e `:282`), e a meta só a partir da semana 4 (`:253` e `:281`). Vale
+  para as quests de abstinência: o teste de `no_alcohol` vai de 3× para 4× na semana 2
+  (`src/engine/__tests__/progression.test.ts:437` a `:458`).
+- O card da revisão diz o que subiu (`newDay` e `goalRaised` em `src/engine/progression/cards.ts:100`, texto em
+  `src/features/review/useReviewText.ts:120` a `:128`).
+- A fileira de dias da semana 1 aparece no plano (`app/(onboarding)/if-then.tsx:51`) e no resumo da jornada.
+
+Falta a fatia 2: a pergunta "você já faz isso?" por quest no plano. Não há texto nem tela para ela. Nenhuma
+feature cuida dela agora, então é entrega parcial órfã; para continuar, a fatia 2 precisa de um `/analyze`
+próprio.
+
+Deriva: a spec pedia o texto proposto no `PRODUCT-SPEC.md` e a KB-15 antes do código. Isso não aconteceu. O
+código foi para `main` com `TRAINING_DAYS_PER_WEEK`, `TRAINING_QUESTS` e `DAYS_RAMP_START_QUEST_WEEK` como
+constantes provisórias (pergunta BF-Q1 do plano). O `PRODUCT-SPEC.md` ainda descreve B2 como nível físico
+(linhas 93, 138 e 155) e a frequência subindo junto com a meta (linhas 261 e 273); a `KNOWLEDGE-BASE.md` ainda
+lista 14 regras. O texto proposto continua válido e está no fim desta spec.
+
+### Nota da auditoria de 2026-11-13
+
+A fatia 2 está implementada no working tree pela feature `baseline-current-frequency`, sem commit nem merge.
+O item não foi marcado porque o código não está em `main`.
+
+- No `if-then`, cada quest de frequência variável pergunta "Já faço isso" com a sugestão marcada
+  (`CurrentDaysPicker`). A resposta entra na `weekFrequency` por um quinto parâmetro opcional
+  (`src/engine/planner/goals.ts:113`); sem resposta, o plano é o de antes. A sugestão vem de
+  `suggestedCurrentDays` (`src/engine/planner/training.ts:20`): os dias de treino nas quests de treino e
+  `DEFAULT_CURRENT_DAYS = 0` nas outras (`src/engine/constants.ts:146`, provisória). Só a semana 1 vai para o
+  banco; não há migration.
+- Duas divergências do corte, registradas no plano: as quests de abstinência não perguntam (BCF-D3), e a
+  pergunta some quando a regra da dose já leva a quest ao teto (BCF-Q3).
+- O `review` não achou nada bloqueante. O `/test` está pendente: a linha `test` do
+  `docs/features/baseline-current-frequency/STATE.md` está `pending` (lido às 17:04) e roda depois desta auditoria.
+- A BCF-Q1 propõe estender o item 3 do texto abaixo a todo hábito de frequência variável. Ela espera a mesma
+  aprovação que a BF-Q1 e a KB-15.
+
+Se o `/test` passar e o merge entrar, o corte inteiro estará em `main` e a spec pode ser arquivada. A pasta de
+destino recomendada é `docs/features/engine-baseline-frequency/`, a da fatia 1 e do campo `feature:`; a da fatia 2
+(`docs/features/baseline-current-frequency/`) aponta para ela pelo `spec:` do `STATE.md`.
 
 ### Telas
 

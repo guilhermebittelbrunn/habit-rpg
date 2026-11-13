@@ -1,7 +1,7 @@
 ---
 id: questionnaire-v2
 title: Questionário com opções descritivas e múltipla escolha onde muda o plano
-status: in-progress
+status: done
 roadmap: F2
 value: alto
 effort: M
@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [onboarding-questionnaire]
 contends_on: [src/engine/types.ts, src/engine/constants.ts]
 feature: questionnaire-v2
-updated: 2026-11-11
+updated: 2026-11-12
 ---
 
 # Questionário com opções descritivas e múltipla escolha onde muda o plano
@@ -67,37 +67,37 @@ pedem a versão 2 do questionário.
 
 ### Fatia 1: opções descritivas
 
-- [ ] Toda opção de escolha única ou múltipla vira uma frase curta na primeira pessoa, em pt-BR e en,
+- [x] Toda opção de escolha única ou múltipla vira uma frase curta na primeira pessoa, em pt-BR e en,
       escrita para este app. Exemplos em pt-BR: S1 "Durmo bem e acordo com disposição", "Durmo razoável,
       dá para melhorar", "Durmo mal com frequência", "Cada dia durmo num horário"; S8 "Vá devagar comigo",
       "Quero subir aos poucos", "Pode puxar, eu aguento", "Quero o máximo".
-- [ ] A frase não muda o que a opção significa para o motor. Onde o rótulo atual é ambíguo, a frase segue a
+- [x] A frase não muda o que a opção significa para o motor. Onde o rótulo atual é ambíguo, a frase segue a
       regra que a opção alimenta (ex.: S6 "Travo no básico" continua sendo o nível que dá −15 no Drive e o
       tipo Starter).
 
 ### Fatia 2: tipo de cada pergunta e as limitações que faltam
 
-- [ ] D1 passa a aceitar vários maus hábitos, em ordem de importância, como V1. As 2 primeiras viram quests
+- [x] D1 passa a aceitar vários maus hábitos, em ordem de importância, como V1. As 2 primeiras viram quests
       de abstinência (passo 5 da montagem) e a penalidade do Drive passa a ser igual com ou sem Disciplina
       em A2.
-- [ ] C2 passa a aceitar várias formas de lidar, com "Nada" exclusivo. A penalidade de Mind vale uma vez
+- [x] C2 passa a aceitar várias formas de lidar, com "Nada" exclusivo. A penalidade de Mind vale uma vez
       se qualquer escolha for celular ou substâncias.
-- [ ] B4 ganha "Mobilidade limitada", "Gravidez ou pós-parto" e "Outra limitação física". Qualquer uma
+- [x] B4 ganha "Mobilidade limitada", "Gravidez ou pós-parto" e "Outra limitação física". Qualquer uma
       delas tira as quests que hoje saem por alguma limitação: corrida, flexões e abdominais.
-- [ ] Ficam de escolha única, com o motivo: B3 e D2 (o plano usa um obstáculo e um substituto por quest, o
+- [x] Ficam de escolha única, com o motivo: B3 e D2 (o plano usa um obstáculo e um substituto por quest, o
       mais provável); E1 e S1 a S10 (uma posição numa escala ou um padrão do dia); B1, C1, E2, F1, G1 e H1
       (nenhuma regra lê, então a múltipla escolha não mudaria nada; ver a fatia 3).
-- [ ] Respostas gravadas na versão 1 continuam valendo: a resposta única de D1 e C2 vira uma lista de um
+- [x] Respostas gravadas na versão 1 continuam valendo: a resposta única de D1 e C2 vira uma lista de um
       item, o programa em andamento continua com a revisão semanal funcionando e um backup da versão 1
       importa sem erro.
 
 ### Fatia 3: as respostas de área escolhem a quest (pede mudança no PRODUCT-SPEC)
 
-- [ ] As respostas de B1, C1, F1 e H1 apontam quests preferidas dentro do pilar da área. Nos passos 3 e 4
+- [x] As respostas de B1, C1, F1 e H1 apontam quests preferidas dentro do pilar da área. Nos passos 3 e 4
       da montagem, uma quest preferida e elegível vence as outras do mesmo pilar. Exemplos: F1 "Ler mais"
       → `leitura`, "Concentração" → `foco`, "Organização" → `planejar`, "Aprender algo novo" → `estudo`;
       C1 "Ansiedade" → `respirar`, "Estresse" → `meditar`, "Tristeza" → `diario`.
-- [ ] Com a regra aprovada, B1, C1, F1 e H1 passam a aceitar até 2 respostas, e a primeira quest preferida
+- [x] Com a regra aprovada, B1, C1, F1 e H1 passam a aceitar até 2 respostas, e a primeira quest preferida
       entra antes da segunda.
 
 ### Telas
@@ -117,6 +117,33 @@ Perguntas da referência avaliadas e deixadas de fora porque nenhuma regra do mo
 - "Valores, até 3": sobrepõe H1, que nem é lido hoje.
 - Idade, gênero e "onde ouviu falar", por decisão do usuário.
 - A frequência atual de cada hábito: fica na spec `engine-baseline-frequency`, que também reescreve o B2.
+
+### Nota da auditoria de 2026-11-12
+
+`origin/main` em `3f0689d` (PR #4). As três fatias estão no código:
+
+- Fatia 1: as opções viraram frases nos dois idiomas, com os mesmos ids (ex.: S1 e S8 em
+  `src/i18n/pt-BR.ts:829` e `:886`).
+- Fatia 2: `QUESTIONNAIRE_VERSION = 2` (`src/engine/questionnaire/questions.ts:37`). D1 é múltipla e ordenada,
+  sem limite (`questions.ts:131`), e com Disciplina em A2 os vícios são a lista inteira de D1
+  (`src/engine/questionnaire/signals.ts:31`), então a penalidade do Drive conta igual nos dois caminhos
+  (`src/engine/profile/pillars.ts:84`). C2 é múltipla com "Nada" exclusiva (`questions.ts:122`) e a
+  penalidade de Mind vale uma vez (`pillars.ts:85`). B4 ganhou as três limitações novas
+  (`src/engine/questionnaire/options.ts:31` a `:33`), que tiram flexões, abdominais e corrida
+  (`GENERAL_LIMITATIONS` em `src/engine/catalog/quests.ts:7`, usado em `:96`, `:106` e `:129`). As respostas
+  da versão 1 são convertidas na leitura por `upgradeAnswers` (`src/engine/questionnaire/upgrade.ts:42`),
+  chamado em `src/data/mappers/answersMapper.ts:27`; o backup aceita a versão 1
+  (`src/data/backup/schema.ts:106`). Teste em `src/engine/__tests__/answersUpgrade.test.ts`.
+- Fatia 3: B1, C1, F1 e H1 aceitam até 2 respostas (`MAX_AREA_FOCUS_ANSWERS`,
+  `src/engine/constants.ts:37`). A tabela de quests preferidas proposta abaixo está em `constants.ts:171` a
+  `:196`, sem diferença, e `preferredQuests` (`src/engine/planner/preferred.ts:13`) faz a preferida vencer nos
+  passos 3 e 4 (`src/engine/planner/select.ts:52`).
+
+Deriva: a spec pedia que o texto proposto entrasse no `PRODUCT-SPEC.md` antes do código. Isso não
+aconteceu. O código foi para `main` com as constantes marcadas como provisórias (pergunta QV-Q1 do plano), e o
+`PRODUCT-SPEC.md` ainda descreve a versão 1 (B4, C2 e D1 nas linhas 95, 98 e 99; C1/C2 na 143; passos 3 e 4 nas
+linhas 220 e 221). O texto proposto continua válido e está logo abaixo. G1, E1 e E2 seguem sem regra que os leia
+(`signals.ts:45`, `:46` e `:48`).
 
 ## Impacto por camada
 

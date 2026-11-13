@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [foundation]
 contends_on: [src/data/migrations/index.ts]
 feature: rules-engine-progression-xp
-updated: 2026-11-11
+updated: 2026-11-13
 ---
 
 # Motor de regras
@@ -102,25 +102,28 @@ Nota da auditoria de 2026-11-09: a tabela é `profiles`, no plural (decisão D11
 porque refazer o questionário gera mais de um perfil). A spec dizia `profile`.
 
 Nota da auditoria de 2026-11-11 (`origin/main` em `9795a2a`): nove dos dez itens estão no código. Evidência:
-planner em `src/engine/planner/index.ts:41` (`composePlan`), chamado em
-`src/features/onboarding/useConfirmOnboarding.ts:34`, com a dose em `src/engine/planner/dose.ts:23`; rampa em
-`src/engine/progression/ramp.ts:43`; revisão por faixa em `src/engine/progression/review.ts:109`; versão mínima
-em `src/engine/progression/day.ts:82`; graduação em `review.ts:237`; limite de sono em `review.ts:248`; resgate
+planner em `src/engine/planner/compose.ts:24` (`composePlan`), chamado em
+`src/features/onboarding/useConfirmOnboarding.ts:42`, com a dose em `src/engine/planner/dose.ts:23`; rampa em
+`src/engine/progression/ramp.ts:43`; revisão por faixa em `src/engine/progression/review.ts:111`; versão mínima
+em `src/engine/progression/day.ts:82`; graduação em `review.ts:239`; limite de sono em `review.ts:255`; resgate
 em `rescueStartsOn` (`src/engine/progression/rescue.ts:55`), usada pela Hoje (`src/engine/progression/board.ts:94`) e pelos
 lembretes (`src/engine/reminders/schedule.ts:82`); nível em `src/engine/xp/level.ts:5`; bônus em `src/engine/xp/xp.ts:51`
 e `:73`; streak em `src/engine/xp/streaks.ts:57`; projeção do Dia 66 em `src/engine/xp/attributes.ts`, usada em
-`src/engine/insight/attributes.ts:20`; as nove tabelas nas migrations `0002` a `0004`, registradas em
+`src/engine/insight/attributes.ts:27`; as nove tabelas nas migrations `0002` a `0004`, registradas em
 `src/data/migrations/index.ts`. Testes em `src/engine/__tests__/planner.test.ts`, `progression.test.ts` e
 `xp.test.ts`.
 
 Falta o item das fixtures: `src/engine/__tests__/fixtures/` só tem `builders.ts`. No lugar delas há casos
-montados à mão (`planner.test.ts:844` e `progression.test.ts:1147`).
+montados à mão (`planner.test.ts:981` e `progression.test.ts:1204`).
 
 Deriva, toda ela registrada nos planos das subtarefas: a tabela do programa é `programs`, no plural; entraram
 `skips` (migration `0006`, F3) e `answers.is_draft` (migration `0005`, F2); `rescueQuests`
 (`src/engine/progression/rescue.ts:31`) só é chamada por teste. A regra que o app usa é `rescueStartsOn`, no
 mesmo arquivo: a PR #3 tirou o arquivo `src/engine/reminders/rescue.ts` e passou a regra para lá
-(conferido em 2026-11-11, `f1582d0`).
+(conferido em 2026-11-11, `f1582d0`). As linhas desta nota foram reconferidas em 2026-11-12 sobre `3f0689d`:
+a PR #4 tirou `composePlan` de `planner/index.ts` para `planner/compose.ts`. Em 2026-11-13, com as features da madrugada no
+working tree e ainda sem merge, as chamadas de `rescueStartsOn` estão em `board.ts:99` e `schedule.ts:89`; as
+outras linhas desta nota não mudaram.
 
 ### Fora do corte
 
