@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "@/engine/calendar";
-import { applyReviewChoices, reviewWeek, weekStartDate } from "@/engine/progression";
+import { applyReviewChoices, phaseChangeCelebration, reviewWeek, weekStartDate } from "@/engine/progression";
 import type {
   AttributeScores,
   CompletionRecord,
@@ -596,6 +596,16 @@ describe("marcas", () => {
     const marks = { ...NO_MARKS, dayCompleteOn: day(1), level: 5 };
 
     expect(markCelebrations(marks, [])).toEqual(marks);
+  });
+
+  it("a troca de fase não muda as marcas: a fase vista fica no programa", () => {
+    const marks = { ...NO_MARKS, dayCompleteOn: day(21), level: 5 };
+    const phase: CelebrationEvent = {
+      kind: "phase_change",
+      ...phaseChangeCelebration(PROGRAM, day(22), "building"),
+    };
+
+    expect(markCelebrations(marks, [phase])).toEqual(marks);
   });
 });
 

@@ -1,5 +1,6 @@
 import { PROGRAM_DAYS } from "../constants";
 import { type ProgramState, scheduledOn, validateProgramState } from "../progression/day";
+import type { PhaseChangeCelebration } from "../progression/phases";
 import { validateLocalDate } from "../progression/validate";
 import { programDayNumber } from "../progression/weeks";
 import type {
@@ -69,7 +70,8 @@ export type CelebrationEvent =
   | { kind: "day_complete"; summary: DayCompleteSummary }
   | ({ kind: "level_up" } & LevelUpCelebration)
   | { kind: "graduation"; questId: QuestId; xp: number; slot: GraduationSlot }
-  | ({ kind: "streak_milestone" } & StreakMilestoneCelebration);
+  | ({ kind: "streak_milestone" } & StreakMilestoneCelebration)
+  | ({ kind: "phase_change" } & PhaseChangeCelebration);
 
 export type CelebrationKind = CelebrationEvent["kind"];
 
