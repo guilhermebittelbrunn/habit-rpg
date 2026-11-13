@@ -2,13 +2,15 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { MINIMAL_VERSION_WEEKS } from "@/engine/constants";
 import { ENERGY_LEVELS, type Energy } from "@/engine/types";
+import { ENERGY_PORTRAIT_CROP, energyPortrait } from "@/features/illustrations/scenes";
 import type { ErrorCode } from "@/i18n/errors";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
+import { CroppedImage } from "@/ui/components/CroppedImage";
 import { OptionRow } from "@/ui/components/OptionRow";
 import { Sheet } from "@/ui/components/Sheet";
 import { EnergyIcon } from "@/ui/icons/TodayIcons";
-import { colors, space } from "@/ui/tokens";
+import { colors, ENERGY_PORTRAIT_SIZE, space } from "@/ui/tokens";
 
 export interface EnergySheetProps {
   visible: boolean;
@@ -46,6 +48,7 @@ export function EnergySheet({ visible, energy, isSaving, errorCode, onSelect, on
       >
         {ENERGY_LEVELS.map((level) => {
           const label = t(`today.checkin.levels.${level}`);
+          const portrait = energyPortrait(level);
           return (
             <OptionRow
               key={level}
@@ -55,7 +58,18 @@ export function EnergySheet({ visible, energy, isSaving, errorCode, onSelect, on
                   ? t("today.checkin.descriptions.low", { weeks: MINIMAL_VERSION_WEEKS })
                   : t("today.checkin.descriptions.full")
               }
-              leading={<EnergyIcon level={level} color={colors.accent} />}
+              leading={
+                portrait !== null ? (
+                  <CroppedImage
+                    source={portrait}
+                    crop={ENERGY_PORTRAIT_CROP}
+                    size={ENERGY_PORTRAIT_SIZE}
+                    round
+                  />
+                ) : (
+                  <EnergyIcon level={level} color={colors.accent} />
+                )
+              }
               selected={level === energy}
               disabled={isSaving}
               accessibilityLabel={t("today.checkin.levelA11y", { level: label })}
