@@ -48,6 +48,10 @@ export default function RootLayout() {
         <Stack.Screen name="review" options={{ headerShown: false, title: t("review.screenTitle") }} />
         <Stack.Screen name="quest" options={{ headerShown: false, title: t("quest.screenTitle") }} />
         <Stack.Screen
+          name="cycle-end"
+          options={{ headerShown: false, title: t("milestones.cycleEnd.screenTitle") }}
+        />
+        <Stack.Screen
           name="settings"
           options={{
             title: t("settings.title"),
