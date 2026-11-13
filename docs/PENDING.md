@@ -324,8 +324,27 @@ Formato de cada item:
   Por quê: as 28 artes extras chegaram em 2026-11-12, mas na `phase_consolidation` o personagem saiu com uma faixa
   escura sobre os olhos. Até ser refeita, a tela da consolidação usa `phase_building`. Como: na conversa da fila
   automática (`docs/design/art-prompts.md`), escrever `redo 6 panel 3`, ou gerar a cena avulsa com o prompt de
-  cena única e a descrição do quadro 3 do lote 11. Para conferir: o rosto aparece inteiro em
-  `docs/design/scenes/extras/phase_consolidation.webp`.
+  cena única e a descrição do quadro 3 do lote 11. Depois de salvar a arte refeita, copiar
+  `docs/design/scenes/extras/phase_consolidation.webp` para `assets/illustrations/extras/`, importar o arquivo em
+  `src/features/illustrations/scenes.ts` e trocar o `null` de `phase_consolidation` no `EXTRA_ART` pelo import, na
+  mesma mudança: o teste do registro reprova arquivo copiado com a entrada ainda em `null`. Para conferir: o rosto
+  aparece inteiro em `docs/design/scenes/extras/phase_consolidation.webp`, e a tela "Consolidação" (Dia 45) mostra a
+  arte nova no lugar de `phase_building`.
+- [ ] **Refazer a cena `cycle_end` com o personagem no terço de baixo** — origem: `art-milestones` · quando: quando o gerador de imagem liberar (não bloqueia nada)
+  Por quê: na tela de fim do ciclo a cena ocupa a altura inteira, e o rosto do personagem, que está entre 20% e 28%
+  da altura da arte, fica atrás do rótulo e do título. Mudar o foco não desloca a arte nessa proporção. Como: gerar a
+  cena avulsa com o prompt de cena única e a descrição do quadro 4 do lote 11 de `docs/design/art-prompts.md`,
+  acrescentando `character small in the lower third of the frame, open sky in the upper half`. Salvar em
+  `docs/design/scenes/extras/cycle_end.webp` e copiar por cima de `assets/illustrations/extras/cycle_end.webp`; o
+  registro já importa esse arquivo. Para conferir: na tela de fim do ciclo (Dia 67, depois da revisão da semana 10),
+  a 390 × 844 e a 375 × 667, o rosto aparece abaixo do texto ou entre os blocos, sem nada escrito por cima.
+- [ ] **Reexportar as medalhas de streak com fundo `#0C0A08`** — origem: `art-milestones` · quando: quando for conveniente (opcional)
+  Por quê: o fundo das quatro medalhas é um quase preto mais escuro que o do app (`rgb(7, 5, 4)` contra
+  `rgb(12, 10, 8)`); na tela do marco aparece um quadrado de 200 pt levemente mais escuro, com as faíscas cortadas na
+  borda reta. No Perfil a medalha já sai em recorte redondo. Como: num editor de imagem, trocar o fundo quase preto de
+  `assets/illustrations/extras/streak_7.webp`, `streak_14.webp`, `streak_30.webp` e `streak_50.webp` por `#0C0A08`,
+  sem mexer no desenho, e salvar em webp com o mesmo tamanho (616 × 616). Para conferir: na tela do marco o quadrado
+  some contra o fundo.
 
 - [ ] **Terminar o questionário que estiver pela metade antes de abrir a versão nova** — origem: `questionnaire-v2` · quando: antes de abrir no Expo Go a versão com a `questionnaire-v2`
   Por quê: o rascunho gravado pela versão 1 do questionário é descartado na leitura, e o questionário recomeça da
@@ -427,6 +446,15 @@ Formato de cada item:
   seletor de apps), reabrir e ver que ela não volta. Se o programa já passou do Dia 22 quando esta versão chegar, a
   tela da fase atual aparece uma vez na primeira abertura, com o dia de hoje. Sem isso: uma tela repetida ou perdida
   só aparece no uso real. Para conferir: a tela aparece uma vez e não volta depois de reabrir o app.
+- [ ] **Conferir no Expo Go as medalhas de streak, as cenas das fases e a miniatura da fundação** — origem: `art-milestones` · quando: na primeira abertura no Expo Go da versão com esta feature (opcional)
+  Por quê: o `/test` mede no navegador; a nitidez das artes numa tela 3x e o VoiceOver só aparecem no iPhone. Como:
+  `pnpm start` e ler o QR. Num dia da fundação (Dias 1 a 21), ver na Hoje a miniatura `phase_foundation` à esquerda
+  do aviso dourado. Se o contrato do programa atual já foi cumprido, abrir o Perfil e ver a medalha na linha
+  "Contrato cumprido"; ligar o VoiceOver e passar o dedo por essa linha. A tela do marco só aparece ao fechar o dia
+  que completa o contrato, e a tela "Construção" na primeira abertura a partir do Dia 22; quando aparecerem, olhar a
+  medalha e a cena de fundo. Sem isso: uma medalha borrada ou uma imagem anunciada pelo VoiceOver só aparecem no uso.
+  Para conferir: medalha, miniatura e cenas sem serrilhado, e o VoiceOver lendo só a frase (por exemplo "Contrato de
+  14 dias seguidos cumprido"), sem anunciar imagem.
 
 ## Feito
 

@@ -92,7 +92,7 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 | `AnchorEdit` | Editar âncora | inline em `(onboarding)/if-then` | onboarding-questionnaire | Momentos marcados em S11, prévia da frase, remover a quest | Plan |
 | `Contract` | Contrato e compromisso | `(onboarding)/contract` | milestones | Compromisso de cumprir 70% do plano até o Dia 66 e meta de streak de 7, 14, 30 ou 50 dias com o bônus de cada uma, nenhuma marcada de início. As duas são assinadas juntas segurando o botão por 1 s (o VoiceOver assina no toque duplo) | NotifPermission, Hoje |
 | `NotifPermission` | Permissão de lembretes | `(onboarding)/reminders`, só com a permissão ainda não pedida | onboarding-polish | Por que os lembretes têm prazo, antes do pedido do iOS | FirstDay |
-| `FirstDay` | Hoje no Dia 1 | estado da Hoje | today-visual | Aviso da fase de fundação, meta e versão mínima nos cards | Hoje |
+| `FirstDay` | Hoje no Dia 1 | estado da Hoje | today-visual, art-milestones | Aviso da fase de fundação com a miniatura `phase_foundation`, meta e versão mínima nos cards | Hoje |
 | `NotStarted` | Hoje antes do Dia 1 | estado da Hoje, sem artboard | journey-summary | Quando o programa começa, quantos dias faltam e as quests do Dia 1 só para leitura | Hoje |
 
 O fim do onboarding é `Plan → JourneySummary → Contract → NotifPermission`, e a Hoje mostra o estado
@@ -110,7 +110,7 @@ só; juntar fica fora do corte da `onboarding-polish`.
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
 | `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish, milestones | Rótulo acima do título com o dia e a fase ("Dia 14 de 66 · Fundação"; "Ciclo completo" depois do Dia 66). Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico. Com o compromisso assinado, o primeiro card mostra quanto do plano foi cumprido até ontem contra a meta de 70% | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
-| `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish, art-character-identity | Avatar da faixa (sem ele, a arte `avatar`; sem as duas, o rosto da folha do personagem), selo da classe acima do nível, nível e XP, sequência, dia, total feito, pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
+| `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish, art-character-identity, art-milestones | Avatar da faixa (sem ele, a arte `avatar`; sem as duas, o rosto da folha do personagem), selo da classe acima do nível, nível e XP, sequência, dia, total feito, a medalha do contrato cumprido no programa atual (só quando o bônus do marco foi pago), pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
 | `Settings` | Ajustes | `settings` | backup-settings → settings-polish | Idioma, horários, lembretes, Apple Health (fonte dos dados), backup, refazer o questionário | ImportBackup, RedoQuestionnaire, Hoje |
 | `ImportBackup` | Importar backup | inline em `settings` | backup-settings | Resumo do arquivo e aviso do que vai ser substituído | Hoje, Settings |
 | `RedoQuestionnaire` | Refazer questionário | diálogo em `settings` (`ConfirmDialog`) | settings-polish | O que muda e o que fica guardado | Welcome, Settings |
@@ -119,9 +119,9 @@ só; juntar fica fora do corte da `onboarding-polish`.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `StreakMilestone` | Marco de streak | modal na fila do `CelebrationHost` | milestones | Só o marco do contrato escolhido: dias seguidos, bônus e as pílulas 7/14/30/50 com as já atingidas marcadas. Abre uma vez por programa, também quando o bônus sai ao completar ontem | Hoje |
-| `PhaseChange` | Nova fase | modal na fila do `CelebrationHost` | milestones | Entrada na construção ou na consolidação sobre a cena de celebração, o que muda e a linha das três fases. Abre uma vez por programa, na primeira abertura da Hoje a partir do Dia 22 e do Dia 45; quem pula uma fase vê só a atual | Hoje |
-| `CycleEnd` | Fim do ciclo | `cycle-end` | milestones | Cena de celebração de fundo. Nível, quests feitas, hábitos formados, compromisso cumprido ou não com a porcentagem e as quests ainda em formação com a meta. Abre sozinha uma vez, na primeira abertura da Hoje depois do Dia 66 e com a última revisão salva; depois, pelo botão "Ver o resumo do ciclo" da Hoje | Hoje, Welcome |
+| `StreakMilestone` | Marco de streak | modal na fila do `CelebrationHost` | milestones, art-milestones | Só o marco do contrato escolhido: medalha do contrato com o número abaixo, sobre o fundo liso (sem a medalha, a chama com o número sobre a cena de celebração), dias seguidos, bônus e as pílulas 7/14/30/50 com as já atingidas marcadas. Abre uma vez por programa, também quando o bônus sai ao completar ontem | Hoje |
+| `PhaseChange` | Nova fase | modal na fila do `CelebrationHost` | milestones, art-milestones | Entrada na construção ou na consolidação sobre a cena `phase_building` (a consolidação ainda não tem arte própria), o que muda e a linha das três fases. Abre uma vez por programa, na primeira abertura da Hoje a partir do Dia 22 e do Dia 45; quem pula uma fase vê só a atual | Hoje |
+| `CycleEnd` | Fim do ciclo | `cycle-end` | milestones, art-milestones | Cena `cycle_end` de fundo. Nível, quests feitas, hábitos formados, compromisso cumprido ou não com a porcentagem e as quests ainda em formação com a meta. Abre sozinha uma vez, na primeira abertura da Hoje depois do Dia 66 e com a última revisão salva; depois, pelo botão "Ver o resumo do ciclo" da Hoje | Hoje, Welcome |
 
 ### 6. Sistema
 
