@@ -391,6 +391,25 @@ Formato de cada item:
   se 0 treinos medidos deve ceder ao B2. Sem isso: o treino de quem não registra treino no Apple Health começa pela
   dose, e uma sugestão aceita na revisão pode partir do número simulado. Para conferir: o plano novo mostra o
   treino de força com a frequência dos treinos medidos (arredondada para baixo, no máximo o alvo da quest).
+- [ ] **Refazer o questionário para o programa partir dos dias que você já faz cada hábito (opcional)** — origem: `baseline-current-frequency` · quando: quando quiser, depois de abrir a versão com a pergunta "Já faço isso"
+  Por quê: a resposta só existe enquanto o plano é montado no onboarding; o programa em andamento não muda. Como:
+  Ajustes → "Refazer o questionário"; na tela do plano, tocar em "Já faço isso" em cada quest que você já pratica
+  e escolher os dias por semana. Sem isso: nada quebra, o programa atual segue com a semana 1 que já tinha. Para
+  conferir: a quest respondida aparece na semana 1 com a frequência escolhida (até o alvo dela) e o mesmo número
+  de dias marcados.
+- [ ] **Conferir no iPhone o seletor "Já faço isso" com texto grande e no VoiceOver** — origem: `baseline-current-frequency` · quando: depois de abrir a versão nova no Expo Go
+  Por quê: o navegador não reproduz o tamanho de texto do iOS nem o VoiceOver, e a fileira de até 8 opções precisa
+  caber no card em 375 pt. Como: Texto Maior no máximo (Ajustes do iPhone → Acessibilidade → Tela e Tamanho do
+  Texto); refazer o questionário com Saúde e Mente; na tela do plano, abrir "Já faço isso" de uma quest de alvo 7
+  (diário ou sol pela manhã) e olhar a fileira; depois ligar o VoiceOver e passar o dedo pelas opções. Para
+  conferir: nenhum número corta, cada opção tem pelo menos 44 pt, e o VoiceOver lê cada uma com o nome da quest
+  (por exemplo "Meditar: 5 dias por semana") e diz qual está marcada.
+- [ ] **Na F9, conferir a sugestão do treino vinda do Apple Health e decidir se ela vence a sua resposta** — origem: `baseline-current-frequency` · quando: na F9 (`native-healthkit`)
+  Por quê: até a F9 a sugestão do treino vem do B2; com o Apple Health real, ela passa a vir dos treinos medidos,
+  e hoje a resposta que você muda à mão vence o dado medido. Como: no build da F9, com treinos registrados, refazer
+  o questionário e ver a sugestão do "Já faço isso" no treino de força; mudar o valor e ver se o plano segue a sua
+  resposta. Depois decidir se o dado medido deve vencer ou se o botão deve sumir no treino quando houver dado real.
+  Para conferir: a sugestão bate com os treinos dos últimos 30 dias (no máximo o alvo da quest).
 - [ ] **Exportar um backup antes de abrir a versão com o contrato** — origem: `milestones` · quando: antes de abrir no Expo Go a versão com a migration 0007
   Por quê: a 0007 acrescenta a coluna `commitment_signed_at` em `programs`. Ela não reescreve dado nenhum, mas a
   regra do repo pede backup antes de toda migration, e um backup exportado pela versão nova não importa na antiga.
