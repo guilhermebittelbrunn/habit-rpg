@@ -1,10 +1,17 @@
 import type { ImageSourcePropType } from "react-native";
-import type { QuestId } from "@/engine/types";
+import type { Energy, QuestId } from "@/engine/types";
 import type { LevelTier } from "@/engine/xp";
 import type { ImageCrop } from "@/ui/components/CroppedImage";
 import type { SceneFocus } from "@/ui/sceneFrame";
+import allDoneArt from "../../../assets/illustrations/extras/all_done.webp";
 import celebrationArt from "../../../assets/illustrations/extras/celebration.webp";
 import characterSheetArt from "../../../assets/illustrations/extras/character_sheet.webp";
+import energyHighArt from "../../../assets/illustrations/extras/energy_high.webp";
+import energyLowArt from "../../../assets/illustrations/extras/energy_low.webp";
+import energyNormalArt from "../../../assets/illustrations/extras/energy_normal.webp";
+import hardDayArt from "../../../assets/illustrations/extras/hard_day.webp";
+import rescueArt from "../../../assets/illustrations/extras/rescue.webp";
+import reviewIntroArt from "../../../assets/illustrations/extras/review_intro.webp";
 import healthBackdrop from "../../../assets/illustrations/onboarding/health.webp";
 import planBackdrop from "../../../assets/illustrations/onboarding/plan.webp";
 import questionnaireBackdrop from "../../../assets/illustrations/onboarding/questionnaire.webp";
@@ -58,6 +65,13 @@ export const EXTRA_ART_NAMES = [
   "tier_2",
   "tier_3",
   "tier_4",
+  "hard_day",
+  "rescue",
+  "all_done",
+  "review_intro",
+  "energy_low",
+  "energy_normal",
+  "energy_high",
 ] as const;
 export type ExtraArt = (typeof EXTRA_ART_NAMES)[number];
 
@@ -167,6 +181,13 @@ export const EXTRA_ART: Record<ExtraArt, SceneSource> = {
   tier_2: null,
   tier_3: null,
   tier_4: null,
+  hard_day: hardDayArt,
+  rescue: rescueArt,
+  all_done: allDoneArt,
+  review_intro: reviewIntroArt,
+  energy_low: energyLowArt,
+  energy_normal: energyNormalArt,
+  energy_high: energyHighArt,
 };
 
 export const CELEBRATION_SCENE_FOCUS: SceneFocus = { x: 0.5, y: 0.3 };
@@ -220,4 +241,47 @@ export function characterAvatar(
   art: Partial<Record<ExtraArt, SceneSource>> = EXTRA_ART,
 ): CharacterPortrait {
   return tierPortraitOr(tier, art, AVATAR_FACE_CROP);
+}
+
+export type ExtraArtSources = Partial<Record<ExtraArt, SceneSource>>;
+
+export type ExtraScene = "hard_day" | "rescue" | "all_done" | "review_intro";
+
+/** Where each landscape extra keeps the character in view when a thumbnail or a full screen crops it. */
+export const EXTRA_SCENE_FOCUS: Record<ExtraScene, SceneFocus> = {
+  hard_day: { x: 0.6, y: 0.3 },
+  rescue: DEFAULT_SCENE_FOCUS,
+  all_done: DEFAULT_SCENE_FOCUS,
+  review_intro: DEFAULT_SCENE_FOCUS,
+};
+
+/** Head and shoulders of the energy portraits, so the face stays readable in a small circle. */
+export const ENERGY_PORTRAIT_CROP: ImageCrop = { x: 0.15, y: 0, size: 0.7 };
+
+export interface SceneArt {
+  source: SceneSource;
+  focus: SceneFocus;
+}
+
+export function extraScene(name: ExtraScene, art: ExtraArtSources = EXTRA_ART): SceneArt {
+  return { source: pickScene(art, name), focus: EXTRA_SCENE_FOCUS[name] };
+}
+
+/** The extra scene when it is drawn; otherwise the fallback scene. */
+export function extraSceneOr(
+  name: ExtraScene,
+  fallback: SceneArt,
+  art: ExtraArtSources = EXTRA_ART,
+): SceneArt {
+  const scene = extraScene(name, art);
+  return scene.source !== null ? scene : fallback;
+}
+
+/** The rescue art; without it, the scene of the quest in rescue. */
+export function rescueNoticeScene(questId: QuestId, art: ExtraArtSources = EXTRA_ART): SceneArt {
+  return extraSceneOr("rescue", { source: questScene(questId), focus: questSceneFocus(questId) }, art);
+}
+
+export function energyPortrait(level: Energy, art: ExtraArtSources = EXTRA_ART): SceneSource {
+  return pickScene(art, `energy_${level}`);
 }

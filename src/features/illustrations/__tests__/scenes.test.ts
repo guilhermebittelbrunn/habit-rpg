@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG } from "@/engine/catalog/quests";
+import { ENERGY_LEVELS } from "@/engine/types";
 import {
   AVATAR_FACE_CROP,
   CELEBRATION_SCENE_FOCUS,
@@ -11,8 +12,13 @@ import {
   characterAvatar,
   characterPortrait,
   DEFAULT_SCENE_FOCUS,
+  ENERGY_PORTRAIT_CROP,
   EXTRA_ART,
   EXTRA_ART_NAMES,
+  EXTRA_SCENE_FOCUS,
+  energyPortrait,
+  extraScene,
+  extraSceneOr,
   hasTierPortrait,
   MAX_EXTRA_ART_BYTES,
   MAX_ONBOARDING_SCENE_BYTES,
@@ -25,6 +31,7 @@ import {
   QUEST_SCENES,
   questScene,
   questSceneFocus,
+  rescueNoticeScene,
   type SceneSource,
 } from "../scenes";
 
@@ -173,7 +180,7 @@ describe("ponto de foco das cenas", () => {
 });
 
 describe("artes extras das celebrações", () => {
-  it("o registro tem a cena de celebração, a folha do personagem e os 4 retratos de faixa", () => {
+  it("o registro tem a cena de celebração, a folha do personagem, os 4 retratos de faixa e as artes da Hoje e da energia", () => {
     expect(Object.keys(EXTRA_ART)).toEqual([...EXTRA_ART_NAMES]);
     expect(EXTRA_ART_NAMES).toEqual([
       "celebration",
@@ -182,6 +189,13 @@ describe("artes extras das celebrações", () => {
       "tier_2",
       "tier_3",
       "tier_4",
+      "hard_day",
+      "rescue",
+      "all_done",
+      "review_intro",
+      "energy_low",
+      "energy_normal",
+      "energy_high",
     ]);
     expect(celebrationScene()).toBe(EXTRA_ART.celebration);
   });
@@ -264,6 +278,67 @@ describe("avatar do Perfil", () => {
     const { x, y, size } = AVATAR_FACE_CROP;
 
     expect(size).toBeGreaterThan(0);
+    expect(x + size).toBeLessThanOrEqual(1);
+    expect(y + size).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("artes dos estados da Hoje e do check-in", () => {
+  it("a cena extra devolve a arte e o foco dela", () => {
+    expect(extraScene("hard_day")).toEqual({ source: EXTRA_ART.hard_day, focus: EXTRA_SCENE_FOCUS.hard_day });
+    expect(extraScene("hard_day", {}).source).toBeNull();
+  });
+
+  it("sem a arte, cada lugar volta à cena de antes", () => {
+    const fallback = { source: { uri: "before.webp" }, focus: { x: 0.2, y: 0.8 } };
+    const fake = { uri: "all_done.webp" };
+
+    expect(extraSceneOr("all_done", fallback, { all_done: null })).toBe(fallback);
+    expect(extraSceneOr("all_done", fallback, {})).toBe(fallback);
+    expect(extraSceneOr("all_done", fallback, { all_done: fake })).toEqual({
+      source: fake,
+      focus: EXTRA_SCENE_FOCUS.all_done,
+    });
+  });
+
+  it("o resgate usa a arte de resgate", () => {
+    const fake = { uri: "rescue.webp" };
+
+    expect(rescueNoticeScene("water", { rescue: fake })).toEqual({
+      source: fake,
+      focus: EXTRA_SCENE_FOCUS.rescue,
+    });
+    expect(rescueNoticeScene("water")).toEqual({ source: EXTRA_ART.rescue, focus: EXTRA_SCENE_FOCUS.rescue });
+  });
+
+  it("sem a arte de resgate, o aviso mostra a cena e o foco da quest", () => {
+    expect(rescueNoticeScene("walk_run", {})).toEqual({
+      source: QUEST_SCENES.walk_run,
+      focus: QUEST_SCENE_FOCUS.walk_run,
+    });
+    expect(rescueNoticeScene("walk_run", { rescue: null }).focus).toBe(QUEST_SCENE_FOCUS.walk_run);
+  });
+
+  it("cada nível de energia tem o retrato dele", () => {
+    expect(ENERGY_LEVELS.map((level) => energyPortrait(level))).toEqual([
+      EXTRA_ART.energy_low,
+      EXTRA_ART.energy_normal,
+      EXTRA_ART.energy_high,
+    ]);
+    expect(energyPortrait("low", {})).toBeNull();
+    expect(energyPortrait("high", { energy_high: null })).toBeNull();
+  });
+
+  it("o foco das cenas extras e o recorte do retrato de energia ficam dentro da imagem", () => {
+    const outside = Object.entries(EXTRA_SCENE_FOCUS)
+      .filter(([, focus]) => [focus.x, focus.y].some((value) => value < 0 || value > 1))
+      .map(([name]) => name);
+    const { x, y, size } = ENERGY_PORTRAIT_CROP;
+
+    expect(outside).toEqual([]);
+    expect(size).toBeGreaterThan(0);
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(y).toBeGreaterThanOrEqual(0);
     expect(x + size).toBeLessThanOrEqual(1);
     expect(y + size).toBeLessThanOrEqual(1);
   });
