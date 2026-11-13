@@ -79,9 +79,9 @@ describe("registro de ilustrações", () => {
     }
   });
 
-  it("o registro tem as 4 telas do onboarding", () => {
+  it("o registro tem as 5 telas do onboarding", () => {
     expect(Object.keys(ONBOARDING_SCENES)).toEqual([...ONBOARDING_SCENE_NAMES]);
-    expect(ONBOARDING_SCENE_NAMES).toEqual(["questionnaire", "health", "result", "plan"]);
+    expect(ONBOARDING_SCENE_NAMES).toEqual(["welcome", "questionnaire", "health", "result", "plan"]);
   });
 
   it("quest sem imagem registrada cai no fallback", () => {
@@ -180,7 +180,7 @@ describe("ponto de foco das cenas", () => {
 });
 
 describe("artes extras das celebrações", () => {
-  it("o registro tem a cena de celebração, a folha do personagem, os 4 retratos de faixa e as artes da Hoje e da energia", () => {
+  it("o registro tem a celebração, a folha, as faixas, as artes da Hoje e da energia, o avatar e as classes", () => {
     expect(Object.keys(EXTRA_ART)).toEqual([...EXTRA_ART_NAMES]);
     expect(EXTRA_ART_NAMES).toEqual([
       "celebration",
@@ -196,6 +196,15 @@ describe("artes extras das celebrações", () => {
       "energy_low",
       "energy_normal",
       "energy_high",
+      "avatar",
+      "rebuilder",
+      "starter",
+      "fighter",
+      "striver",
+      "disciplined",
+      "optimizer",
+      "seeker",
+      "challenger",
     ]);
     expect(celebrationScene()).toBe(EXTRA_ART.celebration);
   });
@@ -341,5 +350,64 @@ describe("artes dos estados da Hoje e do check-in", () => {
     expect(y).toBeGreaterThanOrEqual(0);
     expect(x + size).toBeLessThanOrEqual(1);
     expect(y + size).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("retratos do personagem", () => {
+  const WHOLE = { x: 0, y: 0, size: 1 };
+
+  it("as 4 faixas de nível têm retrato ligado e a tela de nível mostra a imagem inteira", () => {
+    const tiers = [1, 2, 3, 4] as const;
+
+    expect(tiers.map((tier) => hasTierPortrait(tier))).toEqual([true, true, true, true]);
+    for (const tier of tiers) {
+      expect(characterPortrait(tier)).toEqual({ source: EXTRA_ART[`tier_${tier}`], crop: WHOLE });
+      expect(characterAvatar(tier)).toEqual({ source: EXTRA_ART[`tier_${tier}`], crop: WHOLE });
+    }
+  });
+
+  it("o Perfil usa o retrato da faixa mesmo com a arte avatar", () => {
+    const tier = { uri: "tier_2.webp" };
+    const avatar = { uri: "avatar.webp" };
+
+    expect(characterAvatar(2, { tier_2: tier, avatar, character_sheet: EXTRA_ART.character_sheet })).toEqual({
+      source: tier,
+      crop: WHOLE,
+    });
+  });
+
+  it("sem o retrato da faixa, o Perfil usa a arte avatar inteira", () => {
+    const avatar = { uri: "avatar.webp" };
+
+    expect(characterAvatar(2, { tier_2: null, avatar, character_sheet: EXTRA_ART.character_sheet })).toEqual({
+      source: avatar,
+      crop: WHOLE,
+    });
+  });
+
+  it("sem faixa nem avatar, o Perfil volta ao rosto calmo da folha", () => {
+    expect(
+      characterAvatar(2, { tier_2: null, avatar: null, character_sheet: EXTRA_ART.character_sheet }),
+    ).toEqual({ source: EXTRA_ART.character_sheet, crop: AVATAR_FACE_CROP });
+  });
+
+  it("a tela de nível sem retrato da faixa não usa a arte avatar", () => {
+    const avatar = { uri: "avatar.webp" };
+
+    expect(
+      characterPortrait(2, { tier_2: null, avatar, character_sheet: EXTRA_ART.character_sheet }),
+    ).toEqual({
+      source: EXTRA_ART.character_sheet,
+      crop: CHARACTER_FACE_CROP,
+    });
+  });
+
+  it("a arte avatar está ligada no registro", () => {
+    expect(EXTRA_ART.avatar).not.toBeNull();
+  });
+
+  it("as boas-vindas têm a arte delas ligada", () => {
+    expect(onboardingScene("welcome")).not.toBeNull();
+    expect(onboardingScene("welcome")).toBe(ONBOARDING_SCENES.welcome);
   });
 });

@@ -4,18 +4,32 @@ import type { LevelTier } from "@/engine/xp";
 import type { ImageCrop } from "@/ui/components/CroppedImage";
 import type { SceneFocus } from "@/ui/sceneFrame";
 import allDoneArt from "../../../assets/illustrations/extras/all_done.webp";
+import avatarArt from "../../../assets/illustrations/extras/avatar.webp";
 import celebrationArt from "../../../assets/illustrations/extras/celebration.webp";
+import challengerArt from "../../../assets/illustrations/extras/challenger.webp";
 import characterSheetArt from "../../../assets/illustrations/extras/character_sheet.webp";
+import disciplinedArt from "../../../assets/illustrations/extras/disciplined.webp";
 import energyHighArt from "../../../assets/illustrations/extras/energy_high.webp";
 import energyLowArt from "../../../assets/illustrations/extras/energy_low.webp";
 import energyNormalArt from "../../../assets/illustrations/extras/energy_normal.webp";
+import fighterArt from "../../../assets/illustrations/extras/fighter.webp";
 import hardDayArt from "../../../assets/illustrations/extras/hard_day.webp";
+import optimizerArt from "../../../assets/illustrations/extras/optimizer.webp";
+import rebuilderArt from "../../../assets/illustrations/extras/rebuilder.webp";
 import rescueArt from "../../../assets/illustrations/extras/rescue.webp";
 import reviewIntroArt from "../../../assets/illustrations/extras/review_intro.webp";
+import seekerArt from "../../../assets/illustrations/extras/seeker.webp";
+import starterArt from "../../../assets/illustrations/extras/starter.webp";
+import striverArt from "../../../assets/illustrations/extras/striver.webp";
+import tier1Art from "../../../assets/illustrations/extras/tier_1.webp";
+import tier2Art from "../../../assets/illustrations/extras/tier_2.webp";
+import tier3Art from "../../../assets/illustrations/extras/tier_3.webp";
+import tier4Art from "../../../assets/illustrations/extras/tier_4.webp";
 import healthBackdrop from "../../../assets/illustrations/onboarding/health.webp";
 import planBackdrop from "../../../assets/illustrations/onboarding/plan.webp";
 import questionnaireBackdrop from "../../../assets/illustrations/onboarding/questionnaire.webp";
 import resultBackdrop from "../../../assets/illustrations/onboarding/result.webp";
+import welcomeBackdrop from "../../../assets/illustrations/onboarding/welcome.webp";
 import balancedMealScene from "../../../assets/illustrations/quests/balanced_meal.webp";
 import breathingScene from "../../../assets/illustrations/quests/breathing.webp";
 import cyclingScene from "../../../assets/illustrations/quests/cycling.webp";
@@ -49,7 +63,7 @@ import wakeOnTimeScene from "../../../assets/illustrations/quests/wake_on_time.w
 import walkRunScene from "../../../assets/illustrations/quests/walk_run.webp";
 import waterScene from "../../../assets/illustrations/quests/water.webp";
 
-export const ONBOARDING_SCENE_NAMES = ["questionnaire", "health", "result", "plan"] as const;
+export const ONBOARDING_SCENE_NAMES = ["welcome", "questionnaire", "health", "result", "plan"] as const;
 export type OnboardingScene = (typeof ONBOARDING_SCENE_NAMES)[number];
 
 export type SceneSource = ImageSourcePropType | null;
@@ -72,6 +86,15 @@ export const EXTRA_ART_NAMES = [
   "energy_low",
   "energy_normal",
   "energy_high",
+  "avatar",
+  "rebuilder",
+  "starter",
+  "fighter",
+  "striver",
+  "disciplined",
+  "optimizer",
+  "seeker",
+  "challenger",
 ] as const;
 export type ExtraArt = (typeof EXTRA_ART_NAMES)[number];
 
@@ -150,6 +173,7 @@ export const QUEST_SCENE_FOCUS: Record<QuestId, SceneFocus> = {
 };
 
 export const ONBOARDING_SCENES: Record<OnboardingScene, SceneSource> = {
+  welcome: welcomeBackdrop,
   questionnaire: questionnaireBackdrop,
   health: healthBackdrop,
   result: resultBackdrop,
@@ -172,15 +196,13 @@ export function questSceneFocus(id: QuestId): SceneFocus {
   return QUEST_SCENE_FOCUS[id];
 }
 
-// The level tier portraits are not drawn yet; until they are, the level screen and the profile crop a face off the
-// character sheet.
 export const EXTRA_ART: Record<ExtraArt, SceneSource> = {
   celebration: celebrationArt,
   character_sheet: characterSheetArt,
-  tier_1: null,
-  tier_2: null,
-  tier_3: null,
-  tier_4: null,
+  tier_1: tier1Art,
+  tier_2: tier2Art,
+  tier_3: tier3Art,
+  tier_4: tier4Art,
   hard_day: hardDayArt,
   rescue: rescueArt,
   all_done: allDoneArt,
@@ -188,6 +210,15 @@ export const EXTRA_ART: Record<ExtraArt, SceneSource> = {
   energy_low: energyLowArt,
   energy_normal: energyNormalArt,
   energy_high: energyHighArt,
+  avatar: avatarArt,
+  rebuilder: rebuilderArt,
+  starter: starterArt,
+  fighter: fighterArt,
+  striver: striverArt,
+  disciplined: disciplinedArt,
+  optimizer: optimizerArt,
+  seeker: seekerArt,
+  challenger: challengerArt,
 };
 
 export const CELEBRATION_SCENE_FOCUS: SceneFocus = { x: 0.5, y: 0.3 };
@@ -235,11 +266,13 @@ export function characterPortrait(
   return tierPortraitOr(tier, art, CHARACTER_FACE_CROP);
 }
 
-/** The profile picture: the tier's portrait when it exists; otherwise the calm face of the character sheet. */
+/** The profile picture: the tier's portrait; without it, the avatar art; without both, the calm face of the sheet. */
 export function characterAvatar(
   tier: LevelTier,
   art: Partial<Record<ExtraArt, SceneSource>> = EXTRA_ART,
 ): CharacterPortrait {
+  const avatar = pickScene(art, "avatar");
+  if (!hasTierPortrait(tier, art) && avatar !== null) return { source: avatar, crop: WHOLE_IMAGE };
   return tierPortraitOr(tier, art, AVATAR_FACE_CROP);
 }
 
