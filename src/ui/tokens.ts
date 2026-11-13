@@ -321,39 +321,6 @@ export const ICON_TILE_ICON_SIZE = 34;
 
 export const ICON_TILE_FILL_OPACITY = 0.14;
 
-/** Welcome sky: share of the window height, and the bottom-up veil [offset from the bottom, opacity]. */
-export const WELCOME_SKY_HEIGHT_RATIO = 560 / 844;
-
-export const SKY_VEIL = [
-  [0, 1],
-  [0.35, 0.6],
-  [1, 0.25],
-] as const;
-
-/** Character figure cut from the sheet: soft side edges and a fading bottom. [offset, opacity]. */
-export const FIGURE_SIDE_FADE = [
-  [0, 0],
-  [0.08, 1],
-  [0.84, 1],
-  [1, 0],
-] as const;
-
-export const FIGURE_BOTTOM_FADE = [
-  [0, 0],
-  [0.22, 1],
-] as const;
-
-export const WELCOME_FIGURE_MAX_HEIGHT = 500;
-
-export const WELCOME_FIGURE_MIN_HEIGHT = 160;
-
-export const FIGURE_FLOAT_OFFSET = 6;
-
-export const FIGURE_FLOAT_DURATION_MS = 4000;
-
-/** Fully opaque in an SVG luminance mask; never painted on screen. */
-export const MASK_OPAQUE = "#FFFFFF";
-
 /** Height of the consistency chart in the Insight. */
 export const CONSISTENCY_CHART_HEIGHT = 96;
 
