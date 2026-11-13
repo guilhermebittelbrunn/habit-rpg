@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { type ImageSourcePropType, StyleSheet, View } from "react-native";
 import { STREAK_CONTRACTS } from "@/engine/types";
 import type { StreakMilestoneCelebration } from "@/engine/xp";
 import {
@@ -7,18 +7,22 @@ import {
   CelebrationGlow,
   CelebrationScreen,
   CheckIcon,
+  CroppedImage,
   colors,
   FlameIcon,
+  type HeroSpace,
   MEDAL_ICON_SIZE,
   MEDAL_POP_DURATION_MS,
   MEDAL_POP_FROM_SCALE,
   PILL_ICON_SIZE,
   Pill,
   PopIn,
+  STREAK_MEDAL_SIZE,
   StatTile,
   space,
+  typography,
 } from "@/ui";
-import { CELEBRATION_SCENE_FOCUS, celebrationScene } from "../illustrations/scenes";
+import { CELEBRATION_SCENE_FOCUS, celebrationScene, streakMedal, WHOLE_IMAGE } from "../illustrations/scenes";
 import { useCelebrationText } from "./useCelebrationText";
 
 export interface StreakMilestoneViewProps {
@@ -43,15 +47,52 @@ function MilestoneHero({ contract }: { contract: number }) {
   );
 }
 
+/** Largest medal up to its token size that fits the free space with the number below it. */
+function medalSizeFor({ width, height }: HeroSpace): number {
+  const byHeight = height - typography.display.lineHeight - space[1] - space[4];
+  const byWidth = width - space[4] * 2;
+  return Math.max(0, Math.min(STREAK_MEDAL_SIZE, byHeight, byWidth));
+}
+
+function MedalHero({
+  medal,
+  contract,
+  space: free,
+}: {
+  medal: ImageSourcePropType;
+  contract: number;
+  space: HeroSpace;
+}) {
+  return (
+    <PopIn durationMs={MEDAL_POP_DURATION_MS} fromScale={MEDAL_POP_FROM_SCALE}>
+      <View style={styles.heroContent}>
+        <CroppedImage source={medal} crop={WHOLE_IMAGE} size={medalSizeFor(free)} />
+        <AppText variant="display" style={styles.number}>
+          {contract}
+        </AppText>
+      </View>
+    </PopIn>
+  );
+}
+
 export function StreakMilestoneView({ milestone, leaving, onDone }: StreakMilestoneViewProps) {
   const text = useCelebrationText();
+  const medal = streakMedal(milestone.contract);
 
   return (
     <CelebrationScreen
       backdrop={
-        <CelebrationBackdrop source={celebrationScene()} focus={CELEBRATION_SCENE_FOCUS} veil="day" />
+        medal !== null ? null : (
+          <CelebrationBackdrop source={celebrationScene()} focus={CELEBRATION_SCENE_FOCUS} veil="day" />
+        )
       }
-      hero={() => <MilestoneHero contract={milestone.contract} />}
+      hero={(free) =>
+        medal !== null ? (
+          <MedalHero medal={medal} contract={milestone.contract} space={free} />
+        ) : (
+          <MilestoneHero contract={milestone.contract} />
+        )
+      }
       align="center"
       eyebrow={text.milestoneEyebrow}
       eyebrowTone="gold"
