@@ -5,7 +5,7 @@ desta pasta. Este arquivo trata das ilustrações: como gerar cada imagem, em qu
 
 As 32 cenas de quest, as 5 telas do onboarding (com as boas-vindas), a cena de celebração, a folha do personagem, as 4
 cenas de estado (dia difícil, resgate, dia completo e abertura da revisão), os 3 retratos de energia, o avatar, os 4
-retratos de faixa de nível e os 8 retratos de classe estão nesta pasta e ligados no registro `src/features/illustrations/scenes.ts`. Os originais ficam em `docs/design/scenes/`, e os prompts usados para gerá-los em `docs/design/art-prompts.md`. A cena de quest é 3:2: o card da Hoje a recorta em volta
+retratos de faixa de nível, os 8 retratos de classe, as 4 medalhas de streak e as 3 cenas de fase estão nesta pasta e ligados no registro `src/features/illustrations/scenes.ts`. Os originais ficam em `docs/design/scenes/`, e os prompts usados para gerá-los em `docs/design/art-prompts.md`. A cena de quest é 3:2: o card da Hoje a recorta em volta
 de um ponto de foco por quest, definido em `QUEST_SCENE_FOCUS` no mesmo registro. Quest sem imagem, ou com imagem que
 não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o fundo escuro de sempre.
 
@@ -36,6 +36,8 @@ não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o f
 | Retrato de faixa de nível (4) | 1:1 | cerca de 613 × 613 px | WebP | 100 KB | `assets/illustrations/extras/tier_<n>.webp` |
 | Avatar (1) | 1:1 | cerca de 613 × 613 px | WebP | 100 KB | `assets/illustrations/extras/avatar.webp` |
 | Retrato de classe (8) | 1:1 | cerca de 613 × 613 px | WebP | 100 KB | `assets/illustrations/extras/<tipo de reset>.webp` |
+| Medalha de streak (4) | 1:1 | 616 × 616 px | WebP | 100 KB | `assets/illustrations/extras/streak_<dias>.webp` |
+| Cena de fase e de fim de ciclo (3) | 3:2 | cerca de 755 × 500 px | WebP | 100 KB | `assets/illustrations/extras/{phase_foundation,phase_building,cycle_end}.webp` |
 
 O nome do arquivo é o id da quest como está no catálogo (`src/engine/catalog/quests.ts`), por exemplo
 `phone_out_of_bedroom.webp`. O `pnpm test` reprova arquivo com nome desconhecido, extensão diferente de `.webp`, peso
@@ -62,8 +64,17 @@ sorrindo da folha. Cada tipo de reset tem um retrato com o mesmo nome (`rebuilde
 questionário, e no selo da classe, acima do nível no Perfil. Com a entrada em `null`, o card e o selo ficam só com o
 texto. As boas-vindas usam `onboarding/welcome.webp` de fundo, sob o mesmo véu da abertura da revisão.
 
-Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 59 imagens somam cerca de 2,83 MB; no
-limite de peso, chegariam a cerca de 6,65 MB.
+As medalhas de streak e as cenas de fase também ficam no `EXTRA_ART`. A tela do marco mostra, inteira e sobre o fundo
+liso, a medalha do contrato escolhido (`streak_7`, `streak_14`, `streak_30` ou `streak_50`), com o número desenhado pelo
+app logo abaixo; o Perfil mostra a mesma medalha, pequena, quando o contrato do programa atual foi cumprido. A tela
+"Construção" usa `phase_building` de fundo, o fim do ciclo usa `cycle_end`, e o aviso da fundação na Hoje mostra
+`phase_foundation` numa miniatura. A entrada `phase_consolidation` está em `null` até a arte ser refeita, e a tela
+"Consolidação" usa `phase_building` no lugar. O foco de cada cena fica em `PHASE_SCENE_FOCUS`. Com a entrada em `null`,
+o lugar volta ao visual anterior: chama vetorial com o número e a cena de celebração na tela do marco, chama no
+Perfil, cena de celebração nas telas de fase e de fim do ciclo, e aviso só com texto.
+
+Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 66 imagens somam cerca de 3,17 MB; no
+limite de peso, chegariam a cerca de 7,35 MB.
 
 ## Composição
 
