@@ -16,6 +16,7 @@ import { useCurrentDate } from "@/features/app/useCurrentDate";
 import { BackupReminder } from "@/features/backup/BackupReminder";
 import { useBackupReminder } from "@/features/backup/useBackupReminder";
 import { useRedoQuestionnaire } from "@/features/backup/useRedoQuestionnaire";
+import { useMilestoneScreens } from "@/features/milestones/useMilestoneScreens";
 import { ReviewReminder } from "@/features/review/ReviewReminder";
 import { useReviewGate } from "@/features/review/useReviewGate";
 import { DayNavigator } from "@/features/today/DayNavigator";
@@ -74,6 +75,12 @@ export default function TodayScreen() {
   const reviewGate = useReviewGate(ready ? ready.review : null);
   const backupReminder = useBackupReminder(today);
   const redo = useRedoQuestionnaire();
+  useMilestoneScreens({
+    programId: ready ? ready.programId : null,
+    today,
+    reviewPending: ready ? ready.review !== null : true,
+    mustReview: reviewGate.mustReview,
+  });
 
   if (data.status === "loading") return <BootLoading />;
   if (data.status === "error") return <BootError errorCode={data.errorCode} onRetry={data.reload} />;
@@ -218,6 +225,13 @@ export default function TodayScreen() {
       ) : total === 0 && programFinished ? (
         <>
           <AppText tone="muted">{t("today.empty.finished", { days: PROGRAM_DAYS })}</AppText>
+          {data.review === null ? (
+            <Button
+              variant="secondary"
+              label={t("today.cycleSummary")}
+              onPress={() => router.push("/cycle-end")}
+            />
+          ) : null}
           <Button label={t("today.newCycle")} loading={redo.isBusy} onPress={redo.start} />
         </>
       ) : total === 0 ? (
