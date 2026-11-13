@@ -402,6 +402,17 @@ Formato de cada item:
   conferir que as imagens não são anunciadas. A abertura da revisão só aparece no Dia 8, 15 e seguintes. Sem isso:
   um recorte ruim no rosto ou uma imagem anunciada pelo VoiceOver só aparecem no uso. Para conferir: os três rostos
   inteiros no círculo e nenhuma imagem lida pelo VoiceOver.
+- [ ] **Conferir no Expo Go os retratos do personagem e o fundo das boas-vindas** — origem: `art-character-identity` · quando: depois do merge (opcional)
+  Por quê: o `/test` mede no navegador; a nitidez dos retratos na tela 3x, o VoiceOver e o fundo das boas-vindas
+  sob a ilha dinâmica só aparecem no iPhone. Como: `pnpm start` e ler o QR. No Perfil, ver o retrato da faixa no
+  anel e o selo da classe acima do nível, com o rosto reconhecível no círculo de 24 pt. Em Ajustes, "Refazer o
+  questionário": olhar as boas-vindas (rosto no topo, texto legível, nada escondido pela ilha dinâmica), responder
+  até o resultado e ver o retrato da classe no card do tipo de reset; sair com "Descartar respostas novas", sem
+  confirmar o plano novo. Repetir o Perfil e as boas-vindas com o VoiceOver ligado. "Subiu de nível" só aparece
+  quando você sobe de nível; quando aparecer, ver se o retrato da faixa está nítido no anel dourado. Sem isso: um
+  retrato borrado, um rosto cortado no círculo ou uma imagem anunciada pelo VoiceOver só aparecem no uso. Para
+  conferir: retratos nítidos com o rosto inteiro, o texto das boas-vindas fora da ilha dinâmica e o VoiceOver lendo
+  o selo como "Tipo" seguido do nome da classe, sem anunciar as imagens.
 
 ## Feito
 
@@ -411,11 +422,11 @@ Formato de cada item:
   cards da Hoje continuam lisos, as telas do onboarding ficam com o fundo escuro de sempre e o sinal de pronto da
   spec `illustrations` ("todos os cards da Hoje têm cena; texto legível no iPhone SE") fica aberto. Como:
   1. Escolha o gerador de imagem e confira que a licença permite uso pessoal do que ele gera.
-  2. Gere a folha do avatar com o prompt do `assets/README.md` e escolha uma. Reescreva o `[AVATAR]` do README
+  2. Gere a folha do personagem com o prompt do `assets/README.md` e escolha uma. Reescreva o `[AVATAR]` do README
      para descrever o personagem escolhido e salve a folha em 1024 × 1024 como
-     `assets/illustrations/reference/avatar.webp`.
+     `assets/illustrations/extras/character_sheet.webp`.
   3. Para cada uma das 32 quests e das 4 telas, junte o prompt base, o `[AVATAR]`, a cena da tabela e o
-     complemento do formato. Se a ferramenta aceitar, mande a folha do avatar como imagem de referência. Recorte
+     complemento do formato. Se a ferramenta aceitar, mande a folha do personagem como imagem de referência. Recorte
      o resultado para 2,5:1 (quest) ou 9:16 (tela) antes de converter.
   4. Converta e confira o peso. O `brew install webp` só na primeira vez; troque `<id>` e `<tela>` pelo nome da
      tabela do README:

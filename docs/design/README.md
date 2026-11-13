@@ -109,7 +109,7 @@ por um ponto de foco, em vez de cortar a imagem antes. O ponto de foco usado no 
 | `prepare_tomorrow.webp` | Preparar o amanhã | centro, 30% |
 | `in_bed_on_time.webp` | Na cama no horário | centro, 30% |
 | `phone_out_of_bedroom.webp` | Celular fora do quarto | centro, 30% |
-| `character-sheet.webp` | Folha do personagem: corpo inteiro e três rostos | usada no avatar, nas boas-vindas e no nível |
+| `character-sheet.webp` | Folha do personagem: corpo inteiro e três rostos | último recurso do avatar do Perfil e da tela de nível, quando falta o retrato da faixa |
 
 Os arquivos aqui são a fonte. Eles entram em `assets/illustrations/` pela spec que liga as cenas ao app,
 com o nome do id da quest no catálogo. A tabela acima traz o foco das 13 cenas usadas no protótipo; nas

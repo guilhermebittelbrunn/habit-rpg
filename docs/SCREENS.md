@@ -66,7 +66,7 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 | `QuestHistory` | Histórico da quest | `quest/[questId]/history` | insight-profile → quest-detail | Calendário do mês só com os dias agendados, taxa, sequência, meta por semana | QuestDetail, Insight |
 | `PastDay` | Ontem | `(tabs)/today` com o seletor de dia | today-screen | Ontem ainda editável, dias anteriores só leitura, prévia de amanhã | Hoje |
 | `DayComplete` | Dia completo | modal sobre qualquer tela, pela fila de celebrações (`CelebrationHost` em `app/_layout.tsx`) | celebrations | Dia N de 66, quests do dia, XP do dia (quests + bônus), streak, nível e barra até o próximo | LevelUp, a tela de baixo |
-| `LevelUp` | Subiu de nível | modal sobre qualquer tela, pela fila de celebrações | celebrations | Rosto do personagem (ou o retrato da faixa, quando existir), nível novo, atributos, barra para o próximo nível | A tela de baixo |
+| `LevelUp` | Subiu de nível | modal sobre qualquer tela, pela fila de celebrações | celebrations, art-character-identity | Retrato da faixa (sem ele, o rosto sorrindo da folha do personagem), nível novo, atributos, barra para o próximo nível | A tela de baixo |
 
 ### 2. Revisão semanal
 
@@ -81,12 +81,12 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `Welcome` | Boas-vindas | `(onboarding)/welcome` | onboarding-polish, onboarding-language-toggle | Personagem, o que é o programa, tempo estimado; seletor de idioma no canto superior direito | Question |
+| `Welcome` | Boas-vindas | `(onboarding)/welcome` | onboarding-polish, onboarding-language-toggle, art-character-identity | Arte das boas-vindas de fundo, o que é o programa, tempo estimado; seletor de idioma no canto superior direito | Question |
 | `Question` | Pergunta de múltipla escolha | `(onboarding)/questions` | onboarding-questionnaire, onboarding-language-toggle, questionnaire-v2, engine-baseline-frequency | Progresso com o seletor de idioma na mesma linha, à direita; opções em frase; até 3 escolhas em ordem (A2), até 2 em B1, C1, F1 e H1, várias em ordem em D1; B2 pergunta quantos dias por semana você já se exercita | QuestionScale |
 | `QuestionScale` | Pergunta de escala | `(onboarding)/questions` | onboarding-questionnaire | Escala de 1 a 10 (S7) | Health |
 | `Health` | Apple Health | `(onboarding)/health` | onboarding-questionnaire, native-healthkit | O que é lido nos 30 dias, permitir ou pular | Result, HealthEmpty |
 | `HealthEmpty` | Sem dados do Apple Health | estado `noData` de `(onboarding)/health` | onboarding-polish | Acesso negado ou sem histórico; o plano usa as respostas | Result |
-| `Result` | Seu perfil | `(onboarding)/result` | onboarding-questionnaire | Radar dos 7 pilares, tipo de reset, foco | Plan |
+| `Result` | Seu perfil | `(onboarding)/result` | onboarding-questionnaire, art-character-identity | Radar dos 7 pilares, tipo de reset com o retrato da classe, foco | Plan |
 | `Plan` | Seu plano | `(onboarding)/if-then`, `(onboarding)/plan-review` | onboarding-questionnaire, engine-baseline-frequency | Quests no formato "Depois de X, eu vou Y", com os dias de cada quest na semana 1 (fileira de 7 a partir do Dia 1, só no `if-then`); plano para obstáculo, troca por alternativa do mesmo pilar | AnchorEdit, JourneySummary |
 | `JourneySummary` | Resumo da jornada | `(onboarding)/journey-summary`, sem artboard | journey-summary | Data do Dia 1 (de hoje até 14 dias à frente) e do Dia 66, semana 1 com N× e os dias marcados, radar dos atributos do Dia 1 com a projeção do Dia 66. Grava o programa ao confirmar, também no refazer do questionário | Contract |
 | `AnchorEdit` | Editar âncora | inline em `(onboarding)/if-then` | onboarding-questionnaire | Momentos marcados em S11, prévia da frase, remover a quest | Plan |
@@ -110,7 +110,7 @@ só; juntar fica fora do corte da `onboarding-polish`.
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
 | `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish | Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico. Com o compromisso assinado, o primeiro card mostra quanto do plano foi cumprido até ontem contra a meta de 70% | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
-| `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish | Avatar (rosto da folha do personagem até existir a arte da faixa), nível e XP, sequência, dia, total feito, pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
+| `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish, art-character-identity | Avatar da faixa (sem ele, a arte `avatar`; sem as duas, o rosto da folha do personagem), selo da classe acima do nível, nível e XP, sequência, dia, total feito, pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
 | `Settings` | Ajustes | `settings` | backup-settings → settings-polish | Idioma, horários, lembretes, Apple Health (fonte dos dados), backup, refazer o questionário | ImportBackup, RedoQuestionnaire, Hoje |
 | `ImportBackup` | Importar backup | inline em `settings` | backup-settings | Resumo do arquivo e aviso do que vai ser substituído | Hoje, Settings |
 | `RedoQuestionnaire` | Refazer questionário | diálogo em `settings` (`ConfirmDialog`) | settings-polish | O que muda e o que fica guardado | Welcome, Settings |
