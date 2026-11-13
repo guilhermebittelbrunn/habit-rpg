@@ -376,6 +376,12 @@ export const PROFILE_AVATAR_SIZE = 96;
 
 export const PROFILE_AVATAR_RING = 2;
 
+/** The class portrait beside the reset type on the questionnaire result. */
+export const CLASS_PORTRAIT_SIZE = 56;
+
+/** The class portrait in the profile's class badge. */
+export const CLASS_BADGE_SIZE = 24;
+
 /** How long the sign button must be held. */
 export const SIGN_HOLD_MS = 1000;
 
