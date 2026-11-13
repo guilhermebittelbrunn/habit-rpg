@@ -80,6 +80,7 @@ artifact do protótipo.
 | `#eee4d1` | `text` | Texto principal |
 | `#a39a8c` | `textMuted` | Texto secundário e rótulos |
 | `#fc6a00` | `accent` | Ação principal, check feito, foco, streak |
+| `#b34a00` | `accent` com `background` a 30% por cima (`APP_MARK_SHADE_OPACITY`) | Fim do gradiente da marca da abertura e do ícone do app |
 | `#d9a43f` | `gold` | XP, nível, conquista |
 | `#629f3d` | `success` | Conclusão alta, Apple Health conectado |
 | `#d9534f` | `danger` | Ação que apaga ou substitui dado |

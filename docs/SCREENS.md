@@ -127,7 +127,7 @@ só; juntar fica fora do corte da `onboarding-polish`.
 
 | Artboard | Tela | Spec | O que mostra |
 | --- | --- | --- | --- |
-| `Splash` | Abertura | app-icon-splash | Ícone e nome |
+| `Splash` | Abertura | app-icon-splash | Marca (o ícone do app desenhado no app), nome e "66 dias" no fundo do tema. Aparece enquanto o app abre (`AppOpening`, no boot e na escolha da rota inicial), antes das boas-vindas ou da Hoje. As outras telas carregam com o `BootLoading` |
 | `Notifications` | Notificações | reminders → app-icon-splash | Texto do lembrete diário e do aviso de resgate na tela bloqueada |
 
 ## Fluxos

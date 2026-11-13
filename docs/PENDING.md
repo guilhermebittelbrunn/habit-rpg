@@ -455,6 +455,22 @@ Formato de cada item:
   medalha e a cena de fundo. Sem isso: uma medalha borrada ou uma imagem anunciada pelo VoiceOver só aparecem no uso.
   Para conferir: medalha, miniatura e cenas sem serrilhado, e o VoiceOver lendo só a frase (por exemplo "Contrato de
   14 dias seguidos cumprido"), sem anunciar imagem.
+- [ ] **Conferir o ícone e a abertura no primeiro build de desenvolvimento** — origem: `app-icon-splash` · quando: na F9 (`native-healthkit`), depois de instalar o primeiro build de desenvolvimento
+  Por quê: no Expo Go aparecem o ícone e a abertura do próprio Expo Go; o `icon` do `app.json` só entra no
+  prebuild. Como: instalar o build, olhar a tela inicial e abrir o app frio. Sem isso: o critério do ícone fica 🔒.
+  Para conferir: na tela inicial, o quadrado laranja com a chama escura, sem borda branca; ao abrir, a marca, o nome
+  e "66 dias" no fundo escuro antes da Hoje.
+- [ ] **Decidir a tela de abertura nativa** — origem: `app-icon-splash` · quando: na análise da F9
+  Por quê: sem o `expo-splash-screen`, ninguém viu o que o iOS mostra antes de o JavaScript carregar. Como: no build
+  de desenvolvimento, abrir o app frio e olhar se há um clarão branco antes da abertura escura. Se houver,
+  `npx expo install expo-splash-screen` e o plugin com `backgroundColor: "#0C0A08"` (o `colors.background`),
+  `image: "./assets/icon.png"` e `imageWidth: 120`, mais um caso no `src/ui/__tests__/appIcon.test.ts` que compara
+  essa cor com o token. Para conferir: abrir o app frio duas vezes sem ver tela branca.
+- [ ] **Ver no iPhone o texto de um lembrete diário** — origem: `app-icon-splash` · quando: depois do merge (opcional)
+  Por quê: o Vitest prova o texto, mas a tela bloqueada do iPhone não foi vista. Como: no Expo Go, com os lembretes
+  ligados e uma quest na semana 1, mudar nos Ajustes o horário da âncora dela para dois minutos depois e bloquear o
+  iPhone. Os lembretes antigos são trocados na primeira abertura, sem reinstalar. Para conferir: o corpo traz a
+  versão mínima, por exemplo "Depois de acordar, eu vou fazer 1 flexão.".
 
 ## Feito
 
