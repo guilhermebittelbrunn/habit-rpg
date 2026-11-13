@@ -338,7 +338,9 @@ Formato de cada item:
   obriga a `engine-baseline-frequency` a criar a versão 3 e um segundo passo de conversão. Como: não usar
   "Refazer o questionário" nos Ajustes nem apagar os dados do app nesse intervalo. Sem isso: a próxima feature
   precisa tratar um formato a mais de resposta. Para conferir: no banco do aparelho, nenhuma linha de `answers`
-  com `questionnaire_version = 2` antes da `engine-baseline-frequency` entrar.
+  com `questionnaire_version = 2` antes da `engine-baseline-frequency` entrar. Conferido em 2026-11-12: as duas
+  entraram juntas em `main` na PR #4 (`3f0689d`, `git show --stat 3f0689d`), então a janela de risco não chegou a
+  abrir. Pode marcar como feito.
 - [ ] **Conferir no iPhone as opções em frase com o texto grande do iOS** — origem: `questionnaire-v2` · quando: depois de abrir a versão nova no Expo Go
   Por quê: o navegador não reproduz o tamanho de texto do iOS, e as frases mais longas (B1 "Quero mais energia no
   dia e um sono melhor", C2, S6) quebram em duas linhas. Como: Ajustes do iPhone → Acessibilidade → Tela e Tamanho
