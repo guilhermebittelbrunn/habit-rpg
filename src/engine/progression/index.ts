@@ -37,6 +37,16 @@ export {
   pendingReview,
   reviewedWeekPlan,
 } from "./pending";
+export {
+  type PhaseChangeCelebration,
+  type PhaseScreenInput,
+  type PhaseSegment,
+  type PhaseSpan,
+  phaseChangeCelebration,
+  phaseScreenDue,
+  phaseTimeline,
+  programPhases,
+} from "./phases";
 export { addWeekDay, goalAt, nextFrequency, rampLength, rampTargetWeek, removeWeekDay } from "./ramp";
 export { type QuestWeekRate, questWeekRate, weekRate } from "./rates";
 export { questOccurrences, type RescueInput, rescueQuests, rescueStartsOn } from "./rescue";

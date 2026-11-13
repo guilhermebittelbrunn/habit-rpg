@@ -318,6 +318,13 @@ export type QuestOrigin = (typeof QUEST_ORIGINS)[number];
 export const PROGRAM_PHASES = ["foundation", "building", "consolidation", "after"] as const;
 export type ProgramPhase = (typeof PROGRAM_PHASES)[number];
 
+/** Program phases that open a screen the first time the app opens in them; "after" is the end of the cycle. */
+export const PHASE_SCREENS = ["building", "consolidation", "after"] as const;
+export type PhaseScreen = (typeof PHASE_SCREENS)[number];
+
+/** Phases inside the 66 days. */
+export type ActivePhase = Exclude<ProgramPhase, "after">;
+
 export const STREAK_CONTRACTS = [7, 14, 30, 50] as const;
 export type StreakContract = (typeof STREAK_CONTRACTS)[number];
 
