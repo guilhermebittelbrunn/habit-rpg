@@ -26,7 +26,12 @@ export interface QuestText {
   meta(quest: BoardQuest): string[];
   /** The minimal version in words; every catalog quest has one in the dictionary. */
   minimal(quest: BoardQuest): string;
+  /** One step of a quest done in steps, as "250 ml"; null for the others. */
+  amountStep(quest: BoardQuest): string | null;
 }
+
+/** Water goals are in liters, but one step reads better in milliliters. */
+const MILLILITERS_PER_LITER = 1000;
 
 function isPresent<T>(value: T | null | undefined): value is T {
   return value != null;
@@ -39,10 +44,20 @@ export function useQuestText(): QuestText {
 
   const minimal = (quest: BoardQuest): string => t(`quests.${quest.questId}.minimal`);
 
+  const amountProgress = (quest: BoardQuest): string | null =>
+    quest.amount === null
+      ? null
+      : t("today.quest.amountProgress", {
+          amount: quest.amount.amount,
+          goal: goalText(quest.goalDisplay, quest.amount.goal),
+        });
+
   const goal = (quest: BoardQuest): string | null => {
+    const progress = amountProgress(quest);
     if (quest.minimalPhase || quest.difficultMinimal) {
-      return t("today.quest.minimal", { minimal: minimal(quest) });
+      return t("today.quest.minimal", { minimal: progress ?? minimal(quest) });
     }
+    if (progress !== null) return progress;
     const value = quest.dayGoal === null ? null : goalText(quest.goalDisplay, quest.dayGoal);
     return value === null ? null : t("today.quest.goal", { goal: value });
   };
@@ -61,6 +76,15 @@ export function useQuestText(): QuestText {
       return { label, tone: "muted" };
     }
     return undefined;
+  };
+
+  const amountStep = (quest: BoardQuest): string | null => {
+    if (quest.amount === null) return null;
+    const display = quest.goalDisplay;
+    if (display.kind === "amount" && display.unit === "liters") {
+      return t("today.goal.milliliters", { count: Math.round(quest.amount.step * MILLILITERS_PER_LITER) });
+    }
+    return goalText(display, quest.amount.step);
   };
 
   const halfXp = (quest: BoardQuest): string | null =>
@@ -92,5 +116,6 @@ export function useQuestText(): QuestText {
     frequency,
     meta: (quest) => [goal(quest), halfXp(quest), frequency(quest), status(quest)?.label].filter(isPresent),
     minimal,
+    amountStep,
   };
 }

@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
+import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { CheckinRepository } from "@/data/repositories/CheckinRepository";
 import { CompletionRepository } from "@/data/repositories/CompletionRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
@@ -36,8 +37,9 @@ async function loadDetail(questId: string, date: string, today: LocalDate): Prom
   const quest = loaded?.quests.find((candidate) => candidate.questId === questId);
   if (!loaded || !quest) return null;
   const { program, quests, weeks, completions } = loaded;
-  const [skips, energy, priorCompletions] = await Promise.all([
+  const [skips, amounts, energy, priorCompletions] = await Promise.all([
     new SkipRepository(db).listOn(program.id, date),
+    new AmountRepository(db).listOn(program.id, date),
     new CheckinRepository(db).get(date),
     new CompletionRepository(db).countBefore(quest.questId, date),
   ]);
@@ -47,6 +49,7 @@ async function loadDetail(questId: string, date: string, today: LocalDate): Prom
     weeks,
     completions,
     skips,
+    amounts,
     energy,
     date,
     today,

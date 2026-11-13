@@ -1,9 +1,15 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnchorGroup, BoardQuest, LocalDate, QuestId } from "@/engine/types";
 import { questScene, questSceneFocus } from "@/features/illustrations/scenes";
 import { ChainCard } from "@/ui/components/ChainCard";
 import { QuestCard } from "@/ui/components/QuestCard";
-import type { QuestCardCheck, QuestCardLongPress, QuestCardOpen } from "@/ui/components/QuestControls";
+import type {
+  QuestCardAmount,
+  QuestCardCheck,
+  QuestCardLongPress,
+  QuestCardOpen,
+} from "@/ui/components/QuestControls";
 import type { Celebration } from "./useCompletionFeedback";
 import type { QuestActions } from "./useQuestActions";
 import { useQuestText } from "./useQuestText";
@@ -11,7 +17,10 @@ import { useQuestText } from "./useQuestText";
 export interface TodayQuestListProps {
   groups: readonly AnchorGroup[];
   editable: boolean;
-  actions: Pick<QuestActions, "pendingQuestId" | "isSaving" | "undo" | "unskip">;
+  actions: Pick<
+    QuestActions,
+    "pendingQuestId" | "isSaving" | "undo" | "unskip" | "addAmount" | "removeAmount"
+  >;
   date: LocalDate;
   celebrating: Celebration | null;
   onComplete(questId: QuestId): void;
@@ -33,6 +42,8 @@ export function TodayQuestList({
   onOpen,
 }: TodayQuestListProps) {
   const { t } = useTranslation();
+  // The save only knows the quest, so the list remembers which of the two buttons shows the spinner.
+  const [amountTap, setAmountTap] = useState<"add" | "remove">("add");
   const text = useQuestText();
 
   const isCelebrating = (quest: BoardQuest) => celebrating?.questId === quest.questId;
@@ -49,6 +60,8 @@ export function TodayQuestList({
         onPress: () => undefined,
       };
     }
+    // A quest done in steps has the add and remove buttons in the place of its check while it is to do.
+    if (quest.amount !== null && quest.status === "todo") return undefined;
     const loading = actions.pendingQuestId === quest.questId;
     const disabled = actions.isSaving;
     if (quest.status === "done") {
@@ -75,6 +88,41 @@ export function TodayQuestList({
       loading,
       disabled,
       onPress: () => onComplete(quest.questId),
+    };
+  }
+
+  function questAmount(quest: BoardQuest): QuestCardAmount | undefined {
+    if (quest.amount === null) return undefined;
+    const progress = quest.amount.progress;
+    const step = text.amountStep(quest);
+    if (!editable || quest.status !== "todo" || isCelebrating(quest) || step === null) return { progress };
+    const name = text.name(quest);
+    const pending = actions.pendingQuestId === quest.questId;
+    const disabled = actions.isSaving;
+    return {
+      progress,
+      add: {
+        label: t("today.quest.amountAdd", { step }),
+        accessibilityLabel: t("today.quest.amountAddA11y", { step, quest: name }),
+        loading: pending && amountTap === "add",
+        disabled,
+        onPress: () => {
+          setAmountTap("add");
+          void actions.addAmount(quest.questId, date);
+        },
+      },
+      remove:
+        quest.amount.amount > 0
+          ? {
+              accessibilityLabel: t("today.quest.amountRemoveA11y", { step, quest: name }),
+              loading: pending && amountTap === "remove",
+              disabled,
+              onPress: () => {
+                setAmountTap("remove");
+                void actions.removeAmount(quest.questId, date);
+              },
+            }
+          : undefined,
     };
   }
 
@@ -121,6 +169,7 @@ export function TodayQuestList({
               longPress={questLongPress(only)}
               open={questOpen(only)}
               celebrate={celebrateLabel(only)}
+              amount={questAmount(only)}
             />
           );
         }
@@ -139,6 +188,7 @@ export function TodayQuestList({
               longPress: questLongPress(quest),
               open: questOpen(quest),
               celebrate: celebrateLabel(quest),
+              amount: questAmount(quest),
             }))}
           />
         );

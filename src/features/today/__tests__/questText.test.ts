@@ -161,3 +161,51 @@ describe("useQuestText: dia difícil e versão mínima", () => {
     expect(useQuestText().minimal(boardQuest())).toBe("1 push-up");
   });
 });
+
+describe("useQuestText: quantidade da água", () => {
+  const LITERS = { kind: "amount", unit: "liters", limit: false } as const;
+  const water = (overrides: Partial<BoardQuest> = {}): BoardQuest =>
+    boardQuest({
+      questId: "water",
+      dayGoal: 2,
+      weekGoal: 2,
+      goalDisplay: LITERS,
+      amount: { amount: 1.75, goal: 2, step: 0.25, progress: 0.875 },
+      ...overrides,
+    });
+
+  it("a linha mono mostra o total contra a meta do dia", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(useQuestText().meta(water())).toEqual(["1,75 de 2 L"]);
+    expect(useQuestText().meta(water({ status: "done" }))).toEqual(["1,75 de 2 L", "Feita"]);
+  });
+
+  it("nas semanas da versão mínima a linha mostra o total contra 0,25 L", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(
+      useQuestText().meta(
+        water({
+          dayGoal: 0.25,
+          minimalPhase: true,
+          amount: { amount: 0, goal: 0.25, step: 0.25, progress: 0 },
+        }),
+      ),
+    ).toEqual(["Versão mínima: 0 de 0,25 L"]);
+  });
+
+  it("o passo da água aparece em ml e as outras quests não têm passo", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(useQuestText().amountStep(water())).toBe("250 ml");
+    expect(useQuestText().amountStep(boardQuest())).toBeNull();
+  });
+
+  it("em inglês", async () => {
+    await instance.changeLanguage("en");
+
+    expect(useQuestText().meta(water())).toEqual(["1.75 of 2 L"]);
+    expect(useQuestText().amountStep(water())).toBe("250 ml");
+  });
+});
