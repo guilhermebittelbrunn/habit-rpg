@@ -149,7 +149,7 @@ src/data/
   conteúdo e zera a rolagem, mantendo fundo e rodapé; `centerContent` centra o conteúdo curto), `Card`, `QuestCard` (cena
   de fundo, selo de streak, botão de concluir de 48 pt e o "+XP" que sobe ao concluir), `Chip`, `Button`,
   `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar` (preenchimento
-  dourado com `tone="gold"`), `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada),
+  dourado com `tone="gold"`; sem `accessibilityLabel`, some do leitor de tela), `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada),
   `StatTile` (valor dourado com `tone="gold"`, laranja com `tone="accent"` para o que pede ação, ícone antes do
   valor com `icon`), `SectionLabel`, `IconButton` (ícone com área de toque de 44 pt; com `backdrop`, fundo escuro e
   borda fraca para ficar sobre uma cena), `CalendarGrid` (grade de dias, por semana ou por mês: um estado
@@ -169,8 +169,9 @@ src/data/
   (selo do cabeçalho, opcionalmente botão, com `trailing` para um ícone depois do rótulo, como o `ChevronDownIcon`
   de quem abre uma escolha), `Notice` (aviso em card com borda laranja ou dourada e ação em link ou
   botão), `ChainCard` (quests da mesma âncora num card só),
-  `QuestControls.tsx` (`QuestCheck` com o pop ao concluir e `QuestPressArea`, a área de texto do card: toque abre a
-  quest, toque longo abre o Pular), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
+  `QuestControls.tsx` (`QuestCheck` com o pop ao concluir, `QuestPressArea`, a área de texto do card: toque abre a
+  quest, toque longo abre o Pular, e `QuestAmountBar` e `QuestAmountControls`, a barra e os botões "−" e "+250 ml"
+  da quest feita em passos, que entram no `QuestCard` e no `ChainCard` pela prop `amount` no lugar do check), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
   miniatura da cena e camadas da cena apagada) e os ícones de `icons/TodayIcons.tsx` (troféu, estrela, barras de
   energia).
 - Celebrações (dia completo, nível, hábito formado; os marcos usam o mesmo padrão): `CelebrationScreen` (tela
