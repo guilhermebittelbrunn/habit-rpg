@@ -183,10 +183,11 @@ src/data/
   o rosto na folha do personagem), `PopIn` (entrada em escala, com giro opcional), `LevelBar` e `LevelBadge` (barra
   dourada de nível com dois rótulos e o número do nível em anel ou disco) e `Button variant="gold"`. As telas são
   mostradas pela fila `src/state/celebrations.ts` e pelo `CelebrationHost`, montado em `app/_layout.tsx`.
-- Telas de apresentação (boas-vindas e pedido de lembretes): `SceneSky` (cena no topo da tela com véu de baixo para
-  cima, decorativa), `CharacterFigure` (recorte retangular da folha do personagem com as bordas e os pés esmaecidos
-  por máscara SVG e flutuação lenta, parada com "reduzir movimento"), `IconTile` (quadrado com ícone acima do
-  título) e `BellIcon` (`icons/OnboardingIcons.tsx`). As boas-vindas usam o layout do `CelebrationScreen`.
+- Telas de apresentação (boas-vindas e pedido de lembretes): `IconTile` (quadrado com ícone acima do título) e
+  `BellIcon` (`icons/OnboardingIcons.tsx`). As boas-vindas usam o `CelebrationScreen` com a arte `welcome` no
+  `CelebrationBackdrop`.
+- Retratos do personagem: `ClassPortrait` (`src/features/illustrations`, retrato redondo do tipo de reset, recortado
+  em cabeça e ombros; sem a arte, não desenha nada) no resultado do questionário e no selo da classe do Perfil.
 - Animação: `Animated` do React Native, sem Reanimated. `motion.ts` traz `useReducedMotion()` (com "reduzir
   movimento" ligado, a animação não roda e o estado muda direto) e `NATIVE_DRIVER` (desligado no web).
 - Gráficos e medidores do Insight e do Perfil: `MeterRow` (linha com rótulo que quebra, barra curta, número e,
