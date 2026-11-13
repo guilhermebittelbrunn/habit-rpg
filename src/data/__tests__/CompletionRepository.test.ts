@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { DbAdapter } from "@/data/adapter";
 import { runMigrations } from "@/data/db";
+import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { type CompleteQuestInput, CompletionRepository } from "@/data/repositories/CompletionRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
 import type { LocalDate, XpEntry } from "@/engine/types";
@@ -319,5 +320,77 @@ describe("CompletionRepository", () => {
     expect(await countRows(db, "completions")).toBe(0);
     expect(await countRows(db, "xp_ledger")).toBe(0);
     expect(await countRows(db, "skips")).toBe(1);
+  });
+
+  describe("quantidade do dia", () => {
+    const amountOf = async () => (await new AmountRepository(db).listOn(programId, DAY))[0]?.amount ?? null;
+
+    it("concluir com amount grava conclusão, XP e quantidade na mesma transação", async () => {
+      const { created } = await repo.complete(completeInput({ amount: 2 }), NOW);
+
+      expect(created).toBe(true);
+      expect(await countRows(db, "completions")).toBe(1);
+      expect(await countRows(db, "xp_ledger")).toBe(2);
+      expect(await amountOf()).toBe(2);
+    });
+
+    it("concluir sem amount não cria quantidade", async () => {
+      await repo.complete(completeInput(), NOW);
+
+      expect(await countRows(db, "quest_amounts")).toBe(0);
+    });
+
+    it("desfazer com amount apaga a conclusão e grava o total que sobrou", async () => {
+      await repo.complete(completeInput({ amount: 2 }), NOW);
+
+      expect(await repo.undo({ programId, questId: "water", date: DAY, dayXp: [], amount: 1.75 }, NOW)).toBe(
+        true,
+      );
+      expect(await countRows(db, "completions")).toBe(0);
+      expect(await countRows(db, "xp_ledger")).toBe(0);
+      expect(await amountOf()).toBe(1.75);
+    });
+
+    it("segundo toque na mesma quest e dia ainda grava o total", async () => {
+      await repo.complete(completeInput({ amount: 2 }), NOW);
+      const { created } = await repo.complete(completeInput({ amount: 2.25 }), NOW);
+
+      expect(created).toBe(false);
+      expect(await countRows(db, "xp_ledger")).toBe(2);
+      expect(await amountOf()).toBe(2.25);
+    });
+
+    it("falha no XP desfaz a conclusão e a quantidade", async () => {
+      const [questEntry] = completeInput().questXp;
+      if (!questEntry) throw new Error("no quest XP");
+
+      await expect(
+        repo.complete(completeInput({ questXp: [questEntry, questEntry], amount: 2 }), NOW),
+      ).rejects.toMatchObject({ code: "DB_WRITE_FAILED" });
+      expect(await countRows(db, "completions")).toBe(0);
+      expect(await countRows(db, "xp_ledger")).toBe(0);
+      expect(await countRows(db, "quest_amounts")).toBe(0);
+    });
+
+    it("falha no desfazer mantém a conclusão, o XP e o total anterior", async () => {
+      await repo.complete(completeInput({ amount: 2 }), NOW);
+
+      await expect(
+        repo.undo(
+          {
+            programId,
+            questId: "water",
+            date: DAY,
+            dayXp: [FULL_DAY],
+            laterDays: [{ date: NEXT_DAY, entries: [milestoneOn(NEXT_DAY), milestoneOn(NEXT_DAY)] }],
+            amount: 1.75,
+          },
+          NOW,
+        ),
+      ).rejects.toMatchObject({ code: "DB_WRITE_FAILED" });
+      expect(await countRows(db, "completions")).toBe(1);
+      expect(await countRows(db, "xp_ledger")).toBe(2);
+      expect(await amountOf()).toBe(2);
+    });
   });
 });

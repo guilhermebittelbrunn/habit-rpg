@@ -5,6 +5,7 @@ import { migration0004 } from "./0004_progress";
 import { migration0005 } from "./0005_answers_draft";
 import { migration0006 } from "./0006_skips";
 import { migration0007 } from "./0007_commitment";
+import { migration0008 } from "./0008_quest_amounts";
 import type { Migration } from "./types";
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -15,4 +16,5 @@ export const MIGRATIONS: readonly Migration[] = [
   migration0005,
   migration0006,
   migration0007,
+  migration0008,
 ];
