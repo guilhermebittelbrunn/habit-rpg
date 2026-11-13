@@ -394,6 +394,14 @@ Formato de cada item:
   conferir: depois de reabrir, o card da água mostra o mesmo total. Não precisa de backup: a `0008` só cria uma
   tabela e não toca dado existente; um backup exportado pela versão nova (formato 8) só não abre numa versão
   anterior do app.
+- [ ] **Conferir no Expo Go as artes da Hoje, do check-in e da revisão** — origem: `art-today-states` · quando: depois do merge (opcional)
+  Por quê: o `/test` mede no navegador; a nitidez na tela 3x, o VoiceOver e a rolagem só aparecem no iPhone. Como:
+  `pnpm start` e ler o QR. Na Hoje, abrir a folha de energia pelo selo do cabeçalho e ver se os três rostos são
+  reconhecíveis no círculo de 56 pt (no iPhone SE, se tiver); escolher "Baixa" e ver a miniatura do aviso; voltar ao
+  plano normal. Concluir as quests do dia e rolar a Hoje até a cena no fim da aba A fazer. Com o VoiceOver ligado,
+  conferir que as imagens não são anunciadas. A abertura da revisão só aparece no Dia 8, 15 e seguintes. Sem isso:
+  um recorte ruim no rosto ou uma imagem anunciada pelo VoiceOver só aparecem no uso. Para conferir: os três rostos
+  inteiros no círculo e nenhuma imagem lida pelo VoiceOver.
 
 ## Feito
 
