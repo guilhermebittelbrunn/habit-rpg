@@ -14,6 +14,9 @@ import {
 } from "../tokens";
 import { AppText } from "./AppText";
 import {
+  QuestAmountBar,
+  QuestAmountControls,
+  type QuestCardAmount,
   type QuestCardCheck,
   type QuestCardLongPress,
   type QuestCardOpen,
@@ -42,6 +45,8 @@ export interface QuestCardProps {
   open?: QuestCardOpen;
   /** "+35 XP" while a just-completed quest celebrates: the check pops and the label rises. */
   celebrate?: string;
+  /** Bar under the mono line; with `amount.add`, the add and remove buttons take the place of the check. */
+  amount?: QuestCardAmount;
 }
 
 const CENTER_FOCUS: SceneFocus = { x: 0.5, y: 0.5 };
@@ -58,6 +63,7 @@ export function QuestCard({
   longPress,
   open,
   celebrate,
+  amount,
 }: QuestCardProps) {
   const [sceneFailed, setSceneFailed] = useState(false);
   const showScene = scene != null && !sceneFailed;
@@ -95,8 +101,13 @@ export function QuestCard({
               ))}
             </View>
           ) : null}
+          {amount ? <QuestAmountBar progress={amount.progress} /> : null}
         </QuestPressArea>
-        {check ? <QuestCheck check={check} popping={celebrate !== undefined} /> : null}
+        {amount?.add ? (
+          <QuestAmountControls amount={amount} />
+        ) : check ? (
+          <QuestCheck check={check} popping={celebrate !== undefined} />
+        ) : null}
       </View>
       {celebrate ? <XpRise label={celebrate} style={styles.xp} /> : null}
     </View>

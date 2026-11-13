@@ -13,6 +13,9 @@ import {
 import { AppText } from "./AppText";
 import type { QuestCardState } from "./QuestCard";
 import {
+  QuestAmountBar,
+  QuestAmountControls,
+  type QuestCardAmount,
   type QuestCardCheck,
   type QuestCardLongPress,
   type QuestCardOpen,
@@ -35,6 +38,8 @@ export interface ChainItem {
   open?: QuestCardOpen;
   /** "+35 XP" while a just-completed quest celebrates. */
   celebrate?: string;
+  /** Bar under the mono line; with `amount.add`, the add and remove buttons take the place of the check. */
+  amount?: QuestCardAmount;
 }
 
 export interface ChainCardProps {
@@ -75,8 +80,11 @@ export function ChainCard({ title, items }: ChainCardProps) {
                     ))}
                   </View>
                 ) : null}
+                {item.amount ? <QuestAmountBar progress={item.amount.progress} /> : null}
               </QuestPressArea>
-              {item.check ? (
+              {item.amount?.add ? (
+                <QuestAmountControls amount={item.amount} size={MIN_TOUCH_SIZE} />
+              ) : item.check ? (
                 <QuestCheck check={item.check} size={MIN_TOUCH_SIZE} popping={item.celebrate !== undefined} />
               ) : null}
               {item.celebrate ? <XpRise label={item.celebrate} style={styles.xp} /> : null}

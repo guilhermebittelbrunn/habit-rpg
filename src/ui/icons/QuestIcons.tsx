@@ -45,3 +45,11 @@ export function UndoIcon({ color, size = QUEST_CHECK_ICON_SIZE }: QuestIconProps
     </Svg>
   );
 }
+
+export function MinusIcon({ color, size = QUEST_CHECK_ICON_SIZE }: QuestIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M6 12h12" stroke={color} strokeWidth={CHECK_STROKE_WIDTH} strokeLinecap="round" />
+    </Svg>
+  );
+}
