@@ -105,6 +105,10 @@ const en: Dictionary = {
       xpGain: "+{{xp, number}} XP",
       openHint: "Tap to open the quest.",
       openSkipHint: "Tap to open the quest. Touch and hold to skip.",
+      amountProgress: "{{amount, number}} of {{goal}}",
+      amountAdd: "+{{step}}",
+      amountAddA11y: "Add {{step}} to {{quest}}",
+      amountRemoveA11y: "Remove {{step}} from {{quest}}",
     },
     skipReasons: {
       no_time: "No time",
@@ -160,6 +164,8 @@ const en: Dictionary = {
       limit: "up to {{value}}",
       clock: "at {{time}}",
       steps: "{{count, number}} steps",
+      milliliters_one: "{{count, number}} ml",
+      milliliters_other: "{{count, number}} ml",
       units: {
         liters_one: "{{count, number}} L",
         liters_other: "{{count, number}} L",

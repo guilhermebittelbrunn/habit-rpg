@@ -103,6 +103,10 @@ const ptBR = {
       xpGain: "+{{xp, number}} XP",
       openHint: "Toque para abrir a quest.",
       openSkipHint: "Toque para abrir a quest. Toque e segure para pular.",
+      amountProgress: "{{amount, number}} de {{goal}}",
+      amountAdd: "+{{step}}",
+      amountAddA11y: "Somar {{step}} em {{quest}}",
+      amountRemoveA11y: "Tirar {{step}} de {{quest}}",
     },
     skipReasons: {
       no_time: "Sem tempo",
@@ -158,6 +162,8 @@ const ptBR = {
       limit: "até {{value}}",
       clock: "às {{time}}",
       steps: "{{count, number}} passos",
+      milliliters_one: "{{count, number}} ml",
+      milliliters_other: "{{count, number}} ml",
       units: {
         liters_one: "{{count, number}} L",
         liters_other: "{{count, number}} L",
