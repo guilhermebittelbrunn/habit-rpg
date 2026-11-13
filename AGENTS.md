@@ -145,8 +145,9 @@ src/data/
 - `tokens.ts`: cores (fundo `#0C0A08`, card `#1A1613`, laranja `#FC6A00`, creme `#EEE4D1`, dourado
   `#D9A43F`, verde `#629F3D`; provisórias: texto secundário `#A39A8C`, borda `#2B241E`, perigo `#D9534F`),
   tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
-- Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal; `contentKey` remonta só o
-  conteúdo e zera a rolagem, mantendo fundo e rodapé; `centerContent` centra o conteúdo curto), `Card`, `QuestCard` (cena
+- Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal; `eyebrow` para o rótulo acima do
+  título; `contentKey` remonta só o conteúdo e zera a rolagem, mantendo fundo e rodapé; `centerContent` centra o
+  conteúdo curto), `Card`, `QuestCard` (cena
   de fundo, selo de streak, botão de concluir de 48 pt e o "+XP" que sobe ao concluir), `Chip`, `Button`,
   `ChoiceList` (escolha única ou múltipla), `ScaleSelector` (nota de 1 a 10), `ProgressBar` (preenchimento
   dourado com `tone="gold"`; sem `accessibilityLabel`, some do leitor de tela), `SegmentBar`, `RadarChart` (radar de N eixos, com camadas de contorno e tracejada),
