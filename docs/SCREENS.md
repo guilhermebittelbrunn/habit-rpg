@@ -109,7 +109,7 @@ só; juntar fica fora do corte da `onboarding-polish`.
 
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
-| `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish | Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico. Com o compromisso assinado, o primeiro card mostra quanto do plano foi cumprido até ontem contra a meta de 70% | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
+| `Insight` | Insight | `(tabs)/insight` | insight-profile → insight-profile-polish, milestones | Rótulo acima do título com o dia e a fase ("Dia 14 de 66 · Fundação"; "Ciclo completo" depois do Dia 66). Radar dos atributos (Dia 1, hoje e projeção do Dia 66), constância de 14 dias, conclusão por quest e por pilar, lista de quests com link para o histórico. Com o compromisso assinado, o primeiro card mostra quanto do plano foi cumprido até ontem contra a meta de 70% | abas, QuestHistory, QuestDetail (a quest mais baixa da semana) |
 | `Profile` | Perfil | `(tabs)/profile` | insight-profile → insight-profile-polish, art-character-identity | Avatar da faixa (sem ele, a arte `avatar`; sem as duas, o rosto da folha do personagem), selo da classe acima do nível, nível e XP, sequência, dia, total feito, pilares com o foco marcado, hábitos formados com a data, tipo de reset e foco | abas |
 | `Settings` | Ajustes | `settings` | backup-settings → settings-polish | Idioma, horários, lembretes, Apple Health (fonte dos dados), backup, refazer o questionário | ImportBackup, RedoQuestionnaire, Hoje |
 | `ImportBackup` | Importar backup | inline em `settings` | backup-settings | Resumo do arquivo e aviso do que vai ser substituído | Hoje, Settings |
@@ -120,8 +120,8 @@ só; juntar fica fora do corte da `onboarding-polish`.
 | Artboard | Tela | Rota | Spec | O que mostra | Sai para |
 | --- | --- | --- | --- | --- | --- |
 | `StreakMilestone` | Marco de streak | modal na fila do `CelebrationHost` | milestones | Só o marco do contrato escolhido: dias seguidos, bônus e as pílulas 7/14/30/50 com as já atingidas marcadas. Abre uma vez por programa, também quando o bônus sai ao completar ontem | Hoje |
-| `PhaseChange` | Nova fase | a criar (modal) | milestones | Entrada na construção (Dia 22) ou na consolidação (Dia 45) e o que muda | Hoje |
-| `CycleEnd` | Dia 66 | a criar (modal; hoje há só um texto na Hoje) | milestones | Resumo do ciclo, hábitos formados, quests que seguem para o ciclo 2 | Hoje, RedoQuestionnaire |
+| `PhaseChange` | Nova fase | modal na fila do `CelebrationHost` | milestones | Entrada na construção ou na consolidação sobre a cena de celebração, o que muda e a linha das três fases. Abre uma vez por programa, na primeira abertura da Hoje a partir do Dia 22 e do Dia 45; quem pula uma fase vê só a atual | Hoje |
+| `CycleEnd` | Fim do ciclo | `cycle-end` | milestones | Cena de celebração de fundo. Nível, quests feitas, hábitos formados, compromisso cumprido ou não com a porcentagem e as quests ainda em formação com a meta. Abre sozinha uma vez, na primeira abertura da Hoje depois do Dia 66 e com a última revisão salva; depois, pelo botão "Ver o resumo do ciclo" da Hoje | Hoje, Welcome |
 
 ### 6. Sistema
 
@@ -207,9 +207,9 @@ coleta as duas notas.
 | --- | --- |
 | Primeira conclusão ou revisão que leva o XP total a um nível ainda não celebrado | `LevelUp`, depois do `DayComplete` ou da `Graduation` |
 | Streak geral chega ao contrato escolhido (7, 14, 30 ou 50 dias) | `StreakMilestone`, depois do `DayComplete` e do `LevelUp` |
-| Dia 22 e Dia 45 | `PhaseChange` |
+| Primeira abertura da Hoje a partir do Dia 22 e do Dia 45 | `PhaseChange`, depois das celebrações já na fila |
 | Quest gradua na revisão | `Graduation`, ao voltar para a Hoje |
-| Dia 66 | `CycleEnd` |
+| Primeira abertura da Hoje depois do Dia 66, com a revisão da semana 10 salva | `CycleEnd` |
 
 Se dois marcos caírem no mesmo dia, a ordem sugerida é: dia completo, nível, streak, fase.
 
@@ -225,7 +225,7 @@ flowchart LR
   Settings -- Importar --> Arquivos[App Arquivos] --> ImportBackup
   ImportBackup -- substituir --> Hoje
   Settings -- Refazer --> RedoQuestionnaire -- confirmar --> Welcome
-  CycleEnd -- refazer antes --> RedoQuestionnaire
+  CycleEnd -- começar um ciclo novo --> Welcome
 ```
 
 ## Padrões de tela

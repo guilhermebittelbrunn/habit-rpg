@@ -413,6 +413,20 @@ Formato de cada item:
   retrato borrado, um rosto cortado no círculo ou uma imagem anunciada pelo VoiceOver só aparecem no uso. Para
   conferir: retratos nítidos com o rosto inteiro, o texto das boas-vindas fora da ilha dinâmica e o VoiceOver lendo
   o selo como "Tipo" seguido do nome da classe, sem anunciar as imagens.
+- [ ] **Exportar um backup antes de abrir a versão com as telas de fase** — origem: `milestones-phases` · quando: antes de abrir no Expo Go a versão com a migration `0009`
+  Por quê: a `0009` acrescenta a coluna `phase_shown` à tabela `programs`. Ela não reescreve dado, mas a regra do
+  repo pede backup antes de toda migration, e um backup exportado pela versão nova (formato 9) não abre numa versão
+  anterior do app. Como: Ajustes → Exportar backup → salvar no Arquivos; depois abrir a versão nova. Se a
+  `quantity-progress` entrar junto, o mesmo backup cobre a `0008`. Sem isso: voltar para a versão anterior com os
+  seus dados fica sem caminho. Para conferir: o arquivo exportado aparece no app Arquivos antes da primeira abertura
+  da versão nova.
+- [ ] **Conferir no iPhone a tela da fase com o relógio real** — origem: `milestones-phases` · quando: na primeira abertura do Dia 22 do seu programa (ou na primeira abertura desta versão, se o programa já passou do Dia 22)
+  Por quê: o `/test` simula o dia por script no navegador; a primeira abertura real, a volta do segundo plano na
+  virada do dia e a `0009` no SQLite nativo não são medidas lá. Como: no Dia 22, abrir o app, fazer a revisão da
+  semana 3 e ver a tela "Construção" ao voltar para a Hoje; fechar o Expo Go por completo (deslizar para cima no
+  seletor de apps), reabrir e ver que ela não volta. Se o programa já passou do Dia 22 quando esta versão chegar, a
+  tela da fase atual aparece uma vez na primeira abertura, com o dia de hoje. Sem isso: uma tela repetida ou perdida
+  só aparece no uso real. Para conferir: a tela aparece uma vez e não volta depois de reabrir o app.
 
 ## Feito
 
