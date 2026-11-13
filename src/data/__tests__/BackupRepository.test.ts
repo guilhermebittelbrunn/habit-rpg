@@ -8,6 +8,7 @@ import {
   serializeBackup,
 } from "@/data/backup";
 import { runMigrations } from "@/data/db";
+import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { AnswersRepository } from "@/data/repositories/AnswersRepository";
 import { BackupRepository } from "@/data/repositories/BackupRepository";
 import { CompletionRepository } from "@/data/repositories/CompletionRepository";
@@ -276,6 +277,7 @@ describe("BackupRepository", () => {
       const document = JSON.parse(serializeBackup(backupDocumentFixture()));
       document.schemaVersion = 6;
       for (const program of document.tables.programs) delete program.commitment_signed_at;
+      delete document.tables.quest_amounts;
 
       await repo.replaceAll(parseBackup(JSON.stringify(document)), NOW);
 
@@ -284,6 +286,32 @@ describe("BackupRepository", () => {
       ).toEqual([
         { id: 1, streak_contract: 14, commitment_signed_at: null },
         { id: 2, streak_contract: null, commitment_signed_at: null },
+      ]);
+    });
+
+    it("backup da versão 7 importa sem quantidade parcial registrada", async () => {
+      const document = JSON.parse(serializeBackup(backupDocumentFixture()));
+      document.schemaVersion = 7;
+      delete document.tables.quest_amounts;
+
+      await repo.replaceAll(parseBackup(JSON.stringify(document)), NOW);
+
+      expect(await countRows(db, "quest_amounts")).toBe(0);
+      expect(await countRows(db, "completions")).toBe(backupTablesFixture().completions.length);
+    });
+
+    it("a quantidade parcial do dia volta igual pelo backup", async () => {
+      const programId = await seedHistory(db);
+      const amounts = new AmountRepository(db);
+      await amounts.set({ programId, questId: "water", date: TODAY, amount: 1.25 }, NOW);
+      const text = serializeBackup(await repo.export(NOW));
+
+      await repo.eraseAll();
+      expect(await amounts.listOn(programId, TODAY)).toEqual([]);
+      await repo.replaceAll(parseBackup(text), NOW);
+
+      expect(await amounts.listOn(programId, TODAY)).toEqual([
+        { questId: "water", date: TODAY, amount: 1.25 },
       ]);
     });
 

@@ -191,6 +191,16 @@ export function backupTablesFixture(): BackupTables {
         created_at: "2026-10-10T22:00:00.000Z",
       },
     ],
+    quest_amounts: [
+      {
+        id: 1,
+        program_id: 2,
+        quest_id: "water",
+        date: "2026-10-11",
+        amount_milli: 1250,
+        updated_at: "2026-10-11T15:00:00.000Z",
+      },
+    ],
     xp_ledger: [
       {
         id: 1,

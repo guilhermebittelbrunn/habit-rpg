@@ -34,6 +34,7 @@ export const BACKUP_TABLE_NAMES = [
   "weekly_reviews",
   "checkins",
   "skips",
+  "quest_amounts",
   "xp_ledger",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLE_NAMES)[number];
@@ -216,6 +217,18 @@ export const BACKUP_TABLES: readonly BackupTableSpec[] = [
       text("date", LOCAL_DATE),
       nullable(text("reason", { kind: "oneOf", values: SKIP_REASONS })),
       CREATED_AT,
+    ],
+  },
+  {
+    name: "quest_amounts",
+    key: "id",
+    columns: [
+      ID,
+      PROGRAM_ID,
+      text("quest_id", QUEST_ID),
+      text("date", LOCAL_DATE),
+      integer("amount_milli", { kind: "range", min: 0 }),
+      text("updated_at", INSTANT),
     ],
   },
   {
