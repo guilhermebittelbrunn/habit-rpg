@@ -505,6 +505,7 @@ const ptBR = {
       next: "Nível {{level}} · {{xp, number}}",
       a11y: "Nível {{level}}: {{xp, number}} XP; o nível {{next}} começa em {{nextXp, number}}",
     },
+    resetType: "Tipo {{type}}",
     streak: {
       label: "Sequência",
       value_zero: "{{count}} dias",
@@ -960,7 +961,6 @@ const ptBR = {
     body: "Responda algumas perguntas. O app monta suas quests e sobe a dificuldade semana a semana.",
     start: "Começar",
     caption: "Uns 5 minutos. Tudo fica no seu iPhone, sem conta.",
-    figureA11y: "O personagem, de moletom preto com detalhes laranja, de pé e de frente.",
   },
   notifPermission: {
     title: "Um empurrão nas primeiras semanas",

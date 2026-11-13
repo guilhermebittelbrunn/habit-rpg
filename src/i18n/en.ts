@@ -507,6 +507,7 @@ const en: Dictionary = {
       next: "Level {{level}} · {{xp, number}}",
       a11y: "Level {{level}}: {{xp, number}} XP; level {{next}} starts at {{nextXp, number}}",
     },
+    resetType: "{{type}} type",
     streak: {
       label: "Streak",
       value_zero: "{{count}} days",
@@ -961,7 +962,6 @@ const en: Dictionary = {
     body: "Answer a few questions. The app builds your quests and raises the difficulty week by week.",
     start: "Start",
     caption: "About 5 minutes. Everything stays on your iPhone, no account.",
-    figureA11y: "The character, in a black hoodie with orange details, standing and facing forward.",
   },
   notifPermission: {
     title: "A nudge in the first weeks",
