@@ -205,3 +205,22 @@ As rotas `if-then` e `plan-review` usam a mesma imagem: as duas são o fechament
 3. Expo Go (`pnpm start` e o QR no iPhone): role a Hoje inteira e confira que a rolagem não engasga. Para ver as telas
    do onboarding, use Ajustes, "Refazer o questionário". Não confirme o plano no fim: volte aos Ajustes e toque em
    "Descartar respostas novas", porque confirmar abre um ciclo novo no Dia 1.
+
+## Ícone do app
+
+`icon.png` (1024 × 1024) e `favicon.png` (48 × 48) saem de `icon.svg`: o quadrado laranja com a chama do streak, sem
+texto. O SVG só usa `colors.accent` e `colors.background`, escurece para baixo com o fundo a `APP_MARK_SHADE_OPACITY`
+(`src/ui/tokens.ts`) e desenha o mesmo caminho do `FLAME_PATH` (`src/ui/icons/flamePath.ts`). O fundo cobre a área
+toda, porque o iOS aplica a máscara de cantos.
+
+Sempre que o SVG mudar, gere os dois PNG de novo, da raiz do repo:
+
+```bash
+sips -s format png assets/icon.svg --out assets/icon.png
+sips -s format png -z 48 48 assets/icon.svg --out assets/favicon.png
+sips -g pixelWidth -g pixelHeight assets/icon.png assets/favicon.png
+```
+
+O `sips` só existe no macOS; em outro sistema, use qualquer conversor de SVG para PNG que mantenha o tamanho.
+O `pnpm test` (`src/ui/__tests__/appIcon.test.ts`) confere o tamanho dos dois PNG, as cores e a sombra do SVG contra os
+tokens, a chama e os caminhos no `app.json`. Ele não compara os PNG com o SVG: esquecer de gerar de novo passa no teste.
