@@ -363,3 +363,13 @@ export const HOLD_BUTTON_TRACK_OPACITY = 0.25;
 
 /** Fill over the track; the light label sits on it mid-hold and needs 4.5:1, which full accent does not give. */
 export const HOLD_BUTTON_FILL_OPACITY = 0.5;
+
+/** Opening-screen mark: the app icon drawn in the app. */
+export const APP_MARK_SIZE = 120;
+
+export const APP_MARK_RADIUS = 28;
+
+export const APP_MARK_ICON_SIZE = 64;
+
+/** Background color laid over the accent toward the bottom of the mark; the app icon uses the same shade. */
+export const APP_MARK_SHADE_OPACITY = 0.3;
