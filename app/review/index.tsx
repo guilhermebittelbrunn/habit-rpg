@@ -4,9 +4,8 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
-import { questScene, questSceneFocus } from "@/features/illustrations/scenes";
 import { ReviewError } from "@/features/review/ReviewError";
-import { REVIEW_SCENE_QUEST } from "@/features/review/reviewScene";
+import { reviewIntroScene } from "@/features/review/reviewScene";
 import { useReviewText } from "@/features/review/useReviewText";
 import { useWeeklyReview } from "@/features/review/useWeeklyReview";
 import {
@@ -33,6 +32,7 @@ export default function ReviewIntroScreen() {
   if (review.status === "none") return <Redirect href="/today" />;
 
   const { pending, opening } = review;
+  const scene = reviewIntroScene();
 
   function start() {
     const now = Date.now();
@@ -43,13 +43,7 @@ export default function ReviewIntroScreen() {
 
   return (
     <CelebrationScreen
-      backdrop={
-        <CelebrationBackdrop
-          source={questScene(REVIEW_SCENE_QUEST)}
-          focus={questSceneFocus(REVIEW_SCENE_QUEST)}
-          veil="graduation"
-        />
-      }
+      backdrop={<CelebrationBackdrop source={scene.source} focus={scene.focus} veil="graduation" />}
       align="start"
       eyebrow={t("review.opening.eyebrow", { week: pending.weekNumber })}
       eyebrowTone="accent"
