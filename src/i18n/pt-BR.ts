@@ -151,6 +151,8 @@ const ptBR = {
       eyebrow: "Fase 1 · Fundação · Dias 1 a {{last}}",
       title: "Proteger o streak vale mais que bater a meta.",
       body: "Nas {{weeks}} primeiras semanas de cada quest, a meta é a versão mínima, quando ela existe. Fazer só ela já conta.",
+      bodyNoMinimal:
+        "Nenhuma quest de hoje está nas {{weeks}} primeiras semanas com a versão mínima. Com energia baixa no check-in, fazer só a mínima, quando ela existe, ainda conta.",
     },
     chain: {
       title: "{{anchor}} · Sequência",
@@ -1165,6 +1167,10 @@ const ptBR = {
         "{{count}} hábito formado. O resto ainda está em formação, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
       body_other:
         "{{count}} hábitos formados. O resto ainda está em formação, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
+      bodyNoneForming_one:
+        "{{count}} hábito formado. Um hábito leva de 4 a 335 dias para virar automático, e este chegou lá.",
+      bodyNoneForming_other:
+        "{{count}} hábitos formados. Um hábito leva de 4 a 335 dias para virar automático, e estes chegaram lá.",
       levelLabel: "Nível",
       doneLabel: "Feitas",
       formedLabel: "Formados",
