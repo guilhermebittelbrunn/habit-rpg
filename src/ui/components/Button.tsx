@@ -21,6 +21,7 @@ export interface ButtonProps {
   disabled?: boolean;
   loading?: boolean;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
 }
 
 export function Button({
@@ -30,6 +31,7 @@ export function Button({
   disabled = false,
   loading = false,
   accessibilityLabel,
+  accessibilityHint,
 }: ButtonProps) {
   const inactive = disabled || loading;
   const content = CONTENT_COLOR[variant];
@@ -40,6 +42,7 @@ export function Button({
       disabled={inactive}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
       style={({ pressed }) => [
         styles.base,
