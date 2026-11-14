@@ -1,10 +1,11 @@
-import type { LocalDate, PhaseScreen, Plan, StreakContract } from "@/engine/types";
+import type { LocalDate, NextCycle, PhaseScreen, Plan, StreakContract } from "@/engine/types";
 import type { DbAdapter } from "../adapter";
-import { DataError } from "../errors";
+import { DataError, isDataError } from "../errors";
 import {
   type PlanWeekRow,
   type ProgramRow,
   plannedQuestToWeekItem,
+  programQuestToParams,
   type QuestStateRow,
   rowToStoredPlanWeek,
   rowToStoredProgram,
@@ -26,12 +27,27 @@ export interface CreateProgramInput {
   plan: Plan;
 }
 
+export interface CreateNextCycleInput {
+  /** The program that just ended; nothing is written when a newer one already exists. */
+  fromProgramId: number;
+  cycle: NextCycle;
+}
+
+export interface CreatedNextCycle {
+  programId: number;
+  /** False when another tap or tab had already started the cycle; `programId` is then that program. */
+  created: boolean;
+}
+
 const FIRST_WEEK = 1;
 
 const INSERT_PROGRAM = `INSERT INTO programs (profile_id, start_date, end_date, dose_level, created_at)
   VALUES (?, ?, ?, ?, ?)`;
 const INSERT_QUEST_STATE = `INSERT INTO quests_state (program_id, quest_id, anchor, goal, substitute, start_date)
   VALUES (?, ?, ?, ?, ?, ?)`;
+const INSERT_FULL_QUEST_STATE = `INSERT INTO quests_state
+  (program_id, quest_id, anchor, goal, substitute, start_date, status, status_since, origin)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 const INSERT_PLAN_WEEK = `INSERT INTO plan_weeks (program_id, week_number, start_date, items, created_at)
   VALUES (?, ?, ?, ?, ?)`;
 
@@ -83,6 +99,46 @@ export class ProgramRepository {
     }
   }
 
+  /**
+   * Program, quests and week 1 of the next cycle in one transaction, for the profile of the program that ended.
+   * The check that it is still the latest program runs inside the transaction, so a double tap starts one cycle.
+   */
+  async createNextCycle(
+    { fromProgramId, cycle }: CreateNextCycleInput,
+    now: Date,
+  ): Promise<CreatedNextCycle> {
+    try {
+      return await this.db.transaction(async (tx) => {
+        const latest = await tx.get<{ id: number; profile_id: number }>(
+          "SELECT id, profile_id FROM programs ORDER BY id DESC LIMIT 1",
+        );
+        if (!latest) throw new DataError("DB_WRITE_FAILED");
+        if (latest.id !== fromProgramId) return { programId: latest.id, created: false };
+        const createdAt = now.toISOString();
+        const { lastInsertRowId: programId } = await tx.run(INSERT_PROGRAM, [
+          latest.profile_id,
+          cycle.program.startDate,
+          cycle.program.endDate,
+          cycle.program.doseLevel,
+          createdAt,
+        ]);
+        for (const quest of cycle.quests) {
+          await tx.run(INSERT_FULL_QUEST_STATE, programQuestToParams(programId, quest));
+        }
+        await tx.run(INSERT_PLAN_WEEK, [
+          programId,
+          cycle.week.weekNumber,
+          cycle.week.startDate,
+          JSON.stringify(cycle.week.items),
+          createdAt,
+        ]);
+        return { programId, created: true };
+      });
+    } catch (cause) {
+      throw isDataError(cause) ? cause : new DataError("DB_WRITE_FAILED", { cause });
+    }
+  }
+
   async getLatest(): Promise<StoredProgram | null> {
     const row = await this.db.get<ProgramRow>(
       `SELECT id, profile_id, start_date, end_date, dose_level, streak_contract, commitment_signed_at, phase_shown,
@@ -105,6 +161,15 @@ export class ProgramRepository {
       `SELECT id, program_id, quest_id, anchor, goal, substitute, start_date, status, status_since, origin
         FROM quests_state WHERE program_id = ? ORDER BY id`,
       [programId],
+    );
+    return rows.map(rowToStoredQuestState);
+  }
+
+  /** Graduated quests of every program, oldest program first. */
+  async getGraduatedQuests(): Promise<StoredQuestState[]> {
+    const rows = await this.db.all<QuestStateRow>(
+      `SELECT id, program_id, quest_id, anchor, goal, substitute, start_date, status, status_since, origin
+        FROM quests_state WHERE status = 'graduated' ORDER BY program_id, id`,
     );
     return rows.map(rowToStoredQuestState);
   }

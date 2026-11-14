@@ -5,10 +5,13 @@ import { AnswersRepository } from "@/data/repositories/AnswersRepository";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
 import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { buildPlan } from "@/engine/planner";
-import type { Answers, Plan, Profile } from "@/engine/types";
+import { nextCycle } from "@/engine/progression";
+import type { Answers, NextCycle, Plan, Profile } from "@/engine/types";
 import { createMemoryAdapter } from "./memoryAdapter";
 
 const NOW = new Date("2026-11-09T10:00:00.000Z");
+const NEXT_NOW = new Date("2027-01-14T12:00:00.000Z");
+const NEXT_START = "2027-01-14";
 
 const ANSWERS: Answers = {
   A1: "neutral",
@@ -352,5 +355,127 @@ describe("ProgramRepository", () => {
     expect(await repo.getLatest()).toBeNull();
     expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: 0 });
     expect(await db.get("SELECT COUNT(*) AS total FROM plan_weeks")).toEqual({ total: 0 });
+  });
+  describe("ciclo seguinte", () => {
+    async function cycleAfter(programId: number): Promise<NextCycle> {
+      const [program, quests, weeks] = await Promise.all([
+        repo.getLatest(),
+        repo.getQuestStates(programId),
+        repo.getWeeks(programId),
+      ]);
+      if (!program) throw new Error("no program");
+      return nextCycle({ program, quests, weeks, startDate: NEXT_START });
+    }
+
+    it("grava o programa do mesmo perfil, as quests que seguem e a semana 1", async () => {
+      const fromProgramId = await repo.create({ profileId, plan: PLAN }, NOW);
+      await repo.signContract(fromProgramId, 14, NOW);
+      await repo.markPhaseShown(fromProgramId, "after");
+      const cycle = await cycleAfter(fromProgramId);
+
+      const result = await repo.createNextCycle({ fromProgramId, cycle }, NEXT_NOW);
+
+      expect(result).toEqual({ programId: fromProgramId + 1, created: true });
+      expect(await repo.getLatest()).toEqual({
+        id: result.programId,
+        profileId,
+        startDate: NEXT_START,
+        endDate: "2027-03-20",
+        doseLevel: PLAN.doseLevel,
+        streakContract: null,
+        commitmentSignedAt: null,
+        phaseShown: null,
+        createdAt: NEXT_NOW.toISOString(),
+      });
+      const states = await repo.getQuestStates(result.programId);
+      expect(states.map(({ id: _id, programId: _programId, ...quest }) => quest)).toEqual(cycle.quests);
+      expect(states.every((state) => state.startDate === PLAN.startDate && state.origin === "plan")).toBe(
+        true,
+      );
+      expect(
+        (await repo.getWeeks(result.programId)).map(({ weekNumber, startDate, items }) => ({
+          weekNumber,
+          startDate,
+          items,
+        })),
+      ).toEqual([cycle.week]);
+    });
+
+    it("não mexe no programa que acabou", async () => {
+      const fromProgramId = await repo.create({ profileId, plan: PLAN }, NOW);
+      const before = await repo.getQuestStates(fromProgramId);
+      const weeksBefore = await repo.getWeeks(fromProgramId);
+
+      await repo.createNextCycle({ fromProgramId, cycle: await cycleAfter(fromProgramId) }, NEXT_NOW);
+
+      expect(await repo.getQuestStates(fromProgramId)).toEqual(before);
+      expect(await repo.getWeeks(fromProgramId)).toEqual(weeksBefore);
+    });
+
+    it("segunda chamada para o mesmo programa não grava outro ciclo", async () => {
+      const fromProgramId = await repo.create({ profileId, plan: PLAN }, NOW);
+      const cycle = await cycleAfter(fromProgramId);
+      const first = await repo.createNextCycle({ fromProgramId, cycle }, NEXT_NOW);
+
+      const second = await repo.createNextCycle({ fromProgramId, cycle }, NEXT_NOW);
+
+      expect(second).toEqual({ programId: first.programId, created: false });
+      expect(await db.get("SELECT COUNT(*) AS total FROM programs")).toEqual({ total: 2 });
+      expect(await db.get("SELECT COUNT(*) AS total FROM plan_weeks")).toEqual({ total: 2 });
+    });
+
+    it("falha no meio desfaz o ciclo inteiro e lança DB_WRITE_FAILED", async () => {
+      const fromProgramId = await repo.create({ profileId, plan: PLAN }, NOW);
+      const cycle = await cycleAfter(fromProgramId);
+      await db.exec(
+        "CREATE TRIGGER nc_fail BEFORE INSERT ON plan_weeks BEGIN SELECT RAISE(ABORT, 'simulated'); END;",
+      );
+
+      await expect(repo.createNextCycle({ fromProgramId, cycle }, NEXT_NOW)).rejects.toMatchObject({
+        code: "DB_WRITE_FAILED",
+      });
+
+      expect(await db.get("SELECT COUNT(*) AS total FROM programs")).toEqual({ total: 1 });
+      expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({
+        total: PLAN.quests.length,
+      });
+    });
+
+    it("sem programa gravado lança DB_WRITE_FAILED", async () => {
+      const fromProgramId = await repo.create({ profileId, plan: PLAN }, NOW);
+      const cycle = await cycleAfter(fromProgramId);
+      await db.run("DELETE FROM programs");
+
+      await expect(repo.createNextCycle({ fromProgramId, cycle }, NEXT_NOW)).rejects.toMatchObject({
+        code: "DB_WRITE_FAILED",
+      });
+    });
+
+    it("getGraduatedQuests junta as graduadas de todos os programas", async () => {
+      const first = await repo.create({ profileId, plan: PLAN }, NOW);
+      const [graduated, ...rest] = PLAN.quests;
+      if (!graduated || !rest[0]) throw new Error("reference plan is too short");
+      await db.run(
+        "UPDATE quests_state SET status = 'graduated', status_since = '2026-12-20' WHERE program_id = ? AND quest_id = ?",
+        [first, graduated.questId],
+      );
+      const { programId: second } = await repo.createNextCycle(
+        { fromProgramId: first, cycle: await cycleAfter(first) },
+        NEXT_NOW,
+      );
+      await db.run(
+        "UPDATE quests_state SET status = 'graduated', status_since = '2027-02-10' WHERE program_id = ? AND quest_id = ?",
+        [second, rest[0].questId],
+      );
+
+      const formed = await repo.getGraduatedQuests();
+
+      expect(
+        formed.map(({ programId, questId, statusSince }) => ({ programId, questId, statusSince })),
+      ).toEqual([
+        { programId: first, questId: graduated.questId, statusSince: "2026-12-20" },
+        { programId: second, questId: rest[0].questId, statusSince: "2027-02-10" },
+      ]);
+    });
   });
 });
