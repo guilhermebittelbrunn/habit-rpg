@@ -54,7 +54,7 @@ export function CycleEndView({
       eyebrow={text.cycleEyebrow}
       eyebrowTone="gold"
       title={text.cycleTitle}
-      body={text.cycleBody(summary.formed.length)}
+      body={text.cycleBody(summary.formed.length, canCarry)}
       action={
         canCarry
           ? { label: text.next, onPress: onCarry, variant: "gold", disabled: busy, loading: carrying }
