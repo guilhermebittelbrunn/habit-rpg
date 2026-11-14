@@ -21,6 +21,7 @@ import { ReviewReminder } from "@/features/review/ReviewReminder";
 import { useReviewGate } from "@/features/review/useReviewGate";
 import { DayNavigator } from "@/features/today/DayNavigator";
 import { EnergySheet } from "@/features/today/EnergySheet";
+import { foundationBody } from "@/features/today/foundationNotice";
 import { NotStartedNotice } from "@/features/today/NotStartedNotice";
 import { SkipSheet } from "@/features/today/SkipSheet";
 import { TodayAllDoneScene } from "@/features/today/TodayAllDoneScene";
@@ -195,7 +196,11 @@ export default function TodayScreen() {
         difficult={boardIsSelected && board.difficult}
         canLeaveDifficult={data.canCheckIn}
         leavingDifficult={checkin.isSaving}
-        foundation={boardIsSelected && isToday && data.startsIn === 0 && data.summary.phase === "foundation"}
+        foundation={
+          boardIsSelected && isToday && data.startsIn === 0 && data.summary.phase === "foundation"
+            ? foundationBody(board)
+            : null
+        }
         pendingQuestId={actions.pendingQuestId}
         isSaving={actions.isSaving}
         onDoMinimal={completeQuest}
