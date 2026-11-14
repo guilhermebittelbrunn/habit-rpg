@@ -1,4 +1,5 @@
-import { StyleSheet, View } from "react-native";
+import type { Ref } from "react";
+import { type HostInstance, type LayoutChangeEvent, StyleSheet, View } from "react-native";
 import type { Anchor } from "@/engine/questionnaire";
 import { Chip } from "@/ui/components/Chip";
 import { space } from "@/ui/tokens";
@@ -9,11 +10,21 @@ export interface AnchorPickerProps {
   labelOf: (anchor: Anchor) => string;
   accessibilityLabelOf: (anchor: Anchor) => string;
   onSelect: (anchor: Anchor) => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
+  ref?: Ref<HostInstance>;
 }
 
-export function AnchorPicker({ options, value, labelOf, accessibilityLabelOf, onSelect }: AnchorPickerProps) {
+export function AnchorPicker({
+  options,
+  value,
+  labelOf,
+  accessibilityLabelOf,
+  onSelect,
+  onLayout,
+  ref,
+}: AnchorPickerProps) {
   return (
-    <View style={styles.row} accessibilityRole="radiogroup">
+    <View ref={ref} style={styles.row} accessibilityRole="radiogroup" onLayout={onLayout}>
       {options.map((anchor) => (
         <Chip
           key={anchor}
