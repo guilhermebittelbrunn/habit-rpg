@@ -342,6 +342,14 @@ describe("resgate no quadro (R209)", () => {
     ]);
   });
 
+  it("quest pausada não entra no resgate", () => {
+    const paused = programQuestBuilder("water", { status: "paused", statusSince: day(3) });
+
+    expect(
+      waterOnly({ quests: [paused], date: day(4), today: day(4), completions: doneOn("water", [1]) }).rescue,
+    ).toEqual([]);
+  });
+
   it("não volta na terceira falta seguida", () => {
     expect(waterOnly({ date: day(5), today: day(5), completions: doneOn("water", [1]) }).rescue).toEqual([]);
   });

@@ -20,7 +20,7 @@ import {
   rampLength,
   removeWeekDay,
   requireEditableDay,
-  rescueQuests,
+  rescueStartsOn,
   reviewWeek,
   type WeekReviewInput,
   weekDates,
@@ -1105,40 +1105,33 @@ describe("revisão semanal (R100 a R114)", () => {
 
 describe("resgate (R116)", () => {
   const weeks = [weekPlanBuilder(1, [weekItemBuilder("push_ups", PUSH_UPS_WEEK)])];
-  const rescue = (
-    completions: CompletionRecord[],
-    today: LocalDate,
-    state = programQuestBuilder("push_ups"),
-  ) => rescueQuests({ program: PROGRAM, weeks, quests: [state], completions, today });
+  const rescue = (completions: CompletionRecord[], today: LocalDate) => {
+    const state = programQuestBuilder("push_ups");
+    return rescueStartsOn({ program: PROGRAM, weeks, quests: [state] }, completions, state, today);
+  };
 
   it("duas faltas seguidas disparam o resgate", () => {
-    expect(rescue([], "2026-11-16")).toEqual(["push_ups"]);
+    expect(rescue([], "2026-11-16")).toBe(true);
   });
 
   it("uma falta não dispara", () => {
-    expect(rescue(doneOn("push_ups", 1, [0]), "2026-11-16")).toEqual([]);
+    expect(rescue(doneOn("push_ups", 1, [0]), "2026-11-16")).toBe(false);
   });
 
   it("a ocorrência de hoje não conta como falta", () => {
-    expect(rescue([], dateIn(1, 3))).toEqual([]);
+    expect(rescue([], dateIn(1, 3))).toBe(false);
   });
 
   it("dias sem a quest não contam como falta", () => {
-    expect(rescue(doneOn("push_ups", 1, [3]), dateIn(2, 2))).toEqual([]);
+    expect(rescue(doneOn("push_ups", 1, [3]), dateIn(2, 2))).toBe(false);
   });
 
   it("sem revisão, a semana seguinte repete os dias e as faltas continuam contando", () => {
-    expect(rescue(doneOn("push_ups", 1, [0]), dateIn(2, 4))).toEqual(["push_ups"]);
+    expect(rescue(doneOn("push_ups", 1, [0, 3]), dateIn(2, 4))).toBe(true);
   });
 
-  it("quest pausada não entra no resgate", () => {
-    expect(
-      rescue(
-        [],
-        "2026-11-16",
-        programQuestBuilder("push_ups", { status: "paused", statusSince: "2026-11-15" }),
-      ),
-    ).toEqual([]);
+  it("sem revisão, uma falta no fim da semana 1 e outra no começo da semana 2 disparam o resgate", () => {
+    expect(rescue(doneOn("push_ups", 1, [0]), dateIn(2, 3))).toBe(true);
   });
 });
 
@@ -1270,12 +1263,12 @@ describe("entrada inválida (R131)", () => {
   it("recusa programa com início inválido", () => {
     expect(
       thrown(() =>
-        rescueQuests({
+        questsForDay({
           program: { ...PROGRAM, startDate: "09/11/2026" },
           weeks: [],
           quests: [],
-          completions: [],
-          today: START,
+          date: START,
+          energy: null,
         }),
       ),
     ).toMatchObject(invalid("date"));

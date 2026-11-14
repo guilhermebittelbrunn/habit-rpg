@@ -57,7 +57,7 @@ export {
 } from "./phases";
 export { addWeekDay, goalAt, nextFrequency, rampLength, rampTargetWeek, removeWeekDay } from "./ramp";
 export { type QuestWeekRate, questWeekRate, weekRate } from "./rates";
-export { questOccurrences, type RescueInput, rescueQuests, rescueStartsOn } from "./rescue";
+export { questOccurrences, rescueStartsOn } from "./rescue";
 export { applyReviewChoices, reviewWeek, type WeekReviewInput } from "./review";
 export {
   daysUntilStart,
