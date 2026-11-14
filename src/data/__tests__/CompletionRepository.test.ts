@@ -165,6 +165,28 @@ describe("CompletionRepository", () => {
     expect(await repo.countBefore("water", "2026-11-10")).toBe(3);
   });
 
+  it("listEarlierInProfile devolve as conclusões dos programas anteriores do mesmo perfil", async () => {
+    const otherProfile = await seedProgram(db, "2026-09-01");
+    const nextCycle = await db.run(
+      `INSERT INTO programs (profile_id, start_date, end_date, dose_level, created_at)
+        SELECT profile_id, '2027-01-14', '2027-03-20', dose_level, created_at FROM programs WHERE id = ?`,
+      [programId],
+    );
+    const nextProgram = nextCycle.lastInsertRowId;
+    await repo.complete(completeInput({ date: "2026-11-11" }), NOW);
+    await repo.complete(completeInput({ questId: "reading", date: "2026-11-10" }), NOW);
+    await repo.complete(completeInput({ programId: otherProfile, date: "2026-09-01" }), NOW);
+    await repo.complete(completeInput({ programId: nextProgram, date: "2027-01-14" }), NOW);
+
+    const earlier = await repo.listEarlierInProfile(nextProgram);
+
+    expect(earlier.map(({ programId: id, questId, date }) => ({ id, questId, date }))).toEqual([
+      { id: programId, questId: "reading", date: "2026-11-10" },
+      { id: programId, questId: "water", date: "2026-11-11" },
+    ]);
+    expect(await repo.listEarlierInProfile(programId)).toEqual([]);
+  });
+
   it("listBetween devolve as conclusões do programa no intervalo, em ordem de data", async () => {
     await repo.complete(completeInput({ date: "2026-11-11" }), NOW);
     await repo.complete(completeInput({ date: "2026-11-09" }), NOW);

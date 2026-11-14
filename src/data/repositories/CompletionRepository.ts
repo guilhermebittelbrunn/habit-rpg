@@ -179,6 +179,18 @@ export class CompletionRepository {
     return rows.map(rowToStoredCompletion);
   }
 
+  /** Completions of the programs before `programId` with the same profile: they carry the attributes over. */
+  async listEarlierInProfile(programId: number): Promise<StoredCompletion[]> {
+    const rows = await this.db.all<CompletionRow>(
+      `SELECT c.id, c.program_id, c.quest_id, c.date, c.minimal, c.created_at
+        FROM completions c JOIN programs p ON p.id = c.program_id
+        WHERE p.profile_id = (SELECT profile_id FROM programs WHERE id = ?) AND p.id < ?
+        ORDER BY c.date, c.id`,
+      [programId, programId],
+    );
+    return rows.map(rowToStoredCompletion);
+  }
+
   /** Completions of a quest before a day, in every program: they decide the start bonus. */
   async countBefore(questId: QuestId, date: LocalDate): Promise<number> {
     const row = await this.db.get<{ total: number }>(
