@@ -1,7 +1,7 @@
 ---
 id: quantity-progress
 title: Progresso parcial em quests de quantidade
-status: in-progress
+status: done
 roadmap: F3
 value: médio
 effort: M
@@ -39,9 +39,9 @@ que enche até a meta. A quest se conclui sozinha quando a barra chega ao fim.
 
 ## Proposta — corte mínimo
 
-- [ ] Na quest de água, cada toque soma um incremento fixo e a barra do card mostra quanto falta.
-- [ ] Ao chegar à meta do dia, a quest conta como concluída, com o XP normal.
-- [ ] Desfazer tira o último incremento.
+- [x] Na quest de água, cada toque soma um incremento fixo e a barra do card mostra quanto falta.
+- [x] Ao chegar à meta do dia, a quest conta como concluída, com o XP normal.
+- [x] Desfazer tira o último incremento.
 
 ### Telas
 
@@ -100,3 +100,11 @@ Decidido em 2026-11-11 e escrito no PRODUCT-SPEC (§ Catálogo de quests › Que
   "Versão mínima…" quebra em até 4 linhas na sequência a 375 pt, junto com o RV-D1) e A2 (o total antigo
   aparece durante a celebração). A `0009` da `milestones-phases` depende da `0008` desta spec, então esta vem
   antes no plano de commits.
+- 2026-11-13, depois do merge: o corte entrou em `main` pela PR #5 (`0d05e1a`). Conferido no código: cada toque soma
+  0,25 L (`AMOUNT_STEP_BY_QUEST`, `src/engine/constants.ts:324`, lido por `planAmountChange`,
+  `src/engine/progression/amount.ts:50`). A barra e os botões ficam no card (`src/ui/components/QuestCard.tsx:104` e
+  `:106`), ligados na Hoje (`src/features/today/TodayQuestList.tsx:111` e `:122`). O toque que alcança a meta
+  conclui pelo caminho normal do XP (`src/features/today/useQuestActions.ts:206`), e o "−" tira um passo
+  (`amount.ts:69`). A quantidade fica na tabela `quest_amounts` (`src/data/migrations/0008_quest_amounts.ts:8`) e
+  vai no backup (`src/data/backup/schema.ts:225`). A RV-D1 e a QP-Q6 continuam com você e não mudam o corte. Spec
+  arquivada.

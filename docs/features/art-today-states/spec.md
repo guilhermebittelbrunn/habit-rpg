@@ -1,7 +1,7 @@
 ---
 id: art-today-states
 title: Arte nos avisos da Hoje, no check-in e na revisão
-status: in-progress
+status: done
 roadmap: F8
 value: médio
 effort: P
@@ -55,13 +55,13 @@ Conferido no código em 2026-11-12.
 
 ## Proposta — corte mínimo
 
-- [ ] O aviso de dia difícil mostra a cena `hard_day` ao lado do texto.
-- [ ] O aviso de resgate mostra a cena `rescue`.
-- [ ] A aba A fazer vazia, depois do dia completo, mostra a cena `all_done` com o texto atual.
-- [ ] A abertura da revisão usa `review_intro` como fundo.
-- [ ] Cada opção da folha de energia mostra o retrato correspondente (`energy_low`, `energy_normal`,
+- [x] O aviso de dia difícil mostra a cena `hard_day` ao lado do texto.
+- [x] O aviso de resgate mostra a cena `rescue`.
+- [x] A aba A fazer vazia, depois do dia completo, mostra a cena `all_done` com o texto atual.
+- [x] A abertura da revisão usa `review_intro` como fundo.
+- [x] Cada opção da folha de energia mostra o retrato correspondente (`energy_low`, `energy_normal`,
       `energy_high`).
-- [ ] Sem a arte, cada lugar continua como hoje.
+- [x] Sem a arte, cada lugar continua como hoje.
 
 ### Telas
 
@@ -122,3 +122,10 @@ Conferido no código em 2026-11-12.
   por arte; o plano tratou as artes como decorativas (ATS-Q4, ATS-D6), que é o padrão do app, e a linha de
   `i18n` acima foi corrigida. Achado baixo: A1, o quadro vazio aparece por cerca de 50 ms quando a `all_done`
   falha ao carregar. A ATS-Q3 (a mesma arte em todo resgate) segue para você rever no uso.
+- 2026-11-13, depois do merge: o corte entrou em `main` pela PR #5 (`0d05e1a`). Conferido no código: as sete artes
+  estão em `assets/illustrations/extras/` e no registro (`EXTRA_ART`, `src/features/illustrations/scenes.ts:221` a
+  `:227`). O resgate e o dia difícil põem a arte na miniatura do aviso (`src/features/today/TodayNotices.tsx:45` e
+  `:71`); a aba A fazer vazia mostra a `all_done` (`app/(tabs)/today.tsx:256`); a abertura da revisão usa
+  `reviewIntroScene` (`app/review/index.tsx:35`); a folha de energia usa `energyPortrait`
+  (`src/features/today/EnergySheet.tsx:51`). Com a entrada do registro em `null`, cada helper volta ao que havia
+  antes (`scenes.ts:323` a `:342`). Spec arquivada.

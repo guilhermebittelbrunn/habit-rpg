@@ -1,7 +1,7 @@
 ---
 id: engine-baseline-frequency
 title: Semana 1 a partir do que você já faz, com dias e meta subindo separados
-status: in-progress
+status: done
 roadmap: F1
 value: alto
 effort: M
@@ -81,7 +81,7 @@ quests; a segunda estende a frequência atual aos outros hábitos.
 
 ### Fatia 2: a frequência atual de cada hábito
 
-- [ ] No plano, cada quest de frequência variável pergunta quantos dias por semana você já faz aquilo,
+- [x] No plano, cada quest de frequência variável pergunta quantos dias por semana você já faz aquilo,
       com o valor sugerido (treino pelo B2 ou pelo Apple Health; os outros em zero). Mudar o valor refaz a
       frequência e os dias da semana 1 pela mesma regra da fatia 1.
 
@@ -137,6 +137,16 @@ O item não foi marcado porque o código não está em `main`.
 Se o `/test` passar e o merge entrar, o corte inteiro estará em `main` e a spec pode ser arquivada. A pasta de
 destino recomendada é `docs/features/engine-baseline-frequency/`, a da fatia 1 e do campo `feature:`; a da fatia 2
 (`docs/features/baseline-current-frequency/`) aponta para ela pelo `spec:` do `STATE.md`.
+
+### Nota da auditoria de 2026-11-13, depois do merge
+
+A fatia 2 entrou em `main` pela PR #5 (`0d05e1a`), e com ela o corte inteiro. Conferido no código: o `if-then` mostra o
+`CurrentDaysPicker` em cada quest que pergunta (`app/(onboarding)/if-then.tsx:80`); a pergunta sai de
+`currentDaysQuestion` (`src/engine/planner/edit.ts:67`), a sugestão de `suggestedCurrentDays`
+(`src/engine/planner/training.ts:20`), e a resposta entra na `weekFrequency` (`src/engine/planner/goals.ts:113`). O
+`/test` da `baseline-current-frequency` deu 15 ✅, 0 ❌ e 3 🔒. As divergências BCF-D3 e BCF-Q3 ficam como descritas
+acima. O texto proposto ao PRODUCT-SPEC e a KB-15 (BF-Q1, BCF-Q1) continuam sem aplicar. A spec foi arquivada em
+`docs/features/engine-baseline-frequency/spec.md`; a fatia 2 está em `docs/features/baseline-current-frequency/`.
 
 ### Telas
 

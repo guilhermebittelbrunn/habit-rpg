@@ -1,7 +1,7 @@
 ---
 id: app-icon-splash
 title: Ícone, abertura e texto das notificações
-status: in-progress
+status: done
 roadmap: F8
 value: baixo
 effort: P
@@ -39,10 +39,10 @@ cara de marketing.
 
 ## Proposta — corte mínimo
 
-- [ ] Ícone laranja com a chama do streak, sem texto.
-- [ ] Abertura com o ícone e o nome, no fundo do tema.
-- [ ] O lembrete diário oferece a versão mínima no corpo ("15 flexões. Ou só 1, se o dia estiver
-      corrido.").
+- [x] Ícone laranja com a chama do streak, sem texto.
+- [x] Abertura com o ícone e o nome, no fundo do tema.
+- [x] O lembrete diário traz no corpo a frase se–então com a meta do dia; nas semanas de versão mínima, a
+      ação mínima ("Depois de acordar, eu vou fazer 1 flexão."). Texto corrigido em 2026-11-13 (nota abaixo).
 
 ### Telas
 
@@ -99,3 +99,12 @@ Decidido em 2026-11-11 e escrito no PRODUCT-SPEC (§ Progressão semanal › Lem
 - O `/test` está pendente: a linha `test` do `STATE.md` está `pending` (lido às 17:04 de 2026-11-13) e roda
   depois desta auditoria. Já há capturas da abertura em `test/e2e/`, sem `report.md`. O ícone na tela inicial e a abertura nativa só aparecem no build de
   desenvolvimento (AIS-P1, AIS-P2).
+- 2026-11-13, depois do merge: o corte entrou em `main` pela PR #5 (`0d05e1a`). Conferido no código:
+  `assets/icon.svg` gera `icon.png` e `favicon.png`, que o `app.json` usa (linhas 9 e 16). A abertura `AppOpening`
+  (`src/features/app/AppOpening.tsx:6`) aparece no boot (`app/_layout.tsx:32`) e na escolha da rota inicial
+  (`app/index.tsx:9`). O lembrete diário usa a ação mínima nas semanas de versão mínima
+  (`src/features/reminders/reminderRequests.ts:35`, com o `minimal` calculado em
+  `src/engine/reminders/schedule.ts:99`). O `/test` terminou sem ❌ (`docs/features/app-icon-splash/test/report.md`);
+  o ícone, a abertura nativa e a notificação no iPhone ficam em 🔒 (AIS-P1 a P3). O texto do item 3 foi corrigido: a
+  spec pedia "Ou só 1, se o dia estiver corrido.", mas o PRODUCT-SPEC § Lembretes diz que o corpo do lembrete é a
+  frase se–então com a meta do dia, e o plano seguiu o PRODUCT-SPEC (AIS-Q2). Spec arquivada.
