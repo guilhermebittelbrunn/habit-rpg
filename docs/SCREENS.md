@@ -121,7 +121,7 @@ só; juntar fica fora do corte da `onboarding-polish`.
 | --- | --- | --- | --- | --- | --- |
 | `StreakMilestone` | Marco de streak | modal na fila do `CelebrationHost` | milestones, art-milestones | Só o marco do contrato escolhido: medalha do contrato com o número abaixo, sobre o fundo liso (sem a medalha, a chama com o número sobre a cena de celebração), dias seguidos, bônus e as pílulas 7/14/30/50 com as já atingidas marcadas. Abre uma vez por programa, também quando o bônus sai ao completar ontem | Hoje |
 | `PhaseChange` | Nova fase | modal na fila do `CelebrationHost` | milestones, art-milestones | Entrada na construção ou na consolidação sobre a cena `phase_building` (a consolidação ainda não tem arte própria), o que muda e a linha das três fases. Abre uma vez por programa, na primeira abertura da Hoje a partir do Dia 22 e do Dia 45; quem pula uma fase vê só a atual | Hoje |
-| `CycleEnd` | Fim do ciclo | `cycle-end` | milestones, art-milestones | Cena `cycle_end` de fundo. Nível, quests feitas, hábitos formados, compromisso cumprido ou não com a porcentagem e as quests ainda em formação com a meta. Abre sozinha uma vez, na primeira abertura da Hoje depois do Dia 66 e com a última revisão salva; depois, pelo botão "Ver o resumo do ciclo" da Hoje | Hoje, Welcome |
+| `CycleEnd` | Fim do ciclo | `cycle-end` | milestones, art-milestones | Cena `cycle_end` de fundo. Nível, quests feitas, hábitos formados, compromisso cumprido ou não com a porcentagem e as quests ainda em formação com a meta. Abre sozinha uma vez, na primeira abertura da Hoje depois do Dia 66 e com a última revisão salva; depois, pelo botão "Ver o resumo do ciclo" da Hoje. Com a revisão pendente, volta para a Hoje. O botão principal começa o próximo ciclo hoje com as quests em formação, nas metas atingidas e nos mesmos dias da semana; refazer o questionário é a alternativa. Sem quest em formação, só o questionário | Contract, Hoje, Welcome |
 
 ### 6. Sistema
 
@@ -225,7 +225,8 @@ flowchart LR
   Settings -- Importar --> Arquivos[App Arquivos] --> ImportBackup
   ImportBackup -- substituir --> Hoje
   Settings -- Refazer --> RedoQuestionnaire -- confirmar --> Welcome
-  CycleEnd -- começar um ciclo novo --> Welcome
+  CycleEnd -- começar o próximo ciclo --> Contract
+  CycleEnd -- refazer o questionário --> Welcome
 ```
 
 ## Padrões de tela
