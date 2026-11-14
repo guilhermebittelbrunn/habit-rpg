@@ -1,8 +1,10 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
+import { ReviewRepository } from "@/data/repositories/ReviewRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
 import { type CycleSummary, cycleSummary } from "@/engine/insight";
+import { pendingReview } from "@/engine/progression";
 import type { LocalDate } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { toErrorCode } from "../app/toErrorCode";
@@ -13,6 +15,8 @@ type CycleEndState =
   | { status: "error"; errorCode: ErrorCode }
   | { status: "no_program" }
   | { status: "not_finished" }
+  /** The last week's review may still graduate quests, so the summary waits for it. */
+  | { status: "review_pending" }
   | { status: "ready"; summary: CycleSummary };
 
 export type CycleEnd = CycleEndState & { reload(): void };
@@ -22,6 +26,8 @@ async function loadCycleEnd(today: LocalDate): Promise<CycleEndState> {
   const [loaded, totalXp] = await Promise.all([loadProgramState(db), new XpRepository(db).total()]);
   if (!loaded) return { status: "no_program" };
   if (today <= loaded.program.endDate) return { status: "not_finished" };
+  const lastReviewedWeek = await new ReviewRepository(db).getLastReviewedWeek(loaded.program.id);
+  if (pendingReview({ ...loaded, today, lastReviewedWeek }) !== null) return { status: "review_pending" };
   const summary = cycleSummary({
     program: loaded.program,
     weeks: loaded.weeks,
