@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
+import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
 import { formedHabits, profileProgress } from "@/engine/insight";
 import type { FormedHabit, LocalDate, Profile, ProfileProgress, StreakContract } from "@/engine/types";
@@ -18,6 +19,7 @@ export interface ProfileOverview {
   progress: ProfileProgress;
   /** The character's look for the current level. */
   tier: LevelTier;
+  /** Habits formed in every program. */
   formed: readonly FormedHabit[];
   /** The current program's contract, once its milestone bonus was paid. */
   keptContract: StreakContract | null;
@@ -33,10 +35,11 @@ export type ProfileOverviewState = ProfileState & { reload(): void };
 
 async function loadOverview(today: LocalDate): Promise<ProfileOverview | null> {
   const db = await openDatabase();
-  const [loaded, stored, totalXp] = await Promise.all([
+  const [loaded, stored, totalXp, graduated] = await Promise.all([
     loadProgramState(db),
     new ProfileRepository(db).getLatest(),
     new XpRepository(db).total(),
+    new ProgramRepository(db).getGraduatedQuests(),
   ]);
   if (!loaded || !stored) return null;
   const { program, quests, weeks, completions } = loaded;
@@ -48,7 +51,7 @@ async function loadOverview(today: LocalDate): Promise<ProfileOverview | null> {
     totalXp,
     progress: profileProgress({ program, quests, weeks, completions, today }),
     tier: levelTier(summary.level.level),
-    formed: formedHabits(quests),
+    formed: formedHabits(graduated),
     keptContract: keptContract(program, xpEntries),
   };
 }

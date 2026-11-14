@@ -13,6 +13,7 @@ import type {
   WeekBreakdown,
 } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
+import { loadDay1Attributes } from "../app/loadDay1Attributes";
 import { toErrorCode } from "../app/toErrorCode";
 import type { ProgramDay } from "../milestones/useMilestoneText";
 import { loadProgramState } from "../today/loadProgramState";
@@ -52,7 +53,8 @@ async function loadInsight(today: LocalDate): Promise<InsightData | null> {
     completions: loaded.completions,
     today,
   };
-  const attributes = attributeInsight({ ...state, day1: stored.profile.day1Attributes });
+  const day1 = await loadDay1Attributes(db, loaded.program.id, stored.profile.day1Attributes);
+  const attributes = attributeInsight({ ...state, day1 });
   const dayNumber = programDayNumber(loaded.program.startDate, today);
   return {
     day: { dayNumber, phase: programPhase(dayNumber) },

@@ -4,6 +4,7 @@ import { XpRepository } from "@/data/repositories/XpRepository";
 import type { CompletionRecord, LocalDate, QuestId } from "@/engine/types";
 import { completionCelebrations, markCelebrations } from "@/engine/xp";
 import { useCelebrations } from "@/state/celebrations";
+import { loadDay1Attributes } from "../app/loadDay1Attributes";
 import type { LoadedProgram } from "../today/loadProgramState";
 import { readMarks, writeMarks } from "./marks";
 
@@ -31,6 +32,7 @@ export async function celebrateCompletion(context: CompletionCelebrationContext)
       new ProfileRepository(context.db).getLatest(),
     ]);
     if (!stored) return;
+    const day1 = await loadDay1Attributes(context.db, context.program.id, stored.profile.day1Attributes);
     const completion: CompletionRecord = {
       questId: context.questId,
       date: context.date,
@@ -48,7 +50,7 @@ export async function celebrateCompletion(context: CompletionCelebrationContext)
       totalXpBefore: context.totalXpBefore,
       totalXpAfter,
       marks,
-      day1: stored.profile.day1Attributes,
+      day1,
     });
     if (events.length === 0) return;
     await writeMarks(context.db, marks, markCelebrations(marks, events), context.now);
