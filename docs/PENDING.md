@@ -14,7 +14,7 @@ Formato de cada item:
 
 - [ ] **Atualizar o Xcode para 26.4 ou mais novo** — origem: `native-healthkit` · quando: antes da F9
   Por quê: o Expo SDK 58 exige Xcode 26.4+ para build nativo; hoje está em 26.2. Como: App Store → Xcode →
-  Atualizar; depois `xcodebuild -version`. Conferido em 2026-11-11 e de novo em 2026-11-13: `xcodebuild -version` ainda mostra 26.2.
+  Atualizar; depois `xcodebuild -version`. Conferido em 2026-11-11, 2026-11-13 e 2026-11-14: `xcodebuild -version` ainda mostra 26.2 (build 17C52).
 - [ ] **Instalar o Expo Go no iPhone** — origem: `foundation` · quando: antes de rodar a F0
   Por quê: até a F9 o app roda dentro dele. Como: App Store → "Expo Go"; mesma rede Wi-Fi do Mac.
 - [ ] **Abrir a F0 no Expo Go** — origem: `foundation` · quando: depois de instalar o Expo Go
@@ -32,7 +32,9 @@ Formato de cada item:
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
   já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`. Conferido de novo em 2026-11-11 e
-  em 2026-11-13: sem mudança (`file ~/.local/bin/pnpm` mostra x86_64; no shell dos agents o `/opt/homebrew/bin` vem antes).
+  2026-11-13: sem mudança. Em 2026-11-14 o binário continua x86_64 (`file ~/.local/bin/pnpm`), e no shell dos agents
+  a ordem inverteu: `which -a pnpm` mostra `~/.local/bin/pnpm` antes de `/opt/homebrew/bin/pnpm`, então os gates
+  desta data rodaram com o pnpm x86_64 (10.23.0), sem erro.
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -502,6 +504,12 @@ Formato de cada item:
   seguiram só mandam aviso de resgate, sem lembrete diário. Com o VoiceOver, ouvir a dica de "Refazer o questionário
   antes". Sem isso: o ciclo novo fica provado só no navegador. Para conferir: a Hoje mostra "Dia 1 / 66" sem "Versão
   mínima", e o roteiro completo está em `docs/features/milestones-next-cycle/test/report.md`.
+  No mesmo Dia 1 (origem: `cycle-end-polish`), ler o aviso "Fundação" na Hoje e ouvi-lo com o VoiceOver. Por quê:
+  as quests que seguiram já pedem a meta cheia, e o aviso passa a dizer isso; o navegador prova o texto, mas não o
+  relógio real, a fonte nativa nem o VoiceOver. Sem isso: o corpo novo do aviso fica provado só no navegador. Para
+  conferir: se nenhum card mostra o selo "Semana N de 3 com a versão mínima", o corpo começa por "Nenhuma quest de
+  hoje está nas 3 primeiras semanas com a versão mínima", aparece inteiro, sem corte, e o VoiceOver lê até "ainda
+  conta"; se algum card mostra o selo, o corpo certo é o antigo ("Nas 3 primeiras semanas de cada quest…").
 - [ ] **Conferir no iPhone a abertura sem cabeçalho** — origem: `low-findings-sweep` · quando: na próxima abertura a frio no Expo Go
   Por quê: o navegador não reproduz a abertura nativa. Como: fechar o Expo Go, abrir o app com um programa em
   andamento. Sem isso: a correção fica provada só no navegador. Para conferir: nenhuma barra de título acima da marca.

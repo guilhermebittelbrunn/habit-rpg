@@ -5,6 +5,7 @@ import { extraScene, phaseArt, rescueNoticeScene } from "@/features/illustration
 import { Notice } from "@/ui/components/Notice";
 import { SceneThumb } from "@/ui/components/Scene";
 import { NOTICE_THUMB_SIZE } from "@/ui/tokens";
+import type { FoundationBody } from "./foundationNotice";
 import { useQuestText } from "./useQuestText";
 
 export interface TodayNoticesProps {
@@ -14,8 +15,8 @@ export interface TodayNoticesProps {
   /** Today's check-in is open, so the difficult day can be undone. */
   canLeaveDifficult: boolean;
   leavingDifficult: boolean;
-  /** Today is in the foundation phase. */
-  foundation: boolean;
+  /** Body of the foundation notice when today is in the foundation phase; null hides the notice. */
+  foundation: FoundationBody | null;
   pendingQuestId: QuestId | null;
   isSaving: boolean;
   onDoMinimal(questId: QuestId): void;
@@ -83,12 +84,14 @@ export function TodayNotices({
           }
         />
       ) : null}
-      {foundation ? (
+      {foundation !== null ? (
         <Notice
           tone="gold"
           eyebrow={t("today.foundation.eyebrow", { last: FOUNDATION_LAST_DAY })}
           title={t("today.foundation.title")}
-          body={t("today.foundation.body", { weeks: MINIMAL_VERSION_WEEKS })}
+          body={t(foundation === "minimal" ? "today.foundation.body" : "today.foundation.bodyNoMinimal", {
+            weeks: MINIMAL_VERSION_WEEKS,
+          })}
           leading={
             foundationScene.source !== null ? (
               <SceneThumb

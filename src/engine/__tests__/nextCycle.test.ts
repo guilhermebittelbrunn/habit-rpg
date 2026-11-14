@@ -9,7 +9,7 @@ import {
   nextCycle,
   phaseScreenDue,
   questsForDay,
-  rescueQuests,
+  rescueStartsOn,
   reviewWeek,
   shiftWeekDays,
 } from "@/engine/progression";
@@ -418,25 +418,28 @@ describe("o que zera e o que continua (NC-R6, NC-R7, NC-R8)", () => {
 });
 
 describe("o ciclo novo recomeça o resgate e as fases", () => {
-  function rescueOn(date: LocalDate, completions: readonly CompletionRecord[] = []) {
+  function rescueOn(questId: QuestId, date: LocalDate, completions: readonly CompletionRecord[] = []) {
     const next = nextCycle(input());
-    return rescueQuests({
-      program: next.program,
-      weeks: [next.week],
-      quests: next.quests,
+    const quest = next.quests.find((candidate) => candidate.questId === questId);
+    if (!quest) throw new Error(`missing ${questId}`);
+    return rescueStartsOn(
+      { program: next.program, weeks: [next.week], quests: next.quests },
       completions,
-      today: date,
-    });
+      quest,
+      date,
+    );
   }
 
   it("as faltas do fim do ciclo anterior não põem a quest que segue em resgate no Dia 1", () => {
-    expect(rescueOn(NEXT_START)).toEqual([]);
+    expect(rescueOn("push_ups", NEXT_START)).toBe(false);
+    expect(rescueOn("water", NEXT_START)).toBe(false);
   });
 
   it("duas faltas seguidas no ciclo novo põem a quest que segue em resgate", () => {
-    expect(rescueOn(addDays(NEXT_START, 1))).toEqual([]);
-    expect(rescueOn(addDays(NEXT_START, 3))).toContain("push_ups");
-    expect(rescueOn(addDays(NEXT_START, 3), everyDay("push_ups", NEXT_START, 3))).not.toContain("push_ups");
+    expect(rescueOn("push_ups", addDays(NEXT_START, 1))).toBe(false);
+    expect(rescueOn("water", addDays(NEXT_START, 1))).toBe(false);
+    expect(rescueOn("push_ups", addDays(NEXT_START, 3))).toBe(true);
+    expect(rescueOn("push_ups", addDays(NEXT_START, 3), everyDay("push_ups", NEXT_START, 3))).toBe(false);
   });
 
   it("o Dia 1 do ciclo novo não abre tela de fase e a construção abre no Dia 22", () => {

@@ -153,6 +153,8 @@ const en: Dictionary = {
       eyebrow: "Phase 1 · Foundation · Days 1 to {{last}}",
       title: "Protecting the streak matters more than hitting the goal.",
       body: "In each quest's first {{weeks}} weeks, the goal is the minimal version, when there is one. Doing just that counts.",
+      bodyNoMinimal:
+        "None of today's quests is in its first {{weeks}} weeks on the minimal version. With low energy at check-in, doing just the minimal version, when there is one, still counts.",
     },
     chain: {
       title: "{{anchor}} · Sequence",
@@ -1165,6 +1167,10 @@ const en: Dictionary = {
         "{{count}} habit formed. The rest are still forming, and that's fine: a habit takes 4 to 335 days to become automatic.",
       body_other:
         "{{count}} habits formed. The rest are still forming, and that's fine: a habit takes 4 to 335 days to become automatic.",
+      bodyNoneForming_one:
+        "{{count}} habit formed. A habit takes 4 to 335 days to become automatic, and this one got there.",
+      bodyNoneForming_other:
+        "{{count}} habits formed. A habit takes 4 to 335 days to become automatic, and these got there.",
       levelLabel: "Level",
       doneLabel: "Done",
       formedLabel: "Formed",

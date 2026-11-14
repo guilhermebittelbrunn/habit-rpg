@@ -10,7 +10,7 @@ expo_go: não
 depends_on: [onboarding-questionnaire, today-screen]
 contends_on: [app.json, package.json, app/settings.tsx]
 feature: -
-updated: 2026-11-13
+updated: 2026-11-14
 ---
 
 # Fase nativa com Apple Health
@@ -87,7 +87,7 @@ Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md):
 
 ## Riscos e trade-offs
 
-- Exige Xcode 26.4+ (medido em 2026-11-11: 26.2): pendência em `docs/PENDING.md`. Não roda no Expo Go nem
+- Exige Xcode 26.4+ (medido em 2026-11-14: 26.2): pendência em `docs/PENDING.md`. Não roda no Expo Go nem
   no `pnpm web`, então o `/cycle` não consegue validar esta spec sozinho.
 - O artboard `Health` tem "Permitir acesso" e "Agora não"; hoje a tela só tem "Continuar". O pedido de
   autorização e o que fazer com leitura negada, que o HealthKit não informa, não estão no PRODUCT-SPEC.

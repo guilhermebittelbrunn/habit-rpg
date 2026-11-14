@@ -21,7 +21,8 @@ export interface MilestoneText {
   timelineA11y(celebration: PhaseChangeCelebration): string;
   cycleEyebrow: string;
   cycleTitle: string;
-  cycleBody(formed: number): string;
+  /** `forming`: some quest is still forming and goes on to the next cycle. */
+  cycleBody(formed: number, forming: boolean): string;
   levelLabel: string;
   doneLabel: string;
   formedLabel: string;
@@ -75,7 +76,10 @@ export function useMilestoneText(): MilestoneText {
     },
     cycleEyebrow: t("milestones.cycleEnd.eyebrow", { days: PROGRAM_DAYS }),
     cycleTitle: t("milestones.cycleEnd.title"),
-    cycleBody: (count) => t("milestones.cycleEnd.body", { count }),
+    cycleBody: (count, forming) =>
+      t(forming || count === 0 ? "milestones.cycleEnd.body" : "milestones.cycleEnd.bodyNoneForming", {
+        count,
+      }),
     levelLabel: t("milestones.cycleEnd.levelLabel"),
     doneLabel: t("milestones.cycleEnd.doneLabel"),
     formedLabel: t("milestones.cycleEnd.formedLabel"),
