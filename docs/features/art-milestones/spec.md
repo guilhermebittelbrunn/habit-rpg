@@ -1,7 +1,7 @@
 ---
 id: art-milestones
 title: Medalhas de streak e cenas das fases
-status: in-progress
+status: done
 roadmap: F8
 value: baixo
 effort: P
@@ -51,13 +51,13 @@ Conferido no código em 2026-11-12.
 
 ## Proposta — corte mínimo
 
-- [ ] A tela do marco mostra a medalha do marco atingido, grande e centrada, com o número desenhado pelo
+- [x] A tela do marco mostra a medalha do marco atingido, grande e centrada, com o número desenhado pelo
       app por cima ou logo abaixo.
-- [ ] O Perfil mostra a medalha do contrato cumprido, se houver.
-- [ ] As telas de fase usam `phase_building` (Dia 22) e `phase_consolidation` (Dia 45) como fundo, e o aviso
+- [x] O Perfil mostra a medalha do contrato cumprido, se houver.
+- [x] As telas de fase usam `phase_building` (Dia 22) e `phase_consolidation` (Dia 45) como fundo, e o aviso
       de fundação nos Dias 1 a 21 usa `phase_foundation`.
-- [ ] A tela do Dia 66 usa `cycle_end` como fundo.
-- [ ] Sem a arte, cada tela continua com a cena `celebration`.
+- [x] A tela do Dia 66 usa `cycle_end` como fundo.
+- [x] Sem a arte, cada tela continua com a cena `celebration`.
 
 ### Telas
 
@@ -128,3 +128,15 @@ Conferido no código em 2026-11-12.
   o quadrado escuro e uma pendência opcional de reexportar as medalhas. O reteste do A2 e do A3 está pendente e roda depois desta auditoria.
 - A `depends_on` (`milestones`) segue aberta por causa da fatia 2c. Isso não trava esta spec: as telas que ela
   usa já existem na fatia 2 do working tree.
+- 2026-11-13, depois do merge: o corte entrou em `main` pela PR #5 (`0d05e1a`). Conferido no código: a tela do marco
+  desenha a medalha (`streakMedal` em `src/features/celebrations/StreakMilestoneView.tsx:80`); o Perfil mostra o
+  contrato cumprido (`ContractMedal` em `app/(tabs)/profile.tsx:48`, lido por `keptContract`,
+  `src/engine/xp/contract.ts:28`). As telas de fase e de fim do ciclo pegam o fundo em
+  `src/features/milestones/phaseScene.ts` (`phaseChangeScene`, usada em
+  `src/features/celebrations/PhaseChangeView.tsx:15`, e `cycleEndScene`, em
+  `src/features/milestones/CycleEndView.tsx:31`), com a `celebration` quando falta a arte. O aviso de fundação usa a
+  `phase_foundation` (`src/features/today/TodayNotices.tsx:39`). A `phase_consolidation` segue `null`
+  (`scenes.ts:244`) e a consolidação usa a `phase_building`, como a seção de riscos previa. O A1 (rosto da
+  `cycle_end` atrás do texto) foi aceito na rodada 2 do `review` e entrou em `main` assim; refazer a arte está no
+  `docs/PENDING.md`. A `depends_on` (`milestones`) segue aberta pela fatia 2c, mas as telas que esta spec usa já
+  estão em `main`. Spec arquivada.

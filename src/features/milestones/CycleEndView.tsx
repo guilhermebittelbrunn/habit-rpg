@@ -18,6 +18,11 @@ import { useMilestoneText } from "./useMilestoneText";
 
 export interface CycleEndViewProps {
   summary: CycleSummary;
+  /** Saving the next cycle with the quests in formation. */
+  carrying: boolean;
+  /** Failure to start the next cycle. */
+  carryErrorCode: ErrorCode | null;
+  onCarry(): void;
   starting: boolean;
   /** Failure to open the new questionnaire. */
   errorCode: ErrorCode | null;
@@ -25,10 +30,22 @@ export interface CycleEndViewProps {
   onBack(): void;
 }
 
-export function CycleEndView({ summary, starting, errorCode, onStart, onBack }: CycleEndViewProps) {
+export function CycleEndView({
+  summary,
+  carrying,
+  carryErrorCode,
+  onCarry,
+  starting,
+  errorCode,
+  onStart,
+  onBack,
+}: CycleEndViewProps) {
   const { t } = useTranslation();
   const text = useMilestoneText();
   const scene = cycleEndScene();
+  const canCarry = summary.inProgress.length > 0;
+  const busy = carrying || starting;
+  const shownError = carryErrorCode ?? errorCode;
 
   return (
     <CelebrationScreen
@@ -38,17 +55,31 @@ export function CycleEndView({ summary, starting, errorCode, onStart, onBack }: 
       eyebrowTone="gold"
       title={text.cycleTitle}
       body={text.cycleBody(summary.formed.length)}
-      action={{ label: text.start, onPress: onStart, variant: "gold", disabled: starting, loading: starting }}
+      action={
+        canCarry
+          ? { label: text.next, onPress: onCarry, variant: "gold", disabled: busy, loading: carrying }
+          : { label: text.start, onPress: onStart, variant: "gold", disabled: busy, loading: starting }
+      }
       afterAction={
         <>
-          {errorCode ? (
+          {shownError ? (
             <AppText tone="danger" accessibilityRole="alert">
-              {t(`errors.${errorCode}`)}
+              {t(`errors.${shownError}`)}
             </AppText>
           ) : null}
           <AppText variant="small" tone="muted">
-            {text.startNote}
+            {canCarry ? text.nextNote : text.startNote}
           </AppText>
+          {canCarry ? (
+            <Button
+              variant="ghost"
+              label={text.redoFirst}
+              accessibilityHint={text.redoFirstHint}
+              disabled={busy}
+              loading={starting}
+              onPress={onStart}
+            />
+          ) : null}
           <Button variant="ghost" label={text.back} onPress={onBack} />
         </>
       }
@@ -60,7 +91,7 @@ export function CycleEndView({ summary, starting, errorCode, onStart, onBack }: 
       </View>
       {summary.commitment ? <CommitmentCard commitment={summary.commitment} /> : null}
       <Card>
-        <SectionLabel>{text.inProgressLabel}</SectionLabel>
+        <SectionLabel>{canCarry ? text.carryLabel : text.inProgressLabel}</SectionLabel>
         {summary.inProgress.length === 0 ? (
           <AppText tone="muted">{text.inProgressEmpty}</AppText>
         ) : (

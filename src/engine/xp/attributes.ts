@@ -33,6 +33,14 @@ export function currentAttributes(
   );
 }
 
+/** Day 1 of a cycle: the profile's Day 1 plus every completion of the earlier cycles of the same profile. */
+export function cycleDay1Attributes(
+  profileDay1: AttributeScores,
+  earlierCompletions: readonly CompletionRecord[],
+): AttributeScores {
+  return currentAttributes(profileDay1, earlierCompletions);
+}
+
 export interface Day66ProjectionInput {
   program: ProgramInfo;
   day1: AttributeScores;

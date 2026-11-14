@@ -16,6 +16,7 @@ import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
 import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
+import { nextCycle } from "@/engine/progression";
 import type { WeekReviewResult } from "@/engine/types";
 import { programSummary } from "@/engine/xp";
 import { backupDocumentFixture, backupTablesFixture } from "./backupFixtures";
@@ -206,6 +207,31 @@ describe("BackupRepository", () => {
       expect(await repo.read()).toEqual(before);
       expect((await new ProgramRepository(db).getWeeks(programId)).map((week) => week.weekNumber)).toEqual([
         1, 2,
+      ]);
+    });
+
+    it("o ciclo seguinte, com quest que começou antes do programa, volta igual pelo backup", async () => {
+      const fromProgramId = await seedHistory(db);
+      const programs = new ProgramRepository(db);
+      const [program, quests, weeks] = await Promise.all([
+        programs.getLatest(),
+        programs.getQuestStates(fromProgramId),
+        programs.getWeeks(fromProgramId),
+      ]);
+      if (!program) throw new Error("no program");
+      const cycle = nextCycle({ program, quests, weeks, startDate: "2027-01-14" });
+      const { programId } = await programs.createNextCycle({ fromProgramId, cycle }, NOW);
+      const before = await repo.read();
+      const text = serializeBackup(await repo.export(NOW));
+
+      await repo.eraseAll();
+      await repo.replaceAll(parseBackup(text), NOW);
+
+      expect(before.programs).toHaveLength(2);
+      expect(await repo.read()).toEqual(before);
+      expect((await programs.getQuestStates(programId)).map((quest) => quest.startDate)).toEqual([
+        "2026-11-09",
+        "2026-11-09",
       ]);
     });
 

@@ -14,7 +14,7 @@ Formato de cada item:
 
 - [ ] **Atualizar o Xcode para 26.4 ou mais novo** — origem: `native-healthkit` · quando: antes da F9
   Por quê: o Expo SDK 58 exige Xcode 26.4+ para build nativo; hoje está em 26.2. Como: App Store → Xcode →
-  Atualizar; depois `xcodebuild -version`. Conferido em 2026-11-11: `xcodebuild -version` ainda mostra 26.2.
+  Atualizar; depois `xcodebuild -version`. Conferido em 2026-11-11 e de novo em 2026-11-13: `xcodebuild -version` ainda mostra 26.2.
 - [ ] **Instalar o Expo Go no iPhone** — origem: `foundation` · quando: antes de rodar a F0
   Por quê: até a F9 o app roda dentro dele. Como: App Store → "Expo Go"; mesma rede Wi-Fi do Mac.
 - [ ] **Abrir a F0 no Expo Go** — origem: `foundation` · quando: depois de instalar o Expo Go
@@ -31,8 +31,8 @@ Formato de cada item:
   no `PATH`; por causa dele o `package.json` precisa de `pnpm.supportedArchitectures`. Como: apagar ou renomear
   `~/.local/bin/pnpm`, conferir `which pnpm` → `/opt/homebrew/bin/pnpm` e rodar `pnpm install`. Conferido em
   2026-11-09: o binário x86_64 continua em `~/.local/bin/pnpm`, mas no shell dos agents o `/opt/homebrew/bin`
-  já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`. Conferido de novo em 2026-11-11:
-  sem mudança.
+  já vem antes no `PATH`; confira a ordem no seu terminal com `which -a pnpm`. Conferido de novo em 2026-11-11 e
+  em 2026-11-13: sem mudança (`file ~/.local/bin/pnpm` mostra x86_64; no shell dos agents o `/opt/homebrew/bin` vem antes).
 - [ ] **Transcrever as gravações 1 e 2 do Life Reset** — origem: `rules-engine-profile-catalog` · quando: quando puder; as três subtarefas do épico `rules-engine` saíram sem elas (a última, `rules-engine-progression-xp`, em 2026-11-09)
   Por quê: as fixtures `life-reset-run-1/2` precisam das respostas dadas em cada gravação e do plano da semana 1
   observado, e nada disso está no repositório. Como: para cada gravação, anotar a resposta de cada pergunta (A1
@@ -490,6 +490,31 @@ Formato de cada item:
   ligados e uma quest na semana 1, mudar nos Ajustes o horário da âncora dela para dois minutos depois e bloquear o
   iPhone. Os lembretes antigos são trocados na primeira abertura, sem reinstalar. Para conferir: o corpo traz a
   versão mínima, por exemplo "Depois de acordar, eu vou fazer 1 flexão.".
+
+- [ ] **Exportar um backup antes de tocar "Começar o próximo ciclo"** — origem: `milestones-next-cycle` · quando: no fim do seu primeiro ciclo, por volta de janeiro de 2027
+  Por quê: o app não tem como desfazer o ciclo novo; o backup é o caminho de volta. Como: Ajustes → Exportar backup
+  → salvar no Arquivos; depois tocar o botão no resumo do ciclo. Sem ele: se o ciclo novo sair errado, não há como
+  voltar ao estado do fim do ciclo 1. Para conferir: o arquivo aparece no Arquivos com a data do dia, antes do toque.
+- [ ] **Conferir no iPhone o começo do ciclo seguinte com o relógio real** — origem: `milestones-next-cycle` · quando: na primeira abertura depois do seu Dia 66
+  Por quê: o navegador simula o dia por script e não agenda notificação do iOS; a transação no SQLite nativo e o
+  VoiceOver também ficam de fora. Como: fazer a revisão da semana 10, ver o resumo, tocar "Começar o próximo ciclo",
+  assinar o contrato e conferir na Hoje as quests com as metas atingidas. Nos dias seguintes, ver que as quests que
+  seguiram só mandam aviso de resgate, sem lembrete diário. Com o VoiceOver, ouvir a dica de "Refazer o questionário
+  antes". Sem isso: o ciclo novo fica provado só no navegador. Para conferir: a Hoje mostra "Dia 1 / 66" sem "Versão
+  mínima", e o roteiro completo está em `docs/features/milestones-next-cycle/test/report.md`.
+- [ ] **Conferir no iPhone a abertura sem cabeçalho** — origem: `low-findings-sweep` · quando: na próxima abertura a frio no Expo Go
+  Por quê: o navegador não reproduz a abertura nativa. Como: fechar o Expo Go, abrir o app com um programa em
+  andamento. Sem isso: a correção fica provada só no navegador. Para conferir: nenhuma barra de título acima da marca.
+- [ ] **Conferir no iPhone a rolagem até o seletor aberto na tela "Se… então…"** — origem: `low-findings-sweep` · quando: no próximo onboarding no Expo Go
+  Por quê: a medida da posição do seletor e a animação da rolagem no iOS não aparecem no navegador. Como: abrir "Já
+  faço isso" ou "Mudar o momento" num card do meio parado logo acima do rodapé (mais fácil num iPhone de tela
+  pequena), depois num card já à vista e por fim no último card. Sem isso: a rolagem fica provada só no navegador.
+  Para conferir: no card do meio a tela rola com animação até os chips ficarem acima de "Revisar o plano"; no card já
+  à vista nada rola; no último card a tela vai até o fim, como antes.
+- [ ] **VoiceOver na folha de energia com o ícone de reserva** — origem: `low-findings-sweep` · quando: só se a arte de energia sair do pacote
+  Por quê: o ícone de reserva só aparece sem a arte, que vai empacotada. Como: com um build sem a arte, abrir a folha
+  de energia com o VoiceOver. Sem isso: fica aceito pela leitura do código e pela passada no navegador. Para
+  conferir: o VoiceOver lê só o rótulo de cada opção.
 
 ## Feito
 

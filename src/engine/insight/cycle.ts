@@ -1,8 +1,9 @@
 import { PROGRAM_DAYS } from "../constants";
 import { goalDisplay } from "../progression/board";
 import { validateProgramState } from "../progression/day";
+import { continuingQuests } from "../progression/nextCycle";
 import { validateLocalDate } from "../progression/validate";
-import { isInProgram, lastWeekNumber, weekInForce } from "../progression/weeks";
+import { isInProgram } from "../progression/weeks";
 import type { CommitmentProgress, FormedHabit, GoalDisplay, LocalDate, QuestId } from "../types";
 import { levelForXp } from "../xp/level";
 import { commitmentProgress } from "./commitment";
@@ -27,7 +28,7 @@ export interface CycleSummary {
   formed: readonly FormedHabit[];
   /** null when the commitment was not signed. */
   commitment: CommitmentProgress | null;
-  /** Quests still active at the end, in plan order. */
+  /** Quests still active at the end, in plan order: the ones the next cycle carries on. */
   inProgress: readonly ContinuingQuest[];
 }
 
@@ -37,15 +38,11 @@ export interface CycleSummaryInput extends InsightInput {
   commitmentSigned: boolean;
 }
 
-/**
- * What the end of the cycle shows. Paused and removed quests left the plan by choice, so only the quests still
- * active carry on, with the goal and frequency of the last week in force.
- */
+/** What the end of the cycle shows; the quests in progress carry the goal and frequency of the last week in force. */
 export function cycleSummary(input: CycleSummaryInput): CycleSummary {
   validateProgramState(input);
   validateLocalDate(input.today);
   const { program } = input;
-  const lastWeek = weekInForce(input.weeks, lastWeekNumber(program));
   return {
     endDate: program.endDate,
     totalDays: PROGRAM_DAYS,
@@ -53,18 +50,11 @@ export function cycleSummary(input: CycleSummaryInput): CycleSummary {
     done: input.completions.filter((completion) => isInProgram(program, completion.date)).length,
     formed: formedHabits(input.quests),
     commitment: input.commitmentSigned ? commitmentProgress(input) : null,
-    inProgress: input.quests.flatMap((quest) => {
-      if (quest.status !== "active") return [];
-      const item = lastWeek?.items.find((candidate) => candidate.questId === quest.questId);
-      if (!item) return [];
-      return [
-        {
-          questId: quest.questId,
-          goalDisplay: goalDisplay(quest.goal),
-          goal: item.goal,
-          frequency: item.frequency,
-        },
-      ];
-    }),
+    inProgress: continuingQuests(input).map(({ quest, item }) => ({
+      questId: quest.questId,
+      goalDisplay: goalDisplay(quest.goal),
+      goal: item.goal,
+      frequency: item.frequency,
+    })),
   };
 }

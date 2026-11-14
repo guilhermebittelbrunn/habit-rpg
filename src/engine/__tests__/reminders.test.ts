@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addDays } from "@/engine/calendar";
 import { ANCHOR_DEFAULT_TIMES, MAX_SCHEDULED_REMINDERS } from "@/engine/constants";
 import { EngineError } from "@/engine/errors";
-import { weekStartDate } from "@/engine/progression";
+import { nextCycle, weekStartDate } from "@/engine/progression";
 import {
   type ReminderScheduleInput,
   reminderSchedule,
@@ -137,6 +137,39 @@ describe("lembrete diário (R180)", () => {
     expect(datesOf(items, "reading", "daily")).toEqual(
       Array.from({ length: 21 }, (_, index) => addDays(week4, index)),
     );
+  });
+});
+
+describe("quest que segue para o próximo ciclo (NC-R2)", () => {
+  const next = nextCycle({
+    program: PROGRAM,
+    weeks: [weekPlanBuilder(10, [weekItemBuilder("push_ups", { goal: 20, ...EVERY_OTHER_DAY })])],
+    quests: [programQuestBuilder("push_ups")],
+    startDate: addDays(PROGRAM.endDate, 1),
+  });
+  const nextSchedule = (quests: readonly ProgramQuest[]) =>
+    reminderSchedule({
+      program: next.program,
+      weeks: [next.week],
+      quests,
+      completions: [],
+      skips: [],
+      today: next.program.startDate,
+      nowMinutes: 0,
+      anchorTimes: DEFAULT_TIMES,
+    });
+
+  it("quest que segue não tem lembrete diário, só resgate", () => {
+    const items = nextSchedule(next.quests);
+
+    expect(datesOf(items, "push_ups", "daily")).toEqual([]);
+    expect(datesOf(items, "push_ups", "rescue")).not.toEqual([]);
+  });
+
+  it("a mesma quest começando do zero teria lembrete diário", () => {
+    const fresh = next.quests.map((quest) => ({ ...quest, startDate: next.program.startDate }));
+
+    expect(datesOf(nextSchedule(fresh), "push_ups", "daily")).not.toEqual([]);
   });
 });
 

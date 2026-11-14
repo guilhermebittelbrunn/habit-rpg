@@ -29,6 +29,7 @@ import type { ErrorCode } from "@/i18n/errors";
 import { useOnboardingSession } from "@/state/onboarding";
 import { toErrorCode } from "../app/toErrorCode";
 import { useCurrentDate } from "../app/useCurrentDate";
+import { isAnchorInEffect, isCurrentDaysInEffect } from "./inEffect";
 import { type OnboardingInputs, useOnboardingInputs } from "./useOnboardingInputs";
 
 export interface PlanDraftQuest {
@@ -54,7 +55,9 @@ export interface ReadyPlanDraft {
   editErrorCode: ErrorCode | null;
   swap(from: QuestId, to: QuestId): void;
   remove(questId: QuestId): void;
+  /** Picking the anchor already in effect changes nothing. */
   setAnchor(questId: QuestId, anchor: Anchor): void;
+  /** Picking the days already in effect, answered or suggested, changes nothing. */
   setCurrentDays(questId: QuestId, days: number): void;
   restore(): void;
 }
@@ -141,8 +144,13 @@ export function usePlanDraft(): PlanDraft {
     swap: (from, to) => edit(() => swapQuest(inputs.planner, selection, from, to)),
     remove: (questId) => edit(() => removeQuest(selection, questId)),
     setAnchor: (questId, anchor) =>
-      edit(() => setQuestAnchor(inputs.planner.signals, selection, questId, anchor)),
-    setCurrentDays: (questId, days) => edit(() => setQuestCurrentDays(selection, questId, days)),
+      isAnchorInEffect(composed.quests, questId, anchor)
+        ? setEditErrorCode(null)
+        : edit(() => setQuestAnchor(inputs.planner.signals, selection, questId, anchor)),
+    setCurrentDays: (questId, days) =>
+      isCurrentDaysInEffect(composed.quests, questId, days)
+        ? setEditErrorCode(null)
+        : edit(() => setQuestCurrentDays(selection, questId, days)),
     restore: () => {
       setSelection(null);
       setEditErrorCode(null);

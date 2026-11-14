@@ -43,6 +43,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
         }}
       >
+        <Stack.Screen name="index" options={{ headerShown: false, title: t("common.appName") }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("common.appName") }} />
         <Stack.Screen name="(onboarding)" options={{ headerShown: false, title: t("common.appName") }} />
         <Stack.Screen name="review" options={{ headerShown: false, title: t("review.screenTitle") }} />

@@ -316,6 +316,15 @@ export interface JourneySummary {
   projection: AttributeScores;
 }
 
+/** The program that follows a finished one, before it is saved. */
+export interface NextCycle {
+  program: ProgramInfo;
+  /** Quests still in formation: the start of their week 1 is kept and the goal range starts at the goal reached. */
+  quests: readonly ProgramQuest[];
+  /** Week 1. */
+  week: WeekPlan;
+}
+
 export const ENERGY_LEVELS = ["low", "normal", "high"] as const;
 export type Energy = (typeof ENERGY_LEVELS)[number];
 

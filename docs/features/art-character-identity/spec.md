@@ -1,7 +1,7 @@
 ---
 id: art-character-identity
 title: Retratos do personagem: avatar, faixas de nível, classes e boas-vindas
-status: in-progress
+status: done
 roadmap: F8
 value: médio
 effort: P
@@ -61,12 +61,12 @@ Conferido no código em 2026-11-12.
 
 ## Proposta — corte mínimo
 
-- [ ] As quatro faixas de nível usam o próprio retrato no Perfil e em "Subiu de nível" (os espaços
+- [x] As quatro faixas de nível usam o próprio retrato no Perfil e em "Subiu de nível" (os espaços
       `tier_1` a `tier_4` já existem).
-- [ ] Sem retrato de faixa, o avatar usa a arte `avatar` no lugar do recorte da folha.
-- [ ] O resultado do questionário mostra o retrato da classe junto do nome do tipo de reset.
-- [ ] O Perfil mostra a classe (retrato pequeno e nome) ao lado do nível.
-- [ ] As boas-vindas usam a arte `welcome` como fundo.
+- [x] Sem retrato de faixa, o avatar usa a arte `avatar` no lugar do recorte da folha.
+- [x] O resultado do questionário mostra o retrato da classe junto do nome do tipo de reset.
+- [x] O Perfil mostra a classe (retrato pequeno e nome) ao lado do nível.
+- [x] As boas-vindas usam a arte `welcome` como fundo.
 
 ### Telas
 
@@ -125,3 +125,11 @@ Conferido no código em 2026-11-12.
   e não ao lado, para caber no iPhone SE (ACI-Q8); os retratos são decorativos (ACI-Q2), e a linha de `i18n`
   acima foi corrigida. O plano de commits do `review/review.md` dela está como `PLAN_PLACEHOLDER`, à espera de
   ser regenerado.
+- 2026-11-13, depois do merge: o corte entrou em `main` pela PR #5 (`0d05e1a`). Conferido no código: `tier_1` a
+  `tier_4`, `avatar` e as oito classes estão no registro (`src/features/illustrations/scenes.ts:217` a `:236`). O
+  avatar do Perfil passa por `characterAvatar` (`src/features/profile/ProfileHeader.tsx:23`), que usa a `avatar`
+  quando falta o retrato da faixa (`scenes.ts:298` e `:299`); "Subiu de nível" lê `characterPortrait`
+  (`src/features/celebrations/LevelUpView.tsx:43`). O retrato da classe aparece no resultado
+  (`app/(onboarding)/result.tsx:62`) e no selo do Perfil (`ProfileHeader.tsx:32`), e as boas-vindas usam a `welcome`
+  de fundo (`app/(onboarding)/welcome.tsx:28`). O selo acima de "Nível N" (ACI-Q8) segue como divergência
+  registrada. O `review/review.md` não tem mais o `PLAN_PLACEHOLDER`. Spec arquivada.

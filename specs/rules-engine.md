@@ -121,8 +121,8 @@ Deriva, toda ela registrada nos planos das subtarefas: a tabela do programa é `
 (`src/engine/progression/rescue.ts:31`) só é chamada por teste. A regra que o app usa é `rescueStartsOn`, no
 mesmo arquivo: a PR #3 tirou o arquivo `src/engine/reminders/rescue.ts` e passou a regra para lá
 (conferido em 2026-11-11, `f1582d0`). As linhas desta nota foram reconferidas em 2026-11-12 sobre `3f0689d`:
-a PR #4 tirou `composePlan` de `planner/index.ts` para `planner/compose.ts`. Em 2026-11-13, com as features da madrugada no
-working tree e ainda sem merge, as chamadas de `rescueStartsOn` estão em `board.ts:99` e `schedule.ts:89`; as
+a PR #4 tirou `composePlan` de `planner/index.ts` para `planner/compose.ts`. Em 2026-11-13, depois da PR #5 (`0d05e1a`), as
+chamadas de `rescueStartsOn` estão em `board.ts:99` e `schedule.ts:89`, e não mais nas linhas citadas acima; as
 outras linhas desta nota não mudaram.
 
 ### Fora do corte

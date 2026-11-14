@@ -26,10 +26,16 @@ export interface MilestoneText {
   doneLabel: string;
   formedLabel: string;
   inProgressLabel: string;
+  /** Label of the in-progress card when those quests go on to the next cycle. */
+  carryLabel: string;
   inProgressItem(quest: ContinuingQuest): string;
   inProgressEmpty: string;
   start: string;
   startNote: string;
+  next: string;
+  nextNote: string;
+  redoFirst: string;
+  redoFirstHint: string;
   back: string;
 }
 
@@ -74,6 +80,7 @@ export function useMilestoneText(): MilestoneText {
     doneLabel: t("milestones.cycleEnd.doneLabel"),
     formedLabel: t("milestones.cycleEnd.formedLabel"),
     inProgressLabel: t("milestones.cycleEnd.inProgressLabel"),
+    carryLabel: t("milestones.cycleEnd.carryLabel"),
     inProgressItem: (quest) => {
       const frequency = t("review.result.frequency", { count: quest.frequency });
       const goal = quest.goal === null ? null : goalText(quest.goalDisplay, quest.goal);
@@ -85,6 +92,10 @@ export function useMilestoneText(): MilestoneText {
     inProgressEmpty: t("milestones.cycleEnd.inProgressEmpty"),
     start: t("milestones.cycleEnd.start"),
     startNote: t("milestones.cycleEnd.startNote"),
+    next: t("milestones.cycleEnd.next"),
+    nextNote: t("milestones.cycleEnd.nextNote"),
+    redoFirst: t("milestones.cycleEnd.redoFirst"),
+    redoFirstHint: t("milestones.cycleEnd.redoFirstHint"),
     back: t("milestones.cycleEnd.back"),
   };
 }
