@@ -22,7 +22,8 @@ function wrapSingleAnswers(
 
 /** Version 1 asked B2 as a fitness level; version 2 asks for days a week, matched by position. */
 function trainingDaysFromFitnessLevel(answers: Readonly<Record<string, unknown>>): Record<string, unknown> {
-  const index = FITNESS_LEVELS_V1.findIndex((level) => level === answers.B2);
+  const levels: readonly unknown[] = FITNESS_LEVELS_V1;
+  const index = levels.indexOf(answers.B2);
   const days = TRAINING_DAYS[index];
   return days === undefined ? { ...answers } : { ...answers, B2: days };
 }

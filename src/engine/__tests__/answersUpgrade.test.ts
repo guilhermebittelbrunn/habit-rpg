@@ -95,6 +95,10 @@ describe("respostas gravadas na versão 1", () => {
     expect(invalidAnswersReason(() => deriveSignals(upgraded))).toBe("unknown_option");
   });
 
+  it.each([[3], [["beginner"]]])("B2 %j que não é texto passa sem mudança", (b2) => {
+    expect(upgradeAnswers({ ...V1_PAYLOAD, B2: b2 }, 1).B2).toEqual(b2);
+  });
+
   // Saúde em segundo lugar em A2 tira 10 de Body; B2 soma o mesmo delta que o nível da versão 1 somava.
   it.each([
     ["beginner", 35, "starter"],
