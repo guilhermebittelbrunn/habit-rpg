@@ -1,7 +1,7 @@
 ---
 id: milestones
 title: Contrato e compromisso dos 66 dias, marcos de streak, fases e Dia 66
-status: in-progress
+status: done
 roadmap: F4
 value: médio
 effort: M
@@ -9,8 +9,8 @@ area: [ui, app, data, engine, i18n]
 expo_go: sim
 depends_on: [celebrations, onboarding-questionnaire]
 contends_on: [app/cycle-end.tsx, src/features/milestones/CycleEndView.tsx, src/features/milestones/useCycleEnd.ts, src/engine/insight/cycle.ts, src/engine/insight/formed.ts, src/data/repositories/ProgramRepository.ts]
-feature: milestones-next-cycle
-updated: 2026-11-13
+feature: milestones
+updated: 2026-11-14
 ---
 
 # Contrato e compromisso dos 66 dias, marcos de streak, fases e Dia 66
@@ -40,9 +40,9 @@ Esta fatia liga essas regras a telas.
 
 ## O que já existe no repo
 
-- `src/engine/types.ts:338`: `STREAK_CONTRACTS`; `src/engine/xp/xp.ts:64`: `dayBonusXp` paga o bônus do
+- `src/engine/types.ts:347`: `STREAK_CONTRACTS`; `src/engine/xp/xp.ts:64`: `dayBonusXp` paga o bônus do
   marco.
-- `src/data/repositories/ProgramRepository.ts:130`: `setStreakContract`, que nenhuma tela chamava antes da fatia 1.
+- `src/data/repositories/ProgramRepository.ts:195`: `setStreakContract`, que nenhuma tela chamava antes da fatia 1.
   O contrato ficava sempre vazio.
 - `src/engine/progression/weeks.ts:93`: fase do programa; `FOUNDATION_LAST_DAY` e `BUILDING_LAST_DAY` em
   `src/engine/constants.ts:256` e `:257`. Na revisão, a fase só libera sugestões (`src/engine/progression/review.ts:160`).
@@ -83,7 +83,7 @@ fase e Dia 66. A primeira libera o bônus de marco, que hoje nunca é pago.
 
 - [x] Na primeira abertura do Dia 22 e do Dia 45, uma tela explica a fase que começa e o que muda nela. A
       fase atual aparece no Insight, ao lado de "Dia N de 66".
-- [ ] No Dia 66, uma tela resume o ciclo (nível, conclusões, hábitos formados, compromisso cumprido ou não,
+- [x] No Dia 66, uma tela resume o ciclo (nível, conclusões, hábitos formados, compromisso cumprido ou não,
       com a porcentagem), lista as quests que seguem para o ciclo seguinte e oferece começar o ciclo 2 ou
       refazer o questionário.
 
@@ -96,7 +96,7 @@ fase e Dia 66. A primeira libera o bônus de marco, que hoje nunca é pago.
   (`CommitmentPledgeCard`, linha `:70`) e as metas de 7, 14, 30 e 50 dias embaixo (`ContractOptions`, `:71`,
   com `contractOptions` em `src/engine/xp/contract.ts:11`). A assinatura é segurar o `HoldButton` (`:48`) e
   grava o contrato e a data em `programs.commitment_signed_at` de uma vez (`signContract` em
-  `src/data/repositories/ProgramRepository.ts:139`; migration `src/data/migrations/0007_commitment.ts`; o
+  `src/data/repositories/ProgramRepository.ts:204`; migration `src/data/migrations/0007_commitment.ts`; o
   backup leva a coluna, `src/data/backup/upgrade.ts:13`).
 - Programa sem contrato volta ao `/contract` até o Dia 66 (`needsContract` em `contract.ts:17`, usado em
   `src/features/onboarding/entryRoute.ts:12`). Isso não estava no corte; foi decisão do plano.
@@ -157,7 +157,7 @@ marcado; o item 2 continua aberto, porque o resumo não leva as quests para o ci
   `src/features/milestones/showMilestoneScreen.ts:39` põe o evento `phase_change` na fila, e o
   `CelebrationHost` abre a `PhaseChangeView` (`src/features/celebrations/CelebrationHost.tsx:56`). A tela vista fica
   em `programs.phase_shown` (`src/data/migrations/0009_phase_shown.ts:6`, gravada por `markPhaseShown` em
-  `src/data/repositories/ProgramRepository.ts:151`). O Insight mostra "Dia N de 66 · fase" no `eyebrow` da tela
+  `src/data/repositories/ProgramRepository.ts:216`). O Insight mostra "Dia N de 66 · fase" no `eyebrow` da tela
   (`app/(tabs)/insight.tsx:42`). O reteste do rótulo em caixa alta passou.
 - Item 2, em parte: a rota `/cycle-end` (`app/cycle-end.tsx`) mostra o `cycleSummary`
   (`src/engine/insight/cycle.ts:44`) e oferece só refazer o questionário (`useRedoQuestionnaire`). Abre pela fila da
@@ -185,7 +185,7 @@ código chegar a `main`.
   ligado em `app/cycle-end.tsx:14` e `:26` por `useStartNextCycle`), e refazer o questionário vira a alternativa. O
   contrato e o compromisso recomeçam pelo `/contract`.
 - Os hábitos formados de todos os programas aparecem no Perfil: `getGraduatedQuests`
-  (`ProgramRepository.ts:169`) passa a alimentar `formedHabits` em `src/features/profile/useProfileOverview.ts:54`.
+  (`ProgramRepository.ts:169`) passa a alimentar `formedHabits` em `src/features/profile/useProfileOverview.ts:42`.
   Os atributos do Dia 1 do ciclo novo partem do fim do anterior, para o mesmo perfil (`loadDay1Attributes` em
   `src/features/app/loadDay1Attributes.ts:7`, usado no Insight e nas celebrações).
 - `/test`: NC-T1 a NC-T14 ✅ no `pnpm web` (390 e 375, pt-BR e en), 4 critérios 🔒 para o iPhone (NC-P2 no
@@ -202,6 +202,36 @@ quests "ainda em formação" quando nenhuma segue (O2), a dica da fundação apa
 do programa terminado ainda manda refazer o questionário (O6, NC-Q9).
 
 Quando os commits da `milestones-next-cycle` chegarem a `main`, a próxima auditoria marca o item 2 e arquiva a spec.
+
+### Nota da auditoria de 2026-11-14, depois do merge da 2c
+
+A PR #6 (`839285a`) levou a fatia 2c para `main`. O item 2 da fatia 2 foi conferido no código e marcado; com ele, o
+corte inteiro está em `main` e a spec passa a `done`.
+
+- `nextCycle` (`src/engine/progression/nextCycle.ts:53`) é chamada por `useStartNextCycle`
+  (`src/features/milestones/useStartNextCycle.ts:49`), que grava com `createNextCycle`
+  (`src/data/repositories/ProgramRepository.ts:106`, chamada na linha `:50` do hook) e leva ao `/contract`.
+- O `CycleEnd` mostra nível, feitas, formados e o `CommitmentCard` (`src/features/milestones/CycleEndView.tsx:88` a
+  `:92`), lista as quests que seguem (`:93` a `:102`, a partir de `cycleSummary` em `src/engine/insight/cycle.ts:42`) e
+  oferece "Começar o próximo ciclo" (`:60`) ou "Refazer o questionário antes" (`:74` a `:81`).
+- Formados de todos os programas no Perfil: `getGraduatedQuests` (`ProgramRepository.ts:169`), lida em
+  `src/features/profile/useProfileOverview.ts:42`. Atributos do Dia 1 do ciclo novo: `loadDay1Attributes`
+  (`src/features/app/loadDay1Attributes.ts:7`), usada em `useInsight.ts:56`, `celebrateCompletion.ts:35` e
+  `celebrateReview.ts:32`.
+- Testes: `src/engine/__tests__/nextCycle.test.ts` e os casos novos de `src/data/__tests__/ProgramRepository.test.ts`.
+  `pnpm test` desta auditoria: 81 arquivos, 1.889 testes.
+
+As referências de linha que a PR #6 deslocou foram corrigidas acima: `STREAK_CONTRACTS` (`types.ts:347`),
+`setStreakContract` (`ProgramRepository.ts:195`), `signContract` (`:204`), `markPhaseShown` (`:216`) e
+`useProfileOverview.ts:42`.
+
+A spec foi arquivada em `docs/features/milestones/`, a pasta da fatia 1, como foi feito com a
+`engine-baseline-frequency`. As fatias seguintes estão em `docs/features/milestones-phases/` e
+`docs/features/milestones-next-cycle/`; os três `STATE.md` trazem `spec: milestones`.
+
+Continua em aberto, fora do corte desta spec: a deriva MP-D3 (o resumo abre depois do Dia 66), o texto proposto ao
+PRODUCT-SPEC no fim deste arquivo (MS-Q1, MP-Q2, NC-Q1, NC-Q3 e NC-Q11), a NC-Q7 e as observações O1, O2, O3 e O6 do
+`/test` da 2c. Tudo isso fica registrado no `specs/BACKLOG.md`.
 
 ### Telas
 

@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [foundation]
 contends_on: [src/data/migrations/index.ts]
 feature: rules-engine-progression-xp
-updated: 2026-11-13
+updated: 2026-11-14
 ---
 
 # Motor de regras
@@ -124,6 +124,12 @@ mesmo arquivo: a PR #3 tirou o arquivo `src/engine/reminders/rescue.ts` e passou
 a PR #4 tirou `composePlan` de `planner/index.ts` para `planner/compose.ts`. Em 2026-11-13, depois da PR #5 (`0d05e1a`), as
 chamadas de `rescueStartsOn` estão em `board.ts:99` e `schedule.ts:89`, e não mais nas linhas citadas acima; as
 outras linhas desta nota não mudaram.
+
+Nota da auditoria de 2026-11-14 (`origin/main` em `839285a`, PR #6): nove dos dez itens continuam no código, nas
+mesmas linhas. `src/engine/__tests__/fixtures/` ainda só tem `builders.ts`. A `rescueQuests` continua sem chamada
+fora dos testes; a PR #6 acrescentou um uso em `src/engine/__tests__/nextCycle.test.ts:12` e `:423`, além dos de
+`progression.test.ts:23`, `:1112` e `:1273`, e o export em `src/engine/progression/index.ts:60`. Tirá-la é limpeza sem
+efeito no aparelho, registrada no `specs/BACKLOG.md`; não muda o corte desta spec.
 
 ### Fora do corte
 
