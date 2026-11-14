@@ -1,5 +1,5 @@
-import type { Key, ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import type { Key, ReactNode, Ref } from "react";
+import { type ScrollEvent, ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, space } from "../tokens";
 import { AppText } from "./AppText";
@@ -18,6 +18,10 @@ export interface ScreenProps {
   contentKey?: Key;
   /** Centers the content vertically when it is shorter than the screen. */
   centerContent?: boolean;
+  /** The content ScrollView, when `scroll` is on. */
+  scrollRef?: Ref<ScrollViewInstance>;
+  /** Scroll events of the content ScrollView, when `scroll` is on. */
+  onScroll?: (event: ScrollEvent) => void;
 }
 
 export function Screen({
@@ -29,6 +33,8 @@ export function Screen({
   backdrop,
   contentKey,
   centerContent = false,
+  scrollRef,
+  onScroll,
 }: ScreenProps) {
   const content = (
     <>
@@ -57,6 +63,9 @@ export function Screen({
       {scroll ? (
         <ScrollView
           key={contentKey}
+          ref={scrollRef}
+          onScroll={onScroll}
+          scrollEventThrottle={onScroll ? 16 : undefined}
           style={styles.fill}
           contentContainerStyle={[styles.content, centerContent && styles.centered]}
         >
