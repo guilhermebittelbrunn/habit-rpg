@@ -118,7 +118,8 @@ montados à mão (`planner.test.ts:981` e `progression.test.ts:1204`).
 
 Deriva, toda ela registrada nos planos das subtarefas: a tabela do programa é `programs`, no plural; entraram
 `skips` (migration `0006`, F3) e `answers.is_draft` (migration `0005`, F2); `rescueQuests`
-(`src/engine/progression/rescue.ts:31`) só é chamada por teste. A regra que o app usa é `rescueStartsOn`, no
+(`src/engine/progression/rescue.ts:31`, em `main`) só é chamada por teste e já saiu na branch `fix/cycle-end-polish`
+(nota de 2026-11-14 abaixo). A regra que o app usa é `rescueStartsOn`, no
 mesmo arquivo: a PR #3 tirou o arquivo `src/engine/reminders/rescue.ts` e passou a regra para lá
 (conferido em 2026-11-11, `f1582d0`). As linhas desta nota foram reconferidas em 2026-11-12 sobre `3f0689d`:
 a PR #4 tirou `composePlan` de `planner/index.ts` para `planner/compose.ts`. Em 2026-11-13, depois da PR #5 (`0d05e1a`), as
@@ -130,6 +131,13 @@ mesmas linhas. `src/engine/__tests__/fixtures/` ainda só tem `builders.ts`. A `
 fora dos testes; a PR #6 acrescentou um uso em `src/engine/__tests__/nextCycle.test.ts:12` e `:423`, além dos de
 `progression.test.ts:23`, `:1112` e `:1273`, e o export em `src/engine/progression/index.ts:60`. Tirá-la é limpeza sem
 efeito no aparelho, registrada no `specs/BACKLOG.md`; não muda o corte desta spec.
+
+Atualização de 2026-11-14 sobre a branch `fix/cycle-end-polish` (`47e8591`, sete commits sobre `839285a`, sem PR e
+sem merge): a tarefa `cycle-end-polish` tirou `rescueQuests` e `RescueInput` do motor (commit `0624505`). Na branch,
+`src/engine/progression/rescue.ts:29` só tem `rescueStartsOn`, o export de `src/engine/progression/index.ts:60` virou
+`questOccurrences, rescueStartsOn`, e `grep -rn "rescueQuests" src app` não acha nada. As chamadas do app continuam em
+`board.ts:99` e `schedule.ts:89`. Em `main` a função ainda existe até o merge da branch. As fixtures seguem faltando, e
+o corte desta spec não muda.
 
 ### Fora do corte
 
