@@ -508,6 +508,24 @@ describe("hábitos formados (R179)", () => {
   it("sem graduada a lista fica vazia", () => {
     expect(formedHabits([programQuestBuilder("water")])).toEqual([]);
   });
+
+  it("formados de todos os ciclos, sem repetir quest e com a graduação mais recente (NC-R9)", () => {
+    const firstCycle: ProgramQuest[] = [
+      programQuestBuilder("reading", { status: "graduated", statusSince: day(35) }),
+      programQuestBuilder("journal", { status: "graduated", statusSince: day(49) }),
+      programQuestBuilder("water"),
+    ];
+    const secondCycle: ProgramQuest[] = [
+      programQuestBuilder("water", { status: "graduated", statusSince: day(80) }),
+      programQuestBuilder("reading", { status: "graduated", statusSince: day(94) }),
+    ];
+
+    expect(formedHabits([...firstCycle, ...secondCycle])).toEqual([
+      { questId: "journal", graduatedOn: day(49) },
+      { questId: "water", graduatedOn: day(80) },
+      { questId: "reading", graduatedOn: day(94) },
+    ]);
+  });
 });
 
 describe("determinismo e entrada inválida do Insight", () => {
