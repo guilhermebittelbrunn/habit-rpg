@@ -1,4 +1,9 @@
-export { currentAttributes, type Day66ProjectionInput, projectDay66Attributes } from "./attributes";
+export {
+  currentAttributes,
+  cycleDay1Attributes,
+  type Day66ProjectionInput,
+  projectDay66Attributes,
+} from "./attributes";
 export {
   type CelebrationEvent,
   type CelebrationKind,

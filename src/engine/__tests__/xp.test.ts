@@ -5,6 +5,7 @@ import type { AttributeScores, CompletionRecord, LocalDate, QuestId, WeekPlan } 
 import {
   completionXp,
   currentAttributes,
+  cycleDay1Attributes,
   dayBonusXp,
   isFullDay,
   levelForXp,
@@ -320,6 +321,24 @@ describe("atributos atuais (R125)", () => {
       STR: 52,
       CON: 52,
     });
+  });
+});
+
+describe("atributos do Dia 1 de um ciclo (NC-R10)", () => {
+  it("o primeiro ciclo parte do Dia 1 do perfil", () => {
+    expect(cycleDay1Attributes(DAY1, [])).toEqual(DAY1);
+  });
+
+  it("o ciclo seguinte parte do Dia 1 do perfil mais as conclusões dos ciclos anteriores", () => {
+    const earlier = [...doneOn("reading", [1, 2, 3]), ...doneOn("push_ups", [4], true)];
+
+    expect(cycleDay1Attributes(DAY1, earlier)).toEqual({ ...DAY1, WIS: 53, FOC: 53, STR: 51, CON: 51 });
+  });
+
+  it("o Dia 1 do ciclo seguinte é igual aos atributos do fim do anterior", () => {
+    const earlier = doneOn("reading", [1, 5, 9]);
+
+    expect(cycleDay1Attributes(DAY1, earlier)).toEqual(currentAttributes(DAY1, earlier));
   });
 });
 
