@@ -32,6 +32,14 @@ export {
   questsForDay,
 } from "./day";
 export {
+  type ContinuingItem,
+  carriedGoal,
+  continuingQuests,
+  type NextCycleInput,
+  nextCycle,
+  shiftWeekDays,
+} from "./nextCycle";
+export {
   lastFinishedWeek,
   type PendingReviewInput,
   pendingReview,
