@@ -8,6 +8,7 @@ import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { CroppedImage } from "@/ui/components/CroppedImage";
 import { OptionRow } from "@/ui/components/OptionRow";
+import { hiddenFromAccessibility } from "@/ui/components/Scene";
 import { Sheet } from "@/ui/components/Sheet";
 import { EnergyIcon } from "@/ui/icons/TodayIcons";
 import { colors, ENERGY_PORTRAIT_SIZE, space } from "@/ui/tokens";
@@ -67,7 +68,9 @@ export function EnergySheet({ visible, energy, isSaving, errorCode, onSelect, on
                     round
                   />
                 ) : (
-                  <EnergyIcon level={level} color={colors.accent} />
+                  <View {...hiddenFromAccessibility}>
+                    <EnergyIcon level={level} color={colors.accent} />
+                  </View>
                 )
               }
               selected={level === energy}
