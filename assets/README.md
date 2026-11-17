@@ -39,6 +39,7 @@ não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o f
 | Medalha de streak (4) | 1:1 | 616 × 616 px | WebP | 100 KB | `assets/illustrations/extras/streak_<dias>.webp` |
 | Cena de fase e de fim de ciclo (3) | 3:2 | cerca de 755 × 500 px | WebP | 100 KB | `assets/illustrations/extras/{phase_foundation,phase_building,cycle_end}.webp` |
 | Sombra de vício (16 de 22) | 1:1 | 612 × 612 px | WebP | 100 KB | `assets/illustrations/vices/vice_<vício>_<estágio>.webp` e `vice_relapse.webp` |
+| Região do mapa da jornada (3) | 2:3 (fundação) e 3:2 | 800 × 1200 px e 1200 × 800 px | WebP | 250 KB | `assets/illustrations/journey/map_{foundation,building,consolidation}.webp` |
 
 O nome do arquivo é o id da quest como está no catálogo (`src/engine/catalog/quests.ts`), por exemplo
 `phone_out_of_bedroom.webp`. O `pnpm test` reprova arquivo com nome desconhecido, extensão diferente de `.webp`, peso
@@ -82,8 +83,24 @@ volta à arte `rescue`. Seis entradas estão em `null` porque as artes ainda nã
 `junk_food`, `alcohol` e `procrastination`. Para ligar uma delas, copie o arquivo para `vices/` com o mesmo nome e
 troque o `null` pelo `import`.
 
-Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 66 imagens somam cerca de 3,17 MB; no
-limite de peso, chegariam a cerca de 7,35 MB.
+As três regiões do mapa da jornada ficam em `journey/`, no registro `JOURNEY_ART`
+(`src/features/illustrations/journeyArt.ts`), uma por fase do programa. O card "Jornada" do Insight mostra a região da
+fase atual, e a tela da jornada mostra as três em sequência. Cada uma aparece numa faixa de altura fixa, recortada pelo
+ponto de foco de `JOURNEY_ART_FOCUS`, que mantém a trilha luminosa à vista. A fundação é vertical e as outras duas são
+horizontais, por isso a proporção de cada arquivo fica em `JOURNEY_ART_ASPECT_RATIO`. As originais estão em
+`docs/design/scenes/rpg/` e passam de 350 KB. Para caber no limite de 250 KB, foram reduzidas e recomprimidas com o
+`cwebp` 1.6.0:
+
+```bash
+cwebp -q 75 -m 6 -resize 800 1200 docs/design/scenes/rpg/map_foundation.webp -o assets/illustrations/journey/map_foundation.webp
+cwebp -q 75 -m 6 -resize 1200 800 docs/design/scenes/rpg/map_building.webp -o assets/illustrations/journey/map_building.webp
+cwebp -q 75 -m 6 -resize 1200 800 docs/design/scenes/rpg/map_consolidation.webp -o assets/illustrations/journey/map_consolidation.webp
+```
+
+O resultado tem 181 022 B (fundação), 199 246 B (construção) e 164 346 B (consolidação).
+
+Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 85 imagens somam cerca de 4,54 MB; no
+limite de peso, chegariam a cerca de 9,70 MB.
 
 ## Composição
 
