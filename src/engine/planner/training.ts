@@ -1,10 +1,11 @@
 import { DAYS_PER_WEEK, DEFAULT_CURRENT_DAYS, TRAINING_DAYS_PER_WEEK, TRAINING_QUESTS } from "../constants";
+import { measuredBaseline } from "../health";
 import type { Quest } from "../types";
 import type { PlannerInput } from "./context";
 
 /** Days a week the person already trains: Apple Health when it measured workouts, else B2, else 0. */
 export function currentTrainingDays(input: PlannerInput): number {
-  const measured = input.healthSource === "appleHealth" ? (input.baseline?.workoutsPerWeek ?? null) : null;
+  const measured = measuredBaseline(input.baseline, input.healthSource)?.workoutsPerWeek ?? null;
   if (measured !== null) return Math.min(DAYS_PER_WEEK, Math.max(0, Math.floor(measured)));
   const answered = input.signals.trainingDays;
   return answered === null ? 0 : TRAINING_DAYS_PER_WEEK[answered];

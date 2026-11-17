@@ -70,7 +70,7 @@ const PLAN: Plan = buildPlan({
   },
   profile: PROFILE,
   baseline: null,
-  healthSource: null,
+  healthSource: "appleHealth",
   medianWakeTime: "07:30",
   startDate: "2026-11-09",
 });
@@ -84,7 +84,10 @@ describe("ProgramRepository", () => {
     db = createMemoryAdapter();
     await runMigrations(db);
     const answersId = await new AnswersRepository(db).save(ANSWERS, NOW);
-    profileId = await new ProfileRepository(db).save({ answersId, profile: PROFILE, baseline: null }, NOW);
+    profileId = await new ProfileRepository(db).save(
+      { answersId, profile: PROFILE, baseline: null, healthSource: null },
+      NOW,
+    );
     repo = new ProgramRepository(db);
   });
 

@@ -9,6 +9,7 @@ import {
   WAKE_QUEST,
 } from "../constants";
 import { EngineError } from "../errors";
+import { measuredBaseline } from "../health";
 import type {
   Attribute,
   HealthBaselineInput,
@@ -26,11 +27,11 @@ import { asksCurrentDays } from "./training";
 export interface PlannerInput {
   signals: QuestionnaireSignals;
   profile: Profile;
-  /** null when the health read did not happen (permission denied, no device data). */
+  /** null when the health read did not happen (permission denied, no device data). Counts only when measured. */
   baseline: HealthBaselineInput | null;
-  /** Source of `baseline`; null when there was no health reading. */
+  /** Source of `baseline` and `medianWakeTime`; null when there was no health reading. */
   healthSource: HealthDataSource | null;
-  /** `HH:mm` median of the last 14 days; null without sleep data. */
+  /** `HH:mm` median of the last 14 days; null without sleep data. Counts only when measured. */
   medianWakeTime: string | null;
   /** Day 1 of the program, already converted to the device's local calendar. */
   startDate: LocalDate;
@@ -47,10 +48,10 @@ export function questById(id: QuestId): Quest {
 }
 
 function hasStepsBaseline(input: PlannerInput): boolean {
-  return (input.baseline?.avgDailySteps ?? null) !== null;
+  return (measuredBaseline(input.baseline, input.healthSource)?.avgDailySteps ?? null) !== null;
 }
 
-/** Quests the person can do: restriction and equipment filters, and `steps` only with a steps baseline. */
+/** Quests the person can do: restriction and equipment filters, and `steps` only with a measured steps baseline. */
 export function eligibleQuests(input: PlannerInput): readonly Quest[] {
   return availableQuests(input.signals).filter(
     (quest) => quest.id !== STEPS_QUEST || hasStepsBaseline(input),

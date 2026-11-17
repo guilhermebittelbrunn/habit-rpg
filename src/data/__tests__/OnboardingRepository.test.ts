@@ -36,12 +36,12 @@ const BASELINE = { avgDailySteps: 7412, workoutsPerWeek: 1.6, avgSleepHours: 7.2
 
 function onboardingInput(): { input: CompleteOnboardingInput; swappedIn: QuestId } {
   const signals = deriveSignals(DRAFT);
-  const profile = buildProfile({ signals, baseline: BASELINE });
+  const profile = buildProfile({ signals, baseline: BASELINE, healthSource: "appleHealth" });
   const planner: PlannerInput = {
     signals,
     profile,
     baseline: BASELINE,
-    healthSource: "simulated",
+    healthSource: "appleHealth",
     medianWakeTime: "06:45",
     startDate: "2026-11-09",
   };
@@ -50,7 +50,13 @@ function onboardingInput(): { input: CompleteOnboardingInput; swappedIn: QuestId
   if (!swappedIn) throw new Error("expected an alternative for reading");
   const plan = composePlan(planner, swapQuest(planner, suggested, "reading", swappedIn));
   return {
-    input: { answers: pruneHiddenAnswers(DRAFT), profile, baseline: BASELINE, plan },
+    input: {
+      answers: pruneHiddenAnswers(DRAFT),
+      profile,
+      baseline: BASELINE,
+      healthSource: "appleHealth",
+      plan,
+    },
     swappedIn,
   };
 }
@@ -80,7 +86,12 @@ describe("OnboardingRepository", () => {
     expect(await db.get("SELECT COUNT(*) AS total FROM answers")).toEqual({ total: 1 });
 
     const profile = await new ProfileRepository(db).getLatest();
-    expect(profile).toMatchObject({ answersId: stored?.id, profile: input.profile, baseline: BASELINE });
+    expect(profile).toMatchObject({
+      answersId: stored?.id,
+      profile: input.profile,
+      baseline: BASELINE,
+      healthSource: "appleHealth",
+    });
 
     const programs = new ProgramRepository(db);
     expect(await programs.getLatest()).toMatchObject({

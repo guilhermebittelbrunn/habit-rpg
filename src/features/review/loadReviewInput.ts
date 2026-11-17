@@ -56,8 +56,7 @@ export async function loadReviewInput(
         signals: deriveSignals(answers.answers),
         profile: profile.profile,
         baseline: profile.baseline,
-        // The profile does not keep where its baseline came from; the provider in use is the best guess.
-        healthSource: profile.baseline === null ? null : provider.source,
+        healthSource: profile.healthSource,
         // Sleep quests are never suggested nor offered as swaps, so the wake-time median is not needed.
         medianWakeTime: null,
         startDate: loaded.program.startDate,
@@ -68,6 +67,7 @@ export async function loadReviewInput(
       completions: loaded.completions,
       previous: Object.fromEntries(previousRows.map((row) => [row.questId, row])),
       sleepHours,
+      sleepSource: provider.source,
     },
   };
 }

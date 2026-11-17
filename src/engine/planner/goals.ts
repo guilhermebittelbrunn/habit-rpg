@@ -15,6 +15,7 @@ import {
   WAKE_WINDOW_BY_TARGET,
 } from "../constants";
 import { EngineError } from "../errors";
+import { measuredBaseline, measuredWakeTime } from "../health";
 import type { AmountUnit, ClockMinutes, DoseLevel, PlanGoal, Quest } from "../types";
 import type { PlannerInput } from "./context";
 import { suggestedCurrentDays } from "./training";
@@ -44,7 +45,8 @@ function minusHours(clock: ClockMinutes, hours: number): ClockMinutes {
 export function wakeWindow(input: PlannerInput): { start: ClockMinutes; target: ClockMinutes } {
   if (input.signals.wakeTarget === null) throw new EngineError("INVALID_PLAN_INPUT", { field: "selection" });
   const window = WAKE_WINDOW_BY_TARGET[input.signals.wakeTarget];
-  const current = input.medianWakeTime === null ? null : parseClock(input.medianWakeTime);
+  const median = measuredWakeTime(input);
+  const current = median === null ? null : parseClock(median);
   if (current === null) {
     const fallback = window.latest ?? window.earliest;
     return { start: fallback, target: fallback };
@@ -73,7 +75,7 @@ export function planGoal(quest: Quest, dose: DoseLevel, input: PlannerInput): Pl
       };
     }
     case "steps_from_baseline": {
-      const baselineSteps = input.baseline?.avgDailySteps;
+      const baselineSteps = measuredBaseline(input.baseline, input.healthSource)?.avgDailySteps;
       if (baselineSteps === null || baselineSteps === undefined) {
         throw new EngineError("INVALID_PLAN_INPUT", { field: "selection" });
       }

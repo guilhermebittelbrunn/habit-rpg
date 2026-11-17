@@ -220,7 +220,10 @@ const REFERENCE_SIGNALS: readonly Partial<QuestionnaireSignals>[] = [
 
 function referenceInput(signals: Partial<QuestionnaireSignals>): PlannerInput {
   const full = signalsBuilder(signals);
-  return plannerInputBuilder({ signals: full, profile: buildProfile({ signals: full, baseline: null }) });
+  return plannerInputBuilder({
+    signals: full,
+    profile: buildProfile({ signals: full, baseline: null, healthSource: null }),
+  });
 }
 
 describe("BCF-R4: sem resposta, o plano é o de antes", () => {
@@ -368,7 +371,7 @@ describe("caso de referência: Saúde e Mente, B2 1 dia, academia", () => {
     });
     const planInput = plannerInputBuilder({
       signals,
-      profile: buildProfile({ signals, baseline: null }),
+      profile: buildProfile({ signals, baseline: null, healthSource: null }),
       baseline: baselineBuilder({ workoutsPerWeek: 3 }),
       healthSource: "simulated",
     });

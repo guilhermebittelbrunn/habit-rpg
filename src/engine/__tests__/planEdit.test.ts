@@ -240,7 +240,7 @@ describe("R150: composePlan recusa seleção vazia", () => {
 describe("revisão de ponta a ponta", () => {
   it("respostas → perfil → seleção → troca e remoção → plano válido", () => {
     const signals = deriveSignals(answersBuilder());
-    const profile = buildProfile({ signals, baseline: null });
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
     const input = plannerInputBuilder({ signals, profile });
     const suggested = selectQuests(input);
     const [alternative] = questAlternatives(input, suggested, "reading");
@@ -273,7 +273,7 @@ describe("revisão de ponta a ponta", () => {
         S11: ["wake_up", "dinner"],
       }),
     );
-    const profile = buildProfile({ signals, baseline: null });
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
     const input = plannerInputBuilder({ signals, profile });
     const suggested = selectQuests(input);
 

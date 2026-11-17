@@ -105,7 +105,7 @@ describe("respostas gravadas na versão 1", () => {
     ["active", 60, "seeker"],
   ] as const)("respostas da versão 1 com B2 %s mantêm Body em %i e o tipo %s", (level, body, resetType) => {
     const signals = deriveSignals(upgradeAnswers({ ...V1_PAYLOAD, B2: level }, 1));
-    const profile = buildProfile({ signals, baseline: null });
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
 
     expect(profile.pillars.body).toBe(body);
     expect(profile.resetType).toBe(resetType);
@@ -129,7 +129,7 @@ describe("respostas gravadas na versão 1", () => {
 
   it("a revisão semanal de um programa da versão 1 rederiva os sinais e fecha a semana", () => {
     const signals = deriveSignals(upgradeAnswers(V1_PAYLOAD, 1));
-    const profile = buildProfile({ signals, baseline: null });
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
     const planner = plannerInputBuilder({ signals, profile });
     const { program, quests, week } = planToProgram(buildPlan(planner));
 

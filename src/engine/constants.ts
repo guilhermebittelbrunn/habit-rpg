@@ -24,6 +24,7 @@ import {
   type ClockMinutes,
   type DoseLevel,
   type Energy,
+  type HealthDataSource,
   PILLARS,
   type Pillar,
   type QuestId,
@@ -241,6 +242,8 @@ export const MIN_PLAN_QUESTS = 1;
 export const DEFAULT_OBSTACLE_CUE: Obstacle = "no_time";
 
 export const HEALTH_BASELINE_DAYS = 30;
+// Before the native build the app reads no health data; a simulated reading never counts as a measurement.
+export const MEASURED_HEALTH_SOURCES: readonly HealthDataSource[] = ["appleHealth"];
 export const SLEEP_MEDIAN_DAYS = 14;
 
 export const MINIMAL_VERSION_WEEKS = 3;

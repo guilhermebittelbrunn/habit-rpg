@@ -206,7 +206,7 @@ describe("tabela do nível de dose", () => {
   it("o nível 4 não adianta o horário de acordar da semana 1", () => {
     const sleepInput = input(
       { sleepHelp: "wake_earlier", wakeTarget: "between_7_8" },
-      { medianWakeTime: "09:30" },
+      { medianWakeTime: "09:30", healthSource: "appleHealth" },
     );
 
     expect(planGoal(quest("wake_on_time"), 4, sleepInput)).toEqual({
@@ -266,7 +266,7 @@ describe("seleção (passos 1 a 6)", () => {
 
   describe("horário de acordar", () => {
     const wakeInput = (wakeTarget: QuestionnaireSignals["wakeTarget"], medianWakeTime: string | null) =>
-      input({ sleepHelp: "wake_earlier", wakeTarget }, { medianWakeTime });
+      input({ sleepHelp: "wake_earlier", wakeTarget }, { medianWakeTime, healthSource: "appleHealth" });
 
     it("com mediana 09:30 e alvo 7–8 h o acordar vai de 09:30 a 08:00", () => {
       expect(planGoal(quest("wake_on_time"), 2, wakeInput("between_7_8", "09:30"))).toEqual({
@@ -471,18 +471,28 @@ describe("seleção (passos 1 a 6)", () => {
 
   it("com média de passos o Caminhar concorre", () => {
     const selection = selectQuests(
-      input(NO_LIMITS, { profile: profileBuilder({ focus: "body" }), baseline: baselineBuilder() }),
+      input(NO_LIMITS, {
+        profile: profileBuilder({ focus: "body" }),
+        baseline: baselineBuilder(),
+        healthSource: "appleHealth",
+      }),
     );
     expect(idsAt(selection, "focus")).toContain("steps");
   });
 
   it("média de 9.500 passos começa em 10.000", () => {
-    const steps = input({}, { baseline: baselineBuilder({ avgDailySteps: 9500 }) });
+    const steps = input(
+      {},
+      { baseline: baselineBuilder({ avgDailySteps: 9500 }), healthSource: "appleHealth" },
+    );
     expect(planGoal(quest("steps"), 2, steps)).toEqual({ kind: "steps", start: 10000, target: 10000 });
   });
 
   it("média de 4.000 passos começa em 5.000 no nível 2 e em 6.000 no nível 3", () => {
-    const steps = input({}, { baseline: baselineBuilder({ avgDailySteps: 4000 }) });
+    const steps = input(
+      {},
+      { baseline: baselineBuilder({ avgDailySteps: 4000 }), healthSource: "appleHealth" },
+    );
 
     expect(planGoal(quest("steps"), 2, steps)).toEqual({ kind: "steps", start: 5000, target: 10000 });
     expect(planGoal(quest("steps"), 3, steps)).toEqual({ kind: "steps", start: 6000, target: 10000 });
@@ -940,9 +950,52 @@ describe("entrada inválida", () => {
 
   it("recusa o Caminhar na seleção sem média de passos", () => {
     const error = thrown(() =>
-      composePlan(input({}, { baseline: baselineBuilder({ avgDailySteps: null }) }), [select("steps")]),
+      composePlan(
+        input({}, { baseline: baselineBuilder({ avgDailySteps: null }), healthSource: "appleHealth" }),
+        [select("steps")],
+      ),
     );
     expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "selection" } });
+  });
+});
+
+describe("leitura de saúde que não foi medida", () => {
+  const bodyFocus = (healthSource: "simulated" | "appleHealth") =>
+    input(NO_LIMITS, {
+      profile: profileBuilder({ focus: "body" }),
+      baseline: baselineBuilder({ avgDailySteps: 8000 }),
+      healthSource,
+    });
+
+  it("HS-R3: 8.000 passos simulados não põem Caminhar no plano nem nas alternativas", () => {
+    const simulated = bodyFocus("simulated");
+    const selection = selectQuests(simulated);
+
+    const bodyQuest = selection.find((item) => quest(item.questId).pillar === "body");
+    if (!bodyQuest) throw new Error("expected a Body quest in the plan");
+
+    expect(ids(selection)).not.toContain("steps");
+    expect(questAlternatives(simulated, selection, bodyQuest.questId)).not.toContain("steps");
+    expect(ids(selectQuests(bodyFocus("appleHealth")))).toContain("steps");
+  });
+
+  it("HS-R4: Caminhar na seleção com passos simulados é INVALID_PLAN_INPUT", () => {
+    const error = thrown(() => composePlan(bodyFocus("simulated"), [select("steps")]));
+
+    expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "selection" } });
+    expect(() => planGoal(quest("steps"), 2, bodyFocus("simulated"))).toThrow(EngineError);
+  });
+
+  it("HS-R5: acordar simulado às 09:30 começa no alvo de S3, igual a sem dados de sono", () => {
+    const wake = (medianWakeTime: string | null, healthSource: "simulated" | null) =>
+      planGoal(
+        quest("wake_on_time"),
+        2,
+        input({ sleepHelp: "wake_earlier", wakeTarget: "between_7_8" }, { medianWakeTime, healthSource }),
+      );
+
+    expect(wake("09:30", "simulated")).toEqual({ kind: "wake_time", start: 480, target: 480 });
+    expect(wake("09:30", "simulated")).toEqual(wake(null, null));
   });
 });
 
@@ -968,6 +1021,7 @@ describe("sem dados de saúde", () => {
         {
           profile: profileBuilder({ focus: "body" }),
           baseline: baselineBuilder({ avgDailySteps: 4000, avgSleepHours: null }),
+          healthSource: "appleHealth",
           medianWakeTime: null,
         },
       ),
@@ -980,7 +1034,7 @@ describe("sem dados de saúde", () => {
 
 describe("caso trabalhado W1 (perfil padrão do questionário)", () => {
   const signals = deriveSignals(answersBuilder());
-  const profile = buildProfile({ signals, baseline: null });
+  const profile = buildProfile({ signals, baseline: null, healthSource: null });
   const plan = buildPlan({
     signals,
     profile,
@@ -1036,7 +1090,7 @@ describe("respostas do questionário na seleção", () => {
   it("com Disciplina, pornografia e álcool em D1 põem sem pornografia e sem álcool no plano", () => {
     const answers = answersBuilder({ A2: ["discipline"], D1: ["porn", "alcohol"], D2: "stress" });
     const signals = { ...deriveSignals(answers), ...NO_LIMITS };
-    const profile = buildProfile({ signals, baseline: null });
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
 
     expect(idsAt(selectQuests(input(signals, { profile })), "vice")).toEqual(["no_porn", "no_alcohol"]);
   });
@@ -1044,7 +1098,7 @@ describe("respostas do questionário na seleção", () => {
   it("com Disciplina, redes sociais e álcool em D1 põem só sem álcool no passo dos vícios", () => {
     const answers = answersBuilder({ A2: ["discipline"], D1: ["social_media", "alcohol"], D2: "stress" });
     const signals = { ...deriveSignals(answers), ...NO_LIMITS };
-    const profile = buildProfile({ signals, baseline: null });
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
 
     expect(idsAt(selectQuests(input(signals, { profile })), "vice")).toEqual(["no_alcohol"]);
   });

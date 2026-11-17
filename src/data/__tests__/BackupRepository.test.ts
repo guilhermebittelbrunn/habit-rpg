@@ -12,6 +12,7 @@ import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { AnswersRepository } from "@/data/repositories/AnswersRepository";
 import { BackupRepository } from "@/data/repositories/BackupRepository";
 import { CompletionRepository } from "@/data/repositories/CompletionRepository";
+import { ProfileRepository } from "@/data/repositories/ProfileRepository";
 import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
 import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
@@ -283,6 +284,43 @@ describe("BackupRepository", () => {
         C2: ["phone"],
         D1: ["porn"],
         F1: ["read_more"],
+      });
+    });
+
+    it("backup com baseline sem fonte importa e o perfil é lido como simulado", async () => {
+      const tables = backupTablesFixture();
+      const legacy = { avgDailySteps: 9000, workoutsPerWeek: 3, avgSleepHours: 7.5 };
+      const profiles = tables.profiles.map((row) => ({ ...row, baseline: JSON.stringify(legacy) }));
+      const document = backupDocumentFixture({ ...tables, profiles });
+
+      await repo.replaceAll(parseBackup(serializeBackup(document)), NOW);
+
+      expect(await new ProfileRepository(db).getLatest()).toMatchObject({
+        baseline: legacy,
+        healthSource: "simulated",
+      });
+    });
+
+    it("a fonte do baseline sobrevive a exportar e importar de novo em outro aparelho", async () => {
+      const tables = backupTablesFixture();
+      const measured = { avgDailySteps: 9000, workoutsPerWeek: 3, avgSleepHours: 7.5 };
+      const profiles = tables.profiles.map((row) => ({
+        ...row,
+        baseline: JSON.stringify({ ...measured, source: "appleHealth" }),
+      }));
+      await repo.replaceAll(
+        parseBackup(serializeBackup(backupDocumentFixture({ ...tables, profiles }))),
+        NOW,
+      );
+      const exported = serializeBackup(await repo.export(NOW));
+
+      const other = createMemoryAdapter();
+      await runMigrations(other);
+      await new BackupRepository(other).replaceAll(parseBackup(exported), NOW);
+
+      expect(await new ProfileRepository(other).getLatest()).toMatchObject({
+        baseline: measured,
+        healthSource: "appleHealth",
       });
     });
 

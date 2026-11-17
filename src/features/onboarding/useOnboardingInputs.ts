@@ -4,7 +4,7 @@ import { AnswersRepository } from "@/data/repositories/AnswersRepository";
 import type { PlannerInput } from "@/engine/planner";
 import { buildProfile } from "@/engine/profile";
 import { deriveSignals } from "@/engine/questionnaire";
-import type { Answers, HealthBaselineInput, Profile } from "@/engine/types";
+import type { Answers, HealthBaselineInput, HealthDataSource, Profile } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
 import { type HealthReading, useOnboardingSession } from "@/state/onboarding";
 import { toLocalDate } from "../app/localDate";
@@ -16,6 +16,7 @@ export interface OnboardingInputs {
   answers: Answers;
   profile: Profile;
   baseline: HealthBaselineInput | null;
+  healthSource: HealthDataSource | null;
   planner: PlannerInput;
 }
 
@@ -29,16 +30,18 @@ type Loaded = { answers: Answers; reading: HealthReading | null } | { errorCode:
 function toInputs(answers: Answers, reading: HealthReading | null, now: Date): OnboardingInputs {
   const signals = deriveSignals(answers);
   const baseline = toBaselineInput(reading);
-  const profile = buildProfile({ signals, baseline });
+  const healthSource = reading?.source ?? null;
+  const profile = buildProfile({ signals, baseline, healthSource });
   return {
     answers,
     profile,
     baseline,
+    healthSource,
     planner: {
       signals,
       profile,
       baseline,
-      healthSource: reading?.source ?? null,
+      healthSource,
       medianWakeTime: toMedianWakeTime(reading),
       startDate: toLocalDate(now),
     },

@@ -123,6 +123,7 @@ export function programInfoBuilder(overrides: Partial<ProgramInfo> = {}): Progra
 const RANGE_INPUT: PlannerInput = plannerInputBuilder({
   signals: signalsBuilder({ wakeTarget: "between_7_8", sleepHelp: "sleep_more" }),
   baseline: baselineBuilder(),
+  healthSource: "appleHealth",
   medianWakeTime: "09:30",
 });
 
@@ -200,7 +201,7 @@ const REVIEW_SELECTION: readonly QuestSelection[] = [
   { questId: "reading", step: "focus", score: null },
 ];
 
-/** Week 1 of a plan with water, social media and reading: no completions, no notes, no sleep data. */
+/** Week 1 of a plan with water, social media and reading: no completions, no notes, no measured sleep. */
 export function reviewInputBuilder(overrides: Partial<WeekReviewInput> = {}): WeekReviewInput {
   const planner = plannerInputBuilder();
   const { program, quests, week } = planToProgram(composePlan(planner, REVIEW_SELECTION));
@@ -213,6 +214,7 @@ export function reviewInputBuilder(overrides: Partial<WeekReviewInput> = {}): We
     notes: {},
     previous: {},
     sleepHours: null,
+    sleepSource: "appleHealth",
     ...overrides,
   };
 }

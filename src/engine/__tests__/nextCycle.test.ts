@@ -213,6 +213,7 @@ describe("a quest que segue guarda a semana dela (NC-R2)", () => {
         notes: {},
         previous: {},
         sleepHours: null,
+        sleepSource: null,
       }).nextWeek?.items.find((item) => item.questId === "push_ups");
 
     const carried = review(next.quests);
