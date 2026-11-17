@@ -207,6 +207,11 @@ const ptBR = {
     laterHint: "Dá para marcar o que faltou de ontem na Hoje e revisar até o fim do dia.",
     rateNone: "Nada agendado nesta semana",
     finishedNote: "Só na semana 1. Sai do plano depois desta revisão.",
+    shadow: {
+      weak: "A {{shadow}} enfraqueceu.",
+      fading: "A {{shadow}} está quase vencida.",
+      stronger: "A {{shadow}} voltou a crescer.",
+    },
     automaticity: {
       question: "Quanto isto já é automático?",
       min: "{{value}} · nada",
@@ -1476,6 +1481,37 @@ const ptBR = {
     guided_breathing: "Respiração guiada",
     message_someone: "Mandar mensagem para alguém próximo",
     rehearsed_refusal: "Recusar com uma frase já ensaiada",
+  },
+  shadows: {
+    name: {
+      social_media: "sombra das redes",
+      porn: "sombra da pornografia",
+      smoking: "sombra do cigarro",
+      gaming: "sombra dos games",
+      junk_food: "sombra da junk food",
+      alcohol: "sombra do álcool",
+      procrastination: "sombra da procrastinação",
+    },
+    stage: {
+      strong: "Forte",
+      weak: "Enfraquecida",
+      fading: "Quase vencida",
+    },
+    toWeak_one: "Mais {{count}} seguida para enfraquecê-la",
+    toWeak_other: "Mais {{count}} seguidas para enfraquecê-la",
+    toFading_one: "Mais {{count}} seguida para deixá-la quase vencida",
+    toFading_other: "Mais {{count}} seguidas para deixá-la quase vencida",
+    last: "Ela some quando a quest virar hábito formado.",
+    how: {
+      social_media: "Cada dia agendado dentro do limite de redes a enfraquece.",
+      porn: "Cada dia agendado sem pornografia a enfraquece.",
+      smoking: "Cada dia agendado sem fumar a enfraquece.",
+      gaming: "Cada dia agendado dentro do limite de games a enfraquece.",
+      junk_food: "A refeição equilibrada toma o lugar da junk food: cada dia cumprido enfraquece a sombra.",
+      alcohol: "Cada dia agendado sem beber a enfraquece.",
+      procrastination:
+        "O bloco de foco toma o lugar da procrastinação: cada dia cumprido enfraquece a sombra.",
+    },
   },
   errors: {
     DB_OPEN_FAILED: "Não foi possível abrir os dados do app.",

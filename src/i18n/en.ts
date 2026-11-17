@@ -209,6 +209,11 @@ const en: Dictionary = {
     laterHint: "You can mark what you missed yesterday on Today and review by the end of the day.",
     rateNone: "Nothing scheduled this week",
     finishedNote: "Week 1 only. Leaves the plan after this review.",
+    shadow: {
+      weak: "The {{shadow}} weakened.",
+      fading: "The {{shadow}} is almost beaten.",
+      stronger: "The {{shadow}} grew back.",
+    },
     automaticity: {
       question: "How automatic is this already?",
       min: "{{value}} · not at all",
@@ -1471,6 +1476,37 @@ const en: Dictionary = {
     guided_breathing: "Guided breathing",
     message_someone: "Text someone close",
     rehearsed_refusal: "Say no with a line you rehearsed",
+  },
+  shadows: {
+    name: {
+      social_media: "social media shadow",
+      porn: "porn shadow",
+      smoking: "smoking shadow",
+      gaming: "gaming shadow",
+      junk_food: "junk food shadow",
+      alcohol: "alcohol shadow",
+      procrastination: "procrastination shadow",
+    },
+    stage: {
+      strong: "Strong",
+      weak: "Weakened",
+      fading: "Almost beaten",
+    },
+    toWeak_one: "{{count}} more in a row to weaken it",
+    toWeak_other: "{{count}} more in a row to weaken it",
+    toFading_one: "{{count}} more in a row to almost beat it",
+    toFading_other: "{{count}} more in a row to almost beat it",
+    last: "It is gone once the quest becomes a formed habit.",
+    how: {
+      social_media: "Every scheduled day within your social media limit weakens it.",
+      porn: "Every scheduled day without porn weakens it.",
+      smoking: "Every scheduled day without smoking weakens it.",
+      gaming: "Every scheduled day within your gaming limit weakens it.",
+      junk_food: "A balanced meal takes the place of junk food: every day you do it weakens the shadow.",
+      alcohol: "Every scheduled day without drinking weakens it.",
+      procrastination:
+        "A focus block takes the place of procrastination: every day you do it weakens the shadow.",
+    },
   },
   errors: {
     DB_OPEN_FAILED: "Couldn't open the app data.",
