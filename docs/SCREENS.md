@@ -256,3 +256,19 @@ quando viram código.
 As specs que levam cada tela ao protótipo estão no [`specs/BACKLOG.md`](../specs/BACKLOG.md), seção
 "Specs do protótipo de telas". As decisões de produto que ainda faltam estão nas perguntas em aberto de
 cada spec e em [`specs/research/screen-gaps.md`](../specs/research/screen-gaps.md).
+
+### Telas e variações propostas em 2026-11-16, ainda sem artboard
+
+As nove specs da seção "Propostas de 2026-11-16" do `BACKLOG.md` pedem telas ou variações que o protótipo não
+desenha. O `/analyze` de cada uma registra a falta e segue os padrões desta página até o artboard existir.
+
+| Spec | Tela ou variação | Padrão |
+|------|------------------|--------|
+| `weekly-availability` | Pergunta dos dias da semana, com atalhos | pergunta de múltipla escolha |
+| `exercise-modality-treadmill` | Perguntas de modalidade, equipamento e corpo (campo numérico); meta e registro da esteira no card e na tela da quest | pergunta; card de quest |
+| `health-no-simulated-data` | Tela de saúde do onboarding sem números ("chega na versão nativa") | hero com cena |
+| `language-toggle-fix` | Seletor de idioma no topo de todas as telas do onboarding | — |
+| `vice-shadows` | Seção da sombra na tela da quest; linha de mudança de estágio na revisão | hero com cena |
+| `journey-map` | Card "Jornada" no Insight e a tela da jornada com as três regiões | card; hero com cena |
+| `companion` | Companheiro no Perfil e nas celebrações | celebração |
+| `chapter-covers` | Capa e título do capítulo na abertura da revisão | celebração |
