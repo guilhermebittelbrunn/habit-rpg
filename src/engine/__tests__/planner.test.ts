@@ -21,6 +21,8 @@ import {
 import { buildProfile } from "@/engine/profile";
 import { deriveSignals } from "@/engine/questionnaire";
 import type {
+  Answers,
+  Attribute,
   DoseLevel,
   Plan,
   PlannedQuest,
@@ -506,9 +508,13 @@ describe("seleção (passos 1 a 6)", () => {
 
     it("corta a candidata de menor pontuação", () => {
       const profile = profileBuilder({ pillars: { ...profileBuilder().pillars, body: 90 } });
+      const roomy = selectQuests(input({ ...sixCandidates, ...NO_LIMITS }, { profile }));
       const selection = selectQuests(input(sixCandidates, { profile }));
+      const scores = roomy.flatMap((item) => (item.score === null ? [] : [item.score]));
+      const scoreOf = (id: QuestId) => roomy.find((item) => item.questId === id)?.score;
 
-      expect(ids(selection)).toEqual(["water", "social_media", "reading", "focus_block", "reach_out"]);
+      expect(scoreOf("reach_out")).toBe(Math.min(...scores));
+      expect(ids(selection)).toEqual(["water", "social_media", "reading", "focus_block", "push_ups"]);
     });
 
     it("no empate corta a que entrou por último", () => {
@@ -880,7 +886,7 @@ describe("revisão (passo 8)", () => {
   it("Leitura tem como alternativas duas quests de Drive que não estão no plano", () => {
     const alternatives = questAlternatives(input(), w1Selection, "reading");
 
-    expect(alternatives).toEqual(["plan_day", "prepare_tomorrow"]);
+    expect(alternatives).toEqual(["focus_block", "plan_day"]);
     expect(alternatives.every((id) => quest(id).pillar === "drive")).toBe(true);
   });
 
@@ -1050,19 +1056,19 @@ describe("caso trabalhado W1 (perfil padrão do questionário)", () => {
     expect(plan.doseLevel).toBe(2);
   });
 
-  it("sai com água, limite de redes e leitura; o bloco de foco não cabe nos 30 minutos", () => {
+  it("sai com água, limite de redes e bloco de foco; a leitura não cabe nos 30 minutos", () => {
     expect(
       plan.quests.map(({ questId, anchor, frequency, days }) => ({ questId, anchor, frequency, days })),
     ).toEqual([
       { questId: "water", anchor: "wake_up", frequency: 7, days: [0, 1, 2, 3, 4, 5, 6] },
       { questId: "social_media", anchor: "wake_up", frequency: 7, days: [0, 1, 2, 3, 4, 5, 6] },
-      { questId: "reading", anchor: "breakfast", frequency: 5, days: [0, 1, 2, 4, 5] },
+      { questId: "focus_block", anchor: "breakfast", frequency: 5, days: [0, 1, 2, 3, 4] },
     ]);
-    expect(planned(plan, "reading").score).toBeCloseTo(0.865, 10);
-    expect(plan.quests.reduce((sum, item) => sum + item.minutes, 0)).toBe(10);
+    expect(planned(plan, "focus_block").score).toBeCloseTo(0.865, 10);
+    expect(plan.quests.reduce((sum, item) => sum + item.minutes, 0)).toBe(30);
   });
 
-  it("o bloco de foco preferido por F1 entra no passo 3 e sai no corte por pontuar menos que a leitura", () => {
+  it("o bloco de foco preferido por F1 entra no passo 3, empata com a leitura e fica, porque o empate corta a que entrou por último", () => {
     const selectionInput = {
       signals,
       profile,
@@ -1076,9 +1082,9 @@ describe("caso trabalhado W1 (perfil padrão do questionário)", () => {
     const score = (id: QuestId) => roomy.find((item) => item.questId === id)?.score ?? Number.NaN;
 
     expect(idsAt(roomy, "focus")).toEqual(["focus_block", "reading"]);
-    expect(score("focus_block")).toBeLessThan(score("reading"));
-    expect(ids(tight)).not.toContain("focus_block");
-    expect(idsAt(tight, "focus")).toEqual(["reading"]);
+    expect(score("focus_block")).toBeCloseTo(score("reading"), 10);
+    expect(ids(tight)).not.toContain("reading");
+    expect(idsAt(tight, "focus")).toEqual(["focus_block"]);
   });
 
   it("começa em 2026-11-09 e termina no Dia 66, 2027-01-13", () => {
@@ -1116,7 +1122,7 @@ describe("quest preferida pelas respostas de área (passos 3 e 4)", () => {
   it("a quest preferida por F1 vence a de maior pontuação no foco", () => {
     const selection = selectQuests(input({ ...NO_LIMITS, workFocuses: ["organization"] }));
 
-    expect(idsAt(selection, "focus")).toEqual(["plan_day", "reading"]);
+    expect(idsAt(selection, "focus")).toEqual(["plan_day", "focus_block"]);
   });
 
   it("a preferida pela resposta da área vence no passo 4", () => {
@@ -1173,5 +1179,198 @@ describe("quest preferida pelas respostas de área (passos 3 e 4)", () => {
     );
 
     expect(idsAt(selection, "focus")[0]).toBe("stretching");
+  });
+});
+
+describe("vaga de movimento", () => {
+  const DOSE_1 = { challenge: "light", discipline: "stuck_on_basics", confidence: 1 } as const;
+  const starter = { profile: profileBuilder({ resetType: "starter" }) };
+
+  it("EB-R2: B2 Nenhum põe Caminhar depois de uma refeição no passo de movimento, com pontuação nula", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, trainingDays: "days_0" }));
+
+    expect(selection.filter((item) => item.step === "movement")).toEqual([
+      { questId: "post_meal_walk", step: "movement", score: null },
+    ]);
+    expect(ids(selection).slice(0, 3)).toEqual(["water", "social_media", "post_meal_walk"]);
+  });
+
+  it("EB-R2: a vaga de movimento fica quando o limite de quests corta todo o resto", () => {
+    const selection = selectQuests(
+      input(
+        { ...DOSE_1, sleepHelp: "wake_earlier", wakeTarget: "between_6_7", trainingDays: "days_0" },
+        starter,
+      ),
+    );
+
+    expect(computeDoseLevel(signalsBuilder(DOSE_1), "starter")).toBe(1);
+    expect(ids(selection)).toEqual(["water", "social_media", "wake_on_time", "post_meal_walk"]);
+  });
+
+  it("EB-R2: a vaga de movimento fica acima do orçamento de minutos", () => {
+    const selection = selectQuests(input({ dailyMinutes: 0, trainingDays: "days_0" }));
+
+    expect(ids(selection)).toEqual(["water", "social_media", "post_meal_walk"]);
+  });
+
+  it("EB-R2: com Dormir mais horas na dose 1, base, sono e vaga ficam todos, acima do limite de 4", () => {
+    const selection = selectQuests(
+      input(
+        { ...DOSE_1, sleepHelp: "sleep_more", wakeTarget: "between_6_7", trainingDays: "days_0" },
+        starter,
+      ),
+    );
+
+    expect(ids(selection)).toEqual([
+      "water",
+      "social_media",
+      "wake_on_time",
+      "in_bed_on_time",
+      "post_meal_walk",
+    ]);
+  });
+
+  it("EB-R2: o foco e as áreas não escolhem a quest da vaga de novo", () => {
+    const selection = selectQuests(
+      input(
+        {
+          ...NO_LIMITS,
+          trainingDays: "days_0",
+          areas: weightedAreas("health"),
+          healthGoals: ["lose_weight"],
+        },
+        { profile: profileBuilder({ focus: "body" }) },
+      ),
+    );
+
+    expect(ids(selection).filter((id) => id === "post_meal_walk")).toHaveLength(1);
+    expect(idsAt(selection, "movement")).toEqual(["post_meal_walk"]);
+  });
+
+  it.each([
+    ["joelho", "knee"],
+    ["quadril", "hip"],
+  ] as const)("EB-R3: %s em B4 troca a vaga por Alongamento", (_label, restriction) => {
+    const selection = selectQuests(
+      input({ ...NO_LIMITS, trainingDays: "days_0", restrictions: [restriction] }),
+    );
+
+    expect(idsAt(selection, "movement")).toEqual(["stretching"]);
+    expect(ids(selection)).not.toContain("post_meal_walk");
+  });
+
+  it("EB-R3: tornozelo em B4 mantém Caminhar depois de uma refeição", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, trainingDays: "days_0", restrictions: ["ankle"] }));
+
+    expect(idsAt(selection, "movement")).toEqual(["post_meal_walk"]);
+  });
+
+  it.each([["days_1"], ["days_2_3"], ["days_4_plus"], [null]] as const)(
+    "EB-R5: B2 %s não abre a vaga de movimento",
+    (trainingDays) => {
+      const selection = selectQuests(input({ ...NO_LIMITS, trainingDays }));
+
+      expect(idsAt(selection, "movement")).toEqual([]);
+    },
+  );
+});
+
+describe("EB-R4: o bônus de atributo novo ignora a base universal", () => {
+  const profile = profileBuilder({ focus: "body" });
+  const scoreWith = (id: QuestId, covered: readonly Attribute[]) =>
+    scoreQuest(quest(id), { profile, areaPillars: new Set(), covered: new Set(covered) });
+
+  it("EB-R4: com só a base no plano, Flexões ganha os 0,2 de atributo novo", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, sleepHelp: "no" }, { profile }));
+    const pushUps = selection.find((item) => item.questId === "push_ups");
+
+    expect(ids(selection).slice(0, 3)).toEqual(["water", "social_media", "push_ups"]);
+    expect(pushUps?.score).toBeCloseTo(scoreWith("push_ups", []), 10);
+    expect(pushUps?.score).toBeCloseTo(scoreWith("push_ups", ["STR", "CON", "FOC", "DIS"]) + 0.2, 10);
+  });
+
+  it("EB-R4: Bloco de foco ganha os 0,2 mesmo com Limite de redes no plano", () => {
+    const selection = selectQuests(input(NO_LIMITS));
+    const focusBlock = selection.find((item) => item.questId === "focus_block");
+    const drive = profileBuilder();
+    const afterReading = (covered: readonly Attribute[]) =>
+      scoreQuest(quest("focus_block"), { profile: drive, areaPillars: new Set(), covered: new Set(covered) });
+
+    expect(idsAt(selection, "focus")).toEqual(["reading", "focus_block"]);
+    expect(focusBlock?.score).toBeCloseTo(afterReading(["WIS", "FOC"]), 10);
+    expect(focusBlock?.score).toBeCloseTo(afterReading(["WIS", "FOC", "DIS"]) + 0.2, 10);
+  });
+});
+
+describe("caso reproduzido sem movimento", () => {
+  const REPRODUCED: Answers = {
+    A1: "neutral",
+    A2: ["health", "mental", "discipline"],
+    B1: ["lose_weight"],
+    B2: "days_0",
+    B3: "no_time",
+    B4: ["none"],
+    B5: ["none"],
+    C1: ["anxiety"],
+    C2: ["phone"],
+    D1: ["social_media"],
+    D2: "stress",
+    S1: "ok",
+    S2: "wake_earlier",
+    S3: "between_6_7",
+    S4: "inconsistent",
+    S5: "mostly",
+    S6: "need_structure",
+    S7: 5,
+    S8: "light",
+    S9: "min_30",
+    S10: "morning",
+    S11: ["wake_up", "breakfast", "lunch", "dinner"],
+  };
+  const { B1: _b1, B3: _b3, B4: _b4, B5: _b5, ...withoutHealthBlock } = REPRODUCED;
+
+  const planFrom = (answers: Answers) => {
+    const signals = deriveSignals(answers);
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
+    const plan = buildPlan({
+      signals,
+      profile,
+      baseline: null,
+      healthSource: null,
+      medianWakeTime: null,
+      startDate: "2026-11-09",
+    });
+    return { profile, plan };
+  };
+
+  it("EB-R6: Saúde, Mental e Disciplina com B2 Nenhum na dose 1 sai com água, redes, acordar e Caminhar depois de uma refeição", () => {
+    const { profile, plan } = planFrom(REPRODUCED);
+
+    expect(profile.focus).toBe("body");
+    expect(profile.resetType).toBe("starter");
+    expect(plan.doseLevel).toBe(1);
+    expect(ids(plan.quests)).toEqual(["water", "social_media", "wake_on_time", "post_meal_walk"]);
+    expect(planned(plan, "post_meal_walk")).toMatchObject({
+      step: "movement",
+      anchor: "lunch",
+      frequency: 2,
+      minutes: 5,
+      score: null,
+    });
+  });
+
+  it("EB-R6: com Joelho em B4 a vaga do caso reproduzido é Alongamento", () => {
+    const { plan } = planFrom({ ...REPRODUCED, B4: ["knee"] });
+
+    expect(idsAt(plan.quests, "movement")).toEqual(["stretching"]);
+  });
+
+  it("EB-R6: Mental e Disciplina sem Saúde, com B2 Nenhum, também sai com a caminhada", () => {
+    const { profile, plan } = planFrom({ ...withoutHealthBlock, A2: ["mental", "discipline"] });
+
+    expect(profile.resetType).toBe("starter");
+    expect(profile.pillars.body).toBe(45);
+    expect(plan.doseLevel).toBe(1);
+    expect(ids(plan.quests)).toEqual(["water", "social_media", "wake_on_time", "post_meal_walk"]);
   });
 });

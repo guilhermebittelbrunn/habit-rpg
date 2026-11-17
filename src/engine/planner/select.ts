@@ -3,6 +3,10 @@ import {
   BEDTIME_QUEST,
   ENVIRONMENT_QUEST,
   FOCUS_QUEST_COUNT,
+  LOW_IMPACT_MOVEMENT_QUEST,
+  LOW_IMPACT_RESTRICTIONS,
+  MOVEMENT_QUEST,
+  MOVEMENT_SLOT_TRAINING_DAYS,
   PILLAR_BY_AREA,
   QUEST_BY_VICE,
   QUEST_LIMIT_BY_DOSE,
@@ -11,7 +15,7 @@ import {
   VICE_QUEST_LIMIT,
   WAKE_QUEST,
 } from "../constants";
-import type { Pillar, Quest, QuestId, QuestSelection } from "../types";
+import type { Pillar, Quest, QuestId, QuestionnaireSignals, QuestSelection } from "../types";
 import {
   areaPillarsOf,
   coveredAttributes,
@@ -25,7 +29,7 @@ import { planGoal, questMinutes } from "./goals";
 import { preferredQuests } from "./preferred";
 import { scoreQuest } from "./score";
 
-/** Steps 1 to 6 of the plan assembly: base, sleep, focus, other areas, vices and the cut. */
+/** Steps 1 to 6 of the plan assembly: base, sleep, movement, focus, other areas, vices and the cut. */
 export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
   validatePlannerInput(input);
   const { signals, profile } = input;
@@ -69,6 +73,9 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
   if (signals.sleepHelp === "sleep_more")
     selected.push({ questId: BEDTIME_QUEST, step: "sleep", score: null });
 
+  const movement = movementQuest(signals);
+  if (movement && isEligible(movement)) selected.push({ questId: movement, step: "movement", score: null });
+
   for (let pick = 0; pick < FOCUS_QUEST_COUNT; pick++) pickBest(profile.focus, "focus");
 
   for (const { area } of signals.areas) {
@@ -99,6 +106,12 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
     dropEnvironmentWithoutVice(selected);
   }
   return selected;
+}
+
+function movementQuest(signals: QuestionnaireSignals): QuestId | null {
+  if (signals.trainingDays !== MOVEMENT_SLOT_TRAINING_DAYS) return null;
+  const lowImpact = signals.restrictions.some((restriction) => LOW_IMPACT_RESTRICTIONS.includes(restriction));
+  return lowImpact ? LOW_IMPACT_MOVEMENT_QUEST : MOVEMENT_QUEST;
 }
 
 // Adjusting the environment only supports a vice quest; once the cut or the review removes the last one, it goes

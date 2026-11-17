@@ -243,10 +243,12 @@ describe("revisão de ponta a ponta", () => {
     const profile = buildProfile({ signals, baseline: null, healthSource: null });
     const input = plannerInputBuilder({ signals, profile });
     const suggested = selectQuests(input);
-    const [alternative] = questAlternatives(input, suggested, "reading");
-    if (!alternative) throw new Error("expected an alternative for reading");
+    const swappedOut = suggested.find((item) => item.step === "focus")?.questId;
+    if (!swappedOut) throw new Error("expected a focus quest in the suggestion");
+    const [alternative] = questAlternatives(input, suggested, swappedOut);
+    if (!alternative) throw new Error(`expected an alternative for ${swappedOut}`);
 
-    const edited = removeQuest(swapQuest(input, suggested, "reading", alternative), "social_media");
+    const edited = removeQuest(swapQuest(input, suggested, swappedOut, alternative), "social_media");
     const plan = composePlan(input, edited);
 
     expect(plan.quests.map((quest) => quest.questId)).toEqual(["water", alternative]);
@@ -254,15 +256,11 @@ describe("revisão de ponta a ponta", () => {
     expect(planned(plan, alternative).score).toBeNull();
   });
 
-  it("com Álcool, Tarde da noite e dose 4, Sem álcool passa pelo corte, responde ao gatilho e sai com o ambiente", () => {
+  it("com Álcool, Tarde da noite e dose 4, Sem álcool entra no plano, responde ao gatilho e sai com o ambiente", () => {
     const signals = deriveSignals(
       answersBuilder({
-        A2: ["discipline", "health"],
-        B1: ["conditioning"],
+        A2: ["discipline"],
         B2: "days_4_plus",
-        B3: "no_time",
-        B4: ["none"],
-        B5: ["none"],
         D1: ["alcohol"],
         D2: "late_night",
         S2: "wake_earlier",
@@ -280,11 +278,45 @@ describe("revisão de ponta a ponta", () => {
     expect(composePlan(input, suggested).doseLevel).toBe(4);
     expect(ids(suggested)).toEqual(expect.arrayContaining(["no_alcohol", "environment"]));
     expect(obstaclePlan("no_alcohol", signals)).toEqual({ cue: "late_night", substitute: "read_10_min" });
-    expect(obstaclePlan("water", signals)).toEqual({ cue: "no_time", substitute: null });
+    expect(obstaclePlan("water", signals)).toEqual({ cue: "late_night", substitute: null });
 
     const withoutVice = ids(removeQuest(suggested, "no_alcohol"));
     expect(withoutVice).not.toContain("no_alcohol");
     expect(withoutVice).not.toContain("environment");
     expect(withoutVice).toHaveLength(suggested.length - 2);
+  });
+
+  it("com 30 minutos por dia o corte roda, tira Bloco de foco e Ajustar o ambiente, e Sem álcool fica", () => {
+    const answers = {
+      A2: ["discipline"],
+      B2: "days_4_plus",
+      D1: ["alcohol"],
+      D2: "late_night",
+      S2: "wake_earlier",
+      S3: "between_7_8",
+      S6: "high_performance",
+      S8: "max",
+      S11: ["wake_up", "dinner"],
+    } as const;
+    const uncut = deriveSignals(answersBuilder({ ...answers, S9: "min_60_plus" }));
+    const tight = deriveSignals(answersBuilder({ ...answers, S9: "min_30" }));
+    const profile = buildProfile({ signals: tight, baseline: null, healthSource: null });
+    const tightInput = plannerInputBuilder({ signals: tight, profile });
+
+    expect(ids(selectQuests(plannerInputBuilder({ signals: uncut, profile })))).toEqual([
+      "water",
+      "social_media",
+      "wake_on_time",
+      "reading",
+      "focus_block",
+      "no_alcohol",
+      "environment",
+    ]);
+
+    const suggested = selectQuests(tightInput);
+
+    expect(composePlan(tightInput, suggested).doseLevel).toBe(4);
+    expect(ids(suggested)).toEqual(["water", "social_media", "wake_on_time", "reading", "no_alcohol"]);
+    expect(suggested.find((item) => item.questId === "no_alcohol")?.step).toBe("vice");
   });
 });

@@ -11,6 +11,7 @@ import type {
   Obstacle,
   PreferredTime,
   PurposeFocus,
+  Restriction,
   Rhythm,
   SleepQuality,
   TrainingDays,
@@ -153,6 +154,12 @@ export const GOAL_DECIMAL_FACTOR = 10;
 export const GOAL_ROUNDING_TOLERANCE = 1e-9;
 
 export const BASE_QUESTS: readonly QuestId[] = ["water", "social_media"];
+/** B2 answer that opens the movement slot: a person who does not exercise always gets one movement quest. */
+export const MOVEMENT_SLOT_TRAINING_DAYS: TrainingDays = "days_0";
+export const MOVEMENT_QUEST: QuestId = "post_meal_walk";
+export const LOW_IMPACT_MOVEMENT_QUEST: QuestId = "stretching";
+/** Limitations that swap the movement slot for the low-impact quest. */
+export const LOW_IMPACT_RESTRICTIONS: readonly Restriction[] = ["knee", "hip"];
 export const WAKE_QUEST: QuestId = "wake_on_time";
 export const BEDTIME_QUEST: QuestId = "in_bed_on_time";
 export const ENVIRONMENT_QUEST: QuestId = "environment";

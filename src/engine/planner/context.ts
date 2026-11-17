@@ -1,6 +1,7 @@
 import { isLocalDate, parseClock } from "../calendar";
 import { availableQuests, isQuestAllowed, QUEST_CATALOG } from "../catalog";
 import {
+  BASE_QUESTS,
   BEDTIME_QUEST,
   DAYS_PER_WEEK,
   MIN_PLAN_QUESTS,
@@ -63,7 +64,11 @@ export function areaPillarsOf(signals: QuestionnaireSignals): ReadonlySet<Pillar
 }
 
 export function coveredAttributes(questIds: readonly QuestId[]): ReadonlySet<Attribute> {
-  return new Set(questIds.flatMap((id) => questById(id).attributes));
+  // Water and the social media limit train STR, CON, FOC and DIS for everyone; counting them would leave no Body
+  // quest a new attribute, and every Body quest would lose the cut.
+  return new Set(
+    questIds.filter((id) => !BASE_QUESTS.includes(id)).flatMap((id) => questById(id).attributes),
+  );
 }
 
 export function validatePlannerInput(input: PlannerInput): void {

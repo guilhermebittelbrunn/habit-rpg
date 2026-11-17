@@ -245,7 +245,7 @@ describe("pergunta com troca (R168)", () => {
     const review = reviewWeek(askingReading(6)).quests.find((candidate) => candidate.questId === "reading");
 
     expect(review).toMatchObject({ outcome: "step_back", askToChange: true });
-    expect(review?.swapOptions).toEqual(["plan_day", "prepare_tomorrow"]);
+    expect(review?.swapOptions).toEqual(["focus_block", "plan_day"]);
     const pillars = review?.swapOptions.map((id) => QUEST_CATALOG.find((quest) => quest.id === id)?.pillar);
     expect(pillars).toEqual(["drive", "drive"]);
   });
@@ -576,7 +576,7 @@ describe("escolhas da revisão (R171)", () => {
   });
   const noChoices: ReviewChoices = { acceptSuggestion: false, swaps: [], pause: [], remove: [] };
 
-  /** Reading offers plan_day and prepare_tomorrow, and the suggestion is plan_day too. */
+  /** Reading offers focus_block and plan_day, and the suggestion is plan_day too. */
   const withSuggestion = (): WeekReviewResult => ({ ...reviewWeek(lowLiking()), suggestion: "plan_day" });
 
   it("aceitar a sugestão a tira das trocas", () => {
@@ -584,7 +584,7 @@ describe("escolhas da revisão (R171)", () => {
     const choices = { ...noChoices, acceptSuggestion: true };
 
     expect(takenQuestIds(result, choices)).toEqual(new Set(["plan_day"]));
-    expect(swapOptionsFor(result, choices, "reading")).toEqual(["prepare_tomorrow"]);
+    expect(swapOptionsFor(result, choices, "reading")).toEqual(["focus_block"]);
   });
 
   it("trocar para a sugestão impede aceitá-la", () => {
@@ -593,7 +593,7 @@ describe("escolhas da revisão (R171)", () => {
 
     expect(canAcceptSuggestion(result, choices)).toBe(false);
     expect(canAcceptSuggestion(result, noChoices)).toBe(true);
-    expect(swapOptionsFor(result, choices, "reading")).toEqual(["plan_day", "prepare_tomorrow"]);
+    expect(swapOptionsFor(result, choices, "reading")).toEqual(["focus_block", "plan_day"]);
   });
 
   it("sem sugestão não há o que aceitar", () => {
@@ -628,22 +628,22 @@ describe("escolhas da revisão (R171)", () => {
   it("escolhas montadas passam no applyReviewChoices", () => {
     const input = lowLiking();
     const result = reviewWeek(input);
+    const [to] = swapOptionsFor(result, noChoices, "reading");
+    if (!to) throw new Error("expected a swap option for reading");
 
     const choices = reviewChoicesOf(result, false, {
       water: { kind: "keep" },
-      reading: { kind: "swap", to: "prepare_tomorrow" },
+      reading: { kind: "swap", to },
     });
     const applied = applyReviewChoices(input, result, choices);
 
     expect(choices).toEqual({
       acceptSuggestion: false,
-      swaps: [{ from: "reading", to: "prepare_tomorrow" }],
+      swaps: [{ from: "reading", to }],
       pause: [],
       remove: [],
     });
-    expect(applied.addedQuests.map((quest) => [quest.questId, quest.origin])).toEqual([
-      ["prepare_tomorrow", "swap"],
-    ]);
+    expect(applied.addedQuests.map((quest) => [quest.questId, quest.origin])).toEqual([[to, "swap"]]);
   });
 
   it("pausar e remover só valem quando a revisão pergunta", () => {

@@ -230,7 +230,7 @@ export type DayOffset = number;
 export const DOSE_LEVELS = [1, 2, 3, 4] as const;
 export type DoseLevel = (typeof DOSE_LEVELS)[number];
 
-export const PLAN_STEPS = ["base", "sleep", "focus", "area", "vice", "environment"] as const;
+export const PLAN_STEPS = ["base", "sleep", "movement", "focus", "area", "vice", "environment"] as const;
 export type PlanStep = (typeof PLAN_STEPS)[number];
 
 /** The quest's range for this program: `start` already carries the dose adjustment. */

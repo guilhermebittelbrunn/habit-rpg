@@ -913,7 +913,7 @@ describe("revisão semanal (R100 a R114)", () => {
     });
 
     const options = reviewOf(result, "reading").swapOptions;
-    expect(options).toEqual(["plan_day", "prepare_tomorrow"]);
+    expect(options).toEqual(["focus_block", "plan_day"]);
     expect(options.every((id) => quest(id).pillar === "drive")).toBe(true);
   });
 
@@ -984,7 +984,7 @@ describe("revisão semanal (R100 a R114)", () => {
       const result = graduatingReading(3);
 
       expect(reviewOf(result, "reading").outcome).toBe("graduate");
-      expect(result.suggestion).toBe("plan_day");
+      expect(result.suggestion).toBe("focus_block");
     });
 
     it("nenhuma sugestão na fundação", () => {
@@ -993,7 +993,7 @@ describe("revisão semanal (R100 a R114)", () => {
     });
 
     it("a revisão da semana 6 ainda sugere, porque a semana 7 começa no Dia 43", () => {
-      expect(graduatingReading(6).suggestion).toBe("plan_day");
+      expect(graduatingReading(6).suggestion).toBe("focus_block");
     });
 
     it("nenhuma sugestão na consolidação", () => {
@@ -1030,7 +1030,7 @@ describe("revisão semanal (R100 a R114)", () => {
       });
 
       expect(graduatingReading(4, { quests: [...base.quests, swapped, suggested] }).suggestion).toBe(
-        "plan_day",
+        "focus_block",
       );
     });
 

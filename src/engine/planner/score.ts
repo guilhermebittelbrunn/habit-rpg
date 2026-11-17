@@ -10,7 +10,7 @@ export interface ScoreContext {
   profile: Profile;
   /** Pillars of the areas picked in A2. */
   areaPillars: ReadonlySet<Pillar>;
-  /** Attributes already trained by the quests chosen so far. */
+  /** Attributes already trained by the quests chosen so far, without the universal base (`coveredAttributes`). */
   covered: ReadonlySet<Attribute>;
 }
 
