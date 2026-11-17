@@ -25,7 +25,8 @@ export type InvalidProgressInputField =
   | "liking"
   | "sleepHours"
   | "quest"
-  | "amount";
+  | "amount"
+  | "session";
 
 export type InvalidReminderInputField = "today" | "nowMinutes" | "anchorTime";
 

@@ -446,6 +446,30 @@ export interface AmountRecord {
   amount: number;
 }
 
+export const SESSION_ENTRY_KINDS = ["time_speed", "distance"] as const;
+export type SessionEntryKind = (typeof SESSION_ENTRY_KINDS)[number];
+
+/** What was done in a session: time and speed, with the distance derived, or the distance alone. */
+export type SessionEntry =
+  | { kind: "time_speed"; minutes: number; speedKmh: number }
+  | { kind: "distance"; distanceKm: number };
+
+/** Session recorded by hand for a quest on a day. */
+export interface SessionRecord {
+  questId: QuestId;
+  date: LocalDate;
+  entry: SessionEntry;
+}
+
+/** The day's record of a session quest, as the quest screen shows it. */
+export interface SessionLogView {
+  entry: SessionEntry;
+  /** Exact distance in km: typed, or derived from time and speed. */
+  distanceKm: number;
+  /** The record reaches the time or the distance of the day's session. */
+  met: boolean;
+}
+
 export interface QuestNotes {
   automaticity: number | null;
   liking: number | null;
@@ -819,6 +843,8 @@ export interface QuestDetail {
   recent: readonly RecentQuestDay[];
   recentDone: number;
   recentMissed: number;
+  /** The session recorded on the date; null without a record or for quests without a session goal. */
+  sessionLog: SessionLogView | null;
 }
 
 export interface CalendarMonthDay {

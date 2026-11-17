@@ -199,6 +199,17 @@ export const TREADMILL_MINUTES_STEP = 5;
 export const TREADMILL_TARGET_MINUTES = 30;
 export const TREADMILL_SPEED_STEP_KMH = 0.3;
 export const TREADMILL_SPEED_GAIN_KMH = 2;
+// Typing sanity ranges for a logged session, not training advice. Provisional, without a source.
+export const SESSION_LOG_MINUTES_MIN = 1;
+export const SESSION_LOG_MINUTES_MAX = 300;
+export const SESSION_LOG_SPEED_KMH_MIN = 1;
+export const SESSION_LOG_SPEED_KMH_MAX = 25;
+export const SESSION_LOG_SPEED_DECIMALS = 1;
+export const SESSION_LOG_DISTANCE_KM_MIN = 0.1;
+export const SESSION_LOG_DISTANCE_KM_MAX = 50;
+export const SESSION_LOG_DISTANCE_DECIMALS = 2;
+// Screens show the goal distance to 0.1 km, so typing the number on screen must count. Provisional.
+export const SESSION_GOAL_DISTANCE_FACTOR = GOAL_DECIMAL_FACTOR;
 export const WAKE_QUEST: QuestId = "wake_on_time";
 export const BEDTIME_QUEST: QuestId = "in_bed_on_time";
 export const ENVIRONMENT_QUEST: QuestId = "environment";

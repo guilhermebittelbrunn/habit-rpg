@@ -514,3 +514,38 @@ describe("determinismo e entrada inválida das telas da quest", () => {
     expect(thrown(() => questHistory(historyInput({ today: "2026-02-30" })))).toMatchObject(invalid("date"));
   });
 });
+
+describe("registro da sessão na tela da quest", () => {
+  const STILL = {
+    kind: "session" as const,
+    start: { minutes: 15, speedKmh: 4.5 },
+    target: { minutes: 30, speedKmh: 6.5 },
+  };
+  const treadmill = (overrides: Partial<QuestDetailInput> = {}) =>
+    detailInput({
+      weeks: plan(weekItemBuilder("treadmill", { goal: 15, frequency: 3, days: [0, 2, 4] })),
+      quests: [programQuestBuilder("treadmill", { goal: STILL })],
+      questId: "treadmill",
+      ...overrides,
+    });
+
+  it("questDetail devolve o registro da esteira com met", () => {
+    const detail = questDetail(
+      treadmill({
+        sessions: [{ questId: "treadmill", date: day(1), entry: { kind: "distance", distanceKm: 0.75 } }],
+      }),
+    );
+
+    expect(detail.day?.session).toEqual({ minutes: 10, speedKmh: 4.5 });
+    expect(detail.sessionLog).toEqual({
+      entry: { kind: "distance", distanceKm: 0.75 },
+      distanceKm: 0.75,
+      met: true,
+    });
+  });
+
+  it("sem registro, ou numa quest sem meta de sessão, sessionLog é null", () => {
+    expect(questDetail(treadmill()).sessionLog).toBeNull();
+    expect(questDetail(detailInput()).sessionLog).toBeNull();
+  });
+});

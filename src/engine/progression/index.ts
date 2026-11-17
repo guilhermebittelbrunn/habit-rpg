@@ -72,6 +72,18 @@ export { type QuestWeekRate, questWeekRate, weekRate } from "./rates";
 export { questOccurrences, rescueStartsOn } from "./rescue";
 export { applyReviewChoices, reviewWeek, type WeekReviewInput } from "./review";
 export {
+  isSessionEntryValid,
+  isSessionFieldValid,
+  planSessionLog,
+  type SessionLogChange,
+  type SessionLogField,
+  type SessionLogInput,
+  sessionEntryDistanceKm,
+  sessionGoalDistanceKm,
+  sessionLogView,
+  sessionMeetsGoal,
+} from "./session";
+export {
   daysUntilStart,
   lastWeekNumber,
   programDayNumber,
