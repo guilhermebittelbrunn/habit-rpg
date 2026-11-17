@@ -6,7 +6,8 @@ import { BootError } from "@/features/app/BootError";
 import { onboardingScene } from "@/features/illustrations/scenes";
 import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
-import { questionHint, questionOptions } from "@/features/onboarding/questionOptions";
+import { OptionShortcuts } from "@/features/onboarding/OptionShortcuts";
+import { questionHint, questionOptions, questionShortcuts } from "@/features/onboarding/questionOptions";
 import { useQuestionnaire } from "@/features/onboarding/useQuestionnaire";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
@@ -30,6 +31,7 @@ export default function QuestionsScreen() {
   const { question, value, progress } = step;
   const counter = { current: progress.position, total: progress.total };
   const hint = questionHint(t, question);
+  const shortcuts = questionShortcuts(t, question);
 
   function openRestore() {
     // This button sits where the welcome's "Start" was; the second tap of a double tap must not open Settings.
@@ -102,6 +104,15 @@ export default function QuestionsScreen() {
         {t(`onboarding.${question.id}.title`)}
       </AppText>
       {hint ? <AppText tone="muted">{hint}</AppText> : null}
+      {shortcuts.length > 0 ? (
+        <OptionShortcuts
+          shortcuts={shortcuts}
+          activeId={step.activeShortcut}
+          disabled={questionnaire.isSaving}
+          accessibilityLabelOf={(shortcut) => t("questionnaire.shortcutA11y", { shortcut })}
+          onSelect={questionnaire.chooseShortcut}
+        />
+      ) : null}
       {question.kind === "scale" ? (
         <ScaleSelector
           min={question.min}

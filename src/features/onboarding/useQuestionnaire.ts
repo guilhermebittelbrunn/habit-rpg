@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { AnswersRepository } from "@/data/repositories/AnswersRepository";
 import {
+  applyShortcut,
   findQuestion,
   isAnswerValid,
+  matchingShortcut,
   nextQuestion,
   previousQuestion,
   type Question,
@@ -29,6 +31,8 @@ export interface QuestionnaireStep {
   progress: QuestionProgress;
   canGoBack: boolean;
   canContinue: boolean;
+  /** The shortcut whose options are exactly the current selection; null when none matches. */
+  activeShortcut: string | null;
 }
 
 export interface Questionnaire {
@@ -38,6 +42,8 @@ export interface Questionnaire {
   isSaving: boolean;
   saveErrorCode: ErrorCode | null;
   choose(option: string | number): void;
+  /** Replaces the whole selection of the current question with the shortcut's options. */
+  chooseShortcut(shortcutId: string): void;
   /** Saves the draft and moves on; "finished" after the last visible question. */
   next(): Promise<ContinueResult>;
   back(): Promise<void>;
@@ -51,6 +57,11 @@ function withAnswer(answers: Answers, question: Question, option: string | numbe
     value = toggleOption(question, Array.isArray(current) ? current : [], option);
   }
   return { ...answers, [question.id]: value };
+}
+
+function activeShortcutOf(question: Question, value: unknown): string | null {
+  if (question.kind !== "multiple") return null;
+  return matchingShortcut(question, Array.isArray(value) ? value : []);
 }
 
 export function useQuestionnaire(): Questionnaire {
@@ -86,6 +97,7 @@ export function useQuestionnaire(): Questionnaire {
           progress: questionProgress(ready.answers, question.id),
           canGoBack: previousQuestion(ready.answers, question.id) !== null,
           canContinue: isAnswerValid(question, ready.answers[question.id]),
+          activeShortcut: activeShortcutOf(question, ready.answers[question.id]),
         }
       : null;
 
@@ -93,6 +105,12 @@ export function useQuestionnaire(): Questionnaire {
     if (!ready || !question || savingRef.current) return;
     setSaveErrorCode(null);
     setState({ ...ready, answers: withAnswer(ready.answers, question, option) });
+  }
+
+  function chooseShortcut(shortcutId: string): void {
+    if (!ready || question?.kind !== "multiple" || savingRef.current) return;
+    setSaveErrorCode(null);
+    setState({ ...ready, answers: { ...ready.answers, [question.id]: applyShortcut(question, shortcutId) } });
   }
 
   async function saveDraft(answers: Answers): Promise<boolean> {
@@ -137,6 +155,7 @@ export function useQuestionnaire(): Questionnaire {
     isSaving,
     saveErrorCode,
     choose,
+    chooseShortcut,
     next,
     back,
     retry: load,

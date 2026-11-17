@@ -14,6 +14,15 @@ export function questionOptions(t: TFunction, question: Question): ChoiceOption[
   }));
 }
 
+/** Shortcut labels of a multiple-choice question; empty when it has none. */
+export function questionShortcuts(t: TFunction, question: Question): ChoiceOption[] {
+  if (question.kind !== "multiple") return [];
+  return (question.shortcuts ?? []).map(({ id }) => ({
+    value: id,
+    label: t(`onboarding.${question.id}.shortcuts.${id}` as never),
+  }));
+}
+
 /** Hint under the title: how many answers and whether their order counts. Null for single choice and scale. */
 export function questionHint(t: TFunction, question: Question): string | null {
   if (question.kind !== "multiple") return null;
