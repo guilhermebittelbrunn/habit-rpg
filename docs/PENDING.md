@@ -602,6 +602,21 @@ Formato de cada item:
   Ajustes → "Exportar backup" e guardar o arquivo no app Arquivos; se um dia reverter para a versão anterior, restaure esse backup ou refaça o
   questionário. Sem isso: depois de reverter, o programa gravado na versão 5 não abre na versão antiga. Para conferir:
   o arquivo do backup existe com data anterior à atualização.
+- [ ] **Salvar as 6 sombras que faltam e pedir a ligação delas no app** — origem: `vice-shadows` · quando: depois de gerar as sombras pelo item "Gerar a fila de refação" acima (não bloqueia nada)
+  Por quê: junk food, álcool e procrastinação só têm a sombra forte. Nos estágios enfraquecido e quase vencido, a tela
+  da quest mostra essa arte mais apagada. A geração das imagens já está no item da fila de refação; este item cobre só o
+  que vem depois. Como: salvar cada arte como `assets/illustrations/vices/vice_<vício>_<estágio>.webp` (`junk_food`,
+  `alcohol` ou `procrastination`; `weak` ou `fading`), com até 100 KB, e avisar no próximo `/cycle` para trocar o
+  `null` de cada uma em `VICE_ART` (`src/features/illustrations/viceArt.ts`) pelo import do arquivo. Sem isso: as três
+  sombras continuam com a arte forte apagada, sem outro efeito. Para conferir: com 7 conclusões seguidas de "Sem
+  álcool", a tela da quest mostra a sombra enfraquecida própria, com opacidade cheia.
+- [ ] **Conferir no iPhone a sombra da pornografia** — origem: `vice-shadows` · quando: depois do merge, se "Pornografia" estiver marcada no questionário
+  Por quê: as três artes da sombra (`vice_porn_strong`, `vice_porn_weak`, `vice_porn_fading`) foram conferidas no
+  computador e não têm nudez nem conteúdo sexual, mas o tamanho e o recorte na tela do aparelho só aparecem no iPhone.
+  Como: `pnpm start`, ler o QR com a câmera, abrir a quest "Sem pornografia" e olhar a sombra; se ela entrar em resgate,
+  conferir também a arte `vice_relapse` no aviso da Hoje. Sem isso: uma arte que pareça imprópria no aparelho só aparece
+  no uso real. Para conferir: a sombra mostra o vulto encapuzado com a tela no lugar do rosto, e nada que você não
+  queira ver na tela do celular.
 
 ## Feito
 
