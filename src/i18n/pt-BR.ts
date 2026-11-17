@@ -903,7 +903,7 @@ const ptBR = {
       },
     },
     S7: {
-      title: "Confiança de manter a rotina por 7 dias",
+      title: "Qual a sua confiança de cumprir o plano nos dias que você escolheu?",
     },
     S8: {
       title: "Como gosta de ser desafiado?",
@@ -945,6 +945,23 @@ const ptBR = {
         bedtime: "Deitar",
       },
     },
+    S12: {
+      title: "Em quais dias da semana você consegue praticar seus hábitos?",
+      options: {
+        mon: "Segunda",
+        tue: "Terça",
+        wed: "Quarta",
+        thu: "Quinta",
+        fri: "Sexta",
+        sat: "Sábado",
+        sun: "Domingo",
+      },
+      shortcuts: {
+        work_days: "Dias úteis",
+        mon_wed_fri: "Seg, qua e sex",
+        every_day: "Todos",
+      },
+    },
   },
   questionnaire: {
     progress: "{{current}} de {{total}}",
@@ -957,6 +974,7 @@ const ptBR = {
     },
     restoreBackup: "Já usou o app? Restaurar um backup",
     rankA11y: "{{option}}, prioridade {{rank}}",
+    shortcutA11y: "Marcar {{shortcut}}",
     scale: {
       min: "{{value}}: nenhuma",
       max: "{{value}}: total",

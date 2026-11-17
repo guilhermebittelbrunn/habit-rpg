@@ -904,7 +904,7 @@ const en: Dictionary = {
       },
     },
     S7: {
-      title: "Confidence that you'll keep the routine for 7 days",
+      title: "How confident are you that you'll follow the plan on the days you picked?",
     },
     S8: {
       title: "How do you like to be challenged?",
@@ -946,6 +946,23 @@ const en: Dictionary = {
         bedtime: "Going to bed",
       },
     },
+    S12: {
+      title: "On which days of the week can you practice your habits?",
+      options: {
+        mon: "Monday",
+        tue: "Tuesday",
+        wed: "Wednesday",
+        thu: "Thursday",
+        fri: "Friday",
+        sat: "Saturday",
+        sun: "Sunday",
+      },
+      shortcuts: {
+        work_days: "Weekdays",
+        mon_wed_fri: "Mon, Wed and Fri",
+        every_day: "Every day",
+      },
+    },
   },
   questionnaire: {
     progress: "{{current}} of {{total}}",
@@ -958,6 +975,7 @@ const en: Dictionary = {
     },
     restoreBackup: "Used the app before? Restore a backup",
     rankA11y: "{{option}}, priority {{rank}}",
+    shortcutA11y: "Select {{shortcut}}",
     scale: {
       min: "{{value}}: none",
       max: "{{value}}: complete",

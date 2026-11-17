@@ -77,3 +77,23 @@ describe("seletor de idioma do questionário", () => {
     }
   });
 });
+
+describe("dias da semana para praticar", () => {
+  it("WA-R12: a S7 fala dos dias escolhidos nos dois idiomas", async () => {
+    expect((await translator("pt-BR"))("onboarding.S7.title")).toBe(
+      "Qual a sua confiança de cumprir o plano nos dias que você escolheu?",
+    );
+    expect((await translator("en"))("onboarding.S7.title")).toBe(
+      "How confident are you that you'll follow the plan on the days you picked?",
+    );
+  });
+
+  it("o rótulo de acessibilidade do atalho cita o atalho", async () => {
+    expect((await translator("pt-BR"))("questionnaire.shortcutA11y", { shortcut: "Dias úteis" })).toBe(
+      "Marcar Dias úteis",
+    );
+    expect((await translator("en"))("questionnaire.shortcutA11y", { shortcut: "Weekdays" })).toBe(
+      "Select Weekdays",
+    );
+  });
+});
