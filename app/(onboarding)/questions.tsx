@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { BootError } from "@/features/app/BootError";
+import { SETTINGS_FROM_ONBOARDING } from "@/features/backup/useImportBackup";
 import { onboardingScene } from "@/features/illustrations/scenes";
 import { BodyFields } from "@/features/onboarding/BodyFields";
 import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
@@ -42,7 +43,7 @@ export default function QuestionsScreen() {
   function openRestore() {
     // This button sits where the welcome's "Start" was; the second tap of a double tap must not open Settings.
     if (Date.now() - mountedAt.current < REPEAT_PRESS_GUARD_MS) return;
-    router.push("/settings");
+    router.push({ pathname: "/settings", params: { from: SETTINGS_FROM_ONBOARDING } });
   }
 
   async function handleNext() {

@@ -30,7 +30,15 @@ export interface ImportBackup {
   cancel(): void;
 }
 
-export function useImportBackup(): ImportBackup {
+/** `from` param of the Settings route when the onboarding's restore button opens it. */
+export const SETTINGS_FROM_ONBOARDING = "onboarding";
+
+export interface ImportBackupOptions {
+  /** Restoring from the onboarding keeps the language picked there instead of the file's. */
+  keepLanguage?: boolean;
+}
+
+export function useImportBackup({ keepLanguage = false }: ImportBackupOptions = {}): ImportBackup {
   const [step, setStep] = useState<ImportStep>("idle");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
@@ -63,7 +71,9 @@ export function useImportBackup(): ImportBackup {
     setStep("replacing");
     setErrorCode(null);
     try {
-      await new BackupRepository(await openDatabase()).replaceAll(preview.document, new Date());
+      await new BackupRepository(await openDatabase()).replaceAll(preview.document, new Date(), {
+        keepLanguage,
+      });
     } catch (error) {
       setErrorCode(toErrorCode(error));
       setStep("summary");

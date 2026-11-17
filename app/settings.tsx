@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { BackupCard } from "@/features/backup/BackupCard";
@@ -7,7 +7,7 @@ import { RedoQuestionnaireCard } from "@/features/backup/RedoQuestionnaireCard";
 import { useBackupStatus } from "@/features/backup/useBackupStatus";
 import { useEraseAll } from "@/features/backup/useEraseAll";
 import { useExportBackup } from "@/features/backup/useExportBackup";
-import { useImportBackup } from "@/features/backup/useImportBackup";
+import { SETTINGS_FROM_ONBOARDING, useImportBackup } from "@/features/backup/useImportBackup";
 import { useRedoQuestionnaire } from "@/features/backup/useRedoQuestionnaire";
 import { AnchorTimeList } from "@/features/reminders/AnchorTimeList";
 import { ReminderPermissionCard } from "@/features/reminders/ReminderPermissionCard";
@@ -23,11 +23,12 @@ import { SectionLabel } from "@/ui/components/SectionLabel";
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const languagePreference = useLanguagePreference();
   const reminders = useReminderSettings();
   const backup = useBackupStatus();
   const exporter = useExportBackup(backup.reload);
-  const importer = useImportBackup();
+  const importer = useImportBackup({ keepLanguage: from === SETTINGS_FROM_ONBOARDING });
   const erase = useEraseAll();
   const redo = useRedoQuestionnaire(backup.reload);
   const healthSource = useHealthSource();
