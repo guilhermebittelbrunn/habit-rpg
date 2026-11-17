@@ -32,6 +32,8 @@ export interface ScreenProps {
   onScroll?: (event: ScrollEvent) => void;
   /** For screens with text fields: the content and the footer move up with the keyboard. */
   avoidKeyboard?: boolean;
+  /** Pinned at the top right, above the content and outside the scroll; read first by assistive tech. */
+  accessory?: ReactNode;
 }
 
 export function Screen({
@@ -46,6 +48,7 @@ export function Screen({
   scrollRef,
   onScroll,
   avoidKeyboard = false,
+  accessory,
 }: ScreenProps) {
   const content = (
     <>
@@ -94,6 +97,7 @@ export function Screen({
       edges={footer ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}
     >
       {backdrop ? <View style={[StyleSheet.absoluteFill, styles.backdrop]}>{backdrop}</View> : null}
+      {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
       {avoidKeyboard ? (
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
           {body}
@@ -109,6 +113,12 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   backdrop: { pointerEvents: "none" },
+  accessory: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    paddingHorizontal: space[4],
+    paddingTop: space[2],
+  },
   content: { padding: space[4], gap: space[4] },
   centered: { flexGrow: 1, justifyContent: "center" },
   centeredFill: { justifyContent: "center" },
