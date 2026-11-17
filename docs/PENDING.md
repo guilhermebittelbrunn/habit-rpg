@@ -574,6 +574,34 @@ Formato de cada item:
   num atalho e ouvir "selecionado"; montar o plano com seg, qua e sex e acompanhar os lembretes por uma semana. Sem
   isso: um corte de texto ou um lembrete fora dos dias só aparece no uso real. Para conferir: nenhum lembrete de
   quest de prática chega em terça, quinta, sábado ou domingo; água e redes continuam todos os dias.
+- [ ] **Salvar a cena da esteira e pedir a ligação dela no app** — origem: `exercise-modality-treadmill` · quando: depois de gerar a cena pelo item "Gerar a fila de refação" acima (não bloqueia nada)
+  Por quê: a quest "Esteira em casa" entrou sem cena, e o card e a tela da quest mostram o fundo padrão. A geração da
+  imagem já está no item da fila de refação (prompt "Cena da esteira" em `docs/design/art-prompts.md`); este item cobre
+  só o que vem depois dela. Como: salvar a arte como `assets/illustrations/quests/treadmill.webp`, com até 100 KB, e
+  avisar no próximo `/cycle` para trocar o `null` de `treadmill` em `QUEST_SCENES`
+  (`src/features/illustrations/scenes.ts`) pelo import do arquivo. Sem isso: a esteira continua sem arte, sem outro
+  efeito. Para conferir: o card da esteira na Hoje mostra a cena no lugar do fundo padrão.
+- [ ] **Conferir no iPhone a pergunta da atividade com altura e peso** — origem: `exercise-modality-treadmill` · quando: depois do merge, na primeira vez que responder o questionário na versão nova
+  Por quê: o teclado numérico nativo, o recuo da tela quando o teclado abre e a leitura do VoiceOver só existem no
+  aparelho; o navegador do `/test` não mostra nenhum dos três. Como: `pnpm start`, ler o QR com a câmera e chegar à
+  pergunta "Como foi sua atividade nos últimos 3 meses?"; tocar em Altura e conferir que abre o teclado só de números;
+  com o teclado aberto, ver se o campo de peso e o botão Continuar continuam alcançáveis (rolando, se preciso) e se não
+  sobra uma faixa vazia grande entre o teclado e o rodapé; ligar o VoiceOver, tocar no campo e ouvir "Altura, em
+  centímetros" seguido da faixa aceita. Não precisa digitar seus dados reais: valores de teste servem. Sem isso: um
+  campo coberto pelo teclado só aparece no uso real. Para conferir: dá para digitar altura e peso e tocar em Continuar
+  sem fechar o teclado à força.
+- [ ] **Terminar ou descartar o questionário em andamento antes de abrir a versão com as perguntas de exercício** — origem: `exercise-modality-treadmill` · quando: antes de abrir a versão nova no Expo Go
+  Por quê: o questionário passou para a versão 5, e o app descarta o rascunho gravado por outra versão. Como: o mesmo
+  dos itens da `exercise-baseline` e da `weekly-availability` acima; se as versões chegarem juntas, basta fazer uma
+  vez. Sem isso: as respostas dadas até ali somem e o app volta à A1. Para conferir: um questionário novo pergunta "O
+  que você tem em casa para se exercitar?" logo depois da pergunta de quantos dias por semana você se exercita (B2).
+- [ ] **Exportar o backup antes de instalar a versão com as perguntas de exercício, caso queira poder voltar atrás** — origem: `exercise-modality-treadmill` · quando: antes de abrir a versão nova no Expo Go (opcional)
+  Por quê: respostas gravadas depois da atualização ficam com `questionnaire_version = 5`. Uma versão anterior do app
+  não conhece a 5 e recusa essas respostas com `unknown_version`, inclusive num backup exportado depois da atualização.
+  A versão nova lê sem problema as respostas antigas, então isso só importa se for preciso reverter. Como: Perfil →
+  Ajustes → "Exportar backup" e guardar o arquivo no app Arquivos; se um dia reverter para a versão anterior, restaure esse backup ou refaça o
+  questionário. Sem isso: depois de reverter, o programa gravado na versão 5 não abre na versão antiga. Para conferir:
+  o arquivo do backup existe com data anterior à atualização.
 
 ## Feito
 
