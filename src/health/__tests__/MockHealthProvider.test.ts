@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getHealthProvider } from "@/health";
 import {
   MOCK_HEALTH_SCENARIOS,
@@ -190,13 +190,14 @@ describe("MockHealthProvider", () => {
     expect(meanSleepHours(sessions)).toBeGreaterThanOrEqual(7);
   });
 
-  it("parseMockHealthScenario aceita os 5 cenários e cai em typical com valor desconhecido", () => {
+  it("parseMockHealthScenario aceita os 5 cenários e cai em noData sem a variável ou com valor desconhecido", () => {
     expect(MOCK_HEALTH_SCENARIOS).toHaveLength(5);
     for (const scenario of MOCK_HEALTH_SCENARIOS) expect(parseMockHealthScenario(scenario)).toBe(scenario);
     expect(parseMockHealthScenario("shortSleep")).toBe("shortSleep");
-    expect(parseMockHealthScenario(undefined)).toBe("typical");
-    expect(parseMockHealthScenario("")).toBe("typical");
-    expect(parseMockHealthScenario("NODATA")).toBe("typical");
+    expect(parseMockHealthScenario(undefined)).toBe("noData");
+    expect(parseMockHealthScenario("")).toBe("noData");
+    expect(parseMockHealthScenario("NODATA")).toBe("noData");
+    expect(parseMockHealthScenario("typo")).toBe("noData");
   });
 
   it("diz que os dados são simulados em todos os cenários", () => {
@@ -207,5 +208,38 @@ describe("MockHealthProvider", () => {
 
   it("o provider padrão é o simulado", () => {
     expect(getHealthProvider().source).toBe("simulated");
+  });
+
+  describe("provider do app sem a variável de ambiente", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+
+    it("começa sem nenhum dado de saúde", async () => {
+      vi.stubEnv("EXPO_PUBLIC_MOCK_HEALTH_SCENARIO", undefined);
+      vi.resetModules();
+      const { getHealthProvider: freshProvider } = await import("@/health");
+      const provider = freshProvider();
+
+      expect(await provider.getBaseline(30, DAY)).toEqual({
+        days: 30,
+        until: DAY,
+        avgDailySteps: null,
+        workoutsPerWeek: null,
+        avgSleepHours: null,
+        sleep: null,
+      });
+      expect(await provider.getSleep({ from: "2026-11-01", to: "2026-11-07" })).toEqual([]);
+      expect((await provider.getDailySummary(DAY)).steps).toBeNull();
+    });
+
+    it("com a variável ligada em typical devolve os números simulados", async () => {
+      vi.stubEnv("EXPO_PUBLIC_MOCK_HEALTH_SCENARIO", "typical");
+      vi.resetModules();
+      const { getHealthProvider: freshProvider } = await import("@/health");
+
+      expect((await freshProvider().getBaseline(30, DAY)).avgDailySteps).toBeGreaterThan(0);
+    });
   });
 });

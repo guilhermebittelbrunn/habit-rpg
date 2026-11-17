@@ -36,7 +36,7 @@ export interface MindfulSession {
   minutes: number;
 }
 
-/** Where the health data comes from: the simulated provider until the HealthKit build. */
+/** Where the health data comes from: the simulated provider until the HealthKit build; simulated data never counts as a measurement. */
 export type HealthSource = "simulated" | "appleHealth";
 
 export interface HealthProvider {

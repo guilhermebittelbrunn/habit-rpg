@@ -12,9 +12,9 @@ import type {
 export const MOCK_HEALTH_SCENARIOS = ["typical", "noSleep", "noData", "denied", "shortSleep"] as const;
 export type MockHealthScenario = (typeof MOCK_HEALTH_SCENARIOS)[number];
 
-/** Scenario named by a build-time variable; anything unknown falls back to `typical`. */
+/** Scenario named by a build-time variable; without it, or with anything unknown, there is no health data. */
 export function parseMockHealthScenario(value: string | undefined): MockHealthScenario {
-  return MOCK_HEALTH_SCENARIOS.find((scenario) => scenario === value) ?? "typical";
+  return MOCK_HEALTH_SCENARIOS.find((scenario) => scenario === value) ?? "noData";
 }
 
 const STEPS_MIN = 3000;
