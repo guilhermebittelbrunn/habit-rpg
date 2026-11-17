@@ -4,7 +4,19 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG } from "@/engine/catalog/quests";
 import { ENERGY_LEVELS, STREAK_CONTRACTS } from "@/engine/types";
-import { SHADOW_FALLBACK_OPACITY, SQUARE_ART_ASPECT_RATIO } from "@/ui/tokens";
+import {
+  PORTRAIT_ART_ASPECT_RATIO,
+  QUEST_SCENE_ASPECT_RATIO,
+  SHADOW_FALLBACK_OPACITY,
+  SQUARE_ART_ASPECT_RATIO,
+} from "@/ui/tokens";
+import {
+  JOURNEY_ART,
+  JOURNEY_ART_ASPECT_RATIO,
+  JOURNEY_ART_FOCUS,
+  journeyRegionArt,
+  MAX_JOURNEY_ART_BYTES,
+} from "../journeyArt";
 import {
   AVATAR_FACE_CROP,
   CELEBRATION_SCENE_FOCUS,
@@ -44,6 +56,7 @@ const QUESTS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/quest
 const ONBOARDING_DIR = fileURLToPath(new URL("../../../../assets/illustrations/onboarding", import.meta.url));
 const EXTRAS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/extras", import.meta.url));
 const VICES_DIR = fileURLToPath(new URL("../../../../assets/illustrations/vices", import.meta.url));
+const JOURNEY_DIR = fileURLToPath(new URL("../../../../assets/illustrations/journey", import.meta.url));
 const EXTENSION = ".webp";
 
 interface SceneFolder {
@@ -63,6 +76,7 @@ const FOLDERS: SceneFolder[] = [
   },
   { dir: EXTRAS_DIR, label: "extras", registry: EXTRA_ART, maxBytes: MAX_EXTRA_ART_BYTES },
   { dir: VICES_DIR, label: "vices", registry: VICE_ART, maxBytes: MAX_VICE_ART_BYTES },
+  { dir: JOURNEY_DIR, label: "journey", registry: JOURNEY_ART, maxBytes: MAX_JOURNEY_ART_BYTES },
 ];
 
 // Dotfiles (.gitkeep, .DS_Store) are never bundled, so they are not scenes.
@@ -550,5 +564,48 @@ describe("sombras dos vícios", () => {
     expect(rescueArt("no_alcohol", "alcohol", { vice_relapse: null })).toEqual(
       rescueNoticeScene("no_alcohol"),
     );
+  });
+});
+
+describe("artes da jornada", () => {
+  it("o registro tem uma arte ligada para cada uma das três fases", () => {
+    expect(Object.keys(JOURNEY_ART)).toEqual(["map_foundation", "map_building", "map_consolidation"]);
+    for (const source of Object.values(JOURNEY_ART)) {
+      expect(source).not.toBeNull();
+    }
+  });
+
+  it("todo ponto de foco da jornada fica entre 0 e 1", () => {
+    for (const focus of Object.values(JOURNEY_ART_FOCUS)) {
+      expect(focus.x).toBeGreaterThanOrEqual(0);
+      expect(focus.x).toBeLessThanOrEqual(1);
+      expect(focus.y).toBeGreaterThanOrEqual(0);
+      expect(focus.y).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("a fundação é vertical e as outras duas horizontais", () => {
+    expect(JOURNEY_ART_ASPECT_RATIO).toEqual({
+      foundation: PORTRAIT_ART_ASPECT_RATIO,
+      building: QUEST_SCENE_ASPECT_RATIO,
+      consolidation: QUEST_SCENE_ASPECT_RATIO,
+    });
+    expect(PORTRAIT_ART_ASPECT_RATIO).toBeLessThan(1);
+  });
+
+  it("a região leva a arte, o foco e a proporção da sua fase", () => {
+    expect(journeyRegionArt("foundation")).toEqual({
+      source: JOURNEY_ART.map_foundation,
+      focus: JOURNEY_ART_FOCUS.foundation,
+      aspectRatio: PORTRAIT_ART_ASPECT_RATIO,
+    });
+  });
+
+  it("sem a arte, a região fica sem imagem e mantém foco e proporção", () => {
+    expect(journeyRegionArt("building", {})).toEqual({
+      source: null,
+      focus: JOURNEY_ART_FOCUS.building,
+      aspectRatio: QUEST_SCENE_ASPECT_RATIO,
+    });
   });
 });
