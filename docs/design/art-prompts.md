@@ -502,3 +502,76 @@ Item 17 — Cosmetic items B (BADGE GRID):
 
 Reply now only with: "Ready. 17 items in the queue. Write next to start."
 ```
+
+### O que chegou da fila RPG (2026-11-16)
+
+Recortes em `docs/design/scenes/rpg/`; rascunhos com texto em `docs/design/concepts/`.
+
+| Itens | Resultado | Arquivos |
+|-------|-----------|----------|
+| 1 e 2 | Certo | `vice_<vício>_strong` (7 vícios) e `vice_relapse` |
+| 3 | Certo | `vice_<vício>_weak` de redes, pornografia, cigarro e games |
+| 4 | Errado: repetiu as sombras do item 1, ainda mais fracas, no lugar das do item 2 | Aproveitado como terceiro estágio: `vice_<vício>_fading` de redes, pornografia, cigarro e games |
+| 5 a 7 | Mapa em proporções trocadas: só a fundação veio vertical; construção e consolidação vieram horizontais e não se encaixam | `map_foundation`, `map_building`, `map_consolidation` (usados como cards por região) |
+| 8 a 10 | Certo | `companion_sheet`, `companion_kit`, `companion_young`, `companion_adult`, `companion_spirit`, `companion_lace`, `companion_notebook`, `companion_fistbump`, `companion_bed` |
+| 11 a 13 | Vieram com título e frase escritos e em outra organização (capítulos 1 a 10 e epílogo). Recortados abaixo do título e acima do rodapé, ficaram sem texto | `chapter_1` a `chapter_10`, `chapter_epilogue` |
+| 14 e 15 | Inutilizáveis: cinco brasões com faixa de texto (Disciplina, Conhecimento…) no lugar dos sete pilares | `concepts/crests_draft_1`, `concepts/crests_draft_2` |
+| 16 e 17 | Inutilizáveis como item: cartas com nome e descrição escritos. Servem de conceito para a v2 (conquistas) | `concepts/cosmetics_draft_1`, `concepts/cosmetics_draft_2` |
+
+O gerador escreveu texto quando o pedido falava em "capa de capítulo" e "brasão": as palavras puxam título e
+faixa. O prompt mestre 3 evita essas palavras e proíbe faixas e placas.
+
+## Fila de refação (prompt mestre 3)
+
+Quatro imagens: os estágios que faltam das sombras de junk food, álcool e procrastinação, e os brasões dos
+sete pilares sem texto. Cole numa conversa nova, sem anexar a folha do personagem (nenhuma tem o herói).
+
+```
+You will generate a short queue of images for a mobile app, ONE image per message. Do not generate anything until I write "next" (or "próximo"). Each time I write it, generate the next item and, before the image, write one short line: "Item N — <name>". If I write "redo N panel K", generate only that panel as a single square image.
+
+STYLE for every image: anime illustration, crisp clean ink linework, cel shading with soft painted gradients, deep near-black warm shadows, subtle film grain.
+
+ABSOLUTE RULE: the images must contain NO text of any kind. No letters, no words, no numbers, no titles, no captions, no banners, no ribbons, no name plates, no labels, no signs, no logos, no watermark. If a design would normally carry a ribbon or plate with a word, leave it out entirely.
+
+FORMATS:
+- CREATURE GRID: one square image 1024x1024 split into a 2x2 grid of four equal panels separated by thin straight black gutters; each panel shows one creature, full body, centered, on a near-black background with drifting smoke.
+- EMBLEM GRID: one square image 1024x1024 split into a 2x2 grid of four equal panels separated by thin straight black gutters; each panel shows one round heraldic emblem, centered, on a plain near-black background, metallic gold rim, glowing inner symbol, no ribbon and no plate under it.
+
+QUEUE (panels in order: top-left, top-right, bottom-left, bottom-right):
+
+Item 1 — Weakened shadows (CREATURE GRID). Shadow spirits made of smoke, now shrunken to a third of their size, cracked, translucent and breaking into fading embers, eyes dim:
+1) a greasy blob creature built from burgers, fries and soda cups, faint yellow glow
+2) a swaying smoke creature shaped like a tall bottle, faint amber glow
+3) a slow sloth-like smoke creature draped in blankets holding a melting hourglass, faint purple glow
+4) the burger blob creature almost gone: only a small puddle of smoke and a few embers, very faint yellow glow
+
+Item 2 — Fading shadows (CREATURE GRID):
+1) the bottle-shaped smoke creature almost gone: a thin wisp of smoke and a cracked bottle outline, very faint amber glow
+2) the sloth-like smoke creature almost gone: an empty blanket and a cracked hourglass dissolving into embers, very faint purple glow
+3) a huge shadow with many small ember eyes retreating into a crack of warm light, deep red glow
+4) a tiny defeated shadow turning into a single warm orange ember resting on the ground
+
+Item 3 — Pillar emblems A (EMBLEM GRID), each with its own glow color:
+1) a dumbbell crossed over a beating heart, red-orange glow
+2) a lotus blooming over calm water, teal glow
+3) a crescent moon over a pillow with small stars, indigo glow
+4) a leaf with a water drop, fresh green glow
+
+Item 4 — Pillar emblems B (EMBLEM GRID):
+1) a lightning bolt crossing an arrow, amber glow
+2) two hands clasped inside a circle, rose glow
+3) a four-point star over a compass, gold glow
+4) an empty emblem rim with orange flame trim and nothing inside
+
+Reply now only with: "Ready. 4 items in the queue. Write next to start."
+```
+
+### Cena da esteira (avulsa)
+
+Para a quest `treadmill` da spec `exercise-modality-treadmill`. Anexe a folha do personagem e use o prompt de
+cena única (prompt base, "Use the attached character: same face, same hair, same outfit", a cena e o
+complemento de cena de quest):
+
+| id | Cena |
+|----|------|
+| `treadmill` | walking briskly on a home treadmill in a dim living room at night, earbuds in, city lights through the window behind him, the treadmill display glowing orange with no numbers or letters |

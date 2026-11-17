@@ -315,12 +315,13 @@ Formato de cada item:
   comportamento antes do Dia 1 fica provado só no motor e no navegador. Para conferir: nenhum lembrete chega no dia
   da escolha, e o primeiro chega no Dia 1, na hora da âncora da quest.
 
-- [ ] **Gerar a fila RPG: sombras dos vícios, mapa da jornada, companheiro, capítulos, brasões e itens** — origem: prototipação de telas · quando: quando o gerador de imagem liberar (nenhuma spec espera por elas)
-  Por quê: as artes atuais repetem o mesmo enquadramento; estes elementos dão variedade e cara de RPG. São 17 imagens,
-  descritas na seção "Fila RPG (prompt mestre 2)" de `docs/design/art-prompts.md`. Como: anexar a folha do personagem,
-  colar o prompt mestre 2 uma vez e escrever `próximo` a cada vez que o limite liberar; trazer as imagens dizendo o
-  número do item. Depois que chegarem, as specs são escritas em cima delas. Para conferir: `ls docs/design/scenes/rpg/`
-  mostra os arquivos recortados.
+- [ ] **Gerar a fila de refação: sombras de junk food, álcool e procrastinação e brasões dos pilares** — origem: `vice-shadows` · quando: quando o gerador de imagem liberar (não bloqueia nada)
+  Por quê: a fila RPG chegou em 2026-11-16 com 35 artes aproveitáveis, mas o item 4 repetiu as sombras erradas
+  e os brasões vieram com texto escrito. Faltam 4 imagens. Como: numa conversa nova do gerador, colar o prompt
+  da seção "Fila de refação (prompt mestre 3)" de `docs/design/art-prompts.md` e escrever `próximo` a cada vez
+  que o limite liberar; trazer as imagens dizendo o número do item. Para conferir: `ls docs/design/scenes/rpg/`
+  mostra `vice_alcohol_weak.webp` e `pillar_body.webp`. A cena da esteira (`treadmill`) é avulsa, com a folha do personagem
+  anexada; o prompt está em "Cena da esteira", no mesmo arquivo.
 
 - [ ] **Refazer a cena `phase_consolidation`** — origem: `art-milestones` · quando: quando o gerador de imagem liberar (não bloqueia nada)
   Por quê: as 28 artes extras chegaram em 2026-11-12, mas na `phase_consolidation` o personagem saiu com uma faixa
