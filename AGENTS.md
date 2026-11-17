@@ -179,7 +179,8 @@ src/data/
   `QuestControls.tsx` (`QuestCheck` com o pop ao concluir, `QuestPressArea`, a área de texto do card: toque abre a
   quest, toque longo abre o Pular, e `QuestAmountBar` e `QuestAmountControls`, a barra e os botões "−" e "+250 ml"
   da quest feita em passos, que entram no `QuestCard` e no `ChainCard` pela prop `amount` no lugar do check), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
-  miniatura da cena e camadas da cena apagada) e os ícones de `icons/TodayIcons.tsx` (troféu, estrela, barras de
+  miniatura da cena e camadas da cena apagada; `SceneThumb` aceita `aspectRatio` para arte quadrada, como as sombras
+  dos vícios) e os ícones de `icons/TodayIcons.tsx` (troféu, estrela, barras de
   energia).
 - Celebrações (dia completo, nível, hábito formado; os marcos usam o mesmo padrão): `CelebrationScreen` (tela
   cheia com a arte atrás, um herói que encolhe para caber no espaço livre de cima, texto embaixo e um único botão,
@@ -205,7 +206,8 @@ src/data/
   (`meter.ts`, altura da barra de um dia, com o traço mínimo para 0%).
 - Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
   `src/features/illustrations/scenes.ts` por `import` estático, com o ponto de foco de cada cena em
-  `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo.
+  `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo. As sombras dos vícios ficam à parte, em
+  `src/features/illustrations/viceArt.ts` (`VICE_ART`).
 - Abertura: `AppMark` (o ícone do app desenhado no app, com a chama de `icons/flamePath.ts` e as medidas
   `APP_MARK_*` do `tokens.ts`), mostrado pelo `AppOpening` (`src/features/app`) enquanto o app abre; as outras
   telas carregam com o `BootLoading`. O ícone e o favicon saem de `assets/icon.svg` (guia em `assets/README.md`).
