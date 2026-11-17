@@ -27,13 +27,13 @@ Specs em `specs/`, pelo `status` gravado em cada arquivo depois desta auditoria:
 
 | status | quantidade |
 |--------|-----------|
-| approved | 1 |
+| approved | 10 |
 | proposed | 0 |
 | in-progress | 1 |
 | deferred | 1 |
 | rejected | 0 |
 | superseded | 0 |
-| **total** | **3** |
+| **total** | **12** |
 
 Entregues e arquivadas em `docs/features/`: 26 specs (7 até a PR #2, 9 da PR #3, 3 da PR #4, 6 da PR #5 e 1 da PR #6).
 Subtarefas de épico entregues: 3, as três da `rules-engine`. Nenhuma feature tem trabalho sem commit. Uma entrega sem
@@ -79,6 +79,41 @@ acrescentou quatro regras provisórias sem constante nova (NC-R2, NC-R3, NC-R5 e
 `milestones-next-cycle`); o texto proposto para elas está nas perguntas NC-Q1, NC-Q3 e NC-Q11.
 
 Enquanto o texto não entra, um `/analyze` que leia essas seções do PRODUCT-SPEC parte de regra velha.
+
+## Specs de 2026-11-16 (aprovadas)
+
+Nove specs escritas fora do `/spec` e aprovadas em 2026-11-16: cinco corrigem o que apareceu no teste no iPhone
+(questionário, idioma e dados de saúde) e quatro usam as artes de RPG que chegaram em `docs/design/scenes/rpg/`.
+O texto novo que seis delas pediam entrou no PRODUCT-SPEC no mesmo dia: B2 e B5 a B8 no bloco base, S12 e o texto
+novo de S7, vaga de movimento, pontuação sem a base, dias disponíveis, quest `esteira` e a rampa dela, sombra do
+vício, companheiro e "antes da fase nativa" no Apple Health. A única pergunta aberta é o nome do companheiro.
+
+| # | id | roadmap | título | value | effort | depends_on | contends_on | texto no PRODUCT-SPEC |
+|---|----|---------|--------|-------|--------|------------|-------------|------------------|
+| 1 | [`health-no-simulated-data`](health-no-simulated-data.md) | F2 | Sem dados simulados do Apple Health | alto | M | — | — | aplicado |
+| 2 | [`language-toggle-fix`](language-toggle-fix.md) | F2 | Seletor de idioma em todo o onboarding | alto | P | — | — | não precisa |
+| 3 | [`exercise-baseline`](exercise-baseline.md) | F2 | Movimento garantido para quem é sedentário | alto | M | — | `src/engine/constants.ts` | aplicado |
+| 4 | [`weekly-availability`](weekly-availability.md) | F2 | Dias da semana disponíveis | alto | M | — | `src/engine/types.ts`, `src/engine/constants.ts` | aplicado |
+| 5 | [`exercise-modality-treadmill`](exercise-modality-treadmill.md) | F2 | Modalidade, equipamento em casa e esteira | alto | G | exercise-baseline | `src/engine/types.ts`, `src/engine/constants.ts` | aplicado |
+| 6 | [`companion`](companion.md) | F8 | Companheiro raposa | médio | M | — | `app/(tabs)/today.tsx` | aplicado |
+| 7 | [`vice-shadows`](vice-shadows.md) | F8 | Sombras dos vícios | médio | M | — | `src/engine/constants.ts` | aplicado |
+| 8 | [`journey-map`](journey-map.md) | F5 | Mapa da jornada dos 66 dias | médio | P | — | — | não precisa |
+| 9 | [`chapter-covers`](chapter-covers.md) | F4 | Capítulos da revisão semanal | baixo | P | — | — | não precisa |
+
+Por que nessa ordem: a 1 tira o dado falso que distorce o perfil, e a 3 depende de o perfil sair só das
+respostas. A 2 é um defeito pequeno e visível. As 3, 4 e 5 mexem nas mesmas partes do motor (questionário,
+tipos, constantes) e andam em sequência. As artes vêm depois; a `companion` antes da `chapter-covers`, porque as
+capas mostram a raposa.
+
+Lote paralelo possível: `language-toggle-fix`, `journey-map` e `chapter-covers` não colidem entre si nem com as
+specs do motor.
+
+O texto atrasado da seção "O texto do PRODUCT-SPEC ficou para trás" continua sem aplicar. A B2 da tabela do
+questionário já foi corrigida junto com a `exercise-baseline`; as linhas de B2 no § Perfil e no tipo Starter ainda
+dizem "Iniciante".
+
+Recomendação para o próximo `/cycle`: `health-no-simulated-data`, seguida de `language-toggle-fix` e
+`exercise-baseline`. A `companion` espera o nome do companheiro.
 
 ## Ordem recomendada
 
