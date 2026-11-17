@@ -617,6 +617,14 @@ Formato de cada item:
   conferir também a arte `vice_relapse` no aviso da Hoje. Sem isso: uma arte que pareça imprópria no aparelho só aparece
   no uso real. Para conferir: a sombra mostra o vulto encapuzado com a tela no lugar do rosto, e nada que você não
   queira ver na tela do celular.
+- [ ] **Conferir no iPhone o mapa da jornada** — origem: `journey-map` · quando: depois do merge, no Expo Go
+  Por quê: as três artes do mapa têm de 164 a 199 KB, mais que as cenas de quest, e o peso, a nitidez e o recorte da
+  trilha só aparecem de verdade no aparelho; o VoiceOver também só existe lá. Como: `pnpm start`, ler o QR com a
+  câmera, abrir o Insight e rolar a tela inteira; tocar no card "Jornada" e rolar as três regiões; com o VoiceOver
+  ligado, parar no card e ouvir a dica. Não precisa de build novo, backup nem permissão. Sem isso: um engasgo na
+  rolagem do Insight ou uma trilha cortada fora do recorte só aparece no uso real. Para conferir: a rolagem não
+  engasga, a trilha luminosa aparece em cada faixa e o VoiceOver lê o card como link, com "Abre as três regiões da
+  jornada".
 
 ## Feito
 
