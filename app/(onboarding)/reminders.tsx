@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { ReminderIntroCard } from "@/features/reminders/ReminderIntroCard";
 import { useReminderPrompt } from "@/features/reminders/useReminderPrompt";
 import { AppText } from "@/ui/components/AppText";
@@ -40,7 +41,7 @@ export default function ReminderPermissionScreen() {
   );
 
   return (
-    <Screen scroll centerContent footer={footer}>
+    <Screen scroll centerContent accessory={<LanguageToggle />} footer={footer}>
       <View style={styles.content}>
         <IconTile tone="accent">
           <BellIcon color={colors.accent} />

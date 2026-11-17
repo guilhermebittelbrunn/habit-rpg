@@ -3,15 +3,20 @@ import {
   BEDTIME_QUEST,
   ENVIRONMENT_QUEST,
   FOCUS_QUEST_COUNT,
+  LOW_IMPACT_MOVEMENT_QUEST,
+  LOW_IMPACT_RESTRICTIONS,
+  MOVEMENT_QUEST,
+  MOVEMENT_SLOT_TRAINING_DAYS,
   PILLAR_BY_AREA,
   QUEST_BY_VICE,
   QUEST_LIMIT_BY_DOSE,
   QUESTS_PER_AREA,
   STEP_RESTRICTED_QUESTS,
+  TREADMILL_QUEST,
   VICE_QUEST_LIMIT,
   WAKE_QUEST,
 } from "../constants";
-import type { Pillar, Quest, QuestId, QuestSelection } from "../types";
+import type { Pillar, Quest, QuestId, QuestionnaireSignals, QuestSelection } from "../types";
 import {
   areaPillarsOf,
   coveredAttributes,
@@ -25,7 +30,7 @@ import { planGoal, questMinutes } from "./goals";
 import { preferredQuests } from "./preferred";
 import { scoreQuest } from "./score";
 
-/** Steps 1 to 6 of the plan assembly: base, sleep, focus, other areas, vices and the cut. */
+/** Steps 1 to 6 of the plan assembly: base, sleep, movement, focus, other areas, vices and the cut. */
 export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
   validatePlannerInput(input);
   const { signals, profile } = input;
@@ -41,6 +46,7 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
       profile,
       areaPillars,
       covered: coveredAttributes(selected.map((item) => item.questId)),
+      modalities: signals.modalities,
     });
 
   const preferred = preferredQuests(signals, eligible).map(questById);
@@ -68,6 +74,9 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
   if (signals.sleepHelp !== "no") selected.push({ questId: WAKE_QUEST, step: "sleep", score: null });
   if (signals.sleepHelp === "sleep_more")
     selected.push({ questId: BEDTIME_QUEST, step: "sleep", score: null });
+
+  const movement = movementQuest(signals, isEligible);
+  if (movement && isEligible(movement)) selected.push({ questId: movement, step: "movement", score: null });
 
   for (let pick = 0; pick < FOCUS_QUEST_COUNT; pick++) pickBest(profile.focus, "focus");
 
@@ -99,6 +108,14 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
     dropEnvironmentWithoutVice(selected);
   }
   return selected;
+}
+
+/** Eligibility already asks for a treadmill at home and a walking kind of exercise in B7. */
+function movementQuest(signals: QuestionnaireSignals, isEligible: (id: QuestId) => boolean): QuestId | null {
+  if (signals.trainingDays !== MOVEMENT_SLOT_TRAINING_DAYS) return null;
+  const lowImpact = signals.restrictions.some((restriction) => LOW_IMPACT_RESTRICTIONS.includes(restriction));
+  if (lowImpact) return LOW_IMPACT_MOVEMENT_QUEST;
+  return isEligible(TREADMILL_QUEST) ? TREADMILL_QUEST : MOVEMENT_QUEST;
 }
 
 // Adjusting the environment only supports a vice quest; once the cut or the review removes the last one, it goes

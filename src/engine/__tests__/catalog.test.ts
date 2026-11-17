@@ -11,12 +11,21 @@ import {
   PREFERRED_QUESTS_BY_MIND_ISSUE,
   PREFERRED_QUESTS_BY_PURPOSE_FOCUS,
   PREFERRED_QUESTS_BY_WORK_FOCUS,
+  TREADMILL_MODALITIES,
+  TREADMILL_START_BY_ACTIVITY,
 } from "@/engine/constants";
-import { ANCHORS, EQUIPMENT, RELAPSE_TRIGGERS, RESTRICTIONS, type Restriction } from "@/engine/questionnaire";
+import {
+  ANCHORS,
+  EQUIPMENT,
+  MODALITIES,
+  RELAPSE_TRIGGERS,
+  RESTRICTIONS,
+  type Restriction,
+} from "@/engine/questionnaire";
 import { ATTRIBUTES, PILLARS, type Quest, type QuestId } from "@/engine/types";
 
 const ABSTINENCE_QUESTS: readonly QuestId[] = ["no_porn", "no_alcohol", "no_smoking"];
-const NO_CONSTRAINTS = { restrictions: [], equipment: [] } as const;
+const NO_CONSTRAINTS = { restrictions: [], equipment: [], modalities: [] } as const;
 
 function quest(id: QuestId): Quest {
   const found = QUEST_CATALOG.find((candidate) => candidate.id === id);
@@ -25,15 +34,15 @@ function quest(id: QuestId): Quest {
 }
 
 function availableIds(restrictions: readonly Restriction[]): QuestId[] {
-  return availableQuests({ restrictions, equipment: [] }).map((candidate) => candidate.id);
+  return availableQuests({ restrictions, equipment: [], modalities: [] }).map((candidate) => candidate.id);
 }
 
 describe("catálogo de quests", () => {
-  it("o catálogo tem 32 quests com ids únicos", () => {
+  it("o catálogo tem 33 quests com ids únicos", () => {
     const ids = QUEST_CATALOG.map((candidate) => candidate.id);
 
-    expect(ids).toHaveLength(32);
-    expect(new Set(ids).size).toBe(32);
+    expect(ids).toHaveLength(33);
+    expect(new Set(ids).size).toBe(33);
   });
 
   it("toda quest alimenta exatamente 2 atributos distintos", () => {
@@ -85,20 +94,24 @@ describe("filtros por restrição e equipamento", () => {
     expect(ids).toHaveLength(30);
     expect(ids).not.toContain("strength_training");
     expect(ids).not.toContain("cycling");
+    expect(ids).not.toContain("treadmill");
   });
 
-  it("academia libera o treino de força", () => {
-    expect(isQuestAllowed(quest("strength_training"), { restrictions: [], equipment: ["gym"] })).toBe(true);
+  it("academia em B6 libera o treino de força", () => {
+    expect(isQuestAllowed(quest("strength_training"), { ...NO_CONSTRAINTS, equipment: ["gym"] })).toBe(true);
     expect(isQuestAllowed(quest("strength_training"), NO_CONSTRAINTS)).toBe(false);
   });
 
-  it("bicicleta libera Pedalar", () => {
-    expect(isQuestAllowed(quest("cycling"), { restrictions: [], equipment: ["bike"] })).toBe(true);
+  it("bicicleta em B5 libera Pedalar", () => {
+    expect(isQuestAllowed(quest("cycling"), { ...NO_CONSTRAINTS, equipment: ["bike"] })).toBe(true);
   });
 
-  it("piscina não libera nenhuma quest", () => {
-    expect(availableQuests({ restrictions: [], equipment: ["pool"] })).toHaveLength(30);
-  });
+  it.each(["pool", "park_street", "dumbbells", "resistance_band", "pull_up_bar"] as const)(
+    "%s não libera nenhuma quest",
+    (item) => {
+      expect(availableQuests({ ...NO_CONSTRAINTS, equipment: [item] })).toHaveLength(30);
+    },
+  );
 
   it("com todas as restrições e sem equipamento o catálogo filtrado ainda tem 27 quests", () => {
     const ids = availableIds(RESTRICTIONS);
@@ -110,9 +123,11 @@ describe("filtros por restrição e equipamento", () => {
   });
 
   it("com todas as restrições e todo equipamento o treino de força e Pedalar continuam liberados", () => {
-    const ids = availableQuests({ restrictions: RESTRICTIONS, equipment: EQUIPMENT }).map(
-      (candidate) => candidate.id,
-    );
+    const ids = availableQuests({
+      restrictions: RESTRICTIONS,
+      equipment: EQUIPMENT,
+      modalities: MODALITIES,
+    }).map((candidate) => candidate.id);
 
     expect(ids).toHaveLength(29);
     expect(ids).toContain("strength_training");
@@ -129,11 +144,71 @@ describe("filtros por restrição e equipamento", () => {
   });
 
   it("limitação geral não tira força nem bike com o equipamento", () => {
-    const constraints = { restrictions: GENERAL_LIMITATIONS, equipment: ["gym", "bike"] } as const;
+    const constraints = {
+      restrictions: GENERAL_LIMITATIONS,
+      equipment: ["gym", "bike"],
+      modalities: [],
+    } as const;
 
     expect(isQuestAllowed(quest("strength_training"), constraints)).toBe(true);
     expect(isQuestAllowed(quest("cycling"), constraints)).toBe(true);
     expect(isQuestAllowed(quest("stretching"), constraints)).toBe(true);
+  });
+
+  it("MT-R6: esteira em B5 com esteira ou caminhar em B7 libera a esteira", () => {
+    for (const modality of TREADMILL_MODALITIES) {
+      expect(
+        isQuestAllowed(quest("treadmill"), {
+          ...NO_CONSTRAINTS,
+          equipment: ["treadmill"],
+          modalities: [modality],
+        }),
+        modality,
+      ).toBe(true);
+    }
+    expect(quest("treadmill").filters.requiresAnyModality).toEqual(["treadmill", "walk_street"]);
+  });
+
+  it("MT-R6: esteira sem modalidade de caminhada fica de fora", () => {
+    const others = MODALITIES.filter((modality) => !TREADMILL_MODALITIES.includes(modality));
+
+    expect(
+      isQuestAllowed(quest("treadmill"), { ...NO_CONSTRAINTS, equipment: ["treadmill"], modalities: others }),
+    ).toBe(false);
+    expect(isQuestAllowed(quest("treadmill"), { ...NO_CONSTRAINTS, equipment: ["treadmill"] })).toBe(false);
+  });
+
+  it("MT-R6: caminhar em B7 sem esteira em B5 não libera a esteira", () => {
+    expect(isQuestAllowed(quest("treadmill"), { ...NO_CONSTRAINTS, modalities: ["walk_street"] })).toBe(
+      false,
+    );
+  });
+
+  it("quest sem modalidade exigida ignora B7", () => {
+    expect(isQuestAllowed(quest("walk_run"), { ...NO_CONSTRAINTS, modalities: ["swimming"] })).toBe(true);
+  });
+
+  it.each(["knee", "ankle", "hip", "joints", "heart_breathing", ...GENERAL_LIMITATIONS] as const)(
+    "MT-R7: a limitação %s tira a esteira",
+    (restriction) => {
+      const constraints = {
+        restrictions: [restriction],
+        equipment: ["treadmill"],
+        modalities: ["treadmill"],
+      } as const;
+
+      expect(isQuestAllowed(quest("treadmill"), constraints)).toBe(false);
+    },
+  );
+
+  it("MT-R7: costas e ombro não tiram a esteira", () => {
+    const constraints = {
+      restrictions: ["back", "shoulder"],
+      equipment: ["treadmill"],
+      modalities: ["treadmill"],
+    } as const;
+
+    expect(isQuestAllowed(quest("treadmill"), constraints)).toBe(true);
   });
 
   it("catálogo vazio devolve lista vazia", () => {
@@ -153,15 +228,25 @@ describe("âncora e versão mínima", () => {
   });
 
   it("a versão mínima não passa da meta inicial", () => {
+    const shortestSession = Math.min(
+      ...Object.values(TREADMILL_START_BY_ACTIVITY).map(({ minutes }) => minutes),
+    );
     for (const { id, goal, minimalVersion } of QUEST_CATALOG) {
-      if (goal.kind !== "amount" || minimalVersion === null) continue;
+      if (minimalVersion === null) continue;
+      if (goal.kind === "session") {
+        expect(minimalVersion, id).toBeGreaterThan(0);
+        expect(minimalVersion, id).toBeLessThanOrEqual(shortestSession);
+      }
+      if (goal.kind !== "amount") continue;
       expect(minimalVersion, id).toBeGreaterThan(0);
       expect(minimalVersion, id).toBeLessThanOrEqual(goal.start);
     }
   });
 
   it("quests sim/não e de horário de sono não têm versão mínima numérica", () => {
-    const withoutNumber = QUEST_CATALOG.filter(({ goal }) => goal.kind !== "amount");
+    const withoutNumber = QUEST_CATALOG.filter(
+      ({ goal }) => goal.kind !== "amount" && goal.kind !== "session",
+    );
 
     expect(withoutNumber.length).toBeGreaterThan(0);
     for (const { id, minimalVersion } of withoutNumber) expect(minimalVersion, id).toBeNull();

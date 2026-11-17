@@ -8,6 +8,7 @@ import { calendarDate } from "@/features/insight/useInsightText";
 import { routeAfterOnboarding } from "@/features/onboarding/afterOnboarding";
 import { JourneyAttributesCard } from "@/features/onboarding/JourneyAttributesCard";
 import { SHORT_DATE_FORMAT, SPOKEN_DATE_FORMAT } from "@/features/onboarding/journeyDates";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
 import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { StartDatePicker } from "@/features/onboarding/StartDatePicker";
@@ -65,6 +66,11 @@ export default function JourneySummaryScreen() {
   return (
     <HeroScreen
       hero={<SceneHero source={onboardingScene("plan")} focus={DEFAULT_SCENE_FOCUS} />}
+      overlay={
+        <View style={styles.toggle}>
+          <LanguageToggle />
+        </View>
+      }
       footer={footer}
     >
       <View style={styles.heading}>
@@ -105,4 +111,5 @@ export default function JourneySummaryScreen() {
 const styles = StyleSheet.create({
   heading: { gap: space[2] },
   dates: { flexDirection: "row", gap: space[3] },
+  toggle: { marginLeft: "auto" },
 });

@@ -32,7 +32,7 @@ respeite o Biome (`pnpm check` / `pnpm fix`).
 | `src/health/` | Saúde | `HealthProvider`: implementação simulada (até a F9) e HealthKit (F9). A única porta para dados de saúde. |
 | `src/ui/` | Design system | Tokens (cores, tipografia, espaçamento) e componentes (cards, chips, barras, radar). |
 | `src/features/<feature>/` | Feature | Hooks e componentes de uma tela, ligando motor + dados + UI. |
-| `src/state/` | Estado | Stores Zustand (sessão do app, preferências). |
+| `src/state/` | Estado | Stores Zustand só de sessão (celebrações, revisão, onboarding). O idioma vem do i18next. |
 | `src/i18n/` | Idiomas | Dicionários pt-BR e en + teste de paridade. |
 | `assets/` | Assets | Fontes, ícones e ilustrações. |
 | `specs/` | Backlog | O que ainda falta construir. Entrada do pipeline. |

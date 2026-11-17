@@ -4,6 +4,7 @@ import { AUTOMATICITY_MAX, AUTOMATICITY_MIN, LIKING_MAX, LIKING_MIN } from "@/en
 import type { QuestDecision, QuestNotes, ReviewCard, ReviewOutcome } from "@/engine/types";
 import { AppText, Card, colors, ScaleSelector, SceneStrip, space } from "@/ui";
 import { questScene, questSceneFocus } from "../illustrations/scenes";
+import type { ShadowLine } from "../shadows/useShadowText";
 import type { ReviewText } from "./useReviewText";
 
 export interface ReviewQuestCardProps {
@@ -12,6 +13,8 @@ export interface ReviewQuestCardProps {
   graduationXp: number;
   decision: QuestDecision;
   notes: QuestNotes;
+  /** The vice shadow's stage change in the week; null without one. */
+  shadowLine: ShadowLine | null;
   disabled: boolean;
   onNote(field: keyof QuestNotes, value: number): void;
 }
@@ -31,6 +34,7 @@ export function ReviewQuestCard({
   graduationXp,
   decision,
   notes,
+  shadowLine,
   disabled,
   onNote,
 }: ReviewQuestCardProps) {
@@ -66,6 +70,11 @@ export function ReviewQuestCard({
           </>
         ) : null}
         {hold ? <AppText tone="muted">{hold}</AppText> : null}
+        {shadowLine ? (
+          <AppText tone={shadowLine.weaker ? "default" : "muted"} style={shadowLine.weaker && styles.weaker}>
+            {shadowLine.text}
+          </AppText>
+        ) : null}
         {leavesPlan ? (
           <AppText variant="bodyStrong" tone="accent">
             {t("review.card.choice", { choice: text.choice(decision) })}
@@ -110,5 +119,6 @@ const styles = StyleSheet.create({
   upper: { textTransform: "uppercase" },
   graduated: { color: colors.gold },
   raised: { color: colors.success },
+  weaker: { color: colors.success },
   question: { marginTop: space[2] },
 });

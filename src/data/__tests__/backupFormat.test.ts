@@ -297,6 +297,94 @@ describe("parseBackup — versão", () => {
     }
   });
 
+  it("a subida da versão 9 acrescenta a tabela de sessões vazia", () => {
+    const upgrade = BACKUP_UPGRADES[9];
+    if (!upgrade) throw new Error("missing step 9");
+
+    expect(upgrade({ quest_amounts: [], xp_ledger: [] })).toEqual({
+      quest_amounts: [],
+      xp_ledger: [],
+      quest_sessions: [],
+    });
+  });
+
+  it("um arquivo da versão 9 importa como versão atual, sem sessões", () => {
+    const text = backupTextWith((document) => {
+      document.schemaVersion = 9;
+      delete document.tables.quest_sessions;
+    });
+
+    const parsed = parseBackup(text);
+
+    expect(parsed.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(parsed.tables.quest_sessions).toEqual([]);
+    expect(parsed.tables.quest_amounts).toEqual(backupTablesFixture().quest_amounts);
+  });
+
+  it("um arquivo da versão atual sem a tabela de sessões é recusado", () => {
+    expect(
+      refusalOf((document) => {
+        delete document.tables.quest_sessions;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
+  it("sessão com tempo e distância juntos é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        firstRow(document.tables, "quest_sessions").distance_m = 2000;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
+  it("sessão com tempo sem velocidade ou sem nenhum valor é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        firstRow(document.tables, "quest_sessions").speed_deci_kmh = null;
+      }),
+    ).toBe("BACKUP_INVALID");
+    expect(
+      refusalOf((document) => {
+        const row = firstRow(document.tables, "quest_sessions");
+        row.minutes = null;
+        row.speed_deci_kmh = null;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
+  it("velocidade fora da faixa é recusada", () => {
+    for (const speed of [9, 251, 45.5, "45"]) {
+      expect(
+        refusalOf((document) => {
+          firstRow(document.tables, "quest_sessions").speed_deci_kmh = speed;
+        }),
+      ).toBe("BACKUP_INVALID");
+    }
+  });
+
+  it("minutos e distância fora da faixa são recusados", () => {
+    expect(
+      refusalOf((document) => {
+        firstRow(document.tables, "quest_sessions").minutes = 0;
+      }),
+    ).toBe("BACKUP_INVALID");
+    expect(
+      refusalOf((document) => {
+        const row = document.tables.quest_sessions?.[1];
+        if (!row) throw new Error("fixture without a distance session");
+        row.distance_m = 50001;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
+  it("sessão de programa que não está no arquivo é recusada", () => {
+    expect(
+      refusalOf((document) => {
+        firstRow(document.tables, "quest_sessions").program_id = 99;
+      }),
+    ).toBe("BACKUP_INVALID");
+  });
+
   it("falta de um passo de subida recusa o arquivo", () => {
     expect(() => upgradeTables({}, 3, 6, { 3: (tables) => tables })).toThrow(
       expect.objectContaining({ code: "BACKUP_INVALID" }),

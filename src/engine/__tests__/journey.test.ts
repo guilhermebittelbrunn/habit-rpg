@@ -28,6 +28,7 @@ function summaryFrom(startDate: LocalDate) {
   return journeySummary({
     planner: plannerInputBuilder({
       signals: signalsBuilder({ wakeTarget: "between_7_8", sleepHelp: "sleep_more" }),
+      healthSource: "appleHealth",
       medianWakeTime: "09:30",
       startDate,
     }),

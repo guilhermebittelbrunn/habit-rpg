@@ -1,7 +1,7 @@
 ---
 id: weekly-availability
 title: Dias da semana disponíveis para os hábitos
-status: approved
+status: in-progress
 roadmap: F2
 value: alto
 effort: M
@@ -9,8 +9,8 @@ area: [engine, data, app, i18n]
 expo_go: sim
 depends_on: []
 contends_on: [src/engine/types.ts, src/engine/constants.ts]
-feature: -
-updated: 2026-11-16
+feature: weekly-availability
+updated: 2026-11-17
 ---
 
 # Dias da semana disponíveis para os hábitos
@@ -49,15 +49,25 @@ no ritmo de cada um.
 
 ## Proposta — corte mínimo
 
-- [ ] Uma pergunta nova no bloco base: "Em quais dias da semana você consegue praticar seus hábitos?", com os
+- [x] Uma pergunta nova no bloco base: "Em quais dias da semana você consegue praticar seus hábitos?", com os
       sete dias e atalhos "Dias úteis", "Seg, qua e sex" e "Todos".
-- [ ] As quests de prática (treino, estudo, leitura, meditação e as demais com frequência menor que 7)
+- [x] As quests de prática (treino, estudo, leitura, meditação e as demais com frequência menor que 7)
       só caem nos dias escolhidos. As quests de rotina diária (água, sono, limites e abstinência) continuam
       todos os dias.
-- [ ] A frequência inicial respeita o número de dias escolhidos, e a rampa só soma dias dentro deles.
-- [ ] Os dias de cada quest continuam fixos de semana a semana (KB-8).
-- [ ] Respostas antigas, sem a pergunta, valem como "todos os dias".
-- [ ] Teste do motor com os casos "seg, qua e sex", "dias úteis" e "todos".
+- [x] A frequência inicial respeita o número de dias escolhidos, e a rampa só soma dias dentro deles.
+- [x] Os dias de cada quest continuam fixos de semana a semana (KB-8).
+- [x] Respostas antigas, sem a pergunta, valem como "todos os dias".
+- [x] Teste do motor com os casos "seg, qua e sex", "dias úteis" e "todos".
+
+Nota da auditoria incremental de 2026-11-17 (branch `guilhermebittelbrunn/cycle-command-v3`, sem commit; `origin/main` continua em `04d9666`): os seis itens estão no código do working tree. S12 está no bloco base
+(`src/engine/questionnaire/questions.ts:242`), com os atalhos em `src/features/onboarding/OptionShortcuts.tsx`, usado em
+`app/(onboarding)/questions.tsx`. `availableDays` recebe os dias da S12 (`src/engine/planner/schedule.ts:22`), e as
+quests abaixo de 7× seguem esses dias, menos o acordar (`schedule.ts:17`). A partida usa `startDayLimit` nos chamadores
+(`src/engine/planner/compose.ts:37` e `:41`; `src/engine/planner/edit.ts:76`; `src/engine/progression/review.ts:128`,
+`:370` e `:378`). Respostas antigas sobem com os 7 dias (`src/engine/questionnaire/upgrade.ts:50`). Os testes WA-R estão
+em `src/engine/__tests__/planner.test.ts`, `weeklyReview.test.ts`, `currentDays.test.ts`, `nextCycle.test.ts` e
+`answersUpgrade.test.ts`. A feature passou por analyze, develop, review e test sem falha
+(`docs/features/weekly-availability/STATE.md`). Para fechar falta o merge em `main`.
 
 ### Telas
 

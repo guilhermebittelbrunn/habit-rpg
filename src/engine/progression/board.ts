@@ -29,6 +29,8 @@ export function goalDisplay(goal: PlanGoal): GoalDisplay {
       return { kind: "clock" };
     case "steps":
       return { kind: "steps" };
+    case "session":
+      return { kind: "session" };
     case "amount":
       return { kind: "amount", unit: goal.unit, limit: isUsageLimit(goal) };
   }

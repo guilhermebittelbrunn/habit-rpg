@@ -393,8 +393,26 @@ describe("metas por semana (R217)", () => {
 
   it("semanas 1 e 2, com a semana 2 em andamento", () => {
     expect(weeks({ today: day(10), completions: doneOn("push_ups", [1, 3, 8]) })).toEqual([
-      { weekNumber: 1, goal: 10, frequency: 3, minimalPhase: true, done: 2, scheduled: 3, inProgress: false },
-      { weekNumber: 2, goal: 10, frequency: 3, minimalPhase: true, done: 1, scheduled: 3, inProgress: true },
+      {
+        weekNumber: 1,
+        goal: 10,
+        frequency: 3,
+        minimalPhase: true,
+        session: null,
+        done: 2,
+        scheduled: 3,
+        inProgress: false,
+      },
+      {
+        weekNumber: 2,
+        goal: 10,
+        frequency: 3,
+        minimalPhase: true,
+        session: null,
+        done: 1,
+        scheduled: 3,
+        inProgress: true,
+      },
     ]);
   });
 
@@ -494,5 +512,40 @@ describe("determinismo e entrada inválida das telas da quest", () => {
   it("data inválida lança INVALID_PROGRESS_INPUT", () => {
     expect(thrown(() => questDetail(detailInput({ date: "2026-13-40" })))).toMatchObject(invalid("date"));
     expect(thrown(() => questHistory(historyInput({ today: "2026-02-30" })))).toMatchObject(invalid("date"));
+  });
+});
+
+describe("registro da sessão na tela da quest", () => {
+  const STILL = {
+    kind: "session" as const,
+    start: { minutes: 15, speedKmh: 4.5 },
+    target: { minutes: 30, speedKmh: 6.5 },
+  };
+  const treadmill = (overrides: Partial<QuestDetailInput> = {}) =>
+    detailInput({
+      weeks: plan(weekItemBuilder("treadmill", { goal: 15, frequency: 3, days: [0, 2, 4] })),
+      quests: [programQuestBuilder("treadmill", { goal: STILL })],
+      questId: "treadmill",
+      ...overrides,
+    });
+
+  it("questDetail devolve o registro da esteira com met", () => {
+    const detail = questDetail(
+      treadmill({
+        sessions: [{ questId: "treadmill", date: day(1), entry: { kind: "distance", distanceKm: 0.75 } }],
+      }),
+    );
+
+    expect(detail.day?.session).toEqual({ minutes: 10, speedKmh: 4.5 });
+    expect(detail.sessionLog).toEqual({
+      entry: { kind: "distance", distanceKm: 0.75 },
+      distanceKm: 0.75,
+      met: true,
+    });
+  });
+
+  it("sem registro, ou numa quest sem meta de sessão, sessionLog é null", () => {
+    expect(questDetail(treadmill()).sessionLog).toBeNull();
+    expect(questDetail(detailInput()).sessionLog).toBeNull();
   });
 });

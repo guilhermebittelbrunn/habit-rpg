@@ -1,7 +1,9 @@
 import { buildDayBoard, type DayBoardInput } from "../progression/board";
 import { isMinimalPhase, type ProgramState, programQuestOf, validateProgramState } from "../progression/day";
+import { weekSession } from "../progression/ramp";
 import { questWeekRate } from "../progression/rates";
-import { validateLocalDate } from "../progression/validate";
+import { sessionLogView } from "../progression/session";
+import { catalogQuest, validateLocalDate } from "../progression/validate";
 import {
   isInProgram,
   isQuestLiveOn,
@@ -18,6 +20,7 @@ import type {
   QuestId,
   QuestWeekGoal,
   QuestWeekProgress,
+  SessionRecord,
 } from "../types";
 import { questStreak } from "../xp/streaks";
 import { completionXp } from "../xp/xp";
@@ -28,6 +31,8 @@ export interface QuestDetailInput extends DayBoardInput {
   questId: QuestId;
   /** Completions of this quest before `date`, in every program. */
   priorCompletions: number;
+  /** Sessions recorded on `date`. */
+  sessions?: readonly SessionRecord[];
 }
 
 export interface QuestHistoryInput extends InsightInput {
@@ -88,6 +93,7 @@ export function questDetail(input: QuestDetailInput): QuestDetail {
     recent,
     recentDone: recent.filter((entry) => entry.status === "done").length,
     recentMissed: recent.filter((entry) => entry.status === "missed").length,
+    sessionLog: sessionLogView(day, input.date, input.sessions ?? []),
   };
 }
 
@@ -105,11 +111,18 @@ function questWeekGoals(input: QuestHistoryInput): QuestWeekGoal[] {
     );
     const progress = weekProgress(input, input.questId, weekNumber, input.completions);
     if (!item || !progress) continue;
+    const minimalPhase = isMinimalPhase(input, { item, quest, weekNumber });
     goals.push({
       weekNumber,
       goal: item.goal,
       frequency: item.frequency,
-      minimalPhase: isMinimalPhase(input, { item, quest, weekNumber }),
+      minimalPhase,
+      session: weekSession(
+        quest.goal,
+        item.rampSteps,
+        minimalPhase,
+        catalogQuest(item.questId).minimalVersion,
+      ),
       done: progress.done,
       scheduled: progress.scheduled,
       inProgress: weekLastDay(program, weekNumber) >= input.today,

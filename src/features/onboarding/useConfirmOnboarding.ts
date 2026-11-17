@@ -49,6 +49,7 @@ export function useConfirmOnboarding(): ConfirmOnboarding {
           answers: pruneHiddenAnswers(inputs.answers),
           profile: inputs.profile,
           baseline: inputs.baseline,
+          healthSource: inputs.healthSource,
           plan,
         },
         now,

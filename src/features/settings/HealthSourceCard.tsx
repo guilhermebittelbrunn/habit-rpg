@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
+import { isMeasuredHealthSource } from "@/engine/health";
 import type { HealthSource } from "@/health";
 import { AppText } from "@/ui/components/AppText";
 import { Card } from "@/ui/components/Card";
@@ -12,7 +13,8 @@ export interface HealthSourceCardProps {
 
 export function HealthSourceCard({ source }: HealthSourceCardProps) {
   const { t } = useTranslation();
-  const value = t(`settings.health.source.${source}`);
+  const measured = isMeasuredHealthSource(source);
+  const value = measured ? t("settings.health.source.appleHealth") : t("settings.health.source.none");
 
   return (
     <Card>
@@ -27,7 +29,7 @@ export function HealthSourceCard({ source }: HealthSourceCardProps) {
           {value}
         </AppText>
       </View>
-      {source === "simulated" ? <AppText tone="muted">{t("settings.health.simulatedHint")}</AppText> : null}
+      {measured ? null : <AppText tone="muted">{t("settings.health.notConnectedHint")}</AppText>}
     </Card>
   );
 }

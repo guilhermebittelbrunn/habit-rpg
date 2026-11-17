@@ -3,10 +3,18 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { BootError } from "@/features/app/BootError";
+import { SETTINGS_FROM_ONBOARDING } from "@/features/backup/useImportBackup";
 import { onboardingScene } from "@/features/illustrations/scenes";
+import { BodyFields } from "@/features/onboarding/BodyFields";
 import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
-import { questionHint, questionOptions } from "@/features/onboarding/questionOptions";
+import { OptionShortcuts } from "@/features/onboarding/OptionShortcuts";
+import {
+  questionHint,
+  questionOptions,
+  questionShortcuts,
+  selectedOptions,
+} from "@/features/onboarding/questionOptions";
 import { useQuestionnaire } from "@/features/onboarding/useQuestionnaire";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
@@ -30,11 +38,12 @@ export default function QuestionsScreen() {
   const { question, value, progress } = step;
   const counter = { current: progress.position, total: progress.total };
   const hint = questionHint(t, question);
+  const shortcuts = questionShortcuts(t, question);
 
   function openRestore() {
     // This button sits where the welcome's "Start" was; the second tap of a double tap must not open Settings.
     if (Date.now() - mountedAt.current < REPEAT_PRESS_GUARD_MS) return;
-    router.push("/settings");
+    router.push({ pathname: "/settings", params: { from: SETTINGS_FROM_ONBOARDING } });
   }
 
   async function handleNext() {
@@ -84,6 +93,7 @@ export default function QuestionsScreen() {
       contentKey={question.id}
       scene={onboardingScene("questionnaire")}
       scroll
+      avoidKeyboard={question.kind === "body"}
       footer={footer}
     >
       <View style={styles.progress}>
@@ -102,6 +112,15 @@ export default function QuestionsScreen() {
         {t(`onboarding.${question.id}.title`)}
       </AppText>
       {hint ? <AppText tone="muted">{hint}</AppText> : null}
+      {shortcuts.length > 0 ? (
+        <OptionShortcuts
+          shortcuts={shortcuts}
+          activeId={step.activeShortcut}
+          disabled={questionnaire.isSaving}
+          accessibilityLabelOf={(shortcut) => t("questionnaire.shortcutA11y", { shortcut })}
+          onSelect={questionnaire.chooseShortcut}
+        />
+      ) : null}
       {question.kind === "scale" ? (
         <ScaleSelector
           min={question.min}
@@ -116,15 +135,24 @@ export default function QuestionsScreen() {
       ) : (
         <ChoiceList
           key={question.id}
-          mode={question.kind}
+          mode={question.kind === "multiple" ? "multiple" : "single"}
           options={questionOptions(t, question)}
-          selected={Array.isArray(value) ? value : typeof value === "string" ? [value] : []}
+          selected={selectedOptions(question, value)}
           ordered={question.kind === "multiple" && question.ordered === true}
           disabled={questionnaire.isSaving}
           onToggle={questionnaire.choose}
           rankLabel={(option, rank) => t("questionnaire.rankA11y", { option, rank })}
         />
       )}
+      {question.kind === "body" ? (
+        <BodyFields
+          question={question}
+          value={value}
+          invalid={step.measureInvalid}
+          disabled={questionnaire.isSaving}
+          onChange={questionnaire.setMeasure}
+        />
+      ) : null}
     </IllustratedScreen>
   );
 }

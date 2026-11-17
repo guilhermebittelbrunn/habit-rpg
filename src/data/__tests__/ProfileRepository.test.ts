@@ -53,13 +53,17 @@ describe("ProfileRepository", () => {
   it("grava e lê de volta o perfil e o baseline usado no cálculo", async () => {
     const answersId = await answersRepo.save(ANSWERS, NOW);
 
-    const id = await repo.save({ answersId, profile: PROFILE, baseline: BASELINE }, NOW);
+    const id = await repo.save(
+      { answersId, profile: PROFILE, baseline: BASELINE, healthSource: "appleHealth" },
+      NOW,
+    );
 
     expect(await repo.getLatest()).toEqual({
       id,
       answersId,
       profile: PROFILE,
       baseline: BASELINE,
+      healthSource: "appleHealth",
       createdAt: "2026-11-09T10:00:00.000Z",
     });
   });
@@ -74,7 +78,7 @@ describe("ProfileRepository", () => {
     const baseline = { avgDailySteps: 3100, workoutsPerWeek: 2.5, avgSleepHours: 6.2 };
     const answersId = await answersRepo.save(ANSWERS, NOW);
 
-    await repo.save({ answersId, profile: distinct, baseline }, NOW);
+    await repo.save({ answersId, profile: distinct, baseline, healthSource: "appleHealth" }, NOW);
 
     expect(await db.get("SELECT * FROM profiles")).toMatchObject({
       answers_id: answersId,
@@ -100,16 +104,47 @@ describe("ProfileRepository", () => {
 
   it("grava o perfil sem baseline quando não houve leitura de saúde", async () => {
     const answersId = await answersRepo.save(ANSWERS, NOW);
-    await repo.save({ answersId, profile: PROFILE, baseline: null }, NOW);
+    await repo.save({ answersId, profile: PROFILE, baseline: null, healthSource: null }, NOW);
 
-    expect((await repo.getLatest())?.baseline).toBeNull();
+    expect(await repo.getLatest()).toMatchObject({ baseline: null, healthSource: null });
+  });
+
+  it("grava a fonte da leitura junto do baseline", async () => {
+    const answersId = await answersRepo.save(ANSWERS, NOW);
+    await repo.save({ answersId, profile: PROFILE, baseline: BASELINE, healthSource: "simulated" }, NOW);
+
+    const row = await db.get<{ baseline: string }>("SELECT baseline FROM profiles");
+    expect(JSON.parse(row?.baseline ?? "null")).toEqual({ ...BASELINE, source: "simulated" });
+    expect(await repo.getLatest()).toMatchObject({ baseline: BASELINE, healthSource: "simulated" });
+  });
+
+  it("baseline gravado antes da fonte existir é lido como simulado, sem a chave da fonte", async () => {
+    const answersId = await answersRepo.save(ANSWERS, NOW);
+    const id = await repo.save({ answersId, profile: PROFILE, baseline: null, healthSource: null }, NOW);
+    await db.run("UPDATE profiles SET baseline = ? WHERE id = ?", [JSON.stringify(BASELINE), id]);
+
+    const latest = await repo.getLatest();
+
+    expect(latest?.baseline).toEqual(BASELINE);
+    expect(latest?.healthSource).toBe("simulated");
+  });
+
+  it("fonte desconhecida no baseline gravado também é lida como simulada", async () => {
+    const answersId = await answersRepo.save(ANSWERS, NOW);
+    const id = await repo.save({ answersId, profile: PROFILE, baseline: null, healthSource: null }, NOW);
+    await db.run("UPDATE profiles SET baseline = ? WHERE id = ?", [
+      JSON.stringify({ ...BASELINE, source: "healthConnect" }),
+      id,
+    ]);
+
+    expect(await repo.getLatest()).toMatchObject({ baseline: BASELINE, healthSource: "simulated" });
   });
 
   it("getLatest devolve o último perfil gravado", async () => {
     const answersId = await answersRepo.save(ANSWERS, NOW);
-    await repo.save({ answersId, profile: PROFILE, baseline: null }, NOW);
+    await repo.save({ answersId, profile: PROFILE, baseline: null, healthSource: null }, NOW);
     const latestId = await repo.save(
-      { answersId, profile: { ...PROFILE, focus: "rest" }, baseline: null },
+      { answersId, profile: { ...PROFILE, focus: "rest" }, baseline: null, healthSource: null },
       new Date("2026-11-10T10:00:00.000Z"),
     );
 
@@ -120,14 +155,16 @@ describe("ProfileRepository", () => {
   });
 
   it("lança DB_WRITE_FAILED quando answers_id não existe", async () => {
-    await expect(repo.save({ answersId: 999, profile: PROFILE, baseline: null }, NOW)).rejects.toMatchObject({
+    await expect(
+      repo.save({ answersId: 999, profile: PROFILE, baseline: null, healthSource: null }, NOW),
+    ).rejects.toMatchObject({
       code: "DB_WRITE_FAILED",
     });
   });
 
   it("apagar as respostas apaga o perfil derivado delas", async () => {
     const answersId = await answersRepo.save(ANSWERS, NOW);
-    await repo.save({ answersId, profile: PROFILE, baseline: null }, NOW);
+    await repo.save({ answersId, profile: PROFILE, baseline: null, healthSource: null }, NOW);
 
     await db.run("DELETE FROM answers WHERE id = ?", [answersId]);
 
@@ -139,7 +176,7 @@ describe("ProfileRepository", () => {
       db.transaction(async (tx) => {
         const answersId = await new AnswersRepository(tx).save(ANSWERS, NOW);
         await new ProfileRepository(tx).save(
-          { answersId, profile: { ...PROFILE, focus: null as never }, baseline: null },
+          { answersId, profile: { ...PROFILE, focus: null as never }, baseline: null, healthSource: null },
           NOW,
         );
       }),

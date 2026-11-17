@@ -11,8 +11,11 @@ import { usePlanText } from "@/features/onboarding/usePlanText";
 import { leaveTo } from "@/features/quest/leave";
 import { QuestDetailTiles } from "@/features/quest/QuestDetailTiles";
 import { RecentDays } from "@/features/quest/RecentDays";
+import { SessionLogCard } from "@/features/quest/SessionLogCard";
+import { SessionLogSheet } from "@/features/quest/SessionLogSheet";
 import { type QuestDetailData, useQuestDetail } from "@/features/quest/useQuestDetail";
 import { useQuestDetailActions } from "@/features/quest/useQuestDetailActions";
+import { ViceShadowCard } from "@/features/shadows/ViceShadowCard";
 import { SkipSheet } from "@/features/today/SkipSheet";
 import { useQuestText } from "@/features/today/useQuestText";
 import { AppText } from "@/ui/components/AppText";
@@ -115,12 +118,14 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
   const { t } = useTranslation();
   const text = useQuestText();
   const [skipOpen, setSkipOpen] = useState(false);
+  const [sessionOpen, setSessionOpen] = useState(false);
   const { detail, editable, date, relative } = data;
   const { actions, celebratingXp, busy } = detailActions;
   const name = text.name(quest);
   const status = text.status(quest);
   const caption = text.caption(quest);
   const streak = text.streak(quest);
+  const session = quest.status === "skipped" ? null : quest.session;
 
   const complete = () => {
     setSkipOpen(false);
@@ -209,6 +214,17 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
         ) : null}
       </View>
       <QuestDetailTiles quest={quest} week={detail.week} xp={detail.xp} relative={relative} date={date} />
+      {session ? (
+        <SessionLogCard
+          questName={name}
+          goal={session}
+          log={detail.sessionLog}
+          done={quest.status === "done"}
+          editable={editable}
+          disabled={busy}
+          onOpen={() => setSessionOpen(true)}
+        />
+      ) : null}
       <Card>
         <SectionLabel>{t("quest.detail.minimalLabel")}</SectionLabel>
         <AppText variant="bodyStrong">{text.minimal(quest)}</AppText>
@@ -219,6 +235,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
           </AppText>
         ) : null}
       </Card>
+      {data.shadow ? <ViceShadowCard shadow={data.shadow} /> : null}
       <RecentDays recent={detail.recent} done={detail.recentDone} missed={detail.recentMissed} />
       <View style={styles.attributesRow}>
         <AppText variant="label" tone="muted" style={[styles.upper, styles.attributes]}>
@@ -244,6 +261,21 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
         onDoMinimal={complete}
         onClose={() => setSkipOpen(false)}
       />
+      {session && sessionOpen && editable ? (
+        <SessionLogSheet
+          visible
+          questName={name}
+          goal={session}
+          logged={detail.sessionLog?.entry ?? null}
+          done={quest.status === "done"}
+          saving={actions.isSaving}
+          onSave={(entry) => {
+            setSessionOpen(false);
+            void actions.logSession(quest.questId, date, entry);
+          }}
+          onClose={() => setSessionOpen(false)}
+        />
+      ) : null}
     </HeroScreen>
   );
 }

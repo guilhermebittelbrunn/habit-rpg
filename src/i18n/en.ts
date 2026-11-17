@@ -6,6 +6,7 @@ const en: Dictionary = {
     loading: "Loading…",
     retry: "Try again",
     back: "Back",
+    decimalSeparator: ".",
   },
   boot: {
     programDays_one: "{{count}} day",
@@ -169,6 +170,8 @@ const en: Dictionary = {
     },
     goal: {
       limit: "up to {{value}}",
+      session:
+        "{{minutes}} min at {{speed, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} km/h (≈ {{distance, number(maximumFractionDigits: 1)}} km)",
       clock: "at {{time}}",
       steps: "{{count, number}} steps",
       milliliters_one: "{{count, number}} ml",
@@ -207,6 +210,11 @@ const en: Dictionary = {
     laterHint: "You can mark what you missed yesterday on Today and review by the end of the day.",
     rateNone: "Nothing scheduled this week",
     finishedNote: "Week 1 only. Leaves the plan after this review.",
+    shadow: {
+      weak: "The {{shadow}} weakened.",
+      fading: "The {{shadow}} is almost beaten.",
+      stronger: "The {{shadow}} grew back.",
+    },
     automaticity: {
       question: "How automatic is this already?",
       min: "{{value}} · not at all",
@@ -278,6 +286,7 @@ const en: Dictionary = {
       frequency_other: "{{count}}× per week",
       goalWithFrequency: "{{goal}} · {{frequency}}",
       minimal: "minimal version ({{minimal}})",
+      minimalSession: "minimal version of {{session}}",
       graduated: "Moves to Formed habits. +{{xp}} XP",
     },
     outcomes: {
@@ -437,6 +446,48 @@ const en: Dictionary = {
       goalWithFrequency: "{{goal}}, {{frequency}}",
       weeksEmpty: "The weeks show up once the quest starts.",
     },
+    session: {
+      label: "Session of the day",
+      empty: "Nothing logged. Completing counts as the day's goal.",
+      distanceOnly: "{{distance, number(maximumFractionDigits: 2)}} km",
+      met: "Counts as done",
+      metTodo: "Reaches the day's goal, but the quest is still to do",
+      short: "Below the goal of {{goal}}",
+      shortDone: "Below the goal of {{goal}}, but the quest is done",
+      log: "Log session",
+      edit: "Edit log",
+      logA11y: "Log the {{quest}} session",
+      editA11y: "Edit the {{quest}} log",
+      sheet: {
+        title: "How did the session go?",
+        goal: "Goal for the day: {{goal}}",
+        modesA11y: "How to log",
+        modes: {
+          time_speed: "Time and speed",
+          distance: "Distance only",
+        },
+        minutes: "Time",
+        minutesUnit: "min",
+        minutesA11y: "Time, in minutes",
+        minutesHint: "From {{min}} to {{max}} min",
+        speed: "Speed",
+        speedUnit: "km/h",
+        speedA11y: "Speed, in kilometres per hour",
+        speedHint: "From {{min, number}} to {{max, number}} km/h, one decimal place",
+        distance: "Distance",
+        distanceUnit: "km",
+        distanceA11y: "Distance, in kilometres",
+        distanceHint: "From {{min, number}} to {{max, number}} km",
+        derived: "Distance: ≈ {{distance, number(maximumFractionDigits: 1)}} km",
+        incomplete: "Fill in the fields to see whether it counts.",
+        willComplete: "Counts as done: saving completes the quest.",
+        stillDone: "Counts as done.",
+        stillTodo: "Below the goal: the quest stays to do.",
+        willUndo: "Below the goal: saving moves the quest back to do and takes the XP back.",
+        save: "Save",
+        cancel: "Cancel",
+      },
+    },
   },
   celebrate: {
     continue: "Continue",
@@ -595,12 +646,12 @@ const en: Dictionary = {
       label: "Apple Health",
       sourceLabel: "Data source",
       source: {
-        simulated: "Simulated",
+        none: "None yet",
         appleHealth: "Apple Health",
       },
       sourceA11y: "Health data source: {{source}}",
-      simulatedHint:
-        "In this version, health data is simulated. Your plan's starting point and the sleep in the weekly review come from it; reading real Apple Health data comes in a later version.",
+      notConnectedHint:
+        "In this version the app doesn't read Apple Health. Profile, plan, goals and the weekly review come from your answers alone; reading arrives in the native version.",
     },
     backup: {
       label: "Backup",
@@ -740,12 +791,47 @@ const en: Dictionary = {
       },
     },
     B5: {
-      title: "Equipment",
+      title: "What do you have at home to exercise with?",
+      options: {
+        treadmill: "Treadmill",
+        bike: "Bike or exercise bike",
+        dumbbells: "Dumbbells or kettlebell",
+        resistance_band: "Resistance band",
+        pull_up_bar: "Pull-up bar",
+        none: "None",
+      },
+    },
+    B6: {
+      title: "What can you use outside home?",
       options: {
         gym: "Gym",
-        bike: "Bike",
         pool: "Pool",
+        park_street: "Park or street",
         none: "None",
+      },
+    },
+    B7: {
+      title: "What kind of exercise do you prefer?",
+      options: {
+        walk_street: "Walking outside",
+        run: "Running",
+        treadmill: "Treadmill at home",
+        bike: "Cycling",
+        weights: "Weight training",
+        bodyweight: "Bodyweight training at home",
+        swimming: "Swimming",
+        stretch_yoga: "Stretching or yoga",
+        none: "No preference",
+      },
+    },
+    B8: {
+      title: "How active were you in the last 3 months?",
+      options: {
+        still: "Mostly inactive",
+        light_walks: "Light walks",
+        some_training: "Some training",
+        regular_training: "Regular training",
+        prefer_not: "I'd rather not say",
       },
     },
     C1: {
@@ -904,7 +990,7 @@ const en: Dictionary = {
       },
     },
     S7: {
-      title: "Confidence that you'll keep the routine for 7 days",
+      title: "How confident are you that you'll follow the plan on the days you picked?",
     },
     S8: {
       title: "How do you like to be challenged?",
@@ -946,6 +1032,23 @@ const en: Dictionary = {
         bedtime: "Going to bed",
       },
     },
+    S12: {
+      title: "On which days of the week can you practice your habits?",
+      options: {
+        mon: "Monday",
+        tue: "Tuesday",
+        wed: "Wednesday",
+        thu: "Thursday",
+        fri: "Friday",
+        sat: "Saturday",
+        sun: "Sunday",
+      },
+      shortcuts: {
+        work_days: "Weekdays",
+        mon_wed_fri: "Mon, Wed and Fri",
+        every_day: "Every day",
+      },
+    },
   },
   questionnaire: {
     progress: "{{current}} of {{total}}",
@@ -958,6 +1061,19 @@ const en: Dictionary = {
     },
     restoreBackup: "Used the app before? Restore a backup",
     rankA11y: "{{option}}, priority {{rank}}",
+    shortcutA11y: "Select {{shortcut}}",
+    body: {
+      privacy:
+        "Height and weight are optional. They stay on this device and only help pick a safe start on the treadmill.",
+      height: "Height",
+      weight: "Weight",
+      cm: "cm",
+      kg: "kg",
+      range: "Optional · {{min}} to {{max}} {{unit}}",
+      outOfRange: "Use a number from {{min}} to {{max}} {{unit}}",
+      heightA11y: "Height, in centimeters",
+      weightA11y: "Weight, in kilograms",
+    },
     scale: {
       min: "{{value}}: none",
       max: "{{value}}: complete",
@@ -993,7 +1109,6 @@ const en: Dictionary = {
   healthRead: {
     title: "Your starting point",
     intro: "We read the last 30 days of Apple Health to fit the plan to what you already do.",
-    simulated: "In this version, health data is simulated.",
     loading: "Reading Apple Health…",
     steps: "Steps per day",
     stepsValue: "{{value, number}}",
@@ -1007,7 +1122,12 @@ const en: Dictionary = {
     noData: {
       eyebrow: "No Apple Health data",
       title: "That's fine, the plan uses your answers",
-      body: "Goals start at the minimum and rise as you keep up. You can connect Apple Health later, in Settings.",
+      body: "Goals start at the minimum and rise as you keep up.",
+    },
+    unavailable: {
+      eyebrow: "Apple Health",
+      title: "Reading arrives in the native version",
+      body: "For now the app doesn't read Apple Health. Your profile, plan and goals come from your answers alone.",
     },
     continue: "Continue",
   },
@@ -1117,6 +1237,32 @@ const en: Dictionary = {
     projectionNote: "The projection assumes every week 1 quest done, every week, until Day {{day}}.",
     startToday: "Start today",
     startOn: "Start on {{date}}",
+  },
+  journeyMap: {
+    title: "Journey",
+    label: "Journey",
+    open: "See the journey",
+    empty: "Your journey shows up here once the program starts.",
+    progress: {
+      foundation: "Day {{day}} · {{dayIn}} of {{days}} foundation days",
+      building: "Day {{day}} · {{dayIn}} of {{days}} building days",
+      consolidation: "Day {{day}} · {{dayIn}} of {{days}} consolidation days",
+    },
+    finished: "Cycle complete · {{days}} of {{days}} days",
+    days: "Days {{first}} to {{last}}",
+    status: {
+      done: "Completed",
+      current: "You are here",
+      next: "Starts on Day {{day}}",
+    },
+    cardA11y: "Journey: {{phase}}, day {{dayIn}} of {{days}}. Day {{day}} of {{total}}",
+    cardFinishedA11y: "Journey: cycle complete, all three regions done",
+    cardHint: "Opens the three regions of the journey",
+    regionA11y: {
+      done: "{{phase}}, days {{first}} to {{last}}: completed",
+      current: "{{phase}}, days {{first}} to {{last}}: you are on day {{dayIn}} of {{days}}",
+      next: "{{phase}}, days {{first}} to {{last}}: starts on Day {{first}}",
+    },
   },
   contract: {
     eyebrow: "Last step",
@@ -1386,6 +1532,12 @@ const en: Dictionary = {
       action: "do something kind",
       minimalAction: "do one small kind gesture",
     },
+    treadmill: {
+      name: "Home treadmill",
+      minimal: "10 minutes on the treadmill",
+      action: "walk on the treadmill",
+      minimalAction: "walk 10 minutes on the treadmill",
+    },
   },
   substitutes: {
     read_10_min: "Read for 10 minutes",
@@ -1393,6 +1545,37 @@ const en: Dictionary = {
     guided_breathing: "Guided breathing",
     message_someone: "Text someone close",
     rehearsed_refusal: "Say no with a line you rehearsed",
+  },
+  shadows: {
+    name: {
+      social_media: "social media shadow",
+      porn: "porn shadow",
+      smoking: "smoking shadow",
+      gaming: "gaming shadow",
+      junk_food: "junk food shadow",
+      alcohol: "alcohol shadow",
+      procrastination: "procrastination shadow",
+    },
+    stage: {
+      strong: "Strong",
+      weak: "Weakened",
+      fading: "Almost beaten",
+    },
+    toWeak_one: "{{count}} more in a row to weaken it",
+    toWeak_other: "{{count}} more in a row to weaken it",
+    toFading_one: "{{count}} more in a row to almost beat it",
+    toFading_other: "{{count}} more in a row to almost beat it",
+    last: "It is gone once the quest becomes a formed habit.",
+    how: {
+      social_media: "Every scheduled day within your social media limit weakens it.",
+      porn: "Every scheduled day without porn weakens it.",
+      smoking: "Every scheduled day without smoking weakens it.",
+      gaming: "Every scheduled day within your gaming limit weakens it.",
+      junk_food: "A balanced meal takes the place of junk food: every day you do it weakens the shadow.",
+      alcohol: "Every scheduled day without drinking weakens it.",
+      procrastination:
+        "A focus block takes the place of procrastination: every day you do it weakens the shadow.",
+    },
   },
   errors: {
     DB_OPEN_FAILED: "Couldn't open the app data.",

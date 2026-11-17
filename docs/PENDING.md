@@ -384,16 +384,18 @@ Formato de cada item:
   do plano, olhar a fileira de cada card; depois ligar o VoiceOver e passar o dedo pela fileira. Sem isso: o
   `/test` marca esse ponto como 🔒. Para conferir: as iniciais dos dias não cortam, as 7 células cabem na largura
   do card, e o VoiceOver lê de uma vez algo como "Treino de força, 4 vezes por semana: segunda-feira, …".
-- [ ] **Conferir na F9 de onde o treino parte e decidir o que fazer com perfis feitos com dado simulado** — origem: `engine-baseline-frequency` · quando: na F9 (`native-healthkit`)
-  Por quê: o perfil não guarda de onde veio a leitura de saúde, e a revisão semanal usa a fonte do provider em uso.
-  Depois da F9, um perfil feito com o simulado passa a contar como medido nas quests que entram pela revisão. Além
-  disso, com o Apple Health real, 0 treinos medidos vence o B2, e `workoutsPerWeek` conta treinos, não dias
-  distintos (dois treinos no mesmo dia contam 2). Como: no build da F9, com treinos registrados no Apple Health,
-  refazer o questionário com um B2 diferente do medido e ver o treino de força partir dos treinos medidos; depois
-  escolher entre guardar a fonte no perfil, pedir para refazer o questionário na F9 ou aceitar como está, e decidir
-  se 0 treinos medidos deve ceder ao B2. Sem isso: o treino de quem não registra treino no Apple Health começa pela
-  dose, e uma sugestão aceita na revisão pode partir do número simulado. Para conferir: o plano novo mostra o
-  treino de força com a frequência dos treinos medidos (arredondada para baixo, no máximo o alvo da quest).
+- [ ] **Conferir na F9 de onde o treino parte** — origem: `engine-baseline-frequency` · quando: na F9 (`native-healthkit`)
+  Por quê: com o Apple Health real, 0 treinos medidos vence o B2 (`currentTrainingDays`, em
+  `src/engine/planner/training.ts`), e `workoutsPerWeek` conta treinos, não dias distintos (dois treinos no mesmo
+  dia contam 2). Como: no build da F9, com treinos registrados no Apple Health, refazer o questionário com um B2
+  diferente do medido e ver o treino de força partir dos treinos medidos; depois decidir se 0 treinos medidos deve
+  ceder ao B2. Sem isso: o treino de quem não registra treino no Apple Health começa pela dose. Para conferir: o
+  plano novo mostra o treino de força com a frequência dos treinos medidos (arredondada para baixo, no máximo o
+  alvo da quest).
+  A outra metade deste item, o que fazer com perfis feitos com dado simulado, foi resolvida no código pela
+  `health-no-simulated-data` (aguardando merge): o perfil passa a gravar a fonte junto do baseline, a revisão lê
+  essa fonte em vez da do provider (`src/features/review/loadReviewInput.ts`), e um perfil antigo, sem fonte, é
+  lido como `simulated` e nunca conta como medido, nem depois da F9. Conferido lendo o código em 2026-11-16.
 - [ ] **Refazer o questionário para o programa partir dos dias que você já faz cada hábito (opcional)** — origem: `baseline-current-frequency` · quando: quando quiser, depois de abrir a versão com a pergunta "Já faço isso"
   Por quê: a resposta só existe enquanto o plano é montado no onboarding; o programa em andamento não muda. Como:
   Ajustes → "Refazer o questionário"; na tela do plano, tocar em "Já faço isso" em cada quest que você já pratica
@@ -524,6 +526,138 @@ Formato de cada item:
   Por quê: o ícone de reserva só aparece sem a arte, que vai empacotada. Como: com um build sem a arte, abrir a folha
   de energia com o VoiceOver. Sem isso: fica aceito pela leitura do código e pela passada no navegador. Para
   conferir: o VoiceOver lê só o rótulo de cada opção.
+- [ ] **Refazer o questionário para tirar o dado simulado do perfil (opcional)** — origem: `health-no-simulated-data` · quando: quando quiser, depois de abrir a versão sem dados simulados
+  Por quê: o perfil gravado antes desta versão teve os pilares calculados com passos, treinos e sono inventados pelo
+  provider simulado, e eles não são recalculados. Se o programa atual tem a quest "Caminhar", a meta dela também
+  partiu dos passos simulados e continua como está. A revisão semanal já ignora esses números. Como: Ajustes →
+  "Refazer o questionário", responder tudo e confirmar o plano novo no resumo da jornada. Dá para fazer junto com os
+  outros itens de refazer o questionário desta lista. Sem isso: nada quebra, mas o Insight e o Perfil continuam
+  mostrando pilares tirados do simulado. Para conferir: no plano do questionário refeito não aparece a quest
+  "Caminhar", a de meta em passos ("Caminhar depois de uma refeição" é outra quest e pode aparecer), e, se o plano
+  tiver a quest de acordar, o horário dela começa no alvo escolhido em S3.
+- [ ] **Conferir no iPhone a revisão semanal de um programa antigo** — origem: `health-no-simulated-data` · quando: na primeira revisão semanal depois de abrir a versão sem dados simulados
+  Por quê: o perfil gravado no SQLite do iPhone tem o baseline sem a fonte, e esse caso só foi medido no
+  `node:sqlite` dos testes. Como: `pnpm start`, ler o QR com a câmera, abrir o app com o programa em andamento e
+  fazer a revisão da semana quando ela abrir. Sem isso: o `/test` marca esse ponto como 🔒. Para conferir: a revisão
+  abre sem a tela de erro, nenhuma sugestão nem troca oferece "Caminhar" (a de passos), a quest de acordar não mostra o aviso de
+  limite de sono, e o card "Fonte dos dados" nos Ajustes mostra "Nenhuma por enquanto".
+- [ ] **Terminar ou descartar o questionário em andamento antes de abrir a versão com B2 para todos** — origem: `exercise-baseline` · quando: antes de abrir a versão nova no Expo Go
+  Por quê: o questionário passou para a versão 3, e o app descarta o rascunho gravado por outra versão, inclusive o
+  de "Refazer o questionário" dos Ajustes. Como: se houver um questionário pela metade no iPhone, termine-o na versão
+  atual antes de rodar `pnpm start` com a versão nova; se não der, aceite recomeçar. Sem isso: as respostas dadas até
+  ali somem e o app volta à A1 (ou à Hoje, no caso do refazer). Para conferir: depois de abrir a versão nova, um
+  questionário que você já tinha terminado não aparece de novo, e um questionário novo pergunta "Quantos dias por
+  semana você se exercita hoje?" logo antes da pergunta de sono (S1), mesmo sem marcar Saúde em A2.
+- [ ] **Conferir no iPhone a revisão semanal de um programa antigo com B2 lido como Nenhum** — origem: `exercise-baseline` · quando: na primeira revisão semanal depois de abrir a versão nova (dá para fazer junto com o item da `health-no-simulated-data` acima)
+  Por quê: as respostas gravadas na versão 2 sem a área Saúde não têm B2, e o app passa a lê-las com B2 = Nenhum. O
+  Vitest prova esse caminho no `node:sqlite`, mas o banco real do aparelho nunca passou por ele. Como: `pnpm start`,
+  ler o QR com a câmera, abrir o app com o programa em andamento e concluir a próxima revisão semanal quando ela
+  abrir. Sem isso: um erro na leitura das respostas antigas só aparece no uso real, e a revisão fica presa na tela
+  de erro. Para conferir: a revisão abre e fecha sem a tela de erro, e a Hoje mostra a semana seguinte; o programa
+  em andamento não ganha a quest "Caminhar depois de uma refeição" por causa disso.
+- [ ] **Refazer o questionário para usar os dias da semana escolhidos (opcional)** — origem: `weekly-availability` · quando: quando quiser, depois de instalar a versão com a pergunta dos dias
+  Por quê: o programa em andamento foi montado sem a pergunta e continua com os 7 dias; as respostas antigas são
+  lidas como "todos os dias". Só um questionário novo leva os dias escolhidos para o plano, e ele começa um programa
+  novo. Como: Ajustes → exportar o backup, se quiser guardar o programa atual; depois Ajustes → "Refazer o
+  questionário" e responder tudo. Dá para fazer junto com os outros itens de refazer o questionário desta lista. Sem
+  isso: nada quebra, e as quests de prática continuam podendo cair em qualquer dia. Para conferir: no plano novo, as
+  quests de treino, leitura, estudo e meditação marcam só os dias escolhidos no se–então.
+- [ ] **Terminar ou descartar o questionário em andamento antes de abrir a versão com os dias da semana** — origem: `weekly-availability` · quando: antes de abrir a versão nova no Expo Go
+  Por quê: o questionário passou para a versão 4, e o app descarta o rascunho gravado por outra versão. Como: o mesmo
+  do item da `exercise-baseline` acima; se as duas versões chegarem juntas, basta fazer uma vez. Sem isso: as
+  respostas dadas até ali somem e o app volta à A1. Para conferir: um questionário novo pergunta "Em quais dias da
+  semana você consegue praticar seus hábitos?" logo depois da pergunta de rotina (S5).
+- [ ] **Conferir no iPhone os atalhos dos dias e os lembretes só nos dias escolhidos** — origem: `weekly-availability` · quando: depois do merge, ao longo da primeira semana do programa novo
+  Por quê: a fileira de atalhos e o anúncio do VoiceOver só foram vistos no navegador, e os lembretes locais só
+  existem no aparelho. Como: `pnpm start`, ler o QR com a câmera, chegar à pergunta dos dias e conferir que "Dias
+  úteis", "Seg, qua e sex" e "Todos" quebram de linha sem cortar texto na fonte nativa; com o VoiceOver ligado, tocar
+  num atalho e ouvir "selecionado"; montar o plano com seg, qua e sex e acompanhar os lembretes por uma semana. Sem
+  isso: um corte de texto ou um lembrete fora dos dias só aparece no uso real. Para conferir: nenhum lembrete de
+  quest de prática chega em terça, quinta, sábado ou domingo; água e redes continuam todos os dias.
+- [ ] **Salvar a cena da esteira e pedir a ligação dela no app** — origem: `exercise-modality-treadmill` · quando: depois de gerar a cena pelo item "Gerar a fila de refação" acima (não bloqueia nada)
+  Por quê: a quest "Esteira em casa" entrou sem cena, e o card e a tela da quest mostram o fundo padrão. A geração da
+  imagem já está no item da fila de refação (prompt "Cena da esteira" em `docs/design/art-prompts.md`); este item cobre
+  só o que vem depois dela. Como: salvar a arte como `assets/illustrations/quests/treadmill.webp`, com até 100 KB, e
+  avisar no próximo `/cycle` para trocar o `null` de `treadmill` em `QUEST_SCENES`
+  (`src/features/illustrations/scenes.ts`) pelo import do arquivo. Sem isso: a esteira continua sem arte, sem outro
+  efeito. Para conferir: o card da esteira na Hoje mostra a cena no lugar do fundo padrão.
+- [ ] **Conferir no iPhone a pergunta da atividade com altura e peso** — origem: `exercise-modality-treadmill` · quando: depois do merge, na primeira vez que responder o questionário na versão nova
+  Por quê: o teclado numérico nativo, o recuo da tela quando o teclado abre e a leitura do VoiceOver só existem no
+  aparelho; o navegador do `/test` não mostra nenhum dos três. Como: `pnpm start`, ler o QR com a câmera e chegar à
+  pergunta "Como foi sua atividade nos últimos 3 meses?"; tocar em Altura e conferir que abre o teclado só de números;
+  com o teclado aberto, ver se o campo de peso e o botão Continuar continuam alcançáveis (rolando, se preciso) e se não
+  sobra uma faixa vazia grande entre o teclado e o rodapé; ligar o VoiceOver, tocar no campo e ouvir "Altura, em
+  centímetros" seguido da faixa aceita. Não precisa digitar seus dados reais: valores de teste servem. Sem isso: um
+  campo coberto pelo teclado só aparece no uso real. Para conferir: dá para digitar altura e peso e tocar em Continuar
+  sem fechar o teclado à força.
+- [ ] **Terminar ou descartar o questionário em andamento antes de abrir a versão com as perguntas de exercício** — origem: `exercise-modality-treadmill` · quando: antes de abrir a versão nova no Expo Go
+  Por quê: o questionário passou para a versão 5, e o app descarta o rascunho gravado por outra versão. Como: o mesmo
+  dos itens da `exercise-baseline` e da `weekly-availability` acima; se as versões chegarem juntas, basta fazer uma
+  vez. Sem isso: as respostas dadas até ali somem e o app volta à A1. Para conferir: um questionário novo pergunta "O
+  que você tem em casa para se exercitar?" logo depois da pergunta de quantos dias por semana você se exercita (B2).
+- [ ] **Exportar o backup antes de instalar a versão com as perguntas de exercício, caso queira poder voltar atrás** — origem: `exercise-modality-treadmill` · quando: antes de abrir a versão nova no Expo Go (opcional)
+  Por quê: respostas gravadas depois da atualização ficam com `questionnaire_version = 5`. Uma versão anterior do app
+  não conhece a 5 e recusa essas respostas com `unknown_version`, inclusive num backup exportado depois da atualização.
+  A versão nova lê sem problema as respostas antigas, então isso só importa se for preciso reverter. Como: Perfil →
+  Ajustes → "Exportar backup" e guardar o arquivo no app Arquivos; se um dia reverter para a versão anterior, restaure esse backup ou refaça o
+  questionário. Sem isso: depois de reverter, o programa gravado na versão 5 não abre na versão antiga. Para conferir:
+  o arquivo do backup existe com data anterior à atualização.
+- [ ] **Salvar as 6 sombras que faltam e pedir a ligação delas no app** — origem: `vice-shadows` · quando: depois de gerar as sombras pelo item "Gerar a fila de refação" acima (não bloqueia nada)
+  Por quê: junk food, álcool e procrastinação só têm a sombra forte. Nos estágios enfraquecido e quase vencido, a tela
+  da quest mostra essa arte mais apagada. A geração das imagens já está no item da fila de refação; este item cobre só o
+  que vem depois. Como: salvar cada arte como `assets/illustrations/vices/vice_<vício>_<estágio>.webp` (`junk_food`,
+  `alcohol` ou `procrastination`; `weak` ou `fading`), com até 100 KB, e avisar no próximo `/cycle` para trocar o
+  `null` de cada uma em `VICE_ART` (`src/features/illustrations/viceArt.ts`) pelo import do arquivo. Sem isso: as três
+  sombras continuam com a arte forte apagada, sem outro efeito. Para conferir: com 7 conclusões seguidas de "Sem
+  álcool", a tela da quest mostra a sombra enfraquecida própria, com opacidade cheia.
+- [ ] **Conferir no iPhone a sombra da pornografia** — origem: `vice-shadows` · quando: depois do merge, se "Pornografia" estiver marcada no questionário
+  Por quê: as três artes da sombra (`vice_porn_strong`, `vice_porn_weak`, `vice_porn_fading`) foram conferidas no
+  computador e não têm nudez nem conteúdo sexual, mas o tamanho e o recorte na tela do aparelho só aparecem no iPhone.
+  Como: `pnpm start`, ler o QR com a câmera, abrir a quest "Sem pornografia" e olhar a sombra; se ela entrar em resgate,
+  conferir também a arte `vice_relapse` no aviso da Hoje. Sem isso: uma arte que pareça imprópria no aparelho só aparece
+  no uso real. Para conferir: a sombra mostra o vulto encapuzado com a tela no lugar do rosto, e nada que você não
+  queira ver na tela do celular.
+- [ ] **Conferir no iPhone o mapa da jornada** — origem: `journey-map` · quando: depois do merge, no Expo Go
+  Por quê: as três artes do mapa têm de 164 a 199 KB, mais que as cenas de quest, e o peso, a nitidez e o recorte da
+  trilha só aparecem de verdade no aparelho; o VoiceOver também só existe lá. Como: `pnpm start`, ler o QR com a
+  câmera, abrir o Insight e rolar a tela inteira; tocar no card "Jornada" e rolar as três regiões; com o VoiceOver
+  ligado, parar no card e ouvir a dica. Não precisa de build novo, backup nem permissão. Sem isso: um engasgo na
+  rolagem do Insight ou uma trilha cortada fora do recorte só aparece no uso real. Para conferir: a rolagem não
+  engasga, a trilha luminosa aparece em cada faixa e o VoiceOver lê o card como link, com "Abre as três regiões da
+  jornada".
+- [ ] **Conferir no iPhone o seletor de idioma do onboarding** — origem: `language-toggle-fix` · quando: depois do `/test`, no Expo Go ligado ao `pnpm start`
+  Por quê: o defeito foi visto no aparelho, e a correção só foi reproduzida em Node e no navegador; VoiceOver, Fast
+  Refresh e fechar o Expo Go só existem no iPhone. A spec só fecha depois disto. Como: (1) com o VoiceOver ligado,
+  nas boas-vindas o primeiro item lido é "Idioma: Português (Brasil)", com a dica; repetir na `plan-review` e na
+  `contract`, onde o seletor vem antes do título; (2) a bandeira dentro do seletor aparece inteira nos dois idiomas;
+  (3) abrir a folha e fechar com o gesto de escape do VoiceOver (dois dedos em Z) não troca o idioma; (4) com programa
+  e lembretes ligados, refazer o questionário, trocar o idioma na pergunta 1 e terminar: o próximo lembrete chega no
+  idioma novo; (5) nas boas-vindas, tocar no seletor por cima da arte abre a folha; (6) na tela do plano, trocar para
+  English muda a tela inteira, e fechar o Expo Go por completo e reabrir mantém English; (7) com o app em English,
+  salvar uma mudança qualquer em `src/i18n/en.ts` com o `pnpm start` rodando (e desfazer depois): a tela continua em
+  English e o selo em "EN". Não precisa de build novo, backup nem permissão. Sem isso: o defeito original (texto em
+  português com o selo em "EN") pode continuar no aparelho sem ninguém ver. Para conferir: os sete passos acima
+  acontecem como descrito; o roteiro completo está no §8.3 do plano da feature (I1 a I4, LF-T13 a LF-T15).
+
+- [ ] **Exportar um backup antes de abrir a versão com o registro da esteira** — origem: `treadmill-session-log` · quando: antes de abrir no Expo Go a versão com a migration `0010`
+  Por quê: a `0010` só cria a tabela `quest_sessions` e não mexe em dado existente, mas a regra do repo pede backup
+  antes de toda migration, e um backup exportado pela versão nova (formato 10) não abre numa versão anterior do app
+  (`BACKUP_FROM_NEWER_APP`). Como: Ajustes → Exportar backup → salvar no app Arquivos; depois abrir a versão nova.
+  Sem isso: voltar para a versão anterior com os seus dados fica sem caminho. Para conferir: o arquivo aparece no
+  Arquivos com a data do dia, antes da primeira abertura da versão nova.
+- [ ] **Abrir no Expo Go a versão com o registro da esteira** — origem: `treadmill-session-log` · quando: depois do merge
+  Por quê: o `/test` mede a `0010` no `node:sqlite` e no `expo-sqlite` do navegador, não no SQLite do iPhone. Como:
+  `pnpm start`, ler o QR com a câmera, esperar a Hoje carregar sem a tela de erro de boot, abrir a esteira, tocar em
+  "Registrar sessão" e salvar um registro; fechar o Expo Go por completo (deslizar para cima no seletor de apps) e
+  reabrir. Sem isso: um erro da `0010` no SQLite nativo só aparece no uso real. Para conferir: depois de reabrir, o
+  card "Sessão do dia" mostra o mesmo registro.
+- [ ] **Conferir no iPhone a folha de registro da esteira** — origem: `treadmill-session-log` · quando: depois do `/test`
+  Por quê: o navegador não tem o teclado `decimal-pad`, o teclado que empurra a folha nem o VoiceOver. Como: na tela
+  da esteira, abrir "Registrar sessão", tocar em Velocidade e ver o teclado numérico com a vírgula (ou o ponto) da
+  região; digitar "4,5" e conferir que a folha sobe com o teclado sem cobrir o Salvar; com o VoiceOver ligado, ouvir
+  "Velocidade, em quilômetros por hora" seguido da dica da faixa. Sem isso: um Salvar escondido atrás do teclado só
+  aparece no uso. Para conferir: dá para digitar e salvar sem fechar o teclado, e o VoiceOver lê o nome e a dica de
+  cada campo.
 
 ## Feito
 

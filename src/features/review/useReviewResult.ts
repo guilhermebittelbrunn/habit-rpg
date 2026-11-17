@@ -19,9 +19,11 @@ import type {
   QuestNotes,
   ReviewCard,
   ReviewChoices,
+  ShadowChange,
   SuggestionStart,
   WeekReviewResult,
 } from "@/engine/types";
+import { visibleShadowChanges } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
 import { useReviewSession } from "@/state/review";
 import { toErrorCode } from "../app/toErrorCode";
@@ -53,6 +55,8 @@ export type ReviewResult =
       /** The decision in force for a quest; `keep` when none applies. */
       decisionOf(questId: QuestId): QuestDecision;
       swapOptions(questId: QuestId): readonly QuestId[];
+      /** The vice shadow's stage change in the week; null without one or when the quest graduates. */
+      shadowChange(questId: QuestId): ShadowChange | null;
       suggestionAvailable: boolean;
       /** First week of the suggested quest if accepted; null without a suggestion. */
       suggestionStart: SuggestionStart | null;
@@ -86,6 +90,7 @@ export function useReviewResult(): ReviewResult {
       const input = { ...loaded.input, notes };
       const result = reviewWeek(input);
       const choices = reviewChoicesOf(result, acceptSuggestion, decisions);
+      const shadows = visibleShadowChanges(loaded.shadowChanges, result);
       const xpOf = (kind: "week" | "graduation", questId: QuestId | null) =>
         result.xp
           .filter((entry) => entry.kind === kind && entry.questId === questId)
@@ -104,6 +109,7 @@ export function useReviewResult(): ReviewResult {
         graduationXp: (questId) => xpOf("graduation", questId),
         decisionOf: (questId) => decisionIn(choices, questId),
         swapOptions: (questId) => swapOptionsFor(result, choices, questId),
+        shadowChange: (questId) => shadows.find((change) => change.questId === questId) ?? null,
         suggestionAvailable: canAcceptSuggestion(result, choices),
         suggestionStart: suggestionStart(input, result),
         setNote,

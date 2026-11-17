@@ -243,6 +243,7 @@ describe("ReviewRepository", () => {
       notes: {},
       previous: {},
       sleepHours: null,
+      sleepSource: null,
     });
     await repo.save({ programId, result }, NOW);
 

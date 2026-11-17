@@ -8,14 +8,18 @@ import type {
   HealthGoal,
   LifeState,
   MindIssue,
+  Modality,
   Obstacle,
   PreferredTime,
   PurposeFocus,
+  RecentActivity,
+  Restriction,
   Rhythm,
   SleepQuality,
   TrainingDays,
   Vice,
   WakeTarget,
+  Weekday,
   WorkFocus,
 } from "./questionnaire/options";
 import {
@@ -24,11 +28,14 @@ import {
   type ClockMinutes,
   type DoseLevel,
   type Energy,
+  type HealthDataSource,
   PILLARS,
   type Pillar,
   type QuestId,
   type ReminderKind,
   type ResetType,
+  type SessionGoal,
+  type ShadowStage,
   type StreakContract,
 } from "./types";
 
@@ -38,6 +45,11 @@ export const MAX_AREA_FOCUS_ANSWERS = 2;
 export const AREA_WEIGHTS_BY_RANK = [3, 2, 1] as const;
 export const CONFIDENCE_MIN = 1;
 export const CONFIDENCE_MAX = 10;
+/** B8 typing bounds: they catch typos, they are not a health rule. Provisional. */
+export const HEIGHT_CM_MIN = 100;
+export const HEIGHT_CM_MAX = 250;
+export const WEIGHT_KG_MIN = 30;
+export const WEIGHT_KG_MAX = 300;
 export const DAILY_MINUTES_BY_OPTION: Readonly<Record<DailyMinutesOption, number>> = {
   min_15: 15,
   min_30: 30,
@@ -141,6 +153,7 @@ export const TRAINING_QUESTS: readonly QuestId[] = [
   "walk_run",
   "cycling",
   "stretching",
+  "treadmill",
 ];
 /** Days a week assumed for a habit the person did not report: none, so the dose rule alone sets week 1. */
 export const DEFAULT_CURRENT_DAYS = 0;
@@ -152,6 +165,51 @@ export const GOAL_DECIMAL_FACTOR = 10;
 export const GOAL_ROUNDING_TOLERANCE = 1e-9;
 
 export const BASE_QUESTS: readonly QuestId[] = ["water", "social_media"];
+/** B2 answer that opens the movement slot: a person who does not exercise always gets one movement quest. */
+export const MOVEMENT_SLOT_TRAINING_DAYS: TrainingDays = "days_0";
+export const MOVEMENT_QUEST: QuestId = "post_meal_walk";
+export const LOW_IMPACT_MOVEMENT_QUEST: QuestId = "stretching";
+/** Limitations that swap the movement slot for the low-impact quest. */
+export const LOW_IMPACT_RESTRICTIONS: readonly Restriction[] = ["knee", "hip"];
+
+export const TREADMILL_QUEST: QuestId = "treadmill";
+/** B7 answers that make the treadmill eligible and put it in the movement slot. */
+export const TREADMILL_MODALITIES: readonly Modality[] = ["treadmill", "walk_street"];
+/** Starting session by B8 activity. Provisional numbers, without a source. */
+export const TREADMILL_START_BY_ACTIVITY: Readonly<Record<RecentActivity, SessionGoal>> = {
+  still: { minutes: 15, speedKmh: 4.5 },
+  light_walks: { minutes: 20, speedKmh: 5 },
+  some_training: { minutes: 20, speedKmh: 6 },
+  regular_training: { minutes: 25, speedKmh: 7.5 },
+};
+/** Without a B8 activity, the B2 band stands for it, by position. Provisional. */
+export const RECENT_ACTIVITY_BY_TRAINING_DAYS: Readonly<Record<TrainingDays, RecentActivity>> = {
+  days_0: "still",
+  days_1: "light_walks",
+  days_2_3: "some_training",
+  days_4_plus: "regular_training",
+};
+/** With neither B8 nor B2, the treadmill starts at the lowest level. */
+export const DEFAULT_RECENT_ACTIVITY: RecentActivity = "still";
+// A high weight for the height starts the treadmill walking, whatever the activity. 25 is the WHO overweight
+// cut-off: the cautious choice, provisional until the rule has a source.
+export const TREADMILL_HIGH_BMI = 25;
+export const TREADMILL_HIGH_BMI_ACTIVITY: RecentActivity = "still";
+export const TREADMILL_MINUTES_STEP = 5;
+export const TREADMILL_TARGET_MINUTES = 30;
+export const TREADMILL_SPEED_STEP_KMH = 0.3;
+export const TREADMILL_SPEED_GAIN_KMH = 2;
+// Typing sanity ranges for a logged session, not training advice. Provisional, without a source.
+export const SESSION_LOG_MINUTES_MIN = 1;
+export const SESSION_LOG_MINUTES_MAX = 300;
+export const SESSION_LOG_SPEED_KMH_MIN = 1;
+export const SESSION_LOG_SPEED_KMH_MAX = 25;
+export const SESSION_LOG_SPEED_DECIMALS = 1;
+export const SESSION_LOG_DISTANCE_KM_MIN = 0.1;
+export const SESSION_LOG_DISTANCE_KM_MAX = 50;
+export const SESSION_LOG_DISTANCE_DECIMALS = 2;
+// Screens show the goal distance to 0.1 km, so typing the number on screen must count. Provisional.
+export const SESSION_GOAL_DISTANCE_FACTOR = GOAL_DECIMAL_FACTOR;
 export const WAKE_QUEST: QuestId = "wake_on_time";
 export const BEDTIME_QUEST: QuestId = "in_bed_on_time";
 export const ENVIRONMENT_QUEST: QuestId = "environment";
@@ -210,9 +268,23 @@ export const QUEST_BY_VICE: Readonly<Record<Vice, QuestId>> = {
 export const SCORE_WEIGHT_MATCH = 0.5;
 export const SCORE_WEIGHT_PILLAR_GAP = 0.3;
 export const SCORE_WEIGHT_NEW_ATTRIBUTE = 0.2;
+/** Added once to a quest of a kind of exercise marked in B7. Provisional. */
+export const SCORE_WEIGHT_MODALITY = 0.2;
+/** Quests each B7 answer favors. Provisional: swimming has no quest yet. */
+export const QUESTS_BY_MODALITY: Readonly<Record<Modality, readonly QuestId[]>> = {
+  walk_street: ["walk_run", "post_meal_walk", "steps"],
+  run: ["walk_run"],
+  treadmill: ["treadmill"],
+  bike: ["cycling"],
+  weights: ["strength_training"],
+  bodyweight: ["push_ups", "sit_ups"],
+  swimming: [],
+  stretch_yoga: ["stretching"],
+};
 export const PILLAR_SCALE = 100;
 
 export const MINUTES_PER_HOUR = 60;
+export const CENTIMETERS_PER_METER = 100;
 export const MINUTES_PER_DAY = 1440;
 export const WAKE_WINDOW_BY_TARGET: Readonly<
   Record<WakeTarget, { earliest: ClockMinutes; latest: ClockMinutes | null }>
@@ -235,12 +307,26 @@ export const PREFERRED_TIME_ANCHOR: Readonly<Record<PreferredTime, Anchor>> = {
 };
 
 export const WORKING_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5];
+/** Calendar weekday of each S12 option, as `weekdayOf` counts it (0 = Sunday). */
+export const WEEKDAY_NUMBER: Readonly<Record<Weekday, number>> = {
+  sun: 0,
+  mon: 1,
+  tue: 2,
+  wed: 3,
+  thu: 4,
+  fri: 5,
+  sat: 6,
+};
+// Week 1 leaves one of the chosen days free, so the weekly ramp has a day to add.
+export const AVAILABLE_DAYS_START_MARGIN = 1;
 export const FLEXIBLE_RHYTHMS: readonly Rhythm[] = ["shifts", "chaotic"];
 export const PLAN_ALTERNATIVES = 2;
 export const MIN_PLAN_QUESTS = 1;
 export const DEFAULT_OBSTACLE_CUE: Obstacle = "no_time";
 
 export const HEALTH_BASELINE_DAYS = 30;
+// Before the native build the app reads no health data; a simulated reading never counts as a measurement.
+export const MEASURED_HEALTH_SOURCES: readonly HealthDataSource[] = ["appleHealth"];
 export const SLEEP_MEDIAN_DAYS = 14;
 
 export const MINIMAL_VERSION_WEEKS = 3;
@@ -312,6 +398,11 @@ export const ATTRIBUTE_POINTS_PER_COMPLETION = 1;
 
 export const DAY_STREAK_MIN_RATE = 0.8;
 export const STREAK_FORGIVE_AFTER = 3;
+
+/** First streak of each vice shadow stage: strong from 0, weakened from 7, almost beaten from 21. */
+export const SHADOW_STAGE_STARTS: Readonly<Record<ShadowStage, number>> = { strong: 0, weak: 7, fading: 21 };
+/** Stages a vice shadow goes back when the quest's streak resets. */
+export const SHADOW_STAGES_BACK_ON_RESET = 1;
 
 /** Share of the plan the 66-day commitment asks for; provisional until the rule has a source. */
 export const COMMITMENT_MIN_RATE = 0.7;

@@ -28,6 +28,7 @@ import {
 } from "@/engine/progression";
 import type {
   CompletionRecord,
+  HealthDataSource,
   LocalDate,
   PastQuestReview,
   PlanGoal,
@@ -42,7 +43,9 @@ import type {
 } from "@/engine/types";
 import { overallStreak } from "@/engine/xp";
 import {
+  baselineBuilder,
   plannerInputBuilder,
+  profileBuilder,
   programInfoBuilder,
   programQuestBuilder,
   reviewInputBuilder,
@@ -85,6 +88,7 @@ interface ReviewCase {
   notes?: QuestNotes;
   previous?: PastQuestReview;
   sleepHours?: number | null;
+  sleepSource?: HealthDataSource | null;
 }
 
 function reviewCase(questId: QuestId, review: ReviewCase = {}): WeekReviewInput {
@@ -97,6 +101,7 @@ function reviewCase(questId: QuestId, review: ReviewCase = {}): WeekReviewInput 
     notes: review.notes ? { [questId]: review.notes } : {},
     previous: review.previous ? { [questId]: review.previous } : {},
     sleepHours: review.sleepHours ?? null,
+    sleepSource: review.sleepSource === undefined ? "appleHealth" : review.sleepSource,
   });
 }
 
@@ -762,6 +767,24 @@ describe("revisão semanal (R100 a R114)", () => {
     expect(nextItemOf(result, "wake_on_time")).toMatchObject({ rampSteps: 1, goal: 555 });
   });
 
+  it.each([
+    ["simulado", "simulated"],
+    ["sem fonte", null],
+  ] as const)("HS-R7: sono %s de 5 h não segura o acordar com 100%%", (_label, sleepSource) => {
+    const result = reviewWeek(reviewCase("wake_on_time", { ...wakeWeek, sleepHours: 5, sleepSource }));
+
+    expect(reviewOf(result, "wake_on_time")).toMatchObject({ outcome: "advance", sleepLimited: false });
+    expect(nextItemOf(result, "wake_on_time")).toMatchObject({ rampSteps: 1, goal: 555 });
+  });
+
+  it("HS-R7: o mesmo sono de 5 h medido pelo Apple Health segura o acordar", () => {
+    const result = reviewWeek(
+      reviewCase("wake_on_time", { ...wakeWeek, sleepHours: 5, sleepSource: "appleHealth" }),
+    );
+
+    expect(reviewOf(result, "wake_on_time").sleepLimited).toBe(true);
+  });
+
   it("o limite do sono não segura o recuo", () => {
     const result = reviewWeek(
       reviewCase("wake_on_time", {
@@ -783,6 +806,104 @@ describe("revisão semanal (R100 a R114)", () => {
     expect(nextItemOf(result, "push_ups")?.rampSteps).toBe(1);
   });
 
+  describe("HS-R8: sugestão e troca só oferecem Caminhar com passos medidos", () => {
+    const bodyPlanner = (healthSource: HealthDataSource) =>
+      plannerInputBuilder({
+        profile: profileBuilder({
+          focus: "body",
+          pillars: { body: 10, mind: 60, rest: 60, fuel: 60, drive: 60, connection: 60, purpose: 60 },
+        }),
+        signals: signalsBuilder({ dailyMinutes: 300 }),
+        baseline: baselineBuilder(),
+        healthSource,
+      });
+
+    const dislikedPushUps = (healthSource: HealthDataSource) =>
+      reviewWeek({
+        ...reviewCase("push_ups", {
+          weekNumber: 4,
+          item: PUSH_UPS_WEEK,
+          doneOffsets: [0, 3],
+          notes: { automaticity: null, liking: 1 },
+          previous: { done: 2, scheduled: 2, automaticity: null, liking: 1 },
+        }),
+        planner: bodyPlanner(healthSource),
+      });
+
+    const graduatingWeek = (healthSource: HealthDataSource) => {
+      const planner = bodyPlanner(healthSource);
+      const base = reviewInputBuilder({ planner });
+      const week = weekPlanBuilder(3, base.week.items);
+      return reviewWeek({
+        ...base,
+        week,
+        completions: week.items.flatMap((item) => doneOn(item.questId, 3, item.days)),
+        notes: { reading: { automaticity: 8, liking: null } },
+        previous: { reading: { done: 5, scheduled: 5, automaticity: 9, liking: null } },
+      });
+    };
+
+    it("com passos do Apple Health, Caminhar entra na troca e na sugestão", () => {
+      expect(reviewOf(dislikedPushUps("appleHealth"), "push_ups").swapOptions).toContain("steps");
+      expect(graduatingWeek("appleHealth").suggestion).toBe("steps");
+    });
+
+    it("com os mesmos passos simulados, Caminhar não entra na troca nem na sugestão", () => {
+      expect(reviewOf(dislikedPushUps("simulated"), "push_ups").swapOptions).not.toContain("steps");
+      expect(graduatingWeek("simulated").suggestion).not.toBe("steps");
+    });
+
+    describe("programa antigo que já tem Caminhar, com perfil de passos simulados", () => {
+      const dislikedSteps = (healthSource: HealthDataSource) => {
+        const input = {
+          ...reviewCase("steps", {
+            weekNumber: 4,
+            doneOffsets: ALL_DAYS,
+            notes: { automaticity: null, liking: 1 },
+            previous: { done: 7, scheduled: 7, automaticity: null, liking: 1 },
+          }),
+          planner: bodyPlanner(healthSource),
+        };
+        return { input, result: reviewWeek(input) };
+      };
+
+      it("a revisão segue com a meta de Caminhar já gravada, igual à do perfil medido", () => {
+        const simulated = dislikedSteps("simulated").result;
+        const measured = dislikedSteps("appleHealth").result;
+
+        expect(reviewOf(simulated, "steps").outcome).toBe("advance");
+        expect(nextItemOf(simulated, "steps")).toEqual(nextItemOf(measured, "steps"));
+      });
+
+      it("gosto baixo em Caminhar oferece trocas do mesmo pilar, sem Caminhar", () => {
+        const options = reviewOf(dislikedSteps("simulated").result, "steps").swapOptions;
+
+        expect(options.length).toBeGreaterThan(0);
+        expect(options).not.toContain("steps");
+        expect(options.every((id) => quest(id).pillar === "body")).toBe(true);
+      });
+
+      it("trocar Caminhar por uma das opções tira Caminhar e põe a troca na semana seguinte", () => {
+        const { input, result } = dislikedSteps("simulated");
+        const to = reviewOf(result, "steps").swapOptions[0];
+        if (to === undefined) throw new Error("expected a swap option");
+
+        const applied = applyReviewChoices(input, result, {
+          acceptSuggestion: false,
+          swaps: [{ from: "steps", to }],
+          pause: [],
+          remove: [],
+        });
+
+        expect(applied.statusChanges).toContainEqual(
+          expect.objectContaining({ questId: "steps", status: "removed" }),
+        );
+        expect(applied.addedQuests.map((added) => added.questId)).toEqual([to]);
+        expect(applied.nextWeek?.items.map((item) => item.questId)).toEqual([to]);
+      });
+    });
+  });
+
   it("gosto 2 por 2 semanas oferece alternativas do mesmo pilar", () => {
     const base = reviewInputBuilder();
     const result = reviewWeek({
@@ -792,7 +913,7 @@ describe("revisão semanal (R100 a R114)", () => {
     });
 
     const options = reviewOf(result, "reading").swapOptions;
-    expect(options).toEqual(["plan_day", "prepare_tomorrow"]);
+    expect(options).toEqual(["focus_block", "plan_day"]);
     expect(options.every((id) => quest(id).pillar === "drive")).toBe(true);
   });
 
@@ -863,7 +984,7 @@ describe("revisão semanal (R100 a R114)", () => {
       const result = graduatingReading(3);
 
       expect(reviewOf(result, "reading").outcome).toBe("graduate");
-      expect(result.suggestion).toBe("plan_day");
+      expect(result.suggestion).toBe("focus_block");
     });
 
     it("nenhuma sugestão na fundação", () => {
@@ -872,7 +993,7 @@ describe("revisão semanal (R100 a R114)", () => {
     });
 
     it("a revisão da semana 6 ainda sugere, porque a semana 7 começa no Dia 43", () => {
-      expect(graduatingReading(6).suggestion).toBe("plan_day");
+      expect(graduatingReading(6).suggestion).toBe("focus_block");
     });
 
     it("nenhuma sugestão na consolidação", () => {
@@ -909,7 +1030,7 @@ describe("revisão semanal (R100 a R114)", () => {
       });
 
       expect(graduatingReading(4, { quests: [...base.quests, swapped, suggested] }).suggestion).toBe(
-        "plan_day",
+        "focus_block",
       );
     });
 

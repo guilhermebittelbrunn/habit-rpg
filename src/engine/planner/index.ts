@@ -17,10 +17,14 @@ export {
   swapQuest,
 } from "./edit";
 export {
+  initialGoalValue,
   isUsageLimit,
   planGoal,
   questMinutes,
+  roundToTenth,
   roundTowardStart,
+  sessionDistanceKm,
+  treadmillStart,
   wakeWindow,
   weekFrequency,
 } from "./goals";
@@ -33,7 +37,13 @@ export {
 } from "./journey";
 export { obstaclePlan } from "./obstacles";
 export { preferredQuests } from "./preferred";
-export { availableDays, spreadDays, weekOneDays } from "./schedule";
+export {
+  availableDays,
+  followsAvailableWeekdays,
+  spreadDays,
+  startDayLimit,
+  weekOneDays,
+} from "./schedule";
 export { type ScoreContext, scoreQuest } from "./score";
 export { selectQuests } from "./select";
 export { asksCurrentDays, currentTrainingDays, suggestedCurrentDays } from "./training";

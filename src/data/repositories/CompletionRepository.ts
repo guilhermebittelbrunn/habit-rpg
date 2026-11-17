@@ -1,4 +1,4 @@
-import type { CompletionDayXp, DayXp, LocalDate, QuestId, XpEntry } from "@/engine/types";
+import type { CompletionDayXp, DayXp, LocalDate, QuestId, SessionEntry, XpEntry } from "@/engine/types";
 import type { DbAdapter } from "../adapter";
 import { DataError } from "../errors";
 import { amountParams, UPSERT_AMOUNT } from "../mappers/amountMapper";
@@ -9,6 +9,7 @@ import {
   type StoredCompletion,
   xpEntryToParams,
 } from "../mappers/progressMapper";
+import { DELETE_SESSION, sessionParams, UPSERT_SESSION } from "../mappers/sessionMapper";
 
 export type { StoredCompletion } from "../mappers/progressMapper";
 
@@ -28,6 +29,8 @@ export interface CompleteQuestInput {
   laterQuestXp?: readonly CompletionDayXp[];
   /** Day's total to record with the completion, for quests that accept partial amounts. */
   amount?: number;
+  /** Session to record with the completion; without it, a record already there stays. */
+  session?: SessionEntry;
 }
 
 export interface UndoCompletionInput {
@@ -42,6 +45,8 @@ export interface UndoCompletionInput {
   laterQuestXp?: readonly CompletionDayXp[];
   /** Day's total left after the undo, for quests that accept partial amounts. */
   amount?: number;
+  /** Session left after the undo; without it, the day's record goes with the completion. */
+  session?: SessionEntry;
 }
 
 // Written before the completion, so the early returns (a second tap, nothing to undo) still leave the total right.
@@ -52,6 +57,21 @@ async function writeAmount(
 ): Promise<void> {
   if (input.amount === undefined) return;
   await tx.run(UPSERT_AMOUNT, amountParams({ ...input, amount: input.amount }, updatedAt));
+}
+
+// Written before the completion, like the amount. Undoing without a session clears the day's record: a record that
+// reaches the goal next to a quest to do would contradict it.
+async function writeSession(
+  tx: DbAdapter,
+  input: { programId: number; questId: QuestId; date: LocalDate; session?: SessionEntry },
+  updatedAt: string,
+  clearWhenAbsent: boolean,
+): Promise<void> {
+  if (input.session) {
+    await tx.run(UPSERT_SESSION, sessionParams({ ...input, entry: input.session }, updatedAt));
+  } else if (clearWhenAbsent) {
+    await tx.run(DELETE_SESSION, [input.programId, input.questId, input.date]);
+  }
 }
 
 const INSERT_COMPLETION = `INSERT INTO completions (program_id, quest_id, date, minimal, created_at)
@@ -111,14 +131,16 @@ export class CompletionRepository {
 
   /**
    * Records a completion with its XP, drops a skip of the same quest and day and rewrites the bonuses of the
-   * day and of `laterDays` and the XP of `laterQuestXp`, in one transaction, with the day's `amount` when given. A second tap on the same quest and day writes nothing and
-   * returns the existing completion.
+   * day and of `laterDays` and the XP of `laterQuestXp`, in one transaction, with the day's `amount` and
+   * `session` when given. A second tap on the same quest and day writes only those and returns the existing
+   * completion.
    */
   async complete(input: CompleteQuestInput, now: Date): Promise<{ completionId: number; created: boolean }> {
     const createdAt = now.toISOString();
     try {
       return await this.db.transaction(async (tx) => {
         await writeAmount(tx, input, createdAt);
+        await writeSession(tx, input, createdAt, false);
         const inserted = await tx.run(INSERT_COMPLETION, [
           input.programId,
           input.questId,
@@ -150,12 +172,14 @@ export class CompletionRepository {
 
   /**
    * Deletes a completion (its XP goes with it) and rewrites the bonuses of the day and of `laterDays` and the
-   * XP of `laterQuestXp`, with the day's `amount` when given. False when there was no completion.
+   * XP of `laterQuestXp`, with the day's `amount` when given. The day's session is replaced by `session`, or
+   * deleted without it. False when there was no completion.
    */
   async undo(input: UndoCompletionInput, now: Date): Promise<boolean> {
     try {
       return await this.db.transaction(async (tx) => {
         await writeAmount(tx, input, now.toISOString());
+        await writeSession(tx, input, now.toISOString(), true);
         const deleted = await tx.run(
           "DELETE FROM completions WHERE program_id = ? AND quest_id = ? AND date = ?",
           [input.programId, input.questId, input.date],

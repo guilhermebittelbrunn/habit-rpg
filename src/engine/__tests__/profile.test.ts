@@ -217,7 +217,7 @@ describe("foco", () => {
       trainingDays: "days_0",
     });
 
-    const profile = buildProfile({ signals, baseline: null });
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
 
     expect(profile.pillars.body).toBeLessThan(profile.pillars.drive);
     expect(profile.focus).toBe("body");
@@ -350,7 +350,7 @@ describe("buildProfile", () => {
   const baseline = { avgDailySteps: 4000, workoutsPerWeek: 0.5, avgSleepHours: null };
 
   it("monta pilares, foco, tipo e atributos a partir das respostas e do baseline", () => {
-    const profile = buildProfile({ signals: deriveSignals(answers), baseline });
+    const profile = buildProfile({ signals: deriveSignals(answers), baseline, healthSource: "appleHealth" });
 
     expect(profile).toEqual({
       pillars: { body: 15, mind: 30, rest: 45, fuel: 45, drive: 50, connection: 60, purpose: 60 },
@@ -361,16 +361,38 @@ describe("buildProfile", () => {
   });
 
   it("as mesmas respostas e o mesmo baseline geram sempre o mesmo perfil", () => {
-    const first = buildProfile({ signals: deriveSignals(answers), baseline });
-    const second = buildProfile({ signals: deriveSignals(answers), baseline });
+    const first = buildProfile({ signals: deriveSignals(answers), baseline, healthSource: "appleHealth" });
+    const second = buildProfile({ signals: deriveSignals(answers), baseline, healthSource: "appleHealth" });
 
     expect(second).toEqual(first);
   });
 
   it("monta o perfil sem nenhum dado de saúde", () => {
-    const profile = buildProfile({ signals: deriveSignals(answers), baseline: null });
+    const profile = buildProfile({ signals: deriveSignals(answers), baseline: null, healthSource: null });
 
     expect(profile.pillars).toMatchObject({ body: 35, rest: 45 });
     expect(profile.focus).toBe("mind");
+  });
+
+  it.each([
+    ["simulado", "simulated"],
+    ["sem fonte", null],
+  ] as const)("HS-R2: baseline %s dá o mesmo perfil que nenhum dado de saúde", (_label, healthSource) => {
+    const signals = deriveSignals(answers);
+    const sleepy = { ...baseline, avgSleepHours: 5.5 };
+
+    expect(buildProfile({ signals, baseline: sleepy, healthSource })).toEqual(
+      buildProfile({ signals, baseline: null, healthSource: null }),
+    );
+  });
+
+  it("HS-R2: o mesmo baseline medido pelo Apple Health move Body e Rest", () => {
+    const signals = deriveSignals(answers);
+    const sleepy = { ...baseline, avgSleepHours: 5.5 };
+    const measured = buildProfile({ signals, baseline: sleepy, healthSource: "appleHealth" });
+    const answersOnly = buildProfile({ signals, baseline: null, healthSource: null });
+
+    expect(measured.pillars.body).toBeLessThan(answersOnly.pillars.body);
+    expect(measured.pillars.rest).toBeLessThan(answersOnly.pillars.rest);
   });
 });

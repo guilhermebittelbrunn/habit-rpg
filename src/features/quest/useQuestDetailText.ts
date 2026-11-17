@@ -9,6 +9,8 @@ import type {
   QuestId,
   QuestWeekGoal,
   QuestWeekProgress,
+  SessionEntry,
+  SessionGoal,
 } from "@/engine/types";
 import { calendarDate } from "../insight/useInsightText";
 import { useGoalText } from "../today/useGoalText";
@@ -17,6 +19,7 @@ import type { RelativeDay } from "../today/useSelectedDate";
 const DAY_FORMAT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = { weekday: "narrow" };
 const MONTH_FORMAT: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
+const SESSION_DISPLAY: GoalDisplay = { kind: "session" };
 
 export interface QuestDetailText {
   /** "Today", "Yesterday", "Tomorrow" or the short date. */
@@ -37,6 +40,10 @@ export interface QuestDetailText {
   weekGoalLabel(week: QuestWeekGoal): string;
   weekGoalValue(questId: QuestId, display: GoalDisplay, week: QuestWeekGoal): string;
   weekGoalA11y(questId: QuestId, display: GoalDisplay, week: QuestWeekGoal): string;
+  /** "15 min at 4.5 km/h (≈ 1.1 km)". */
+  sessionGoal(goal: SessionGoal): string;
+  /** A logged session: time and speed with the distance, or the distance alone. */
+  sessionEntry(entry: SessionEntry): string;
 }
 
 function isDay(cell: CalendarMonthDay | null): cell is CalendarMonthDay {
@@ -52,17 +59,26 @@ export function useQuestDetailText(): QuestDetailText {
 
   const minimal = (questId: QuestId) => t(`quests.${questId}.minimal`);
 
-  /** Goal of a week: the minimal version in words in the minimal phase; null for yes/no quests. */
+  /**
+   * Goal of a week: the minimal version in words in the minimal phase (a session keeps its time and speed); null
+   * for yes/no quests.
+   */
   const weekGoal = (questId: QuestId, display: GoalDisplay, week: QuestWeekGoal): string | null => {
+    if (week.session !== null) return goalText(display, week.session.minutes, week.session);
     if (week.minimalPhase) return minimal(questId);
     return week.goal === null ? null : goalText(display, week.goal);
   };
+
+  const sessionGoal = (goal: SessionGoal) => goalText(SESSION_DISPLAY, goal.minutes, goal) ?? "";
 
   const frequency = (week: QuestWeekGoal) => t("quest.history.frequency", { count: week.frequency });
 
   return {
     dayLabel: (relative, date) => (relative ? t(`quest.detail.day.${relative}`) : shortDate(date)),
     dayValue: (quest) => {
+      const session =
+        quest.session === null ? null : goalText(quest.goalDisplay, quest.session.minutes, quest.session);
+      if (session !== null) return session;
       if (quest.minimalPhase || quest.difficultMinimal) return minimal(quest.questId);
       const goal = quest.dayGoal === null ? null : goalText(quest.goalDisplay, quest.dayGoal);
       return goal ?? t("quest.detail.checkGoal");
@@ -117,5 +133,10 @@ export function useQuestDetailText(): QuestDetailText {
         scheduled: week.scheduled,
       });
     },
+    sessionGoal,
+    sessionEntry: (entry) =>
+      entry.kind === "distance"
+        ? t("quest.session.distanceOnly", { distance: entry.distanceKm })
+        : sessionGoal({ minutes: entry.minutes, speedKmh: entry.speedKmh }),
   };
 }

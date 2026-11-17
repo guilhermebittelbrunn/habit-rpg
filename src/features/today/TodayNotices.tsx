@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { FOUNDATION_LAST_DAY, MINIMAL_VERSION_WEEKS, RESCUE_AFTER_MISSES } from "@/engine/constants";
+import type { Vice } from "@/engine/questionnaire";
 import type { BoardQuest, QuestId } from "@/engine/types";
-import { extraScene, phaseArt, rescueNoticeScene } from "@/features/illustrations/scenes";
+import { viceOfQuest } from "@/engine/xp";
+import { extraScene, phaseArt } from "@/features/illustrations/scenes";
+import { rescueArt } from "@/features/illustrations/viceArt";
 import { Notice } from "@/ui/components/Notice";
 import { SceneThumb } from "@/ui/components/Scene";
 import { NOTICE_THUMB_SIZE } from "@/ui/tokens";
@@ -11,6 +14,8 @@ import { useQuestText } from "./useQuestText";
 export interface TodayNoticesProps {
   /** Quests that start a rescue today, still to do. */
   rescue: readonly BoardQuest[];
+  /** Vices marked in the questionnaire. */
+  vices: readonly Vice[];
   difficult: boolean;
   /** Today's check-in is open, so the difficult day can be undone. */
   canLeaveDifficult: boolean;
@@ -25,6 +30,7 @@ export interface TodayNoticesProps {
 
 export function TodayNotices({
   rescue,
+  vices,
   difficult,
   canLeaveDifficult,
   leavingDifficult,
@@ -43,14 +49,21 @@ export function TodayNotices({
     <>
       {rescue.map((quest) => {
         const name = text.name(quest);
-        const scene = rescueNoticeScene(quest.questId);
+        const scene = rescueArt(quest.questId, viceOfQuest(quest.questId, vices));
         return (
           <Notice
             key={quest.questId}
             tone="accent"
             eyebrow={t("today.rescue.eyebrow", { quest: name })}
             title={t("today.rescue.body", { count: RESCUE_AFTER_MISSES, minimal: text.minimal(quest) })}
-            leading={<SceneThumb source={scene.source} focus={scene.focus} size={NOTICE_THUMB_SIZE} />}
+            leading={
+              <SceneThumb
+                source={scene.source}
+                focus={scene.focus}
+                aspectRatio={scene.aspectRatio}
+                size={NOTICE_THUMB_SIZE}
+              />
+            }
             action={{
               kind: "button",
               label: t("today.rescue.action"),

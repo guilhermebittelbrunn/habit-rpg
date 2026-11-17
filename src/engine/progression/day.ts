@@ -10,7 +10,7 @@ import type {
   WeekItem,
   WeekPlan,
 } from "../types";
-import { isSleepGoal } from "./ramp";
+import { isSleepGoal, weekSession } from "./ramp";
 import { catalogQuest, invalidProgress, validateLocalDate, validateProgram } from "./validate";
 import {
   dayOffsetOf,
@@ -108,6 +108,7 @@ export function questsForDay(input: DayInput): DayQuest[] {
       questWeek: questWeekNumber(input.program, quest, scheduled.weekNumber),
       flexible: item.flexible,
       difficultMinimal: difficult && minimalVersion !== null && !minimalPhase,
+      session: weekSession(quest.goal, item.rampSteps, asksMinimal, minimalVersion),
     };
   });
 }

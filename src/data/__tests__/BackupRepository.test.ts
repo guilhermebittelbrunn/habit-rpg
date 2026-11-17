@@ -12,11 +12,15 @@ import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { AnswersRepository } from "@/data/repositories/AnswersRepository";
 import { BackupRepository } from "@/data/repositories/BackupRepository";
 import { CompletionRepository } from "@/data/repositories/CompletionRepository";
+import { ProfileRepository } from "@/data/repositories/ProfileRepository";
 import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
+import { SessionRepository } from "@/data/repositories/SessionRepository";
 import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
+import { answersBuilder } from "@/engine/__tests__/fixtures/builders";
 import { nextCycle } from "@/engine/progression";
+import { deriveSignals } from "@/engine/questionnaire";
 import type { WeekReviewResult } from "@/engine/types";
 import { programSummary } from "@/engine/xp";
 import { backupDocumentFixture, backupTablesFixture } from "./backupFixtures";
@@ -259,6 +263,27 @@ describe("BackupRepository", () => {
       expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBe("en");
     });
 
+    it("com keepLanguage, o idioma do aparelho fica e o do arquivo é ignorado", async () => {
+      await seedHistory(db);
+      await new SettingsRepository(db).set(SETTINGS_KEYS.language, "pt-BR", NOW);
+
+      await repo.replaceAll(backupDocumentFixture(), NOW, { keepLanguage: true });
+
+      const settings = new SettingsRepository(db);
+      expect(await settings.get(SETTINGS_KEYS.language)).toBe("pt-BR");
+      expect(await settings.get(SETTINGS_KEYS.anchorTimes)).toBe('{"wake_up":"06:45"}');
+      const { settings: _fileSettings, ...fileTables } = backupTablesFixture();
+      const { settings: _deviceSettings, ...deviceTables } = await repo.read();
+      expect(deviceTables).toEqual(fileTables);
+    });
+
+    it("com keepLanguage e sem idioma gravado, nenhuma linha de idioma é criada", async () => {
+      await repo.replaceAll(backupDocumentFixture(), NOW, { keepLanguage: true });
+
+      expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBeNull();
+      expect(await countRows(db, "settings")).toBe(2);
+    });
+
     it("backup da versão 1 do questionário importa e devolve as respostas em lista", async () => {
       const tables = backupTablesFixture();
       const [first, latest] = tables.answers;
@@ -283,6 +308,79 @@ describe("BackupRepository", () => {
         C2: ["phone"],
         D1: ["porn"],
         F1: ["read_more"],
+      });
+    });
+
+    it("WA-R9: backup da versão 4 com S12 seg, qua e sex volta com os mesmos dias, sem virar os 7", async () => {
+      const tables = backupTablesFixture();
+      const [first, latest] = tables.answers;
+      if (!first || !latest) throw new Error("fixture without answers");
+      const v4Payload = answersBuilder({ S12: ["fri", "mon", "wed"] });
+      const answers = [first, { ...latest, questionnaire_version: 4, payload: JSON.stringify(v4Payload) }];
+      const document = backupDocumentFixture({ ...tables, answers });
+
+      await repo.replaceAll(parseBackup(serializeBackup(document)), NOW);
+      const stored = await new AnswersRepository(db).getLatest();
+      if (!stored) throw new Error("no answers");
+
+      expect(stored.questionnaireVersion).toBe(4);
+      expect(stored.answers.S12).toEqual(["fri", "mon", "wed"]);
+      expect(deriveSignals(stored.answers).availableWeekdays).toEqual([1, 3, 5]);
+    });
+
+    it("WA-R13: backup da versão 4 com S12 vazia importa, mas a resposta não vira sinal", async () => {
+      const tables = backupTablesFixture();
+      const [first, latest] = tables.answers;
+      if (!first || !latest) throw new Error("fixture without answers");
+      const answers = [
+        first,
+        { ...latest, questionnaire_version: 4, payload: JSON.stringify(answersBuilder({ S12: [] })) },
+      ];
+      const document = backupDocumentFixture({ ...tables, answers });
+
+      await repo.replaceAll(parseBackup(serializeBackup(document)), NOW);
+      const stored = await new AnswersRepository(db).getLatest();
+      if (!stored) throw new Error("no answers");
+
+      expect(() => deriveSignals(stored.answers)).toThrow(
+        expect.objectContaining({ code: "INVALID_ANSWERS" }),
+      );
+    });
+
+    it("backup com baseline sem fonte importa e o perfil é lido como simulado", async () => {
+      const tables = backupTablesFixture();
+      const legacy = { avgDailySteps: 9000, workoutsPerWeek: 3, avgSleepHours: 7.5 };
+      const profiles = tables.profiles.map((row) => ({ ...row, baseline: JSON.stringify(legacy) }));
+      const document = backupDocumentFixture({ ...tables, profiles });
+
+      await repo.replaceAll(parseBackup(serializeBackup(document)), NOW);
+
+      expect(await new ProfileRepository(db).getLatest()).toMatchObject({
+        baseline: legacy,
+        healthSource: "simulated",
+      });
+    });
+
+    it("a fonte do baseline sobrevive a exportar e importar de novo em outro aparelho", async () => {
+      const tables = backupTablesFixture();
+      const measured = { avgDailySteps: 9000, workoutsPerWeek: 3, avgSleepHours: 7.5 };
+      const profiles = tables.profiles.map((row) => ({
+        ...row,
+        baseline: JSON.stringify({ ...measured, source: "appleHealth" }),
+      }));
+      await repo.replaceAll(
+        parseBackup(serializeBackup(backupDocumentFixture({ ...tables, profiles }))),
+        NOW,
+      );
+      const exported = serializeBackup(await repo.export(NOW));
+
+      const other = createMemoryAdapter();
+      await runMigrations(other);
+      await new BackupRepository(other).replaceAll(parseBackup(exported), NOW);
+
+      expect(await new ProfileRepository(other).getLatest()).toMatchObject({
+        baseline: measured,
+        healthSource: "appleHealth",
       });
     });
 
@@ -339,6 +437,52 @@ describe("BackupRepository", () => {
       expect(await amounts.listOn(programId, TODAY)).toEqual([
         { questId: "water", date: TODAY, amount: 1.25 },
       ]);
+    });
+
+    it("o registro da sessão do dia volta igual pelo backup, nas duas formas", async () => {
+      const programId = await seedHistory(db);
+      const sessions = new SessionRepository(db);
+      await sessions.set(
+        {
+          programId,
+          questId: "treadmill",
+          date: TODAY,
+          entry: { kind: "time_speed", minutes: 20, speedKmh: 4.5 },
+        },
+        NOW,
+      );
+      await sessions.set(
+        {
+          programId,
+          questId: "treadmill",
+          date: "2026-11-11",
+          entry: { kind: "distance", distanceKm: 2.35 },
+        },
+        NOW,
+      );
+      const text = serializeBackup(await repo.export(NOW));
+
+      await repo.eraseAll();
+      expect(await countRows(db, "quest_sessions")).toBe(0);
+      await repo.replaceAll(parseBackup(text), NOW);
+
+      expect(await sessions.listOn(programId, TODAY)).toEqual([
+        { questId: "treadmill", date: TODAY, entry: { kind: "time_speed", minutes: 20, speedKmh: 4.5 } },
+      ]);
+      expect(await sessions.listOn(programId, "2026-11-11")).toEqual([
+        { questId: "treadmill", date: "2026-11-11", entry: { kind: "distance", distanceKm: 2.35 } },
+      ]);
+    });
+
+    it("backup da versão 9 importa sem registro de sessão", async () => {
+      const document = JSON.parse(serializeBackup(backupDocumentFixture()));
+      document.schemaVersion = 9;
+      delete document.tables.quest_sessions;
+
+      await repo.replaceAll(parseBackup(JSON.stringify(document)), NOW);
+
+      expect(await countRows(db, "quest_sessions")).toBe(0);
+      expect(await countRows(db, "quest_amounts")).toBe(backupTablesFixture().quest_amounts.length);
     });
 
     it("o compromisso assinado volta igual pelo backup", async () => {

@@ -87,6 +87,7 @@ const ASKING_QUESTS: readonly QuestId[] = [
   "study",
   "post_meal_walk",
   "kindness",
+  "treadmill",
 ];
 
 describe("BCF-R1: a pergunta aparece nas quests de frequência variável, menos as de abstinência", () => {
@@ -111,7 +112,7 @@ describe("BCF-R1: a pergunta aparece nas quests de frequência variável, menos 
     }
   });
 
-  it("as 16 quests do catálogo que perguntam", () => {
+  it("as 17 quests do catálogo que perguntam", () => {
     expect(QUEST_CATALOG.filter(asksCurrentDays).map((item) => item.id)).toEqual(ASKING_QUESTS);
   });
 
@@ -167,6 +168,22 @@ describe("BCF-R3: a sugestão é a dos dias de treino nas quests de treino e zer
     expect(question(simulated, [select("push_ups")], "push_ups")).toEqual({ value: 1, max: 4 });
   });
 
+  it.each([
+    ["days_0", 0, 2],
+    ["days_2_3", 2, 2],
+    ["days_4_plus", 4, 4],
+  ] as const)(
+    "MT-R20: esteira com B2 %s sugere %i dias e começa em %i×",
+    (trainingDays, suggested, week1) => {
+      const planInput = input({ trainingDays, equipment: ["treadmill"], modalities: ["treadmill"] });
+      const selection = [select("treadmill")];
+
+      expect(TRAINING_QUESTS).toContain("treadmill");
+      expect(suggestedCurrentDays(quest("treadmill"), currentTrainingDays(planInput))).toBe(suggested);
+      expect(frequencyOf(planInput, selection, "treadmill")).toBe(week1);
+    },
+  );
+
   it("sem B2 e com o provider simulado a sugestão do treino é zero", () => {
     const simulated = input(
       { trainingDays: null },
@@ -180,7 +197,7 @@ describe("BCF-R3: a sugestão é a dos dias de treino nas quests de treino e zer
 /** The week-1 frequency as the planner computed it before the per-quest answer existed. */
 function frequencyBeforeAnswers(planInput: PlannerInput, plan: Plan, questId: QuestId): number {
   const item = quest(questId);
-  const available = availableDays(item, plan.startDate).length;
+  const available = availableDays(item, plan.startDate, planInput.signals.availableWeekdays).length;
   if (BASE_QUESTS.includes(questId)) return DAYS_PER_WEEK;
   if (item.substitute) return item.frequency.start;
   const byDose = item.frequency.start + DOSE_FREQUENCY_DELTA[plan.doseLevel];
@@ -220,7 +237,10 @@ const REFERENCE_SIGNALS: readonly Partial<QuestionnaireSignals>[] = [
 
 function referenceInput(signals: Partial<QuestionnaireSignals>): PlannerInput {
   const full = signalsBuilder(signals);
-  return plannerInputBuilder({ signals: full, profile: buildProfile({ signals: full, baseline: null }) });
+  return plannerInputBuilder({
+    signals: full,
+    profile: buildProfile({ signals: full, baseline: null, healthSource: null }),
+  });
 }
 
 describe("BCF-R4: sem resposta, o plano é o de antes", () => {
@@ -294,7 +314,7 @@ describe("BCF-R6: os dias da semana 1 saem da frequência nova pela distribuiç�
   it("meditar com 5 dias ocupa 5 dias espaçados da semana 1", () => {
     const planInput = input();
     const plan = composePlan(planInput, [select("meditate", 5)]);
-    const available = availableDays(quest("meditate"), plan.startDate);
+    const available = availableDays(quest("meditate"), plan.startDate, planInput.signals.availableWeekdays);
 
     expect(planned(plan, "meditate").days).toHaveLength(5);
     expect(planned(plan, "meditate").days).toEqual(spreadDays(available, 5, 0));
@@ -368,7 +388,7 @@ describe("caso de referência: Saúde e Mente, B2 1 dia, academia", () => {
     });
     const planInput = plannerInputBuilder({
       signals,
-      profile: buildProfile({ signals, baseline: null }),
+      profile: buildProfile({ signals, baseline: null, healthSource: null }),
       baseline: baselineBuilder({ workoutsPerWeek: 3 }),
       healthSource: "simulated",
     });
@@ -383,5 +403,19 @@ describe("caso de referência: Saúde e Mente, B2 1 dia, academia", () => {
     expect(planned(plan, "strength_training").frequency).toBe(2);
     expect(currentDaysQuestion(planInput, plan, selection, "meditate")).toEqual({ value: 0, max: 6 });
     expect(planned(plan, "meditate").frequency).toBe(3);
+  });
+});
+
+describe("a pergunta 'você já faz isso?' com os dias da S12", () => {
+  it("WA-R6: com seg, qua e sex, a pergunta 'você já faz isso?' vai até 2 e a resposta 3 fica em 2", () => {
+    const planInput = input({ availableWeekdays: [1, 3, 5] });
+
+    expect(question(planInput, [select("sit_ups")], "sit_ups")).toEqual({ value: 0, max: 2 });
+    expect(question(planInput, [select("sit_ups", 3)], "sit_ups")).toEqual({ value: 2, max: 2 });
+    expect(frequencyOf(planInput, [select("sit_ups", 3)], "sit_ups")).toBe(2);
+  });
+
+  it("WA-R6: com seg, qua e sex, flexões no nível 2 já começam no teto e a pergunta não aparece", () => {
+    expect(question(input({ availableWeekdays: [1, 3, 5] }), [select("push_ups")], "push_ups")).toBeNull();
   });
 });

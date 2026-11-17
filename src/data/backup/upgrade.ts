@@ -20,6 +20,7 @@ export const BACKUP_UPGRADES: Readonly<Record<number, BackupUpgrade>> = {
       ? tables.programs.map((row) => (isPlainObject(row) ? { ...row, phase_shown: null } : row))
       : tables.programs,
   }),
+  9: (tables) => ({ ...tables, quest_sessions: [] }),
 };
 
 /** Runs the steps from `from` up to `to`, in order; a missing step means the file cannot be read. */

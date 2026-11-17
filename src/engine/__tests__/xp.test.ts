@@ -13,6 +13,7 @@ import {
   overallStreak,
   projectDay66Attributes,
   questStreak,
+  questStreakSteps,
   weekBonusXp,
   xpForLevel,
 } from "@/engine/xp";
@@ -433,6 +434,27 @@ describe("streak por quest (R127)", () => {
         today: day(9),
       }),
     ).toBe(3);
+  });
+
+  it("VS-R12: questStreakSteps devolve o streak depois de cada ocorrência e termina no questStreak", () => {
+    const input = {
+      program: PROGRAM,
+      weeks,
+      questId: "reading" as const,
+      completions: doneOn("reading", [1, 2, 3, 5, 6]),
+      today: day(8),
+    };
+
+    expect(questStreakSteps(input)).toEqual([
+      { date: day(1), streak: 1 },
+      { date: day(2), streak: 2 },
+      { date: day(3), streak: 3 },
+      { date: day(4), streak: 3 },
+      { date: day(5), streak: 4 },
+      { date: day(6), streak: 5 },
+      { date: day(7), streak: 0 },
+    ]);
+    expect(questStreak(input)).toBe(0);
   });
 });
 

@@ -133,7 +133,7 @@ describe("textos das notificações de lembrete", () => {
         .map(([id]) => id)
         .sort();
 
-    expect(withMinimal).toHaveLength(21);
+    expect(withMinimal).toHaveLength(22);
     expect(withMinimalAction(ptBR)).toEqual([...withMinimal].sort());
     expect(withMinimalAction(en)).toEqual([...withMinimal].sort());
   });

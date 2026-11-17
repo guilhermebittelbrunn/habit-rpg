@@ -1,7 +1,7 @@
 ---
 id: exercise-baseline
 title: Movimento garantido para quem é sedentário
-status: approved
+status: in-progress
 roadmap: F2
 value: alto
 effort: M
@@ -9,8 +9,8 @@ area: [engine, app, i18n]
 expo_go: sim
 depends_on: []
 contends_on: [src/engine/constants.ts]
-feature: -
-updated: 2026-11-16
+feature: exercise-baseline
+updated: 2026-11-17
 ---
 
 # Movimento garantido para quem é sedentário
@@ -38,7 +38,8 @@ movimento para quem é sedentário e pergunta o nível de atividade de todo mund
 - `src/engine/questionnaire/questions.ts:75` e `:100`: B2 (dias de exercício, com "Nenhum, ainda não me
   exercito") só aparece com Saúde em A2.
 - `src/engine/profile/resetType.ts:12`: B2 = nenhum leva ao tipo Starter; `src/engine/planner/dose.ts:30` e
-  `src/engine/constants.ts:115` e `:124` baixam a dose e o limite para 4 quests.
+  `src/engine/constants.ts:116` e `:124` baixam a dose e o limite para 4 quests. (A auditoria de 2026-11-16
+  corrigiu a linha do Starter: a 115 é a do Rebuilder.)
 - `src/engine/planner/select.ts:66` a `:70` e `:117`: base e sono nunca saem no corte; `:95` a `:100`: o corte
   tira a menor pontuação.
 - `src/engine/planner/score.ts:20` a `:24`: o bônus de 0,2 por atributo ainda não coberto conta os atributos da
@@ -51,14 +52,24 @@ movimento para quem é sedentário e pergunta o nível de atividade de todo mund
 
 ## Proposta — corte mínimo
 
-- [ ] A pergunta do nível de atividade ("Quantos dias por semana você se exercita hoje?") sai do bloco de
+- [x] A pergunta do nível de atividade ("Quantos dias por semana você se exercita hoje?") sai do bloco de
       saúde e passa para o bloco base, para todo mundo.
-- [ ] Com "nenhum dia", o plano tem uma vaga de movimento que não sai no corte: a quest de movimento mais
+- [x] Com "nenhum dia", o plano tem uma vaga de movimento que não sai no corte: a quest de movimento mais
       simples que a pessoa pode fazer, respeitando limitações e equipamentos.
-- [ ] O bônus de atributo novo não conta os atributos da base universal.
-- [ ] O caso reproduzido (Saúde, Mental e Disciplina; nenhum dia de exercício; dose 1) sai com uma quest de
+- [x] O bônus de atributo novo não conta os atributos da base universal.
+- [x] O caso reproduzido (Saúde, Mental e Disciplina; nenhum dia de exercício; dose 1) sai com uma quest de
       movimento, com teste.
-- [ ] Sem Saúde em A2 e com "nenhum dia", o plano também sai com a vaga de movimento.
+- [x] Sem Saúde em A2 e com "nenhum dia", o plano também sai com a vaga de movimento.
+
+Nota da auditoria incremental de 2026-11-17 (branch `guilhermebittelbrunn/cycle-command-v3`, sem commit; `origin/main` continua em `04d9666`): os cinco itens estão no código do working tree. B2 está no bloco base, para todos
+(`src/engine/questionnaire/questions.ts:197`), e respostas antigas sem B2 sobem com Nenhum
+(`src/engine/questionnaire/upgrade.ts:43`). Com B2 = Nenhum entra a vaga de movimento no passo `movement`, com pontuação
+nula, que o corte não tira (`src/engine/planner/select.ts:78`, `:79` e `:114`). O bônus de atributo usa
+`coveredAttributes`, sem a base (`src/engine/planner/select.ts:48`). O caso reproduzido tem teste
+(`src/engine/__tests__/planner.test.ts:1488` e `:1504`). A feature passou por analyze, develop, review e test sem falha
+(`docs/features/exercise-baseline/STATE.md`). Para fechar falta o merge em `main`. Depois desta spec, a
+`exercise-modality-treadmill` subiu o questionário para a versão 5 e trocou a vaga pela esteira quando ela é elegível
+(`src/engine/planner/select.ts:118`), como a própria spec previa.
 
 ### Telas
 

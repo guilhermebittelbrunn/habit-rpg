@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addDays } from "@/engine/calendar";
+import { addDays, weekdayOf } from "@/engine/calendar";
 import { QUEST_CATALOG } from "@/engine/catalog";
+import { composePlan } from "@/engine/planner";
 import {
   applyReviewChoices,
   canAcceptSuggestion,
@@ -32,6 +33,7 @@ import type {
 } from "@/engine/types";
 import {
   plannerInputBuilder,
+  planToProgram,
   programInfoBuilder,
   programQuestBuilder,
   reviewInputBuilder,
@@ -245,7 +247,7 @@ describe("pergunta com troca (R168)", () => {
     const review = reviewWeek(askingReading(6)).quests.find((candidate) => candidate.questId === "reading");
 
     expect(review).toMatchObject({ outcome: "step_back", askToChange: true });
-    expect(review?.swapOptions).toEqual(["plan_day", "prepare_tomorrow"]);
+    expect(review?.swapOptions).toEqual(["focus_block", "plan_day"]);
     const pillars = review?.swapOptions.map((id) => QUEST_CATALOG.find((quest) => quest.id === id)?.pillar);
     expect(pillars).toEqual(["drive", "drive"]);
   });
@@ -576,7 +578,7 @@ describe("escolhas da revisão (R171)", () => {
   });
   const noChoices: ReviewChoices = { acceptSuggestion: false, swaps: [], pause: [], remove: [] };
 
-  /** Reading offers plan_day and prepare_tomorrow, and the suggestion is plan_day too. */
+  /** Reading offers focus_block and plan_day, and the suggestion is plan_day too. */
   const withSuggestion = (): WeekReviewResult => ({ ...reviewWeek(lowLiking()), suggestion: "plan_day" });
 
   it("aceitar a sugestão a tira das trocas", () => {
@@ -584,7 +586,7 @@ describe("escolhas da revisão (R171)", () => {
     const choices = { ...noChoices, acceptSuggestion: true };
 
     expect(takenQuestIds(result, choices)).toEqual(new Set(["plan_day"]));
-    expect(swapOptionsFor(result, choices, "reading")).toEqual(["prepare_tomorrow"]);
+    expect(swapOptionsFor(result, choices, "reading")).toEqual(["focus_block"]);
   });
 
   it("trocar para a sugestão impede aceitá-la", () => {
@@ -593,7 +595,7 @@ describe("escolhas da revisão (R171)", () => {
 
     expect(canAcceptSuggestion(result, choices)).toBe(false);
     expect(canAcceptSuggestion(result, noChoices)).toBe(true);
-    expect(swapOptionsFor(result, choices, "reading")).toEqual(["plan_day", "prepare_tomorrow"]);
+    expect(swapOptionsFor(result, choices, "reading")).toEqual(["focus_block", "plan_day"]);
   });
 
   it("sem sugestão não há o que aceitar", () => {
@@ -628,22 +630,22 @@ describe("escolhas da revisão (R171)", () => {
   it("escolhas montadas passam no applyReviewChoices", () => {
     const input = lowLiking();
     const result = reviewWeek(input);
+    const [to] = swapOptionsFor(result, noChoices, "reading");
+    if (!to) throw new Error("expected a swap option for reading");
 
     const choices = reviewChoicesOf(result, false, {
       water: { kind: "keep" },
-      reading: { kind: "swap", to: "prepare_tomorrow" },
+      reading: { kind: "swap", to },
     });
     const applied = applyReviewChoices(input, result, choices);
 
     expect(choices).toEqual({
       acceptSuggestion: false,
-      swaps: [{ from: "reading", to: "prepare_tomorrow" }],
+      swaps: [{ from: "reading", to }],
       pause: [],
       remove: [],
     });
-    expect(applied.addedQuests.map((quest) => [quest.questId, quest.origin])).toEqual([
-      ["prepare_tomorrow", "swap"],
-    ]);
+    expect(applied.addedQuests.map((quest) => [quest.questId, quest.origin])).toEqual([[to, "swap"]]);
   });
 
   it("pausar e remover só valem quando a revisão pergunta", () => {
@@ -784,5 +786,95 @@ describe("decisões da revisão (R224)", () => {
     expect(decisionPrompts({ quests: [...result.quests].reverse() }).map((prompt) => prompt.questId)).toEqual(
       ["reading", "water"],
     );
+  });
+});
+
+describe("rampa dentro dos dias da S12", () => {
+  const MON_WED_FRI = [1, 3, 5];
+  const WORK_DAYS = [1, 2, 3, 4, 5];
+  const weekdaysOf = (days: readonly number[]) =>
+    days.map((offset) => weekdayOf(addDays(START, offset))).sort((a, b) => a - b);
+
+  /** Week 1 of a plan with the given S12 days, then `reviews` weeks done in full. */
+  function rampedWeeks(
+    weekdays: readonly number[],
+    questIds: readonly QuestId[],
+    reviews: number,
+  ): WeekPlan[] {
+    const planner = plannerInputBuilder({
+      signals: signalsBuilder({ availableWeekdays: weekdays }),
+      startDate: START,
+    });
+    const plan = composePlan(
+      planner,
+      questIds.map((questId) => ({ questId, step: "focus" as const, score: null })),
+    );
+    const { program, quests, week } = planToProgram(plan);
+    const weeks = [week];
+    for (let review = 0; review < reviews; review++) {
+      const current = weeks[weeks.length - 1] as WeekPlan;
+      const result = reviewWeek(
+        reviewInputBuilder({ planner, program, quests, week: current, completions: allDone(current) }),
+      );
+      if (!result.nextWeek) throw new Error("expected a next week");
+      weeks.push(result.nextWeek);
+    }
+    return weeks;
+  }
+
+  const itemOf = (week: WeekPlan | undefined, questId: QuestId) =>
+    week?.items.find((item) => item.questId === questId);
+
+  it("WA-R7: com seg, qua e sex, um treino 2× aprovado sobe para 3× na sexta e para em 3×", () => {
+    const weeks = rampedWeeks(MON_WED_FRI, ["push_ups"], 3);
+
+    expect(itemOf(weeks[0], "push_ups")).toMatchObject({ frequency: 2, days: [0, 2] });
+    expect(itemOf(weeks[1], "push_ups")).toMatchObject({ frequency: 3, days: [0, 2, 4] });
+    expect(weekdaysOf(itemOf(weeks[1], "push_ups")?.days ?? [])).toEqual(MON_WED_FRI);
+    expect(itemOf(weeks[2], "push_ups")).toMatchObject({ frequency: 3, days: [0, 2, 4] });
+    expect(itemOf(weeks[3], "push_ups")).toMatchObject({ frequency: 3, days: [0, 2, 4] });
+  });
+
+  it("WA-R7: com dias úteis, a rampa nunca põe prática no sábado ou domingo", () => {
+    const weeks = rampedWeeks(WORK_DAYS, ["push_ups", "meditate", "reading"], 6);
+
+    for (const week of weeks) {
+      for (const item of week.items) {
+        expect(
+          weekdaysOf(item.days).every((day) => WORK_DAYS.includes(day)),
+          item.questId,
+        ).toBe(true);
+      }
+    }
+    expect(itemOf(weeks[0], "meditate")?.frequency).toBe(3);
+    expect(itemOf(weeks[6], "meditate")?.frequency).toBe(5);
+  });
+
+  it("WA-R8: os dias da semana 1 continuam quando a frequência sobe", () => {
+    const weeks = rampedWeeks(WORK_DAYS, ["reading"], 1);
+    const first = itemOf(weeks[0], "reading")?.days ?? [];
+    const second = itemOf(weeks[1], "reading")?.days ?? [];
+
+    expect(first).toHaveLength(4);
+    expect(second).toHaveLength(5);
+    expect(first.every((day) => second.includes(day))).toBe(true);
+  });
+
+  it("WA-R10: sugestão aceita com seg, qua e sex cai só nesses dias", () => {
+    const planner = plannerInputBuilder({
+      signals: signalsBuilder({ availableWeekdays: MON_WED_FRI, trainingDays: "days_4_plus" }),
+    });
+    const input = reviewInputBuilder({ program: PROGRAM, planner });
+    const result = { ...reviewWeek(input), suggestion: "push_ups" as const };
+    const accepted = applyReviewChoices(input, result, {
+      acceptSuggestion: true,
+      swaps: [],
+      pause: [],
+      remove: [],
+    });
+    const item = itemOf(accepted.nextWeek ?? undefined, "push_ups");
+
+    expect(item?.frequency).toBe(2);
+    expect(weekdaysOf(item?.days ?? []).every((day) => MON_WED_FRI.includes(day))).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import i18next from "i18next";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { ContinuingQuest } from "@/engine/insight";
 import en from "@/i18n/en";
 import ptBR from "@/i18n/pt-BR";
 
@@ -90,6 +91,32 @@ describe("useMilestoneText: corpo do fim do ciclo sem quest em formação", () =
     await instance.changeLanguage("en");
     expect(useMilestoneText().cycleBody(0, false)).toBe(
       "No habit has formed yet, and that's fine: a habit takes 4 to 335 days to become automatic.",
+    );
+  });
+});
+
+describe("useMilestoneText: esteira em formação no fim do ciclo", () => {
+  const treadmill: ContinuingQuest = {
+    questId: "treadmill",
+    goalDisplay: { kind: "session" },
+    goal: 30,
+    session: { minutes: 30, speedKmh: 5.4 },
+    frequency: 4,
+  };
+
+  it("mostra a sessão atingida com tempo, velocidade e distância, em pt-BR", async () => {
+    await instance.changeLanguage("pt-BR");
+
+    expect(useMilestoneText().inProgressItem(treadmill)).toBe(
+      "Esteira em casa · 30 min a 5,4 km/h (≈ 2,7 km) · 4× por semana",
+    );
+  });
+
+  it("mostra a sessão atingida com tempo, velocidade e distância, em en", async () => {
+    await instance.changeLanguage("en");
+
+    expect(useMilestoneText().inProgressItem(treadmill)).toBe(
+      "Home treadmill · 30 min at 5.4 km/h (≈ 2.7 km) · 4× per week",
     );
   });
 });

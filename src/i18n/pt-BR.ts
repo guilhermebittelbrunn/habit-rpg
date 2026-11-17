@@ -4,6 +4,7 @@ const ptBR = {
     loading: "Carregando…",
     retry: "Tentar de novo",
     back: "Voltar",
+    decimalSeparator: ",",
   },
   boot: {
     programDays_one: "{{count}} dia",
@@ -167,6 +168,8 @@ const ptBR = {
     },
     goal: {
       limit: "até {{value}}",
+      session:
+        "{{minutes}} min a {{speed, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} km/h (≈ {{distance, number(maximumFractionDigits: 1)}} km)",
       clock: "às {{time}}",
       steps: "{{count, number}} passos",
       milliliters_one: "{{count, number}} ml",
@@ -205,6 +208,11 @@ const ptBR = {
     laterHint: "Dá para marcar o que faltou de ontem na Hoje e revisar até o fim do dia.",
     rateNone: "Nada agendado nesta semana",
     finishedNote: "Só na semana 1. Sai do plano depois desta revisão.",
+    shadow: {
+      weak: "A {{shadow}} enfraqueceu.",
+      fading: "A {{shadow}} está quase vencida.",
+      stronger: "A {{shadow}} voltou a crescer.",
+    },
     automaticity: {
       question: "Quanto isto já é automático?",
       min: "{{value}} · nada",
@@ -276,6 +284,7 @@ const ptBR = {
       frequency_other: "{{count}}× por semana",
       goalWithFrequency: "{{goal}} · {{frequency}}",
       minimal: "versão mínima ({{minimal}})",
+      minimalSession: "versão mínima de {{session}}",
       graduated: "Vai para Hábitos formados. +{{xp}} XP",
     },
     outcomes: {
@@ -435,6 +444,48 @@ const ptBR = {
       goalWithFrequency: "{{goal}}, {{frequency}}",
       weeksEmpty: "As semanas aparecem quando a quest começar.",
     },
+    session: {
+      label: "Sessão do dia",
+      empty: "Nada registrado. Concluir vale como a meta do dia.",
+      distanceOnly: "{{distance, number(maximumFractionDigits: 2)}} km",
+      met: "Conta como feito",
+      metTodo: "Atinge a meta do dia, mas a quest está a fazer",
+      short: "Abaixo da meta de {{goal}}",
+      shortDone: "Abaixo da meta de {{goal}}, mas a quest está feita",
+      log: "Registrar sessão",
+      edit: "Editar registro",
+      logA11y: "Registrar a sessão de {{quest}}",
+      editA11y: "Editar o registro de {{quest}}",
+      sheet: {
+        title: "Como foi a sessão?",
+        goal: "Meta do dia: {{goal}}",
+        modesA11y: "Forma de registrar",
+        modes: {
+          time_speed: "Tempo e velocidade",
+          distance: "Só a distância",
+        },
+        minutes: "Tempo",
+        minutesUnit: "min",
+        minutesA11y: "Tempo, em minutos",
+        minutesHint: "De {{min}} a {{max}} min",
+        speed: "Velocidade",
+        speedUnit: "km/h",
+        speedA11y: "Velocidade, em quilômetros por hora",
+        speedHint: "De {{min, number}} a {{max, number}} km/h, com uma casa decimal",
+        distance: "Distância",
+        distanceUnit: "km",
+        distanceA11y: "Distância, em quilômetros",
+        distanceHint: "De {{min, number}} a {{max, number}} km",
+        derived: "Distância: ≈ {{distance, number(maximumFractionDigits: 1)}} km",
+        incomplete: "Preencha os campos para ver se conta.",
+        willComplete: "Conta como feito: a quest é concluída ao salvar.",
+        stillDone: "Conta como feito.",
+        stillTodo: "Abaixo da meta: a quest continua a fazer.",
+        willUndo: "Abaixo da meta: ao salvar, a quest volta para a fazer e o XP sai.",
+        save: "Salvar",
+        cancel: "Cancelar",
+      },
+    },
   },
   celebrate: {
     continue: "Continuar",
@@ -593,12 +644,12 @@ const ptBR = {
       label: "Apple Health",
       sourceLabel: "Fonte dos dados",
       source: {
-        simulated: "Simulado",
+        none: "Nenhuma por enquanto",
         appleHealth: "Apple Health",
       },
       sourceA11y: "Fonte dos dados de saúde: {{source}}",
-      simulatedHint:
-        "Nesta versão, os dados de saúde são simulados. O ponto de partida do plano e o sono da revisão semanal saem deles; a leitura do Apple Health de verdade vem numa versão futura.",
+      notConnectedHint:
+        "Nesta versão o app não lê o Apple Health. Perfil, plano, metas e revisão semanal saem só das suas respostas; a leitura chega na versão nativa.",
     },
     backup: {
       label: "Backup",
@@ -739,12 +790,47 @@ const ptBR = {
       },
     },
     B5: {
-      title: "Equipamentos",
+      title: "O que você tem em casa para se exercitar?",
+      options: {
+        treadmill: "Esteira",
+        bike: "Bicicleta ou ergométrica",
+        dumbbells: "Halteres ou kettlebell",
+        resistance_band: "Elástico",
+        pull_up_bar: "Barra fixa",
+        none: "Nenhum",
+      },
+    },
+    B6: {
+      title: "A que você tem acesso fora de casa?",
       options: {
         gym: "Academia",
-        bike: "Bicicleta",
         pool: "Piscina",
+        park_street: "Parque ou rua",
         none: "Nenhum",
+      },
+    },
+    B7: {
+      title: "Que tipo de exercício você prefere?",
+      options: {
+        walk_street: "Caminhar na rua",
+        run: "Correr",
+        treadmill: "Esteira em casa",
+        bike: "Bicicleta",
+        weights: "Musculação",
+        bodyweight: "Treino em casa com o peso do corpo",
+        swimming: "Natação",
+        stretch_yoga: "Alongamento ou yoga",
+        none: "Nenhum em especial",
+      },
+    },
+    B8: {
+      title: "Como foi sua atividade nos últimos 3 meses?",
+      options: {
+        still: "Fiquei parado",
+        light_walks: "Caminhadas leves",
+        some_training: "Algum treino",
+        regular_training: "Treino regular",
+        prefer_not: "Prefiro não informar",
       },
     },
     C1: {
@@ -903,7 +989,7 @@ const ptBR = {
       },
     },
     S7: {
-      title: "Confiança de manter a rotina por 7 dias",
+      title: "Qual a sua confiança de cumprir o plano nos dias que você escolheu?",
     },
     S8: {
       title: "Como gosta de ser desafiado?",
@@ -945,6 +1031,23 @@ const ptBR = {
         bedtime: "Deitar",
       },
     },
+    S12: {
+      title: "Em quais dias da semana você consegue praticar seus hábitos?",
+      options: {
+        mon: "Segunda",
+        tue: "Terça",
+        wed: "Quarta",
+        thu: "Quinta",
+        fri: "Sexta",
+        sat: "Sábado",
+        sun: "Domingo",
+      },
+      shortcuts: {
+        work_days: "Dias úteis",
+        mon_wed_fri: "Seg, qua e sex",
+        every_day: "Todos",
+      },
+    },
   },
   questionnaire: {
     progress: "{{current}} de {{total}}",
@@ -957,6 +1060,19 @@ const ptBR = {
     },
     restoreBackup: "Já usou o app? Restaurar um backup",
     rankA11y: "{{option}}, prioridade {{rank}}",
+    shortcutA11y: "Marcar {{shortcut}}",
+    body: {
+      privacy:
+        "Altura e peso são opcionais. Ficam só neste aparelho e servem para escolher um começo seguro na esteira.",
+      height: "Altura",
+      weight: "Peso",
+      cm: "cm",
+      kg: "kg",
+      range: "Opcional · de {{min}} a {{max}} {{unit}}",
+      outOfRange: "Use um número entre {{min}} e {{max}} {{unit}}",
+      heightA11y: "Altura, em centímetros",
+      weightA11y: "Peso, em quilos",
+    },
     scale: {
       min: "{{value}}: nenhuma",
       max: "{{value}}: total",
@@ -992,7 +1108,6 @@ const ptBR = {
   healthRead: {
     title: "Seu ponto de partida",
     intro: "Lemos os últimos 30 dias do Apple Health para ajustar o plano ao que você já faz.",
-    simulated: "Nesta versão, os dados de saúde são simulados.",
     loading: "Lendo o Apple Health…",
     steps: "Passos por dia",
     stepsValue: "{{value, number}}",
@@ -1006,7 +1121,12 @@ const ptBR = {
     noData: {
       eyebrow: "Sem dados do Apple Health",
       title: "Tudo bem, o plano usa suas respostas",
-      body: "As metas começam pelo mínimo e sobem conforme você cumpre. Dá para conectar o Apple Health depois, em Ajustes.",
+      body: "As metas começam pelo mínimo e sobem conforme você cumpre.",
+    },
+    unavailable: {
+      eyebrow: "Apple Health",
+      title: "A leitura chega na versão nativa",
+      body: "Por enquanto o app não lê o Apple Health. Seu perfil, o plano e as metas saem só das suas respostas.",
     },
     continue: "Continuar",
   },
@@ -1116,6 +1236,32 @@ const ptBR = {
     projectionNote: "A projeção supõe todas as quests da semana 1 feitas, toda semana, até o Dia {{day}}.",
     startToday: "Começar hoje",
     startOn: "Começar em {{date}}",
+  },
+  journeyMap: {
+    title: "Jornada",
+    label: "Jornada",
+    open: "Ver a jornada",
+    empty: "A jornada aparece aqui quando o programa começar.",
+    progress: {
+      foundation: "Dia {{day}} · {{dayIn}} de {{days}} dias da fundação",
+      building: "Dia {{day}} · {{dayIn}} de {{days}} dias da construção",
+      consolidation: "Dia {{day}} · {{dayIn}} de {{days}} dias da consolidação",
+    },
+    finished: "Ciclo completo · {{days}} de {{days}} dias",
+    days: "Dias {{first}} a {{last}}",
+    status: {
+      done: "Concluída",
+      current: "Você está aqui",
+      next: "Começa no Dia {{day}}",
+    },
+    cardA11y: "Jornada: {{phase}}, dia {{dayIn}} de {{days}}. Dia {{day}} de {{total}}",
+    cardFinishedA11y: "Jornada: ciclo completo, as três regiões concluídas",
+    cardHint: "Abre as três regiões da jornada",
+    regionA11y: {
+      done: "{{phase}}, dias {{first}} a {{last}}: concluída",
+      current: "{{phase}}, dias {{first}} a {{last}}: você está no dia {{dayIn}} de {{days}}",
+      next: "{{phase}}, dias {{first}} a {{last}}: começa no Dia {{first}}",
+    },
   },
   contract: {
     eyebrow: "Último passo",
@@ -1391,6 +1537,12 @@ const ptBR = {
       action: "fazer um gesto de gentileza",
       minimalAction: "fazer um gesto pequeno de gentileza",
     },
+    treadmill: {
+      name: "Esteira em casa",
+      minimal: "10 minutos de esteira",
+      action: "andar na esteira",
+      minimalAction: "andar 10 minutos na esteira",
+    },
   },
   substitutes: {
     read_10_min: "Ler 10 minutos",
@@ -1398,6 +1550,37 @@ const ptBR = {
     guided_breathing: "Respiração guiada",
     message_someone: "Mandar mensagem para alguém próximo",
     rehearsed_refusal: "Recusar com uma frase já ensaiada",
+  },
+  shadows: {
+    name: {
+      social_media: "sombra das redes",
+      porn: "sombra da pornografia",
+      smoking: "sombra do cigarro",
+      gaming: "sombra dos games",
+      junk_food: "sombra da junk food",
+      alcohol: "sombra do álcool",
+      procrastination: "sombra da procrastinação",
+    },
+    stage: {
+      strong: "Forte",
+      weak: "Enfraquecida",
+      fading: "Quase vencida",
+    },
+    toWeak_one: "Mais {{count}} seguida para enfraquecê-la",
+    toWeak_other: "Mais {{count}} seguidas para enfraquecê-la",
+    toFading_one: "Mais {{count}} seguida para deixá-la quase vencida",
+    toFading_other: "Mais {{count}} seguidas para deixá-la quase vencida",
+    last: "Ela some quando a quest virar hábito formado.",
+    how: {
+      social_media: "Cada dia agendado dentro do limite de redes a enfraquece.",
+      porn: "Cada dia agendado sem pornografia a enfraquece.",
+      smoking: "Cada dia agendado sem fumar a enfraquece.",
+      gaming: "Cada dia agendado dentro do limite de games a enfraquece.",
+      junk_food: "A refeição equilibrada toma o lugar da junk food: cada dia cumprido enfraquece a sombra.",
+      alcohol: "Cada dia agendado sem beber a enfraquece.",
+      procrastination:
+        "O bloco de foco toma o lugar da procrastinação: cada dia cumprido enfraquece a sombra.",
+    },
   },
   errors: {
     DB_OPEN_FAILED: "Não foi possível abrir os dados do app.",

@@ -6,6 +6,7 @@ import { BootLoading } from "@/features/app/BootLoading";
 import { routeAfterContract } from "@/features/onboarding/afterOnboarding";
 import { CommitmentPledgeCard } from "@/features/onboarding/CommitmentPledgeCard";
 import { ContractOptions } from "@/features/onboarding/ContractOptions";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { useContract } from "@/features/onboarding/useContract";
 import { getNotificationScheduler } from "@/features/reminders/scheduler";
 import { AppText } from "@/ui/components/AppText";
@@ -57,7 +58,7 @@ export default function ContractScreen() {
   );
 
   return (
-    <Screen scroll footer={footer}>
+    <Screen scroll accessory={<LanguageToggle />} footer={footer}>
       <View style={styles.heading}>
         <AppText variant="label" tone="accent" style={styles.eyebrow}>
           {t("contract.eyebrow")}

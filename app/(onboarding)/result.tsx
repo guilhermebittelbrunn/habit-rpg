@@ -4,6 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { ClassPortrait } from "@/features/illustrations/ClassPortrait";
 import { PillarIcon } from "@/features/illustrations/PillarIcon";
 import { onboardingScene } from "@/features/illustrations/scenes";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
 import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { useProfileResult } from "@/features/onboarding/useProfileResult";
@@ -36,6 +37,7 @@ export default function ResultScreen() {
       scene={onboardingScene("result")}
       scroll
       title={t("onboardingResult.title")}
+      accessory={<LanguageToggle />}
       footer={<Button label={t("onboardingResult.continue")} onPress={() => router.push("/if-then")} />}
     >
       <View style={styles.radar}>

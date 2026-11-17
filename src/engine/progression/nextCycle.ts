@@ -2,6 +2,7 @@ import { addDays, daysBetween } from "../calendar";
 import { DAYS_PER_WEEK, PROGRAM_DAYS } from "../constants";
 import type { DayOffset, LocalDate, NextCycle, PlanGoal, ProgramQuest, WeekItem } from "../types";
 import { type ProgramState, validateProgramState } from "./day";
+import { sessionAt } from "./ramp";
 import { invalidProgress, validateLocalDate } from "./validate";
 import { lastWeekNumber, weekInForce } from "./weeks";
 
@@ -26,8 +27,10 @@ export function continuingQuests(state: ProgramState): ContinuingItem[] {
   });
 }
 
-/** The goal range of the next cycle starts at the goal reached; the target stays. */
-export function carriedGoal(goal: PlanGoal, reached: number | null): PlanGoal {
+/** The goal range of the next cycle starts at the goal reached in `item`, the last week in force; the target stays. */
+export function carriedGoal(goal: PlanGoal, item: WeekItem): PlanGoal {
+  if (goal.kind === "session") return { ...goal, start: sessionAt(goal, item.rampSteps) };
+  const reached = item.goal;
   if (reached === null || goal.kind === "yes_no") return goal;
   // Lines → pages has no conversion, so that range never moves.
   if (goal.kind === "amount" && goal.targetUnit !== undefined) return goal;
@@ -67,7 +70,7 @@ export function nextCycle(input: NextCycleInput): NextCycle {
     quests: carried.map(({ quest, item }) => ({
       questId: quest.questId,
       anchor: quest.anchor,
-      goal: carriedGoal(quest.goal, item.goal),
+      goal: carriedGoal(quest.goal, item),
       substitute: quest.substitute,
       startDate: quest.startDate,
       status: "active",

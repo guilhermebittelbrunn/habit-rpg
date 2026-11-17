@@ -52,13 +52,18 @@ export function useQuestText(): QuestText {
           goal: goalText(quest.goalDisplay, quest.amount.goal),
         });
 
+  /** A session reads in time, speed and distance, the minimal version included. */
+  const session = (quest: BoardQuest): string | null =>
+    quest.session === null ? null : goalText(quest.goalDisplay, quest.session.minutes, quest.session);
+
   const goal = (quest: BoardQuest): string | null => {
     const progress = amountProgress(quest);
+    const sessionText = session(quest);
     if (quest.minimalPhase || quest.difficultMinimal) {
-      return t("today.quest.minimal", { minimal: progress ?? minimal(quest) });
+      return t("today.quest.minimal", { minimal: progress ?? sessionText ?? minimal(quest) });
     }
     if (progress !== null) return progress;
-    const value = quest.dayGoal === null ? null : goalText(quest.goalDisplay, quest.dayGoal);
+    const value = sessionText ?? (quest.dayGoal === null ? null : goalText(quest.goalDisplay, quest.dayGoal));
     return value === null ? null : t("today.quest.goal", { goal: value });
   };
 

@@ -1,4 +1,11 @@
-import type { HealthBaselineInput, Pillar, Profile, ResetType } from "@/engine/types";
+import {
+  HEALTH_DATA_SOURCES,
+  type HealthBaselineInput,
+  type HealthDataSource,
+  type Pillar,
+  type Profile,
+  type ResetType,
+} from "@/engine/types";
 import type { SqlValue } from "../adapter";
 
 export interface ProfileRow {
@@ -27,6 +34,8 @@ export interface StoredProfile {
   answersId: number;
   profile: Profile;
   baseline: HealthBaselineInput | null;
+  /** Where the baseline came from; null without a baseline. */
+  healthSource: HealthDataSource | null;
   createdAt: string;
 }
 
@@ -54,6 +63,7 @@ export function profileToParams(
   answersId: number,
   profile: Profile,
   baseline: HealthBaselineInput | null,
+  healthSource: HealthDataSource | null,
   createdAt: string,
 ): SqlValue[] {
   const { pillars, day1Attributes } = profile;
@@ -73,9 +83,21 @@ export function profileToParams(
     day1Attributes.DIS,
     day1Attributes.STR,
     day1Attributes.WIS,
-    baseline === null ? null : JSON.stringify(baseline),
+    baseline === null
+      ? null
+      : JSON.stringify(healthSource === null ? baseline : { ...baseline, source: healthSource }),
     createdAt,
   ];
+}
+
+// Every baseline saved before the source was recorded came from the simulated provider.
+const LEGACY_BASELINE_SOURCE: HealthDataSource = "simulated";
+
+function parseBaseline(text: string | null): Pick<StoredProfile, "baseline" | "healthSource"> {
+  if (text === null) return { baseline: null, healthSource: null };
+  const { source, ...baseline } = JSON.parse(text) as HealthBaselineInput & { source?: unknown };
+  const healthSource = HEALTH_DATA_SOURCES.find((known) => known === source) ?? LEGACY_BASELINE_SOURCE;
+  return { baseline, healthSource };
 }
 
 export function rowToStoredProfile(row: ProfileRow): StoredProfile {
@@ -102,7 +124,7 @@ export function rowToStoredProfile(row: ProfileRow): StoredProfile {
         WIS: row.attribute_wis,
       },
     },
-    baseline: row.baseline === null ? null : (JSON.parse(row.baseline) as HealthBaselineInput),
+    ...parseBaseline(row.baseline),
     createdAt: row.created_at,
   };
 }

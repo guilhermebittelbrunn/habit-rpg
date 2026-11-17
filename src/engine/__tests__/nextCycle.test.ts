@@ -11,6 +11,7 @@ import {
   questsForDay,
   rescueStartsOn,
   reviewWeek,
+  sessionAt,
   shiftWeekDays,
 } from "@/engine/progression";
 import type { CompletionRecord, LocalDate, PlanGoal, ProgramQuest, QuestId, WeekItem } from "@/engine/types";
@@ -213,6 +214,7 @@ describe("a quest que segue guarda a semana dela (NC-R2)", () => {
         notes: {},
         previous: {},
         sleepHours: null,
+        sleepSource: null,
       }).nextWeek?.items.find((item) => item.questId === "push_ups");
 
     const carried = review(next.quests);
@@ -282,9 +284,35 @@ describe("a meta parte da atingida (NC-R3)", () => {
 
   for (const { name, goal, reached, expected } of cases) {
     it(`${name}: o alvo não muda`, () => {
-      expect(carriedGoal(goal, reached)).toEqual(expected);
+      expect(carriedGoal(goal, weekItemBuilder("push_ups", { goal: reached }))).toEqual(expected);
     });
   }
+
+  it("MT-R18: esteira em 30 min a 5,4 km/h começa o ciclo 2 nessa sessão com o mesmo alvo", () => {
+    const goal: PlanGoal = {
+      kind: "session",
+      start: { minutes: 15, speedKmh: 4.5 },
+      target: { minutes: 30, speedKmh: 6.5 },
+    };
+    const treadmill = programQuestBuilder("treadmill", { goal });
+    const lastWeek = weekItemBuilder("treadmill", { goal: 30, frequency: 3, days: [0, 2, 4], rampSteps: 6 });
+    const next = nextCycle(
+      input({
+        weeks: [weekPlanBuilder(LAST_WEEK, [lastWeek])],
+        quests: [treadmill],
+      }),
+    );
+    const carried = next.quests[0]?.goal;
+
+    expect(carried).toEqual({
+      kind: "session",
+      start: { minutes: 30, speedKmh: 5.4 },
+      target: { minutes: 30, speedKmh: 6.5 },
+    });
+    expect(next.week.items[0]).toMatchObject({ goal: 30, rampSteps: 0 });
+    if (carried?.kind !== "session") throw new Error("expected a session goal");
+    expect(sessionAt(carried, 0)).toEqual({ minutes: 30, speedKmh: 5.4 });
+  });
 
   it("a semana 1 pede a meta atingida e a rampa recomeça do zero", () => {
     const next = nextCycle(input());
@@ -449,5 +477,22 @@ describe("o ciclo novo recomeça o resgate e as fases", () => {
     expect(due(NEXT_START)).toBeNull();
     expect(due(addDays(NEXT_START, 20))).toBeNull();
     expect(due(addDays(NEXT_START, 21))).toBe("building");
+  });
+});
+
+describe("ciclo seguinte com os dias da S12", () => {
+  it("WA-R11: com seg, qua e sex, o próximo ciclo começando numa quinta mantém seg, qua e sex", () => {
+    const monWedFri = weekItemBuilder("push_ups", { goal: 20, frequency: 3, days: [0, 2, 4], rampSteps: 5 });
+    const next = nextCycle(
+      input({
+        weeks: [weekPlanBuilder(LAST_WEEK, [monWedFri])],
+        quests: [programQuestBuilder("push_ups")],
+      }),
+    );
+    const days = next.week.items[0]?.days ?? [];
+
+    expect(weekdayOf(NEXT_START)).toBe(4);
+    expect(days.map((offset) => weekdayOf(addDays(NEXT_START, offset))).sort()).toEqual([1, 3, 5]);
+    expect(next.week.items[0]?.frequency).toBe(3);
   });
 });

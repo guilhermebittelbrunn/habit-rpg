@@ -20,6 +20,7 @@ function boardQuest(overrides: Partial<BoardQuest> = {}): BoardQuest {
     goalDisplay: { kind: "amount", unit: "count", limit: false },
     streak: 0,
     amount: null,
+    session: null,
     ...overrides,
   };
 }

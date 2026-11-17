@@ -147,6 +147,7 @@ export const QUEST_SCENES: Record<QuestId, SceneSource> = {
   post_meal_walk: postMealWalkScene,
   values_review: valuesReviewScene,
   kindness: kindnessScene,
+  treadmill: null,
 };
 
 export const DEFAULT_SCENE_FOCUS: SceneFocus = { x: 0.5, y: 0.3 };
@@ -185,6 +186,7 @@ export const QUEST_SCENE_FOCUS: Record<QuestId, SceneFocus> = {
   post_meal_walk: DEFAULT_SCENE_FOCUS,
   values_review: DEFAULT_SCENE_FOCUS,
   kindness: DEFAULT_SCENE_FOCUS,
+  treadmill: DEFAULT_SCENE_FOCUS,
 };
 
 export const ONBOARDING_SCENES: Record<OnboardingScene, SceneSource> = {

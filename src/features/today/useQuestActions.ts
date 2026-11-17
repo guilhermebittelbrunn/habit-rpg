@@ -3,10 +3,11 @@ import { openDatabase } from "@/data/openDatabase";
 import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { CheckinRepository } from "@/data/repositories/CheckinRepository";
 import { CompletionRepository } from "@/data/repositories/CompletionRepository";
+import { SessionRepository } from "@/data/repositories/SessionRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
-import { amountStepOf, planAmountChange, requireEditableDay } from "@/engine/progression";
-import type { LocalDate, QuestId, SkipReason } from "@/engine/types";
+import { amountStepOf, planAmountChange, planSessionLog, requireEditableDay } from "@/engine/progression";
+import type { LocalDate, QuestId, SessionEntry, SkipReason } from "@/engine/types";
 import { planCompletion, planUndo } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
 import { useReducedMotion } from "@/ui/motion";
@@ -21,7 +22,9 @@ export type QuestSaved =
   | { kind: "complete"; questId: QuestId; xp: number }
   | { kind: "undo" | "skip" | "unskip"; questId: QuestId }
   /** Only the day's amount changed, or the tap had nothing to write. */
-  | { kind: "amount"; questId: QuestId };
+  | { kind: "amount"; questId: QuestId }
+  /** Only the day's session record changed. */
+  | { kind: "session"; questId: QuestId };
 
 export interface QuestActions {
   /** Quest whose action is being saved. */
@@ -36,7 +39,15 @@ export interface QuestActions {
   removeAmount(questId: QuestId, date: LocalDate): Promise<void>;
   skip(questId: QuestId, date: LocalDate, reason: SkipReason | null): Promise<void>;
   unskip(questId: QuestId, date: LocalDate): Promise<void>;
+  /** Records the day's session: one that reaches the goal completes the quest, one that falls short undoes it. */
+  logSession(questId: QuestId, date: LocalDate, entry: SessionEntry): Promise<void>;
   clearError(): void;
+}
+
+/** What a completion or an undo writes beside it, in the same transaction. */
+interface WrittenWith {
+  amount?: number;
+  session?: SessionEntry;
 }
 
 interface ActionContext extends LoadedProgram {
@@ -80,7 +91,7 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
     { db, now, today, program, quests, weeks, completions }: ActionContext,
     questId: QuestId,
     date: LocalDate,
-    amount?: number,
+    written: WrittenWith = {},
   ): Promise<QuestSaved> {
     const completionRepository = new CompletionRepository(db);
     const xpRepository = new XpRepository(db);
@@ -114,7 +125,7 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
         dayXp: edited?.entries ?? [],
         laterDays,
         laterQuestXp: plan.laterQuestXp,
-        amount,
+        ...written,
       },
       now,
     );
@@ -142,7 +153,7 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
     { db, now, today, program, quests, weeks, completions }: ActionContext,
     questId: QuestId,
     date: LocalDate,
-    amount?: number,
+    written: WrittenWith = {},
   ): Promise<QuestSaved> {
     const completionRepository = new CompletionRepository(db);
     const [priorCompletions, paidMilestones] = await Promise.all([
@@ -169,7 +180,7 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
         dayXp: edited?.entries ?? [],
         laterDays,
         laterQuestXp: plan.laterQuestXp,
-        amount,
+        ...written,
       },
       now,
     );
@@ -203,14 +214,44 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
     });
     switch (change.kind) {
       case "complete":
-        return completeQuest(context, questId, date, change.amount);
+        return completeQuest(context, questId, date, { amount: change.amount });
       case "undo":
-        return undoQuest(context, questId, date, change.amount);
+        return undoQuest(context, questId, date, { amount: change.amount });
       case "set":
         await amountRepository.set({ programId: program.id, questId, date, amount: change.amount }, now);
         return { kind: "amount", questId };
       case "unchanged":
         return { kind: "amount", questId };
+    }
+  }
+
+  async function changeSession(
+    context: ActionContext,
+    questId: QuestId,
+    date: LocalDate,
+    entry: SessionEntry,
+  ): Promise<QuestSaved> {
+    const { db, now, today, program, quests, weeks, completions } = context;
+    const energy = await new CheckinRepository(db).get(date);
+    const change = planSessionLog({
+      program,
+      quests,
+      weeks,
+      questId,
+      date,
+      today,
+      energy,
+      completions,
+      entry,
+    });
+    switch (change.kind) {
+      case "complete":
+        return completeQuest(context, questId, date, { session: entry });
+      case "undo":
+        return undoQuest(context, questId, date, { session: entry });
+      case "set":
+        await new SessionRepository(db).set({ programId: program.id, questId, date, entry }, now);
+        return { kind: "session", questId };
     }
   }
 
@@ -254,6 +295,8 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
     removeAmount,
     skip,
     unskip,
+    logSession: (questId: QuestId, date: LocalDate, entry: SessionEntry) =>
+      run(questId, (context) => changeSession(context, questId, date, entry)),
     clearError: () => setErrorCode(null),
   };
 }

@@ -45,6 +45,9 @@ describe("chaves de i18n do motor", () => {
       ...(question.kind === "scale"
         ? []
         : question.options.map((option) => `onboarding.${question.id}.options.${option}`)),
+      ...(question.kind === "multiple"
+        ? (question.shortcuts ?? []).map(({ id }) => `onboarding.${question.id}.shortcuts.${id}`)
+        : []),
     ]);
 
     expect(missing(paths)).toEqual([]);

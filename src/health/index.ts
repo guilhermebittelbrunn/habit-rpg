@@ -4,7 +4,8 @@ import type { HealthProvider } from "./types";
 let provider: HealthProvider | null = null;
 
 export function getHealthProvider(): HealthProvider {
-  // Metro inlines EXPO_PUBLIC_* only on literal access; the variable lets the web build start without health data.
+  // Metro inlines EXPO_PUBLIC_* only on literal access. Without the variable the app has no health data; it turns
+  // the simulated numbers on for development and tests.
   provider ??= new MockHealthProvider(parseMockHealthScenario(process.env.EXPO_PUBLIC_MOCK_HEALTH_SCENARIO));
   return provider;
 }

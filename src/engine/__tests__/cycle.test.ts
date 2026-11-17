@@ -112,6 +112,7 @@ describe("quests ainda em formação (MP-R8, MP-D10)", () => {
         questId: "water",
         goalDisplay: { kind: "amount", unit: "liters", limit: false },
         goal: 2.5,
+        session: null,
         frequency: 5,
       },
     ]);
@@ -124,7 +125,7 @@ describe("quests ainda em formação (MP-R8, MP-D10)", () => {
     const quests = [programQuestBuilder("plan_day")];
 
     expect(cycleSummary(input({ weeks, quests })).inProgress).toEqual([
-      { questId: "plan_day", goalDisplay: { kind: "check" }, goal: null, frequency: 4 },
+      { questId: "plan_day", goalDisplay: { kind: "check" }, goal: null, session: null, frequency: 4 },
     ]);
   });
 

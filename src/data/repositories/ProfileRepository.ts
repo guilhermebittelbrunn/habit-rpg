@@ -1,4 +1,4 @@
-import type { HealthBaselineInput, Profile } from "@/engine/types";
+import type { HealthBaselineInput, HealthDataSource, Profile } from "@/engine/types";
 import type { DbAdapter } from "../adapter";
 import { DataError } from "../errors";
 import {
@@ -15,6 +15,8 @@ export interface SaveProfileInput {
   answersId: number;
   profile: Profile;
   baseline: HealthBaselineInput | null;
+  /** Source of `baseline`; saved with it so a later read knows whether it was measured. */
+  healthSource: HealthDataSource | null;
 }
 
 const INSERT_PROFILE = `INSERT INTO profiles (${PROFILE_COLUMNS.join(", ")})
@@ -27,7 +29,13 @@ export class ProfileRepository {
     try {
       const result = await this.db.run(
         INSERT_PROFILE,
-        profileToParams(input.answersId, input.profile, input.baseline, now.toISOString()),
+        profileToParams(
+          input.answersId,
+          input.profile,
+          input.baseline,
+          input.healthSource,
+          now.toISOString(),
+        ),
       );
       return result.lastInsertRowId;
     } catch (cause) {

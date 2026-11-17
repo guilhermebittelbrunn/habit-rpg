@@ -38,13 +38,20 @@ describe("textos das boas-vindas e da tela de lembretes", () => {
     expect((await translator("en"))("notifPermission.points.rescue", COUNTS)).toContain("2 times in a row");
   });
 
-  it("sem dados do Apple Health, o corpo diz que dá para conectar depois em Ajustes", async () => {
-    expect((await translator("pt-BR"))("healthRead.noData.body")).toContain(
-      "Dá para conectar o Apple Health depois, em Ajustes.",
-    );
-    expect((await translator("en"))("healthRead.noData.body")).toContain(
-      "You can connect Apple Health later, in Settings.",
-    );
+  it("sem dados do Apple Health, o corpo não manda para os Ajustes", async () => {
+    expect((await translator("pt-BR"))("healthRead.noData.body")).not.toMatch(/ajustes/i);
+    expect((await translator("en"))("healthRead.noData.body")).not.toMatch(/settings/i);
+  });
+
+  it("antes da versão nativa, a tela de saúde diz que a leitura chega nela e não cita dado simulado", async () => {
+    const pt = await translator("pt-BR");
+    const enT = await translator("en");
+    expect(pt("healthRead.unavailable.title")).toContain("versão nativa");
+    expect(enT("healthRead.unavailable.title")).toContain("native version");
+    for (const key of ["healthRead.unavailable.title", "healthRead.unavailable.body"] as const) {
+      expect(pt(key)).not.toMatch(/simulad|ajustes/i);
+      expect(enT(key)).not.toMatch(/simulat|settings/i);
+    }
   });
 });
 
@@ -68,5 +75,25 @@ describe("seletor de idioma do questionário", () => {
         "EN",
       ]);
     }
+  });
+});
+
+describe("dias da semana para praticar", () => {
+  it("WA-R12: a S7 fala dos dias escolhidos nos dois idiomas", async () => {
+    expect((await translator("pt-BR"))("onboarding.S7.title")).toBe(
+      "Qual a sua confiança de cumprir o plano nos dias que você escolheu?",
+    );
+    expect((await translator("en"))("onboarding.S7.title")).toBe(
+      "How confident are you that you'll follow the plan on the days you picked?",
+    );
+  });
+
+  it("o rótulo de acessibilidade do atalho cita o atalho", async () => {
+    expect((await translator("pt-BR"))("questionnaire.shortcutA11y", { shortcut: "Dias úteis" })).toBe(
+      "Marcar Dias úteis",
+    );
+    expect((await translator("en"))("questionnaire.shortcutA11y", { shortcut: "Weekdays" })).toBe(
+      "Select Weekdays",
+    );
   });
 });

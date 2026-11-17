@@ -20,6 +20,11 @@ const DRAFT: Answers = {
   B1: ["gain_strength"],
   F1: ["concentration"],
   V1: ["none"],
+  B2: "days_2_3",
+  B5: ["none"],
+  B6: ["none"],
+  B7: ["none"],
+  B8: { activity: "prefer_not" },
   S1: "good",
   S2: "no",
   S4: "healthy",
@@ -30,27 +35,37 @@ const DRAFT: Answers = {
   S9: "min_30",
   S10: "morning",
   S11: ["wake_up", "breakfast"],
+  S12: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
 };
 
 const BASELINE = { avgDailySteps: 7412, workoutsPerWeek: 1.6, avgSleepHours: 7.2 };
 
-function onboardingInput(): { input: CompleteOnboardingInput; swappedIn: QuestId } {
+function onboardingInput(): { input: CompleteOnboardingInput; swappedOut: QuestId; swappedIn: QuestId } {
   const signals = deriveSignals(DRAFT);
-  const profile = buildProfile({ signals, baseline: BASELINE });
+  const profile = buildProfile({ signals, baseline: BASELINE, healthSource: "appleHealth" });
   const planner: PlannerInput = {
     signals,
     profile,
     baseline: BASELINE,
-    healthSource: "simulated",
+    healthSource: "appleHealth",
     medianWakeTime: "06:45",
     startDate: "2026-11-09",
   };
   const suggested = selectQuests(planner);
-  const [swappedIn] = questAlternatives(planner, suggested, "reading");
-  if (!swappedIn) throw new Error("expected an alternative for reading");
-  const plan = composePlan(planner, swapQuest(planner, suggested, "reading", swappedIn));
+  const swappedOut = suggested.find((item) => item.step === "focus")?.questId;
+  if (!swappedOut) throw new Error("expected a focus quest in the suggestion");
+  const [swappedIn] = questAlternatives(planner, suggested, swappedOut);
+  if (!swappedIn) throw new Error(`expected an alternative for ${swappedOut}`);
+  const plan = composePlan(planner, swapQuest(planner, suggested, swappedOut, swappedIn));
   return {
-    input: { answers: pruneHiddenAnswers(DRAFT), profile, baseline: BASELINE, plan },
+    input: {
+      answers: pruneHiddenAnswers(DRAFT),
+      profile,
+      baseline: BASELINE,
+      healthSource: "appleHealth",
+      plan,
+    },
+    swappedOut,
     swappedIn,
   };
 }
@@ -80,7 +95,12 @@ describe("OnboardingRepository", () => {
     expect(await db.get("SELECT COUNT(*) AS total FROM answers")).toEqual({ total: 1 });
 
     const profile = await new ProfileRepository(db).getLatest();
-    expect(profile).toMatchObject({ answersId: stored?.id, profile: input.profile, baseline: BASELINE });
+    expect(profile).toMatchObject({
+      answersId: stored?.id,
+      profile: input.profile,
+      baseline: BASELINE,
+      healthSource: "appleHealth",
+    });
 
     const programs = new ProgramRepository(db);
     expect(await programs.getLatest()).toMatchObject({
@@ -97,13 +117,13 @@ describe("OnboardingRepository", () => {
   });
 
   it("a quest trocada na revisão é gravada no programa com origem no plano", async () => {
-    const { input, swappedIn } = onboardingInput();
+    const { input, swappedOut, swappedIn } = onboardingInput();
 
     const { programId } = await repo.complete(input, NOW);
 
     const states = await new ProgramRepository(db).getQuestStates(programId);
     expect(states.map((state) => state.questId)).toContain(swappedIn);
-    expect(states.map((state) => state.questId)).not.toContain("reading");
+    expect(states.map((state) => state.questId)).not.toContain(swappedOut);
     expect(states.find((state) => state.questId === swappedIn)?.origin).toBe("plan");
   });
 

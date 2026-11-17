@@ -1,6 +1,6 @@
 import { QUEST_CATALOG } from "@/engine/catalog";
 import { AREA_WEIGHTS_BY_RANK } from "@/engine/constants";
-import { composePlan, type PlannerInput, planGoal } from "@/engine/planner";
+import { composePlan, initialGoalValue, type PlannerInput, planGoal } from "@/engine/planner";
 import type { WeekReviewInput } from "@/engine/progression";
 import { weekStartDate } from "@/engine/progression";
 import type { Area } from "@/engine/questionnaire";
@@ -26,6 +26,11 @@ export function answersBuilder(overrides: Answers = {}): Answers {
     A2: ["career"],
     F1: ["concentration"],
     V1: ["none"],
+    B2: "days_2_3",
+    B5: ["none"],
+    B6: ["none"],
+    B7: ["none"],
+    B8: { activity: "prefer_not" },
     S1: "good",
     S2: "no",
     S4: "healthy",
@@ -36,6 +41,7 @@ export function answersBuilder(overrides: Answers = {}): Answers {
     S9: "min_30",
     S10: "morning",
     S11: ["wake_up", "breakfast"],
+    S12: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     ...overrides,
   };
 }
@@ -54,6 +60,10 @@ export function signalsBuilder(overrides: Partial<QuestionnaireSignals> = {}): Q
     obstacle: null,
     restrictions: [],
     equipment: [],
+    modalities: [],
+    recentActivity: null,
+    heightCm: null,
+    weightKg: null,
     mindIssues: [],
     coping: [],
     vices: [],
@@ -74,6 +84,7 @@ export function signalsBuilder(overrides: Partial<QuestionnaireSignals> = {}): Q
     dailyMinutes: 30,
     preferredTime: "morning",
     anchors: ["wake_up"],
+    availableWeekdays: [0, 1, 2, 3, 4, 5, 6],
     ...overrides,
   };
 }
@@ -123,6 +134,7 @@ export function programInfoBuilder(overrides: Partial<ProgramInfo> = {}): Progra
 const RANGE_INPUT: PlannerInput = plannerInputBuilder({
   signals: signalsBuilder({ wakeTarget: "between_7_8", sleepHelp: "sleep_more" }),
   baseline: baselineBuilder(),
+  healthSource: "appleHealth",
   medianWakeTime: "09:30",
 });
 
@@ -147,7 +159,7 @@ export function weekItemBuilder(questId: QuestId, overrides: Partial<WeekItem> =
   const { goal } = programQuestBuilder(questId);
   return {
     questId,
-    goal: goal.kind === "yes_no" ? null : goal.start,
+    goal: initialGoalValue(goal),
     frequency: 7,
     days: [0, 1, 2, 3, 4, 5, 6],
     flexible: false,
@@ -184,7 +196,7 @@ export function planToProgram(plan: Plan): { program: ProgramInfo; quests: Progr
       startDate: plan.startDate,
       items: plan.quests.map((quest) => ({
         questId: quest.questId,
-        goal: quest.goal.kind === "yes_no" ? null : quest.goal.start,
+        goal: initialGoalValue(quest.goal),
         frequency: quest.frequency,
         days: quest.days,
         flexible: quest.flexible,
@@ -200,7 +212,7 @@ const REVIEW_SELECTION: readonly QuestSelection[] = [
   { questId: "reading", step: "focus", score: null },
 ];
 
-/** Week 1 of a plan with water, social media and reading: no completions, no notes, no sleep data. */
+/** Week 1 of a plan with water, social media and reading: no completions, no notes, no measured sleep. */
 export function reviewInputBuilder(overrides: Partial<WeekReviewInput> = {}): WeekReviewInput {
   const planner = plannerInputBuilder();
   const { program, quests, week } = planToProgram(composePlan(planner, REVIEW_SELECTION));
@@ -213,6 +225,7 @@ export function reviewInputBuilder(overrides: Partial<WeekReviewInput> = {}): We
     notes: {},
     previous: {},
     sleepHours: null,
+    sleepSource: "appleHealth",
     ...overrides,
   };
 }

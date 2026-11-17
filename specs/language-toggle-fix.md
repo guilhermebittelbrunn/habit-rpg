@@ -1,16 +1,16 @@
 ---
 id: language-toggle-fix
 title: Seletor de idioma que funciona em todo o onboarding
-status: approved
+status: in-progress
 roadmap: F2
 value: alto
 effort: P
 area: [app, ui, i18n]
 expo_go: sim
 depends_on: []
-contends_on: []
-feature: -
-updated: 2026-11-16
+contends_on: [app/(onboarding)/health.tsx]
+feature: language-toggle-fix
+updated: 2026-11-17
 ---
 
 # Seletor de idioma que funciona em todo o onboarding
@@ -44,12 +44,21 @@ escolher o idioma que o selo mostra fecha a folha sem trocar nada.
 
 ## Proposta — corte mínimo
 
-- [ ] O idioma tem uma fonte só: o selo, o texto e a guarda olham o mesmo valor, e trocar sempre muda a tela
+- [x] O idioma tem uma fonte só: o selo, o texto e a guarda olham o mesmo valor, e trocar sempre muda a tela
       inteira na hora.
-- [ ] O seletor aparece no topo de todas as telas do onboarding, das boas-vindas aos lembretes.
-- [ ] Trocar o idioma no meio do questionário mantém as respostas e a pergunta atual.
-- [ ] Teste unitário do hook de idioma cobre a troca e a dessincronia que existe hoje.
+- [x] O seletor aparece no topo de todas as telas do onboarding, das boas-vindas aos lembretes.
+- [x] Trocar o idioma no meio do questionário mantém as respostas e a pergunta atual.
+- [x] Teste unitário do hook de idioma cobre a troca e a dessincronia que existe hoje.
 - [ ] O roteiro do iPhone (I1 a I4) roda no aparelho antes de fechar.
+
+Nota da auditoria incremental de 2026-11-17 (branch `guilhermebittelbrunn/cycle-command-v3`, sem commit; `origin/main` continua em `04d9666`): os quatro primeiros itens estão no código do working tree. O store `usePreferences` saiu
+(`grep -rn usePreferences src app` vazio), e o selo e a guarda leem o i18next (`src/features/settings/useLanguagePreference.ts`,
+com teste em `src/features/settings/__tests__/languageChoice.test.ts`). O seletor está nas nove rotas do onboarding
+(`LanguageToggle` em `app/(onboarding)/welcome.tsx`, `questions.tsx`, `health.tsx`, `result.tsx`, `plan-review.tsx`,
+`if-then.tsx`, `journey-summary.tsx`, `contract.tsx` e `reminders.tsx`). Restaurar um backup pelo onboarding mantém o
+idioma (`app/settings.tsx:31`; `src/data/repositories/BackupRepository.ts:52`). A feature passou por analyze, develop,
+review e test sem falha (`docs/features/language-toggle-fix/STATE.md`). Para fechar faltam o merge em `main` e o
+roteiro do iPhone, que é item do corte (LF-P1, `docs/PENDING.md:628`); sem ele marcado, a spec não vai para `done`.
 
 ### Telas
 
@@ -75,6 +84,9 @@ escolher o idioma que o selo mostra fecha a folha sem trocar nada.
   Refresh do Expo Go é um gatilho conhecido. O `/analyze` reproduz no aparelho antes de decidir.
 - O `/test` do navegador já passou uma vez sem achar o defeito. O critério desta spec só fecha com o roteiro
   no iPhone.
+- `contends_on` acrescentado na auditoria de 2026-11-16: esta spec e a `health-no-simulated-data` mudam a mesma
+  tela, `app/(onboarding)/health.tsx`. Hoje o seletor só está em `welcome.tsx:34` e `questions.tsx:94`; as outras
+  oito rotas de `app/(onboarding)/` não o têm.
 
 ## Sinais de pronto
 

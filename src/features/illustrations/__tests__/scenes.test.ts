@@ -5,6 +5,19 @@ import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG } from "@/engine/catalog/quests";
 import { ENERGY_LEVELS, STREAK_CONTRACTS } from "@/engine/types";
 import {
+  PORTRAIT_ART_ASPECT_RATIO,
+  QUEST_SCENE_ASPECT_RATIO,
+  SHADOW_FALLBACK_OPACITY,
+  SQUARE_ART_ASPECT_RATIO,
+} from "@/ui/tokens";
+import {
+  JOURNEY_ART,
+  JOURNEY_ART_ASPECT_RATIO,
+  JOURNEY_ART_FOCUS,
+  journeyRegionArt,
+  MAX_JOURNEY_ART_BYTES,
+} from "../journeyArt";
+import {
   AVATAR_FACE_CROP,
   CELEBRATION_SCENE_FOCUS,
   CHARACTER_FACE_CROP,
@@ -37,10 +50,13 @@ import {
   type SceneSource,
   streakMedal,
 } from "../scenes";
+import { MAX_VICE_ART_BYTES, rescueArt, VICE_ART, VICE_ART_FOCUS, viceShadowArt } from "../viceArt";
 
 const QUESTS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/quests", import.meta.url));
 const ONBOARDING_DIR = fileURLToPath(new URL("../../../../assets/illustrations/onboarding", import.meta.url));
 const EXTRAS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/extras", import.meta.url));
+const VICES_DIR = fileURLToPath(new URL("../../../../assets/illustrations/vices", import.meta.url));
+const JOURNEY_DIR = fileURLToPath(new URL("../../../../assets/illustrations/journey", import.meta.url));
 const EXTENSION = ".webp";
 
 interface SceneFolder {
@@ -59,6 +75,8 @@ const FOLDERS: SceneFolder[] = [
     maxBytes: MAX_ONBOARDING_SCENE_BYTES,
   },
   { dir: EXTRAS_DIR, label: "extras", registry: EXTRA_ART, maxBytes: MAX_EXTRA_ART_BYTES },
+  { dir: VICES_DIR, label: "vices", registry: VICE_ART, maxBytes: MAX_VICE_ART_BYTES },
+  { dir: JOURNEY_DIR, label: "journey", registry: JOURNEY_ART, maxBytes: MAX_JOURNEY_ART_BYTES },
 ];
 
 // Dotfiles (.gitkeep, .DS_Store) are never bundled, so they are not scenes.
@@ -72,11 +90,11 @@ function sceneKey(file: string): string {
 }
 
 describe("registro de ilustrações", () => {
-  it("o registro tem uma entrada para cada uma das 32 quests do catálogo", () => {
+  it("o registro tem uma entrada para cada uma das 33 quests do catálogo", () => {
     const catalogIds = QUEST_CATALOG.map((quest) => quest.id).sort();
 
     expect(Object.keys(QUEST_SCENES).sort()).toEqual(catalogIds);
-    expect(catalogIds).toHaveLength(32);
+    expect(catalogIds).toHaveLength(33);
     for (const source of Object.values(QUEST_SCENES)) {
       expect(source === null || Boolean(source)).toBe(true);
     }
@@ -95,6 +113,7 @@ describe("registro de ilustrações", () => {
     expect(pickScene({ water: fake }, "water")).toBe(fake);
     expect(questScene("water")).toBe(QUEST_SCENES.water);
     expect(onboardingScene("health")).toBe(ONBOARDING_SCENES.health);
+    expect(questScene("treadmill")).toBeNull();
   });
 
   it("todo arquivo presente tem nome de quest do catálogo e extensão .webp", () => {
@@ -142,7 +161,7 @@ describe("registro de ilustrações", () => {
 });
 
 describe("ponto de foco das cenas", () => {
-  it("o registro de foco tem as 32 quests do catálogo", () => {
+  it("o registro de foco tem as 33 quests do catálogo", () => {
     const catalogIds = QUEST_CATALOG.map((quest) => quest.id).sort();
 
     expect(Object.keys(QUEST_SCENE_FOCUS).sort()).toEqual(catalogIds);
@@ -459,5 +478,134 @@ describe("medalhas de streak e cenas das fases", () => {
       .map(([name]) => name);
 
     expect(outside).toEqual([]);
+  });
+});
+
+describe("sombras dos vícios", () => {
+  const strong = { uri: "vice_alcohol_strong.webp" };
+  const weak = { uri: "vice_alcohol_weak.webp" };
+  const fading = { uri: "vice_alcohol_fading.webp" };
+
+  it("o registro tem os 3 estágios dos 7 vícios e a recaída, com 16 artes ligadas", () => {
+    const vices = ["social_media", "porn", "smoking", "gaming", "junk_food", "alcohol", "procrastination"];
+    const expected = [
+      ...vices.flatMap((vice) => ["strong", "weak", "fading"].map((stage) => `vice_${vice}_${stage}`)),
+      "vice_relapse",
+    ];
+
+    expect(Object.keys(VICE_ART)).toEqual(expected);
+    expect(Object.values(VICE_ART).filter((source) => source !== null)).toHaveLength(16);
+  });
+
+  it("estágio com arte própria aparece inteiro", () => {
+    expect(
+      viceShadowArt("alcohol", "weak", { vice_alcohol_strong: strong, vice_alcohol_weak: weak }),
+    ).toEqual({
+      source: weak,
+      opacity: 1,
+    });
+    expect(viceShadowArt("smoking", "weak")).toEqual({ source: VICE_ART.vice_smoking_weak, opacity: 1 });
+  });
+
+  it("sem a arte do estágio, usa a do estágio anterior com opacidade menor", () => {
+    expect(
+      viceShadowArt("alcohol", "weak", { vice_alcohol_strong: strong, vice_alcohol_weak: null }),
+    ).toEqual({
+      source: strong,
+      opacity: SHADOW_FALLBACK_OPACITY.weak,
+    });
+    expect(
+      viceShadowArt("alcohol", "fading", { vice_alcohol_strong: strong, vice_alcohol_weak: weak }),
+    ).toEqual({
+      source: weak,
+      opacity: SHADOW_FALLBACK_OPACITY.fading,
+    });
+  });
+
+  it("o fallback pula dois estágios: quase vencida sem enfraquecida usa a forte", () => {
+    expect(viceShadowArt("alcohol", "fading", { vice_alcohol_strong: strong })).toEqual({
+      source: strong,
+      opacity: SHADOW_FALLBACK_OPACITY.fading,
+    });
+    expect(viceShadowArt("alcohol", "fading")).toEqual({
+      source: VICE_ART.vice_alcohol_strong,
+      opacity: SHADOW_FALLBACK_OPACITY.fading,
+    });
+  });
+
+  it("quase vencida é mais apagada que enfraquecida", () => {
+    expect(SHADOW_FALLBACK_OPACITY.fading).toBeLessThan(SHADOW_FALLBACK_OPACITY.weak);
+    expect(SHADOW_FALLBACK_OPACITY.weak).toBeLessThan(1);
+  });
+
+  it("sem nenhuma arte do vício, a miniatura fica lisa", () => {
+    expect(viceShadowArt("alcohol", "fading", {})).toEqual({ source: null, opacity: 1 });
+    expect(
+      viceShadowArt("alcohol", "strong", { vice_alcohol_weak: weak, vice_alcohol_fading: fading }),
+    ).toEqual({
+      source: null,
+      opacity: 1,
+    });
+  });
+
+  it("o resgate de quest de vício mostra a recaída quadrada", () => {
+    const relapse = { uri: "vice_relapse.webp" };
+
+    expect(rescueArt("no_alcohol", "alcohol", { vice_relapse: relapse })).toEqual({
+      source: relapse,
+      focus: VICE_ART_FOCUS,
+      aspectRatio: SQUARE_ART_ASPECT_RATIO,
+    });
+    expect(rescueArt("no_alcohol", "alcohol").source).toBe(VICE_ART.vice_relapse);
+  });
+
+  it("o resgate de quest comum, ou sem a arte da recaída, mantém a cena de resgate", () => {
+    expect(rescueArt("water", null)).toEqual(rescueNoticeScene("water"));
+    expect(rescueArt("no_alcohol", "alcohol", { vice_relapse: null })).toEqual(
+      rescueNoticeScene("no_alcohol"),
+    );
+  });
+});
+
+describe("artes da jornada", () => {
+  it("o registro tem uma arte ligada para cada uma das três fases", () => {
+    expect(Object.keys(JOURNEY_ART)).toEqual(["map_foundation", "map_building", "map_consolidation"]);
+    for (const source of Object.values(JOURNEY_ART)) {
+      expect(source).not.toBeNull();
+    }
+  });
+
+  it("todo ponto de foco da jornada fica entre 0 e 1", () => {
+    for (const focus of Object.values(JOURNEY_ART_FOCUS)) {
+      expect(focus.x).toBeGreaterThanOrEqual(0);
+      expect(focus.x).toBeLessThanOrEqual(1);
+      expect(focus.y).toBeGreaterThanOrEqual(0);
+      expect(focus.y).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("a fundação é vertical e as outras duas horizontais", () => {
+    expect(JOURNEY_ART_ASPECT_RATIO).toEqual({
+      foundation: PORTRAIT_ART_ASPECT_RATIO,
+      building: QUEST_SCENE_ASPECT_RATIO,
+      consolidation: QUEST_SCENE_ASPECT_RATIO,
+    });
+    expect(PORTRAIT_ART_ASPECT_RATIO).toBeLessThan(1);
+  });
+
+  it("a região leva a arte, o foco e a proporção da sua fase", () => {
+    expect(journeyRegionArt("foundation")).toEqual({
+      source: JOURNEY_ART.map_foundation,
+      focus: JOURNEY_ART_FOCUS.foundation,
+      aspectRatio: PORTRAIT_ART_ASPECT_RATIO,
+    });
+  });
+
+  it("sem a arte, a região fica sem imagem e mantém foco e proporção", () => {
+    expect(journeyRegionArt("building", {})).toEqual({
+      source: null,
+      focus: JOURNEY_ART_FOCUS.building,
+      aspectRatio: QUEST_SCENE_ASPECT_RATIO,
+    });
   });
 });

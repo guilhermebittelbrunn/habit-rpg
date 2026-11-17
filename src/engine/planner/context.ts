@@ -1,6 +1,7 @@
 import { isLocalDate, parseClock } from "../calendar";
 import { availableQuests, isQuestAllowed, QUEST_CATALOG } from "../catalog";
 import {
+  BASE_QUESTS,
   BEDTIME_QUEST,
   DAYS_PER_WEEK,
   MIN_PLAN_QUESTS,
@@ -9,6 +10,7 @@ import {
   WAKE_QUEST,
 } from "../constants";
 import { EngineError } from "../errors";
+import { measuredBaseline } from "../health";
 import type {
   Attribute,
   HealthBaselineInput,
@@ -26,11 +28,11 @@ import { asksCurrentDays } from "./training";
 export interface PlannerInput {
   signals: QuestionnaireSignals;
   profile: Profile;
-  /** null when the health read did not happen (permission denied, no device data). */
+  /** null when the health read did not happen (permission denied, no device data). Counts only when measured. */
   baseline: HealthBaselineInput | null;
-  /** Source of `baseline`; null when there was no health reading. */
+  /** Source of `baseline` and `medianWakeTime`; null when there was no health reading. */
   healthSource: HealthDataSource | null;
-  /** `HH:mm` median of the last 14 days; null without sleep data. */
+  /** `HH:mm` median of the last 14 days; null without sleep data. Counts only when measured. */
   medianWakeTime: string | null;
   /** Day 1 of the program, already converted to the device's local calendar. */
   startDate: LocalDate;
@@ -47,10 +49,10 @@ export function questById(id: QuestId): Quest {
 }
 
 function hasStepsBaseline(input: PlannerInput): boolean {
-  return (input.baseline?.avgDailySteps ?? null) !== null;
+  return (measuredBaseline(input.baseline, input.healthSource)?.avgDailySteps ?? null) !== null;
 }
 
-/** Quests the person can do: restriction and equipment filters, and `steps` only with a steps baseline. */
+/** Quests the person can do: restriction and equipment filters, and `steps` only with a measured steps baseline. */
 export function eligibleQuests(input: PlannerInput): readonly Quest[] {
   return availableQuests(input.signals).filter(
     (quest) => quest.id !== STEPS_QUEST || hasStepsBaseline(input),
@@ -62,13 +64,20 @@ export function areaPillarsOf(signals: QuestionnaireSignals): ReadonlySet<Pillar
 }
 
 export function coveredAttributes(questIds: readonly QuestId[]): ReadonlySet<Attribute> {
-  return new Set(questIds.flatMap((id) => questById(id).attributes));
+  // Water and the social media limit train STR, CON, FOC and DIS for everyone; counting them would leave no Body
+  // quest a new attribute, and every Body quest would lose the cut.
+  return new Set(
+    questIds.filter((id) => !BASE_QUESTS.includes(id)).flatMap((id) => questById(id).attributes),
+  );
 }
 
 export function validatePlannerInput(input: PlannerInput): void {
   if (!isLocalDate(input.startDate)) throw new EngineError("INVALID_PLAN_INPUT", { field: "startDate" });
   if (input.medianWakeTime !== null && parseClock(input.medianWakeTime) === null) {
     throw new EngineError("INVALID_PLAN_INPUT", { field: "medianWakeTime" });
+  }
+  if (input.signals.availableWeekdays.length === 0) {
+    throw new EngineError("INVALID_PLAN_INPUT", { field: "availableWeekdays" });
   }
 }
 

@@ -98,9 +98,15 @@ src/data/
 
 - `HealthProvider` é uma interface: `getBaseline(days, until)` (a data final vem por parâmetro; o provider não lê relógio), `getDailySummary(date)`, `getSleep(range)`,
   `writeMindfulSession(session)`, `subscribe(onChange)`, e o campo `source`, que diz de onde vêm os dados
-  (`simulated` no mock, `appleHealth` no HealthKit). Os Ajustes mostram essa fonte.
-- `MockHealthProvider` (padrão até a F9) devolve dados determinísticos configuráveis — inclusive o caso
-  "sem dados de sono".
+  (`simulated` no mock, `appleHealth` no HealthKit). Os Ajustes mostram "Nenhuma por enquanto" para qualquer
+  fonte que não seja `appleHealth`.
+- `MockHealthProvider` (padrão até a F9) começa **sem dados** (cenário `noData`). Os outros cenários
+  (`typical`, `noSleep` e `shortSleep`, com números determinísticos, e `denied`, sem dados e com a escrita
+  recusada) se ligam por `EXPO_PUBLIC_MOCK_HEALTH_SCENARIO`, só em desenvolvimento e teste
+  (`EXPO_PUBLIC_MOCK_HEALTH_SCENARIO=typical pnpm web --clear`).
+- O motor só usa leitura com fonte `appleHealth` (`src/engine/health.ts`): perfil, plano, metas, sugestões,
+  trocas e o limite de sono da revisão ignoram dado simulado. O baseline gravado no perfil leva a fonte junto,
+  e linha antiga sem fonte é lida como `simulated`.
 - `HealthKitProvider` (F9) é a única que importa `@kingstinct/react-native-healthkit`.
 - Permissão negada ou dado ausente **nunca** quebra o fluxo: a quest fica manual e a tela explica.
 
@@ -122,7 +128,8 @@ src/data/
   importa `expo-file-system`, `expo-sharing` e `expo-document-picker`; o web usa o `MemoryBackupFiles`, com a
   falha simulada por `EXPO_PUBLIC_MOCK_BACKUP_SCENARIO` (`ok`, `shareError`, `pickError`).
 - Importar e apagar tudo chamam `afterDataReplaced()` depois de gravar: zera as sessões em memória, reaplica o
-  idioma gravado e pede `requestReminderSync()`. A tela volta para a rota de entrada.
+  idioma gravado e pede `requestReminderSync()`. A tela volta para a rota de entrada. Restaurar a partir do
+  onboarding (botão da primeira pergunta) mantém o idioma escolhido no seletor; pelos Ajustes, vale o do arquivo.
 - Uma operação de backup por vez (`backupLock.ts`): exportar no meio de uma importação leria um banco pela
   metade.
 
@@ -132,7 +139,8 @@ src/data/
 - Um hook por caso de uso (`useTodayQuests`, `useCompleteQuest`, `useWeeklyReview`). O hook chama
   repositório e motor; a tela só renderiza.
 - Estado de servidor não existe; estado persistente vem do repositório. Zustand só para estado de sessão
-  e preferências (idioma, check-in de energia do dia).
+  (fila de celebrações, revisão, onboarding). O idioma atual é o do i18next (`i18n.language`); não há cópia
+  dele em store.
 - Estados de tela obrigatórios: carregando, vazio, erro (com `code` traduzido) e conteúdo.
 - Acessibilidade: todo `Pressable` tem `accessibilityRole` e `accessibilityLabel` traduzido; área de toque
   ≥ 44 pt.
@@ -157,8 +165,9 @@ src/data/
   por célula, número do dia opcional, célula vazia e coluna de rótulo opcional), `SceneImage`, `SceneCardVeil`,
   `SceneHero` e `SceneBackdrop` (`Scene.tsx`: cena recortada por ponto de foco, véu do card, cena do topo da tela
   com véu e fundo da tela), `SceneStrip` (faixa de cena no topo de um card, com o texto por cima à esquerda;
-  superfície lisa sem imagem), `HeroScreen` (tela com cena de 300 pt atrás da barra de status, conteúdo subindo 40 pt
-  sobre ela e rodapé fixo), `IllustratedScreen` (`Screen` com fundo ilustrado), os ícones dos 7 pilares
+  superfície lisa sem imagem), `SceneBanner` (faixa de cena de altura fixa, recortada pelo ponto de foco, com o véu
+  do card, conteúdo embaixo, selo no canto de cima e `tone="dim"` para escurecer o que ainda não chegou),
+  `HeroScreen` (tela com cena de 300 pt atrás da barra de status, conteúdo subindo 40 pt sobre ela e rodapé fixo), `IllustratedScreen` (`Screen` com fundo ilustrado), os ícones dos 7 pilares
   (`icons/PillarIcons.tsx`) e os do card de quest (`icons/QuestIcons.tsx`).
 - Componentes da Hoje, reaproveitáveis: `Sheet` (folha que sobe de baixo sobre um `Modal`, com véu e alça; fecha
   no toque no véu, no Esc do navegador e no gesto de escape do VoiceOver), `ConfirmDialog` (caixa centrada sobre
@@ -173,7 +182,8 @@ src/data/
   `QuestControls.tsx` (`QuestCheck` com o pop ao concluir, `QuestPressArea`, a área de texto do card: toque abre a
   quest, toque longo abre o Pular, e `QuestAmountBar` e `QuestAmountControls`, a barra e os botões "−" e "+250 ml"
   da quest feita em passos, que entram no `QuestCard` e no `ChainCard` pela prop `amount` no lugar do check), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
-  miniatura da cena e camadas da cena apagada) e os ícones de `icons/TodayIcons.tsx` (troféu, estrela, barras de
+  miniatura da cena e camadas da cena apagada; `SceneThumb` aceita `aspectRatio` para arte quadrada, como as sombras
+  dos vícios) e os ícones de `icons/TodayIcons.tsx` (troféu, estrela, barras de
   energia).
 - Celebrações (dia completo, nível, hábito formado; os marcos usam o mesmo padrão): `CelebrationScreen` (tela
   cheia com a arte atrás, um herói que encolhe para caber no espaço livre de cima, texto embaixo e um único botão,
@@ -199,7 +209,9 @@ src/data/
   (`meter.ts`, altura da barra de um dia, com o traço mínimo para 0%).
 - Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
   `src/features/illustrations/scenes.ts` por `import` estático, com o ponto de foco de cada cena em
-  `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo.
+  `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo. As sombras dos vícios ficam à parte, em
+  `src/features/illustrations/viceArt.ts` (`VICE_ART`), e as regiões do mapa da jornada em
+  `src/features/illustrations/journeyArt.ts` (`JOURNEY_ART`).
 - Abertura: `AppMark` (o ícone do app desenhado no app, com a chama de `icons/flamePath.ts` e as medidas
   `APP_MARK_*` do `tokens.ts`), mostrado pelo `AppOpening` (`src/features/app`) enquanto o app abre; as outras
   telas carregam com o `BootLoading`. O ícone e o favicon saem de `assets/icon.svg` (guia em `assets/README.md`).
@@ -212,8 +224,9 @@ src/data/
 - Chaves por área: `common.*`, `onboarding.*`, `today.*`, `quests.<id>.name`, `errors.<CODE>`…
 - O teste `src/i18n/__tests__/parity.test.ts` falha se faltar chave em algum idioma — roda no
   `pnpm test`.
-- Troca de idioma por bandeira nos Ajustes e no topo das boas-vindas e das perguntas (`LanguageToggle`, em
-  `src/features/onboarding`); as duas gravam a mesma preferência, pelo `useLanguagePreference`.
+- Troca de idioma por bandeira nos Ajustes e no topo de todas as telas do onboarding (`LanguageToggle`, em
+  `src/features/onboarding`, pelo slot `accessory` do `Screen` ou pelo `overlay` do `HeroScreen`); as duas
+  gravam pelo `useLanguagePreference`.
 - Variável do dicionário com nome descritivo (`todayStrings`), nunca `t`/`d` soltos fora do hook do
   i18next.
 

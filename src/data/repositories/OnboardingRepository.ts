@@ -1,4 +1,4 @@
-import type { Answers, HealthBaselineInput, Plan, Profile } from "@/engine/types";
+import type { Answers, HealthBaselineInput, HealthDataSource, Plan, Profile } from "@/engine/types";
 import type { DbAdapter } from "../adapter";
 import { DataError, isDataError } from "../errors";
 import { AnswersRepository } from "./AnswersRepository";
@@ -10,6 +10,7 @@ export interface CompleteOnboardingInput {
   answers: Answers;
   profile: Profile;
   baseline: HealthBaselineInput | null;
+  healthSource: HealthDataSource | null;
   plan: Plan;
 }
 
@@ -23,7 +24,7 @@ export class OnboardingRepository {
         const answers = new AnswersRepository(tx);
         const answersId = await answers.save(input.answers, now);
         const profileId = await new ProfileRepository(tx).save(
-          { answersId, profile: input.profile, baseline: input.baseline },
+          { answersId, profile: input.profile, baseline: input.baseline, healthSource: input.healthSource },
           now,
         );
         const programId = await insertProgram(tx, { profileId, plan: input.plan }, now.toISOString());

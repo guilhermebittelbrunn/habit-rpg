@@ -47,6 +47,10 @@ const PLAN: Plan = buildPlan({
     obstacle: null,
     restrictions: [],
     equipment: [],
+    modalities: [],
+    recentActivity: null,
+    heightCm: null,
+    weightKg: null,
     mindIssues: [],
     coping: [],
     vices: ["alcohol"],
@@ -67,10 +71,11 @@ const PLAN: Plan = buildPlan({
     dailyMinutes: 60,
     preferredTime: "morning",
     anchors: ["wake_up", "breakfast", "dinner"],
+    availableWeekdays: [0, 1, 2, 3, 4, 5, 6],
   },
   profile: PROFILE,
   baseline: null,
-  healthSource: null,
+  healthSource: "appleHealth",
   medianWakeTime: "07:30",
   startDate: "2026-11-09",
 });
@@ -84,7 +89,10 @@ describe("ProgramRepository", () => {
     db = createMemoryAdapter();
     await runMigrations(db);
     const answersId = await new AnswersRepository(db).save(ANSWERS, NOW);
-    profileId = await new ProfileRepository(db).save({ answersId, profile: PROFILE, baseline: null }, NOW);
+    profileId = await new ProfileRepository(db).save(
+      { answersId, profile: PROFILE, baseline: null, healthSource: null },
+      NOW,
+    );
     repo = new ProgramRepository(db);
   });
 
