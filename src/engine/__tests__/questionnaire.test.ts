@@ -3,6 +3,7 @@ import { type EngineError, type InvalidAnswerReason, isEngineError } from "@/eng
 import {
   AREAS,
   type Area,
+  answeredVices,
   applyShortcut,
   type BodyQuestion,
   chooseBodyActivity,
@@ -248,6 +249,25 @@ describe("sinais do questionário", () => {
 
   it("V1 Nenhum gera lista de vícios vazia", () => {
     expect(deriveSignals(answersBuilder({ V1: ["none"] })).vices).toEqual([]);
+  });
+
+  it("VS-R11: answeredVices lê D1 com disciplina, V1 sem ela e devolve vazio sem A2", () => {
+    expect(answeredVices({ A2: ["discipline"], D1: ["smoking", "porn"], V1: ["alcohol"] })).toEqual([
+      "smoking",
+      "porn",
+    ]);
+    expect(answeredVices({ A2: ["career"], D1: ["smoking"], V1: ["porn", "alcohol"] })).toEqual([
+      "porn",
+      "alcohol",
+    ]);
+    expect(answeredVices({ A2: ["career"], V1: ["none"] })).toEqual([]);
+    expect(answeredVices({ A2: ["discipline"] })).toEqual([]);
+    expect(answeredVices({ V1: ["alcohol"] })).toEqual([]);
+  });
+
+  it("VS-R11: answeredVices concorda com deriveSignals em respostas válidas", () => {
+    const answers = answersBuilder({ A2: ["discipline"], D1: ["gaming", "junk_food"], D2: "stress" });
+    expect(answeredVices(answers)).toEqual(deriveSignals(answers).vices);
   });
 
   it("sem Saúde em A2, as restrições ficam vazias, o equipamento vem de B5 e B6 e os dias de treino de B2", () => {

@@ -1,7 +1,7 @@
 import { AREA_WEIGHTS_BY_RANK, DAILY_MINUTES_BY_OPTION, WEEKDAY_NUMBER } from "../constants";
 import { EngineError } from "../errors";
 import type { Answers, BodyAnswer, QuestionId, QuestionnaireSignals } from "../types";
-import { NONE_OPTION, type NoneOption, PREFER_NOT_OPTION, type RecentActivity } from "./options";
+import { NONE_OPTION, type NoneOption, PREFER_NOT_OPTION, type RecentActivity, type Vice } from "./options";
 import { findQuestion } from "./questions";
 import { validateAnswers } from "./validate";
 import { pruneHiddenAnswers } from "./visibility";
@@ -25,6 +25,12 @@ function withoutNone<T extends string>(selected: readonly (T | NoneOption)[] | u
 
 function activityOf(body: BodyAnswer): RecentActivity | null {
   return body.activity === undefined || body.activity === PREFER_NOT_OPTION ? null : body.activity;
+}
+
+/** Vices marked in D1 or V1, without validating the other answers; empty when A2 is missing. */
+export function answeredVices(answers: Answers): Vice[] {
+  if (answers.A2 === undefined) return [];
+  return answers.A2.includes("discipline") ? [...(answers.D1 ?? [])] : withoutNone(answers.V1);
 }
 
 export function deriveSignals(rawAnswers: Answers): QuestionnaireSignals {
