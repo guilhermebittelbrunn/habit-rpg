@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { onboardingScene } from "@/features/illustrations/scenes";
 import { HealthSummaryCard } from "@/features/onboarding/HealthSummaryCard";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { useHealthRead } from "@/features/onboarding/useHealthRead";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
@@ -24,7 +25,13 @@ export default function HealthScreen() {
   );
 
   return (
-    <IllustratedScreen scene={onboardingScene("health")} scroll title={t("healthRead.title")} footer={footer}>
+    <IllustratedScreen
+      scene={onboardingScene("health")}
+      scroll
+      title={t("healthRead.title")}
+      accessory={<LanguageToggle />}
+      footer={footer}
+    >
       {health.status === "ready" || health.status === "noData" ? (
         <AppText>{t("healthRead.intro")}</AppText>
       ) : null}

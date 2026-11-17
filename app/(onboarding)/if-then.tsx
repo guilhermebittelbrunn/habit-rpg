@@ -6,6 +6,7 @@ import type { QuestId } from "@/engine/types";
 import { onboardingScene } from "@/features/illustrations/scenes";
 import { AnchorPicker } from "@/features/onboarding/AnchorPicker";
 import { CurrentDaysPicker } from "@/features/onboarding/CurrentDaysPicker";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
 import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { PlanQuestCard } from "@/features/onboarding/PlanQuestCard";
@@ -40,6 +41,7 @@ export default function IfThenScreen() {
       scrollRef={reveal.scrollRef}
       onScroll={reveal.onScroll}
       title={t("ifThen.title")}
+      accessory={<LanguageToggle />}
       footer={<Button label={t("ifThen.continue")} onPress={() => router.push("/plan-review")} />}
     >
       <AppText tone="muted">{t("ifThen.intro")}</AppText>

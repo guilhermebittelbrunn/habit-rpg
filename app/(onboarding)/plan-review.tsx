@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import type { QuestId } from "@/engine/types";
 import { onboardingScene } from "@/features/illustrations/scenes";
+import { LanguageToggle } from "@/features/onboarding/LanguageToggle";
 import { OnboardingError } from "@/features/onboarding/OnboardingError";
 import { OnboardingLoading } from "@/features/onboarding/OnboardingLoading";
 import { PlanQuestCard } from "@/features/onboarding/PlanQuestCard";
@@ -41,7 +42,13 @@ export default function PlanReviewScreen() {
   );
 
   return (
-    <IllustratedScreen scene={onboardingScene("plan")} scroll title={t("planReview.title")} footer={footer}>
+    <IllustratedScreen
+      scene={onboardingScene("plan")}
+      scroll
+      title={t("planReview.title")}
+      accessory={<LanguageToggle />}
+      footer={footer}
+    >
       <AppText tone="muted">{t("planReview.intro")}</AppText>
       <AppText variant="label" tone="muted">
         {t("planReview.count", { count: draft.quests.length })}
