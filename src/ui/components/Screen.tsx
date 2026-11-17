@@ -1,5 +1,13 @@
 import type { Key, ReactNode, Ref } from "react";
-import { type ScrollEvent, ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  type ScrollEvent,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, space } from "../tokens";
 import { AppText } from "./AppText";
@@ -22,6 +30,8 @@ export interface ScreenProps {
   scrollRef?: Ref<ScrollViewInstance>;
   /** Scroll events of the content ScrollView, when `scroll` is on. */
   onScroll?: (event: ScrollEvent) => void;
+  /** For screens with text fields: the content and the footer move up with the keyboard. */
+  avoidKeyboard?: boolean;
 }
 
 export function Screen({
@@ -35,6 +45,7 @@ export function Screen({
   centerContent = false,
   scrollRef,
   onScroll,
+  avoidKeyboard = false,
 }: ScreenProps) {
   const content = (
     <>
@@ -54,18 +65,15 @@ export function Screen({
     </>
   );
 
-  return (
-    <SafeAreaView
-      style={styles.safeArea}
-      edges={footer ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}
-    >
-      {backdrop ? <View style={[StyleSheet.absoluteFill, styles.backdrop]}>{backdrop}</View> : null}
+  const body = (
+    <>
       {scroll ? (
         <ScrollView
           key={contentKey}
           ref={scrollRef}
           onScroll={onScroll}
           scrollEventThrottle={onScroll ? 16 : undefined}
+          keyboardShouldPersistTaps={avoidKeyboard ? "handled" : undefined}
           style={styles.fill}
           contentContainerStyle={[styles.content, centerContent && styles.centered]}
         >
@@ -77,6 +85,22 @@ export function Screen({
         </View>
       )}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
+    </>
+  );
+
+  return (
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={footer ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}
+    >
+      {backdrop ? <View style={[StyleSheet.absoluteFill, styles.backdrop]}>{backdrop}</View> : null}
+      {avoidKeyboard ? (
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
+          {body}
+        </KeyboardAvoidingView>
+      ) : (
+        body
+      )}
     </SafeAreaView>
   );
 }
