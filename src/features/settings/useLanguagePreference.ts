@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { openDatabase } from "@/data/openDatabase";
 import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
 import { toErrorCode } from "@/features/app/toErrorCode";
 import { requestReminderSync } from "@/features/reminders/syncReminders";
-import i18n from "@/i18n";
 import type { ErrorCode } from "@/i18n/errors";
 import { type Language, SUPPORTED_LANGUAGES } from "@/i18n/languages";
-import { usePreferences } from "@/state/preferences";
+import { applyLanguageChoice, currentLanguage } from "./languageChoice";
 
 export interface LanguagePreference {
   language: Language;
@@ -18,24 +18,23 @@ export interface LanguagePreference {
 }
 
 export function useLanguagePreference(): LanguagePreference {
-  const language = usePreferences((state) => state.language);
-  const setLanguage = usePreferences((state) => state.setLanguage);
+  const { i18n } = useTranslation();
+  const language = currentLanguage(i18n);
   const [isSaving, setIsSaving] = useState(false);
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const savingRef = useRef(false);
 
   async function selectLanguage(next: Language): Promise<boolean> {
     if (savingRef.current) return false;
-    if (next === usePreferences.getState().language) return true;
+    if (next === currentLanguage(i18n)) return true;
     savingRef.current = true;
     setIsSaving(true);
     setErrorCode(null);
     try {
-      const db = await openDatabase();
-      await new SettingsRepository(db).set(SETTINGS_KEYS.language, next, new Date());
-      await i18n.changeLanguage(next);
-      setLanguage(next);
-      void requestReminderSync();
+      const outcome = await applyLanguageChoice(next, i18n, async (language) =>
+        new SettingsRepository(await openDatabase()).set(SETTINGS_KEYS.language, language, new Date()),
+      );
+      if (outcome === "changed") void requestReminderSync();
       return true;
     } catch (error) {
       setErrorCode(toErrorCode(error));
