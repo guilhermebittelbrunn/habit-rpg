@@ -2,7 +2,9 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import {
   Animated,
   Easing,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -34,6 +36,8 @@ export interface SheetProps {
   onClose(): void;
   /** false while a write runs: the sheet stays open. Default true. */
   dismissible?: boolean;
+  /** Text fields inside: the sheet rises with the keyboard and taps reach the buttons while it is up. */
+  avoidKeyboard?: boolean;
   children: ReactNode;
 }
 
@@ -41,7 +45,14 @@ const [x1, y1, x2, y2] = SHEET_ENTER_EASING;
 const ENTER_EASING = Easing.bezier(x1, y1, x2, y2);
 
 /** Panel rising from the bottom over a dimmed screen; closes on a scrim tap, Esc or the VoiceOver escape. */
-export function Sheet({ visible, accessibilityLabel, onClose, dismissible = true, children }: SheetProps) {
+export function Sheet({
+  visible,
+  accessibilityLabel,
+  onClose,
+  dismissible = true,
+  avoidKeyboard = false,
+  children,
+}: SheetProps) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
@@ -95,7 +106,11 @@ export function Sheet({ visible, accessibilityLabel, onClose, dismissible = true
       onRequestClose={close}
       aria-label={accessibilityLabel}
     >
-      <View style={[styles.root, !entered && styles.entering]}>
+      <KeyboardAvoidingView
+        enabled={avoidKeyboard}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={[styles.root, !entered && styles.entering]}
+      >
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]} {...hiddenFromAccessibility}>
           <Pressable
             style={[StyleSheet.absoluteFill, styles.scrim]}
@@ -118,11 +133,15 @@ export function Sheet({ visible, accessibilityLabel, onClose, dismissible = true
           ]}
         >
           <View style={styles.handle} {...hiddenFromAccessibility} />
-          <ScrollView bounces={false} contentContainerStyle={styles.content}>
+          <ScrollView
+            bounces={false}
+            keyboardShouldPersistTaps={avoidKeyboard ? "handled" : undefined}
+            contentContainerStyle={styles.content}
+          >
             {children}
           </ScrollView>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

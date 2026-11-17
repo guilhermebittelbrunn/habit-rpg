@@ -12,11 +12,18 @@ export interface SegmentBarProps<T extends string> {
   options: readonly SegmentBarOption<T>[];
   value: T;
   onChange(value: T): void;
+  /** Name of the group for assistive tech. */
+  accessibilityLabel?: string;
 }
 
-export function SegmentBar<T extends string>({ options, value, onChange }: SegmentBarProps<T>) {
+export function SegmentBar<T extends string>({
+  options,
+  value,
+  onChange,
+  accessibilityLabel,
+}: SegmentBarProps<T>) {
   return (
-    <View accessibilityRole="tablist" style={styles.bar}>
+    <View accessibilityRole="tablist" accessibilityLabel={accessibilityLabel} style={styles.bar}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
