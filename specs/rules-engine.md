@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [foundation]
 contends_on: [src/data/migrations/index.ts]
 feature: rules-engine-progression-xp
-updated: 2026-11-14
+updated: 2026-11-16
 ---
 
 # Motor de regras
@@ -138,6 +138,14 @@ sem merge): a tarefa `cycle-end-polish` tirou `rescueQuests` e `RescueInput` do 
 `questOccurrences, rescueStartsOn`, e `grep -rn "rescueQuests" src app` não acha nada. As chamadas do app continuam em
 `board.ts:99` e `schedule.ts:89`. Em `main` a função ainda existe até o merge da branch. As fixtures seguem faltando, e
 o corte desta spec não muda.
+
+Nota da auditoria de 2026-11-16 (`origin/main` em `04d9666`, PR #8): a branch `fix/cycle-end-polish` entrou em
+`main` na PR #7 (`d61bf33`). `grep -rn "rescueQuests" src app` não acha nada; `src/engine/progression/rescue.ts:29` só
+tem `rescueStartsOn`, exportada em `src/engine/progression/index.ts:60` e chamada em `board.ts:99` e `schedule.ts:89`.
+A deriva da `rescueQuests` está fechada. A PR #7 deslocou o caso montado à mão da progressão: o caso W2 começa em
+`progression.test.ts:1197`, e não mais na 1204; o de `planner.test.ts:981` continua no lugar. As outras linhas da
+nota de 2026-11-11 não mudaram. `src/engine/__tests__/fixtures/` ainda só tem `builders.ts`, e o corte desta spec
+continua com um item aberto.
 
 ### Fora do corte
 

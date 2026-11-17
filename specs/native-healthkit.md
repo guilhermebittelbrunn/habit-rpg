@@ -10,7 +10,7 @@ expo_go: não
 depends_on: [onboarding-questionnaire, today-screen]
 contends_on: [app.json, package.json, app/settings.tsx]
 feature: -
-updated: 2026-11-14
+updated: 2026-11-16
 ---
 
 # Fase nativa com Apple Health
@@ -49,6 +49,10 @@ HealthKit.
 - A `app-icon-splash` (em `main` desde a PR #5) deixou duas pendências para esta spec: conferir o ícone e
   a abertura no primeiro build de desenvolvimento (AIS-P1) e decidir a abertura nativa, que pede o
   `expo-splash-screen` (AIS-P2). As duas estão no `docs/PENDING.md`.
+- A [`health-no-simulated-data`](health-no-simulated-data.md), aprovada em 2026-11-16 e ainda sem código, troca o
+  padrão de `getHealthProvider()` para "sem dados" e põe a tela `Health` no estado "chega na versão nativa".
+  Se ela entrar antes, esta spec parte desse padrão: o provider nativo substitui o "sem dados", e a tela volta a
+  mostrar a leitura. Nota da auditoria de 2026-11-16.
 - **Lacuna:** a implementação HealthKit e o build.
 
 ## Proposta — corte mínimo
@@ -87,7 +91,7 @@ Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md):
 
 ## Riscos e trade-offs
 
-- Exige Xcode 26.4+ (medido em 2026-11-14: 26.2): pendência em `docs/PENDING.md`. Não roda no Expo Go nem
+- Exige Xcode 26.4+ (medido em 2026-11-16: 26.2, build 17C52): pendência em `docs/PENDING.md`. Não roda no Expo Go nem
   no `pnpm web`, então o `/cycle` não consegue validar esta spec sozinho.
 - O artboard `Health` tem "Permitir acesso" e "Agora não"; hoje a tela só tem "Continuar". O pedido de
   autorização e o que fazer com leitura negada, que o HealthKit não informa, não estão no PRODUCT-SPEC.

@@ -1,16 +1,16 @@
 ---
 id: health-no-simulated-data
 title: Sem dados simulados do Apple Health
-status: approved
+status: in-progress
 roadmap: F2
 value: alto
 effort: M
 area: [health, engine, data, app, i18n]
 expo_go: sim
 depends_on: []
-contends_on: []
-feature: -
-updated: 2026-11-16
+contends_on: [app/(onboarding)/health.tsx]
+feature: health-no-simulated-data
+updated: 2026-11-17
 ---
 
 # Sem dados simulados do Apple Health
@@ -45,6 +45,12 @@ simulado do app: sem dado real, o motor trabalha só com as respostas.
 - O baseline é gravado no perfil sem a fonte (`src/features/onboarding/useConfirmOnboarding.ts:47` a `:53`) e
   reaproveitado na revisão (`loadReviewInput.ts:58` a `:60`).
 - Só uma regra já ignora o simulado: `currentTrainingDays` (`src/engine/planner/training.ts:7`).
+- Parte do caminho já existe (conferido na auditoria de 2026-11-16): o cenário do mock já vem de uma variável de
+  ambiente, `EXPO_PUBLIC_MOCK_HEALTH_SCENARIO` (`src/health/index.ts:8`), e um dos cenários é `noData`
+  (`src/health/MockHealthProvider.ts:12`), mas sem a variável o padrão é `typical` (`:17`). O motor já recebe a
+  fonte: `PlannerInput.healthSource` (`src/engine/planner/context.ts:32`), preenchido no onboarding
+  (`src/features/onboarding/useOnboardingInputs.ts:41`) e na revisão (`loadReviewInput.ts:60`). Nada do corte
+  abaixo está feito.
 - O motor já funciona sem baseline: com `null`, a regra de pilar é pulada, `steps` sai e o acordar começa no
   alvo (teste em `src/engine/__tests__/planner.test.ts:950`).
 - `app/(onboarding)/health.tsx:46` e `src/features/onboarding/HealthSummaryCard.tsx:14` mostram os números
@@ -53,15 +59,27 @@ simulado do app: sem dado real, o motor trabalha só com as respostas.
 
 ## Proposta — corte mínimo
 
-- [ ] Sem o provider nativo, o app não tem dado de saúde: a leitura devolve "sem dados", e o simulado fica só
+- [x] Sem o provider nativo, o app não tem dado de saúde: a leitura devolve "sem dados", e o simulado fica só
       em teste e em desenvolvimento, ligado por variável de ambiente.
-- [ ] Perfil, plano, metas, sugestões e revisão só usam leitura com fonte real. Leitura simulada é descartada
+- [x] Perfil, plano, metas, sugestões e revisão só usam leitura com fonte real. Leitura simulada é descartada
       no ponto de entrada.
-- [ ] Perfis já gravados com baseline simulado deixam de alimentar a revisão.
-- [ ] A tela de saúde do onboarding diz que a leitura do Apple Health chega na versão nativa e segue para o
+- [x] Perfis já gravados com baseline simulado deixam de alimentar a revisão.
+- [x] A tela de saúde do onboarding diz que a leitura do Apple Health chega na versão nativa e segue para o
       perfil, sem mostrar números.
-- [ ] O texto de "sem dados" não manda para um lugar que não existe.
-- [ ] Os Ajustes continuam mostrando a fonte de forma honesta.
+- [x] O texto de "sem dados" não manda para um lugar que não existe.
+- [x] Os Ajustes continuam mostrando a fonte de forma honesta.
+
+Nota da auditoria incremental de 2026-11-17 (branch `guilhermebittelbrunn/cycle-command-v3`, sem commit; `origin/main` continua em `04d9666`): os seis itens estão no código do working tree. Sem a variável `EXPO_PUBLIC_MOCK_HEALTH_SCENARIO`, o mock começa em
+`noData` (`src/health/index.ts:9`; `src/health/MockHealthProvider.ts:17`). O motor só aceita leitura `appleHealth`
+(`src/engine/health.ts:4`; `MEASURED_HEALTH_SOURCES` em `src/engine/constants.ts:329`) no perfil
+(`src/engine/profile/index.ts:22`), no treino (`src/engine/planner/training.ts:8`), na elegibilidade de `steps`
+(`src/engine/planner/context.ts:52`), nas metas e no horário de acordar (`src/engine/planner/goals.ts:92` e `:122`) e no
+sono da revisão (`src/engine/progression/review.ts:206`). O baseline grava a fonte, e linha antiga sem fonte é lida como
+simulada (`src/data/mappers/profileMapper.ts:88` e `:99`). A tela de saúde tem o estado `unavailable`, sem números
+(`app/(onboarding)/health.tsx:43`; `src/features/onboarding/useHealthRead.ts:36`), e os Ajustes mostram "Nenhuma por
+enquanto" (`src/features/settings/HealthSourceCard.tsx:16`; `src/i18n/pt-BR.ts:647`). A feature passou por analyze,
+develop, review e test sem falha (`docs/features/health-no-simulated-data/STATE.md`). Para fechar falta o merge em
+`main`. Os critérios 🔒 do iPhone (HS-P1 e HS-P2, `docs/PENDING.md:529` e `:538`) não bloqueiam o fechamento.
 
 ### Telas
 
@@ -89,6 +107,8 @@ simulado do app: sem dado real, o motor trabalha só com as respostas.
   sedentário depende ainda mais das respostas; a `exercise-baseline` cobre isso.
 - O `/test` no navegador usa o simulado para ver telas com dados. Ele continua possível pela variável de
   ambiente.
+- `contends_on` acrescentado na auditoria de 2026-11-16: esta spec e a `language-toggle-fix` mudam a mesma tela,
+  `app/(onboarding)/health.tsx` (esta tira os números; a outra põe o seletor de idioma no topo).
 
 ## Sinais de pronto
 

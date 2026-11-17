@@ -1,7 +1,7 @@
 ---
 id: journey-map
 title: Mapa da jornada dos 66 dias
-status: approved
+status: in-progress
 roadmap: F5
 value: médio
 effort: P
@@ -9,8 +9,8 @@ area: [assets, ui, app, i18n]
 expo_go: sim
 depends_on: []
 contends_on: []
-feature: -
-updated: 2026-11-16
+feature: journey-map
+updated: 2026-11-17
 ---
 
 # Mapa da jornada dos 66 dias
@@ -37,12 +37,19 @@ regiões de um mapa, com o personagem marcando onde você está.
 
 ## Proposta — corte mínimo
 
-- [ ] O Insight ganha um card "Jornada" com a arte da região atual, o nome da fase e o progresso dentro
+- [x] O Insight ganha um card "Jornada" com a arte da região atual, o nome da fase e o progresso dentro
       dela (por exemplo, "Dia 30 · 9 de 23 dias da construção").
-- [ ] O retrato do personagem aparece sobre a arte, como marcador.
-- [ ] Tocar no card abre a jornada inteira: as três regiões em sequência, a atual destacada, as passadas com
+- [x] O retrato do personagem aparece sobre a arte, como marcador.
+- [x] Tocar no card abre a jornada inteira: as três regiões em sequência, a atual destacada, as passadas com
       selo de concluída e as futuras escurecidas.
-- [ ] As três artes entram no app recomprimidas, com até 250 KB cada.
+- [x] As três artes entram no app recomprimidas, com até 250 KB cada.
+
+Nota da auditoria incremental de 2026-11-17 (branch `guilhermebittelbrunn/cycle-command-v3`, sem commit; `origin/main` continua em `04d9666`): os quatro itens estão no código do working tree. O card fica no topo do Insight
+(`app/(tabs)/insight.tsx:45`), com o progresso de `journeyView` (`src/engine/progression/phases.ts:76`, lido em
+`src/features/journey/loadJourney.ts:20`) e o retrato como marcador (`src/features/journey/JourneyMarker.tsx:11`).
+Tocar abre `app/journey.tsx`. As três artes têm de 164 a 199 KB (`assets/illustrations/journey/`). A feature passou
+por analyze, develop, review e test sem falha (`docs/features/journey-map/STATE.md`). Para fechar falta o merge em
+`main`; o JM-P1 do iPhone (`docs/PENDING.md:620`) não bloqueia.
 
 ### Telas
 

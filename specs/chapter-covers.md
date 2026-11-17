@@ -7,7 +7,7 @@ value: baixo
 effort: P
 area: [assets, ui, app, i18n]
 expo_go: sim
-depends_on: []
+depends_on: [companion]
 contends_on: []
 feature: -
 updated: 2026-11-16
@@ -78,4 +78,5 @@ Decidido em 2026-11-16, com as recomendações desta spec.
 - Títulos: 1 Despertar · 2 Força · 3 Respiro · 4 Liberdade · 5 Disciplina · 6 Equilíbrio · 7 Propósito ·
   8 Transformação · 9 Conquista · 10 Harmonia · Epílogo. As frases de cada capítulo saem no `/analyze`, nos
   dois idiomas.
-- A `companion` roda antes, para a raposa estar no Perfil desde o Dia 1.
+- A `companion` roda antes, para a raposa estar no Perfil desde o Dia 1. A auditoria de 2026-11-16 levou essa
+  ordem ao `depends_on`, que estava vazio, para o cálculo dos lotes não pôr esta spec na frente da `companion`.

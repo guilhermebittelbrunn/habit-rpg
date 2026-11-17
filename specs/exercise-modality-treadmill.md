@@ -1,7 +1,7 @@
 ---
 id: exercise-modality-treadmill
 title: Modalidade de exercício, equipamento em casa e quest de esteira
-status: approved
+status: in-progress
 roadmap: F2
 value: alto
 effort: G
@@ -9,8 +9,8 @@ area: [engine, data, ui, app, i18n, assets]
 expo_go: sim
 depends_on: [exercise-baseline]
 contends_on: [src/engine/types.ts, src/engine/constants.ts]
-feature: -
-updated: 2026-11-16
+feature: exercise-modality-treadmill  # fatia 2 em docs/features/treadmill-session-log
+updated: 2026-11-17
 ---
 
 # Modalidade de exercício, equipamento em casa e quest de esteira
@@ -51,20 +51,37 @@ métricas e usa dados do corpo, quando você os informar, para escolher um ponto
 
 ## Proposta — corte mínimo
 
-- [ ] As perguntas de exercício (B5 a B8) ficam no bloco base, para todos.
-- [ ] Uma pergunta de modalidade preferida (várias): caminhar na rua, correr, esteira em casa, bicicleta,
+- [x] As perguntas de exercício (B5 a B8) ficam no bloco base, para todos.
+- [x] Uma pergunta de modalidade preferida (várias): caminhar na rua, correr, esteira em casa, bicicleta,
       musculação, treino em casa com o peso do corpo, natação, alongamento ou yoga.
-- [ ] A pergunta de equipamentos separa o que você tem em casa (esteira, bicicleta ergométrica, halteres,
+- [x] A pergunta de equipamentos separa o que você tem em casa (esteira, bicicleta ergométrica, halteres,
       elástico, barra fixa, nenhum) do que você tem acesso (academia, piscina, parque ou rua).
-- [ ] Perguntas opcionais de corpo: altura, peso e "como foi sua atividade nos últimos 3 meses" (parado,
+- [x] Perguntas opcionais de corpo: altura, peso e "como foi sua atividade nos últimos 3 meses" (parado,
       caminhadas leves, algum treino, treino regular). Pular não muda nada além do ponto de partida.
-- [ ] Quest nova `treadmill` (Body, STR e CON), elegível para quem tem esteira e marcou esteira ou caminhar.
+- [x] Quest nova `treadmill` (Body, STR e CON), elegível para quem tem esteira e marcou esteira ou caminhar.
       A meta da sessão tem tempo e velocidade, e a distância é calculada. No dia, você registra o que fez
       (tempo, velocidade ou distância) e a quest conta se cumpriu a meta em tempo ou em distância.
-- [ ] A rampa da esteira sobe primeiro o tempo e depois a velocidade, um passo por semana aprovada.
-- [ ] O ponto de partida sai do nível de atividade e, se houver, dos dados do corpo: quem está parado ou tem
+- [x] A rampa da esteira sobe primeiro o tempo e depois a velocidade, um passo por semana aprovada.
+- [x] O ponto de partida sai do nível de atividade e, se houver, dos dados do corpo: quem está parado ou tem
       peso alto para a altura começa caminhando.
-- [ ] A modalidade escolhida aumenta a pontuação das quests dela.
+- [x] A modalidade escolhida aumenta a pontuação das quests dela.
+
+Nota da auditoria incremental de 2026-11-17 (branch `guilhermebittelbrunn/cycle-command-v3`, sem commit; `origin/main` continua em `04d9666`): os oito itens estão no código do working tree, entregues em duas fatias: a
+`exercise-modality-treadmill` (perguntas, quest, rampa e pontuação) e a `treadmill-session-log` (registro do dia). O
+campo `feature` aponta a primeira; a segunda está no comentário do frontmatter e no `STATE.md` dela, que traz
+`spec: exercise-modality-treadmill`. Evidência: B5 a B8 no bloco base (`src/engine/questionnaire/questions.ts:199`,
+`:207`, `:215` e `:223`; questionário na versão 5, `:52`), com o que há em casa separado do acesso fora de casa
+(`src/engine/questionnaire/options.ts:36` e `:38`) e as modalidades em `options.ts:42`; a quest `treadmill`
+(`src/engine/catalog/quests.ts:354`); a partida por atividade e IMC e a rampa de tempo e velocidade
+(`src/engine/constants.ts:179` a `:201`); +0,2 pela modalidade (`constants.ts:272` e `:274`); o registro que conta pelo
+tempo ou pela distância (`planSessionLog`, `src/engine/progression/session.ts:110`, chamado em
+`src/features/today/useQuestActions.ts:236`), gravado na migration `0010_quest_sessions`
+(`src/data/repositories/SessionRepository.ts:19`). As duas features passaram por analyze, develop, review e test sem
+falha. Para fechar falta o merge em `main`. A cena `treadmill` continua sem arte (`treadmill: null` em
+`src/features/illustrations/scenes.ts:150`; MT-P1, `docs/PENDING.md:577`), com fallback; não bloqueia o fechamento.
+
+Deriva: o "peso alto para a altura" ficou em IMC ≥ 25 (`TREADMILL_HIGH_BMI`, `src/engine/constants.ts:196`), por
+decisão do orquestrador do `/cycle`. O plano recomendava 30 (MT-Q2). Os dois números são provisórios; a escolha é sua.
 
 ### Telas
 
