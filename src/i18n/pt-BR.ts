@@ -593,12 +593,12 @@ const ptBR = {
       label: "Apple Health",
       sourceLabel: "Fonte dos dados",
       source: {
-        simulated: "Simulado",
+        none: "Nenhuma por enquanto",
         appleHealth: "Apple Health",
       },
       sourceA11y: "Fonte dos dados de saúde: {{source}}",
-      simulatedHint:
-        "Nesta versão, os dados de saúde são simulados. O ponto de partida do plano e o sono da revisão semanal saem deles; a leitura do Apple Health de verdade vem numa versão futura.",
+      notConnectedHint:
+        "Nesta versão o app não lê o Apple Health. Perfil, plano, metas e revisão semanal saem só das suas respostas; a leitura chega na versão nativa.",
     },
     backup: {
       label: "Backup",
@@ -992,7 +992,6 @@ const ptBR = {
   healthRead: {
     title: "Seu ponto de partida",
     intro: "Lemos os últimos 30 dias do Apple Health para ajustar o plano ao que você já faz.",
-    simulated: "Nesta versão, os dados de saúde são simulados.",
     loading: "Lendo o Apple Health…",
     steps: "Passos por dia",
     stepsValue: "{{value, number}}",
@@ -1006,7 +1005,12 @@ const ptBR = {
     noData: {
       eyebrow: "Sem dados do Apple Health",
       title: "Tudo bem, o plano usa suas respostas",
-      body: "As metas começam pelo mínimo e sobem conforme você cumpre. Dá para conectar o Apple Health depois, em Ajustes.",
+      body: "As metas começam pelo mínimo e sobem conforme você cumpre.",
+    },
+    unavailable: {
+      eyebrow: "Apple Health",
+      title: "A leitura chega na versão nativa",
+      body: "Por enquanto o app não lê o Apple Health. Seu perfil, o plano e as metas saem só das suas respostas.",
     },
     continue: "Continuar",
   },

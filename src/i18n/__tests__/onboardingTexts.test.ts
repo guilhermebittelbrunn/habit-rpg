@@ -38,13 +38,20 @@ describe("textos das boas-vindas e da tela de lembretes", () => {
     expect((await translator("en"))("notifPermission.points.rescue", COUNTS)).toContain("2 times in a row");
   });
 
-  it("sem dados do Apple Health, o corpo diz que dá para conectar depois em Ajustes", async () => {
-    expect((await translator("pt-BR"))("healthRead.noData.body")).toContain(
-      "Dá para conectar o Apple Health depois, em Ajustes.",
-    );
-    expect((await translator("en"))("healthRead.noData.body")).toContain(
-      "You can connect Apple Health later, in Settings.",
-    );
+  it("sem dados do Apple Health, o corpo não manda para os Ajustes", async () => {
+    expect((await translator("pt-BR"))("healthRead.noData.body")).not.toMatch(/ajustes/i);
+    expect((await translator("en"))("healthRead.noData.body")).not.toMatch(/settings/i);
+  });
+
+  it("antes da versão nativa, a tela de saúde diz que a leitura chega nela e não cita dado simulado", async () => {
+    const pt = await translator("pt-BR");
+    const enT = await translator("en");
+    expect(pt("healthRead.unavailable.title")).toContain("versão nativa");
+    expect(enT("healthRead.unavailable.title")).toContain("native version");
+    for (const key of ["healthRead.unavailable.title", "healthRead.unavailable.body"] as const) {
+      expect(pt(key)).not.toMatch(/simulad|ajustes/i);
+      expect(enT(key)).not.toMatch(/simulat|settings/i);
+    }
   });
 });
 

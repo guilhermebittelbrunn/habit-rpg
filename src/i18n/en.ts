@@ -595,12 +595,12 @@ const en: Dictionary = {
       label: "Apple Health",
       sourceLabel: "Data source",
       source: {
-        simulated: "Simulated",
+        none: "None yet",
         appleHealth: "Apple Health",
       },
       sourceA11y: "Health data source: {{source}}",
-      simulatedHint:
-        "In this version, health data is simulated. Your plan's starting point and the sleep in the weekly review come from it; reading real Apple Health data comes in a later version.",
+      notConnectedHint:
+        "In this version the app doesn't read Apple Health. Profile, plan, goals and the weekly review come from your answers alone; reading arrives in the native version.",
     },
     backup: {
       label: "Backup",
@@ -993,7 +993,6 @@ const en: Dictionary = {
   healthRead: {
     title: "Your starting point",
     intro: "We read the last 30 days of Apple Health to fit the plan to what you already do.",
-    simulated: "In this version, health data is simulated.",
     loading: "Reading Apple Health…",
     steps: "Steps per day",
     stepsValue: "{{value, number}}",
@@ -1007,7 +1006,12 @@ const en: Dictionary = {
     noData: {
       eyebrow: "No Apple Health data",
       title: "That's fine, the plan uses your answers",
-      body: "Goals start at the minimum and rise as you keep up. You can connect Apple Health later, in Settings.",
+      body: "Goals start at the minimum and rise as you keep up.",
+    },
+    unavailable: {
+      eyebrow: "Apple Health",
+      title: "Reading arrives in the native version",
+      body: "For now the app doesn't read Apple Health. Your profile, plan and goals come from your answers alone.",
     },
     continue: "Continue",
   },

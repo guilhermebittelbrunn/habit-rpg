@@ -25,15 +25,22 @@ export default function HealthScreen() {
 
   return (
     <IllustratedScreen scene={onboardingScene("health")} scroll title={t("healthRead.title")} footer={footer}>
-      <AppText>{t("healthRead.intro")}</AppText>
-      <AppText variant="label" tone="muted">
-        {t("healthRead.simulated")}
-      </AppText>
+      {health.status === "ready" || health.status === "noData" ? (
+        <AppText>{t("healthRead.intro")}</AppText>
+      ) : null}
       {health.status === "loading" ? (
         <View style={styles.loading} accessibilityLiveRegion="polite">
           <ActivityIndicator color={colors.accent} />
           <AppText tone="muted">{t("healthRead.loading")}</AppText>
         </View>
+      ) : health.status === "unavailable" ? (
+        <Card>
+          <SectionLabel>{t("healthRead.unavailable.eyebrow")}</SectionLabel>
+          <AppText variant="heading" accessibilityRole="header">
+            {t("healthRead.unavailable.title")}
+          </AppText>
+          <AppText tone="muted">{t("healthRead.unavailable.body")}</AppText>
+        </Card>
       ) : health.status === "noData" ? (
         <Card>
           <SectionLabel>{t("healthRead.noData.eyebrow")}</SectionLabel>
