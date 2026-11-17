@@ -128,7 +128,8 @@ src/data/
   importa `expo-file-system`, `expo-sharing` e `expo-document-picker`; o web usa o `MemoryBackupFiles`, com a
   falha simulada por `EXPO_PUBLIC_MOCK_BACKUP_SCENARIO` (`ok`, `shareError`, `pickError`).
 - Importar e apagar tudo chamam `afterDataReplaced()` depois de gravar: zera as sessões em memória, reaplica o
-  idioma gravado e pede `requestReminderSync()`. A tela volta para a rota de entrada.
+  idioma gravado e pede `requestReminderSync()`. A tela volta para a rota de entrada. Restaurar a partir do
+  onboarding (botão da primeira pergunta) mantém o idioma escolhido no seletor; pelos Ajustes, vale o do arquivo.
 - Uma operação de backup por vez (`backupLock.ts`): exportar no meio de uma importação leria um banco pela
   metade.
 
@@ -138,7 +139,8 @@ src/data/
 - Um hook por caso de uso (`useTodayQuests`, `useCompleteQuest`, `useWeeklyReview`). O hook chama
   repositório e motor; a tela só renderiza.
 - Estado de servidor não existe; estado persistente vem do repositório. Zustand só para estado de sessão
-  e preferências (idioma, check-in de energia do dia).
+  (fila de celebrações, revisão, onboarding). O idioma atual é o do i18next (`i18n.language`); não há cópia
+  dele em store.
 - Estados de tela obrigatórios: carregando, vazio, erro (com `code` traduzido) e conteúdo.
 - Acessibilidade: todo `Pressable` tem `accessibilityRole` e `accessibilityLabel` traduzido; área de toque
   ≥ 44 pt.
@@ -222,8 +224,9 @@ src/data/
 - Chaves por área: `common.*`, `onboarding.*`, `today.*`, `quests.<id>.name`, `errors.<CODE>`…
 - O teste `src/i18n/__tests__/parity.test.ts` falha se faltar chave em algum idioma — roda no
   `pnpm test`.
-- Troca de idioma por bandeira nos Ajustes e no topo das boas-vindas e das perguntas (`LanguageToggle`, em
-  `src/features/onboarding`); as duas gravam a mesma preferência, pelo `useLanguagePreference`.
+- Troca de idioma por bandeira nos Ajustes e no topo de todas as telas do onboarding (`LanguageToggle`, em
+  `src/features/onboarding`, pelo slot `accessory` do `Screen` ou pelo `overlay` do `HeroScreen`); as duas
+  gravam pelo `useLanguagePreference`.
 - Variável do dicionário com nome descritivo (`todayStrings`), nunca `t`/`d` soltos fora do hook do
   i18next.
 
