@@ -5,6 +5,7 @@ import { ReviewRepository } from "@/data/repositories/ReviewRepository";
 import { pendingReview } from "@/engine/progression";
 import { deriveSignals } from "@/engine/questionnaire";
 import type { LocalDate, PendingReview } from "@/engine/types";
+import { shadowChanges } from "@/engine/xp";
 import { getHealthProvider, type HealthProvider, meanSleepHours } from "@/health";
 import type { LoadedReview } from "@/state/review";
 import { loadProgramState } from "../today/loadProgramState";
@@ -47,13 +48,20 @@ export async function loadReviewInput(
   if (!answers || !profile) throw new Error("No answers or profile for the program");
   const provider = getHealthProvider();
   const sleepHours = await weekSleepHours(provider, pending.week.startDate, pending.lastDay);
+  const signals = deriveSignals(answers.answers);
 
   return {
     programId: loaded.program.id,
     pending,
+    shadowChanges: shadowChanges({
+      ...loaded,
+      vices: signals.vices,
+      week: pending.week,
+      lastDay: pending.lastDay,
+    }),
     input: {
       planner: {
-        signals: deriveSignals(answers.answers),
+        signals,
         profile: profile.profile,
         baseline: profile.baseline,
         healthSource: profile.healthSource,

@@ -13,6 +13,7 @@ import { SuggestionCard } from "@/features/review/SuggestionCard";
 import { useReviewResult } from "@/features/review/useReviewResult";
 import { useReviewText } from "@/features/review/useReviewText";
 import { useSaveReview } from "@/features/review/useSaveReview";
+import { useShadowText } from "@/features/shadows/useShadowText";
 import { AppText, Button, REPEAT_PRESS_GUARD_MS, Screen, StatTile, space } from "@/ui";
 
 const NO_NOTES: QuestNotes = { automaticity: null, liking: null };
@@ -24,6 +25,7 @@ export default function WeeklyReviewScreen() {
   const review = useReviewResult();
   const save = useSaveReview();
   const text = useReviewText();
+  const shadowText = useShadowText();
   const [deciding, setDeciding] = useState<QuestId | null>(null);
   const mountedAt = useRef(Date.now());
 
@@ -42,6 +44,10 @@ export default function WeeklyReviewScreen() {
   const busy = save.isSaving || save.saved;
   const prompt = busy ? null : (prompts.find((candidate) => candidate.questId === deciding) ?? null);
   const promptCard = prompt ? cards.find((card) => card.questId === prompt.questId) : undefined;
+  const shadowLineOf = (questId: QuestId) => {
+    const change = review.shadowChange(questId);
+    return change ? shadowText.reviewLine(change) : null;
+  };
 
   async function confirm() {
     // Confirm sits near the intro's "Start" button; the second tap of a double tap there must not save the review.
@@ -111,6 +117,7 @@ export default function WeeklyReviewScreen() {
           graduationXp={review.graduationXp(card.questId)}
           decision={review.decisionOf(card.questId)}
           notes={review.notes[card.questId] ?? NO_NOTES}
+          shadowLine={shadowLineOf(card.questId)}
           disabled={busy}
           onNote={(field, value) => review.setNote(card.questId, field, value)}
         />

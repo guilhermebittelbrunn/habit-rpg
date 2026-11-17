@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { WeekReviewInput } from "@/engine/progression";
-import type { PendingReview, QuestDecision, QuestId, QuestNotes } from "@/engine/types";
+import type { PendingReview, QuestDecision, QuestId, QuestNotes, ShadowChange } from "@/engine/types";
 
 /** The review input as read from storage; the notes come from the person. */
 export type ReviewBaseInput = Omit<WeekReviewInput, "notes">;
@@ -9,6 +9,8 @@ export interface LoadedReview {
   programId: number;
   pending: PendingReview;
   input: ReviewBaseInput;
+  /** Vice shadows that changed stage in the reviewed week, before hiding the quests that graduate. */
+  shadowChanges: readonly ShadowChange[];
 }
 
 /**
