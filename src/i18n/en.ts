@@ -1195,6 +1195,32 @@ const en: Dictionary = {
     startToday: "Start today",
     startOn: "Start on {{date}}",
   },
+  journeyMap: {
+    title: "Journey",
+    label: "Journey",
+    open: "See the journey",
+    empty: "Your journey shows up here once the program starts.",
+    progress: {
+      foundation: "Day {{day}} · {{dayIn}} of {{days}} foundation days",
+      building: "Day {{day}} · {{dayIn}} of {{days}} building days",
+      consolidation: "Day {{day}} · {{dayIn}} of {{days}} consolidation days",
+    },
+    finished: "Cycle complete · {{days}} of {{days}} days",
+    days: "Days {{first}} to {{last}}",
+    status: {
+      done: "Completed",
+      current: "You are here",
+      next: "Starts on Day {{day}}",
+    },
+    cardA11y: "Journey: {{phase}}, day {{dayIn}} of {{days}}. Day {{day}} of {{total}}",
+    cardFinishedA11y: "Journey: cycle complete, all three regions done",
+    cardHint: "Opens the three regions of the journey",
+    regionA11y: {
+      done: "{{phase}}, days {{first}} to {{last}}: completed",
+      current: "{{phase}}, days {{first}} to {{last}}: you are on day {{dayIn}} of {{days}}",
+      next: "{{phase}}, days {{first}} to {{last}}: starts on Day {{first}}",
+    },
+  },
   contract: {
     eyebrow: "Last step",
     title: "Your commitment",

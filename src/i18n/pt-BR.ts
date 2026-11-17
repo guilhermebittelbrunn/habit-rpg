@@ -1194,6 +1194,32 @@ const ptBR = {
     startToday: "Começar hoje",
     startOn: "Começar em {{date}}",
   },
+  journeyMap: {
+    title: "Jornada",
+    label: "Jornada",
+    open: "Ver a jornada",
+    empty: "A jornada aparece aqui quando o programa começar.",
+    progress: {
+      foundation: "Dia {{day}} · {{dayIn}} de {{days}} dias da fundação",
+      building: "Dia {{day}} · {{dayIn}} de {{days}} dias da construção",
+      consolidation: "Dia {{day}} · {{dayIn}} de {{days}} dias da consolidação",
+    },
+    finished: "Ciclo completo · {{days}} de {{days}} dias",
+    days: "Dias {{first}} a {{last}}",
+    status: {
+      done: "Concluída",
+      current: "Você está aqui",
+      next: "Começa no Dia {{day}}",
+    },
+    cardA11y: "Jornada: {{phase}}, dia {{dayIn}} de {{days}}. Dia {{day}} de {{total}}",
+    cardFinishedA11y: "Jornada: ciclo completo, as três regiões concluídas",
+    cardHint: "Abre as três regiões da jornada",
+    regionA11y: {
+      done: "{{phase}}, dias {{first}} a {{last}}: concluída",
+      current: "{{phase}}, dias {{first}} a {{last}}: você está no dia {{dayIn}} de {{days}}",
+      next: "{{phase}}, dias {{first}} a {{last}}: começa no Dia {{first}}",
+    },
+  },
   contract: {
     eyebrow: "Último passo",
     title: "Seu compromisso",
