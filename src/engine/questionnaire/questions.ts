@@ -34,7 +34,7 @@ import {
   WORK_FOCUSES,
 } from "./options";
 
-export const QUESTIONNAIRE_VERSION = 2;
+export const QUESTIONNAIRE_VERSION = 3;
 
 export type QuestionBlock =
   | "opening"
@@ -84,7 +84,8 @@ const areaFocus = {
   ordered: true,
 } as const;
 
-// Conditional blocks follow the flowchart order (A, B…H, V1, S), not the order the areas were picked.
+// Conditional blocks follow the flowchart order (A, B…H, V1, then the base block from B2), not the order the areas
+// were picked.
 export const QUESTIONS: readonly Question[] = [
   { id: "A1", block: "opening", kind: "single", options: LIFE_STATES },
   {
@@ -97,7 +98,6 @@ export const QUESTIONS: readonly Question[] = [
     ordered: true,
   },
   { id: "B1", block: "health", ...areaFocus, options: HEALTH_GOALS, visibleWhen: healthArea },
-  { id: "B2", block: "health", kind: "single", options: TRAINING_DAYS, visibleWhen: healthArea },
   { id: "B3", block: "health", kind: "single", options: OBSTACLES, visibleWhen: healthArea },
   {
     id: "B4",
@@ -169,6 +169,7 @@ export const QUESTIONS: readonly Question[] = [
     exclusiveOption: NONE_OPTION,
     visibleWhen: { kind: "areaNotSelected", area: "discipline" },
   },
+  { id: "B2", block: "base", kind: "single", options: TRAINING_DAYS },
   { id: "S1", block: "base", kind: "single", options: SLEEP_QUALITIES },
   { id: "S2", block: "base", kind: "single", options: SLEEP_HELP },
   {

@@ -20,6 +20,7 @@ const DRAFT: Answers = {
   B1: ["gain_strength"],
   F1: ["concentration"],
   V1: ["none"],
+  B2: "days_2_3",
   S1: "good",
   S2: "no",
   S4: "healthy",
@@ -34,7 +35,7 @@ const DRAFT: Answers = {
 
 const BASELINE = { avgDailySteps: 7412, workoutsPerWeek: 1.6, avgSleepHours: 7.2 };
 
-function onboardingInput(): { input: CompleteOnboardingInput; swappedIn: QuestId } {
+function onboardingInput(): { input: CompleteOnboardingInput; swappedOut: QuestId; swappedIn: QuestId } {
   const signals = deriveSignals(DRAFT);
   const profile = buildProfile({ signals, baseline: BASELINE, healthSource: "appleHealth" });
   const planner: PlannerInput = {
@@ -46,9 +47,11 @@ function onboardingInput(): { input: CompleteOnboardingInput; swappedIn: QuestId
     startDate: "2026-11-09",
   };
   const suggested = selectQuests(planner);
-  const [swappedIn] = questAlternatives(planner, suggested, "reading");
-  if (!swappedIn) throw new Error("expected an alternative for reading");
-  const plan = composePlan(planner, swapQuest(planner, suggested, "reading", swappedIn));
+  const swappedOut = suggested.find((item) => item.step === "focus")?.questId;
+  if (!swappedOut) throw new Error("expected a focus quest in the suggestion");
+  const [swappedIn] = questAlternatives(planner, suggested, swappedOut);
+  if (!swappedIn) throw new Error(`expected an alternative for ${swappedOut}`);
+  const plan = composePlan(planner, swapQuest(planner, suggested, swappedOut, swappedIn));
   return {
     input: {
       answers: pruneHiddenAnswers(DRAFT),
@@ -57,6 +60,7 @@ function onboardingInput(): { input: CompleteOnboardingInput; swappedIn: QuestId
       healthSource: "appleHealth",
       plan,
     },
+    swappedOut,
     swappedIn,
   };
 }
@@ -108,13 +112,13 @@ describe("OnboardingRepository", () => {
   });
 
   it("a quest trocada na revisão é gravada no programa com origem no plano", async () => {
-    const { input, swappedIn } = onboardingInput();
+    const { input, swappedOut, swappedIn } = onboardingInput();
 
     const { programId } = await repo.complete(input, NOW);
 
     const states = await new ProgramRepository(db).getQuestStates(programId);
     expect(states.map((state) => state.questId)).toContain(swappedIn);
-    expect(states.map((state) => state.questId)).not.toContain("reading");
+    expect(states.map((state) => state.questId)).not.toContain(swappedOut);
     expect(states.find((state) => state.questId === swappedIn)?.origin).toBe("plan");
   });
 

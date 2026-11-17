@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isEngineError } from "@/engine/errors";
-import { buildPlan } from "@/engine/planner";
+import { buildPlan, currentTrainingDays } from "@/engine/planner";
 import { buildProfile } from "@/engine/profile";
 import { reviewWeek } from "@/engine/progression";
 import {
@@ -47,8 +47,8 @@ function invalidAnswersReason(run: () => unknown): string | undefined {
 }
 
 describe("respostas gravadas na versão 1", () => {
-  it("o questionário atual é a versão 2", () => {
-    expect(QUESTIONNAIRE_VERSION).toBe(2);
+  it("o questionário atual é a versão 3", () => {
+    expect(QUESTIONNAIRE_VERSION).toBe(3);
   });
 
   it("respostas da versão 1 viram listas de um item", () => {
@@ -82,10 +82,10 @@ describe("respostas gravadas na versão 1", () => {
     expect(upgradeAnswers({ ...V1_PAYLOAD, B2: level }, 1).B2).toBe(days);
   });
 
-  it("respostas da versão 1 sem B2 passam sem B2", () => {
+  it("respostas da versão 1 sem B2 chegam à versão 3 com B2 Nenhum", () => {
     const { B2: _omitted, ...withoutB2 } = V1_PAYLOAD;
 
-    expect(upgradeAnswers({ ...withoutB2, A2: ["career"] }, 1)).not.toHaveProperty("B2");
+    expect(upgradeAnswers({ ...withoutB2, A2: ["career"] }, 1).B2).toBe("days_0");
   });
 
   it("B2 desconhecido passa sem mudança e a validação recusa", () => {
@@ -157,5 +157,66 @@ describe("respostas gravadas na versão 1", () => {
     for (let version = 1; version < QUESTIONNAIRE_VERSION; version += 1) {
       expect(ANSWERS_UPGRADES[version], `version ${version}`).toBeTypeOf("function");
     }
+  });
+});
+
+/** A payload as the second questionnaire stored it without the health area: B2 was not asked. */
+const V2_PAYLOAD_WITHOUT_HEALTH: Readonly<Record<string, unknown>> = {
+  A1: "neutral",
+  A2: ["mental", "discipline"],
+  C1: ["anxiety"],
+  C2: ["phone"],
+  D1: ["social_media"],
+  D2: "stress",
+  S1: "ok",
+  S2: "wake_earlier",
+  S3: "between_6_7",
+  S4: "inconsistent",
+  S5: "mostly",
+  S6: "need_structure",
+  S7: 5,
+  S8: "light",
+  S9: "min_30",
+  S10: "morning",
+  S11: ["wake_up", "breakfast", "lunch", "dinner"],
+};
+
+describe("respostas gravadas na versão 2", () => {
+  it("EB-R7: respostas da versão 2 sem Saúde ganham B2 Nenhum", () => {
+    const upgraded = upgradeAnswers(V2_PAYLOAD_WITHOUT_HEALTH, 2);
+
+    expect(upgraded.B2).toBe("days_0");
+    expect(deriveSignals(upgraded).trainingDays).toBe("days_0");
+  });
+
+  it("EB-R7: B2 respondido na versão 2 não muda", () => {
+    const answered = { ...V2_PAYLOAD_WITHOUT_HEALTH, A2: ["health"], B2: "days_4_plus" };
+
+    expect(upgradeAnswers(answered, 2).B2).toBe("days_4_plus");
+  });
+
+  it("EB-R7: a subida da versão 2 não mexe no objeto recebido", () => {
+    const payload = { ...V2_PAYLOAD_WITHOUT_HEALTH };
+    upgradeAnswers(payload, 2);
+
+    expect(payload).not.toHaveProperty("B2");
+  });
+
+  it("EB-R7: a revisão semanal de um programa da versão 2 sem Saúde fecha a semana com 0 dias de treino", () => {
+    const signals = deriveSignals(upgradeAnswers(V2_PAYLOAD_WITHOUT_HEALTH, 2));
+    // The stored profile and plan came from version 2 signals, where B2 was never answered.
+    const storedSignals = { ...signals, trainingDays: null };
+    const profile = buildProfile({ signals: storedSignals, baseline: null, healthSource: null });
+    const { program, quests, week } = planToProgram(
+      buildPlan(plannerInputBuilder({ signals: storedSignals, profile })),
+    );
+    const planner = plannerInputBuilder({ signals, profile });
+
+    const result = reviewWeek(reviewInputBuilder({ planner, program, quests, week }));
+
+    expect(currentTrainingDays(planner)).toBe(0);
+    expect(currentTrainingDays(plannerInputBuilder({ signals: storedSignals, profile }))).toBe(0);
+    expect(result.weekNumber).toBe(1);
+    expect(result.nextWeek?.weekNumber).toBe(2);
   });
 });

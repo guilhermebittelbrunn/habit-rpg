@@ -131,6 +131,44 @@ describe("AnswersRepository", () => {
     });
   });
 
+  describe("respostas gravadas na versão 2", () => {
+    const { B1, B2, B3, B4, B5, ...withoutHealth } = ANSWERS;
+    const V2_PAYLOAD: Answers = {
+      ...withoutHealth,
+      A2: ["mental", "discipline"],
+      C1: ["anxiety"],
+      C2: ["phone"],
+    };
+
+    async function insertV2(): Promise<void> {
+      await db.run("INSERT INTO answers (questionnaire_version, payload, created_at) VALUES (?, ?, ?)", [
+        2,
+        JSON.stringify(V2_PAYLOAD),
+        "2026-11-01T10:00:00.000Z",
+      ]);
+    }
+
+    it("getLatest lê a linha da versão 2 sem Saúde com B2 Nenhum, e ela passa por deriveSignals", async () => {
+      await insertV2();
+      const latest = await repo.getLatest();
+      if (!latest) throw new Error("no answers");
+
+      expect(latest.questionnaireVersion).toBe(2);
+      expect(latest.answers.B2).toBe("days_0");
+      expect(deriveSignals(latest.answers).trainingDays).toBe("days_0");
+    });
+
+    it("a leitura da versão 2 não reescreve a linha gravada", async () => {
+      await insertV2();
+      await repo.getLatest();
+
+      expect(await db.get("SELECT questionnaire_version, payload FROM answers")).toEqual({
+        questionnaire_version: 2,
+        payload: JSON.stringify(V2_PAYLOAD),
+      });
+    });
+  });
+
   describe("rascunho", () => {
     const PARTIAL: Answers = { A1: "sad", A2: ["health"], B1: ["lose_weight"] };
 
@@ -167,6 +205,20 @@ describe("AnswersRepository", () => {
       );
 
       expect(await repo.getDraft()).toBeNull();
+    });
+
+    it("getDraft descarta o rascunho da versão 2, e o próximo saveDraft regrava a mesma linha na versão atual", async () => {
+      await db.run(
+        "INSERT INTO answers (questionnaire_version, payload, created_at, is_draft) VALUES (?, ?, ?, 1)",
+        [2, JSON.stringify({ A1: "sad", A2: ["mental"], C1: ["anxiety"] }), "2026-11-09T10:00:00.000Z"],
+      );
+
+      expect(await repo.getDraft()).toBeNull();
+
+      await repo.saveDraft(PARTIAL, new Date("2026-11-09T10:05:00.000Z"));
+
+      expect(await db.get("SELECT COUNT(*) AS total FROM answers WHERE is_draft = 1")).toEqual({ total: 1 });
+      expect(await repo.getDraft()).toEqual(PARTIAL);
     });
 
     it("getDraft devolve null quando o rascunho é de outra versão do questionário", async () => {

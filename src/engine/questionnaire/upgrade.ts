@@ -1,6 +1,6 @@
 import { EngineError } from "../errors";
 import type { Answers, QuestionId } from "../types";
-import { FITNESS_LEVELS_V1, TRAINING_DAYS } from "./options";
+import { FITNESS_LEVELS_V1, TRAINING_DAYS, type TrainingDays } from "./options";
 import { QUESTIONNAIRE_VERSION } from "./questions";
 
 /** Converts a stored payload of one questionnaire version into the next one. */
@@ -31,9 +31,17 @@ function trainingDaysFromFitnessLevel(answers: Readonly<Record<string, unknown>>
 const v1ToV2: AnswersUpgrade = (answers) =>
   trainingDaysFromFitnessLevel(wrapSingleAnswers(answers, BECAME_MULTIPLE_IN_V2));
 
+// Version 2 asked B2 only with the health area. No exercise days is what a missing B2 counted as, so an old
+// program keeps the same training frequency in its weekly reviews.
+const B2_FOR_UNANSWERED_V2: TrainingDays = "days_0";
+
+const v2ToV3: AnswersUpgrade = (answers) =>
+  answers.B2 === undefined ? { ...answers, B2: B2_FOR_UNANSWERED_V2 } : { ...answers };
+
 /** Step n turns version n into n + 1. */
 export const ANSWERS_UPGRADES: Readonly<Record<number, AnswersUpgrade>> = {
   1: v1ToV2,
+  2: v2ToV3,
 };
 
 /**

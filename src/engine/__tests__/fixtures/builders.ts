@@ -26,6 +26,7 @@ export function answersBuilder(overrides: Answers = {}): Answers {
     A2: ["career"],
     F1: ["concentration"],
     V1: ["none"],
+    B2: "days_2_3",
     S1: "good",
     S2: "no",
     S4: "healthy",

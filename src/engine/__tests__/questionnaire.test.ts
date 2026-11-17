@@ -46,11 +46,19 @@ function areaSequences(maxLength: number): Area[][] {
 }
 
 describe("visibilidade das perguntas", () => {
-  it("mostra o bloco B só quando Saúde está em A2", () => {
-    const health = ["B1", "B2", "B3", "B4", "B5"];
+  it("mostra B1, B3, B4 e B5 só quando Saúde está em A2", () => {
+    const health = ["B1", "B3", "B4", "B5"];
 
     expect(visibleIds({ A2: ["health"] })).toEqual(expect.arrayContaining(health));
     expect(visibleIds({ A2: ["mental", "career"] }).filter((id) => health.includes(id))).toEqual([]);
+  });
+
+  it("EB-R1: B2 aparece sem Saúde em A2, antes de S1", () => {
+    const ids = visibleIds({ A2: ["mental", "career"] });
+
+    expect(ids).toContain("B2");
+    expect(ids.indexOf("B2")).toBe(ids.indexOf("S1") - 1);
+    expect(visibleIds({ A2: ["health"] })).toContain("B2");
   });
 
   it.each([
@@ -84,16 +92,16 @@ describe("visibilidade das perguntas", () => {
     expect(visibleIds({ A2: ["career"] })).not.toContain("S3");
   });
 
-  it("mostra entre 14 e 23 perguntas em todas as combinações de A2 e S2", () => {
+  it("mostra entre 15 e 23 perguntas em todas as combinações de A2 e S2", () => {
     const sequences = areaSequences(3);
     const counts = sequences.flatMap((A2) => SLEEP_HELP.map((S2) => visibleQuestions({ A2, S2 }).length));
 
     expect(sequences).toHaveLength(400);
-    expect(Math.min(...counts)).toBe(14);
+    expect(Math.min(...counts)).toBe(15);
     expect(Math.max(...counts)).toBe(23);
   });
 
-  it("descarta B1 a B5 quando Saúde sai de A2 e mantém S1", () => {
+  it("descarta B1, B3, B4 e B5 quando Saúde sai de A2 e mantém B2 e S1", () => {
     const answers = answersBuilder({
       A2: ["career"],
       B1: ["lose_weight"],
@@ -106,7 +114,8 @@ describe("visibilidade das perguntas", () => {
 
     const pruned = pruneHiddenAnswers(answers);
 
-    expect(Object.keys(pruned).filter((id) => id.startsWith("B"))).toEqual([]);
+    expect(Object.keys(pruned).filter((id) => id.startsWith("B"))).toEqual(["B2"]);
+    expect(pruned.B2).toBe("days_0");
     expect(pruned.S1).toBe("poor");
     expect(pruned.F1).toEqual(["concentration"]);
   });
@@ -229,12 +238,14 @@ describe("sinais do questionário", () => {
     expect(deriveSignals(answersBuilder({ V1: ["none"] })).vices).toEqual([]);
   });
 
-  it("sem Saúde em A2, restrições e equipamentos ficam vazios", () => {
-    const signals = deriveSignals(answersBuilder({ A2: ["career"], B4: ["knee"], B5: ["gym"] }));
+  it("sem Saúde em A2, restrições e equipamentos ficam vazios e os dias de treino vêm de B2", () => {
+    const signals = deriveSignals(
+      answersBuilder({ A2: ["career"], B2: "days_0", B4: ["knee"], B5: ["gym"] }),
+    );
 
     expect(signals.restrictions).toEqual([]);
     expect(signals.equipment).toEqual([]);
-    expect(signals.trainingDays).toBeNull();
+    expect(signals.trainingDays).toBe("days_0");
   });
 
   it("B4 Nenhuma e B5 Nenhum viram listas vazias", () => {
@@ -288,7 +299,7 @@ describe("sinais do questionário", () => {
   it("A2 em texto não mostra o bloco de uma área por coincidência de substring", () => {
     const ids = visibleIds({ A2: "health,mental" as never });
 
-    expect(ids.filter((id) => id.startsWith("B") || id.startsWith("C"))).toEqual([]);
+    expect(ids.filter((id) => id.startsWith("B") || id.startsWith("C"))).toEqual(["B2"]);
     expect(ids).toContain("V1");
   });
 
