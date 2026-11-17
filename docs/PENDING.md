@@ -541,6 +541,20 @@ Formato de cada item:
   fazer a revisão da semana quando ela abrir. Sem isso: o `/test` marca esse ponto como 🔒. Para conferir: a revisão
   abre sem a tela de erro, nenhuma sugestão nem troca oferece "Caminhar" (a de passos), a quest de acordar não mostra o aviso de
   limite de sono, e o card "Fonte dos dados" nos Ajustes mostra "Nenhuma por enquanto".
+- [ ] **Terminar ou descartar o questionário em andamento antes de abrir a versão com B2 para todos** — origem: `exercise-baseline` · quando: antes de abrir a versão nova no Expo Go
+  Por quê: o questionário passou para a versão 3, e o app descarta o rascunho gravado por outra versão, inclusive o
+  de "Refazer o questionário" dos Ajustes. Como: se houver um questionário pela metade no iPhone, termine-o na versão
+  atual antes de rodar `pnpm start` com a versão nova; se não der, aceite recomeçar. Sem isso: as respostas dadas até
+  ali somem e o app volta à A1 (ou à Hoje, no caso do refazer). Para conferir: depois de abrir a versão nova, um
+  questionário que você já tinha terminado não aparece de novo, e um questionário novo pergunta "Quantos dias por
+  semana você se exercita hoje?" logo antes da pergunta de sono (S1), mesmo sem marcar Saúde em A2.
+- [ ] **Conferir no iPhone a revisão semanal de um programa antigo com B2 lido como Nenhum** — origem: `exercise-baseline` · quando: na primeira revisão semanal depois de abrir a versão nova (dá para fazer junto com o item da `health-no-simulated-data` acima)
+  Por quê: as respostas gravadas na versão 2 sem a área Saúde não têm B2, e o app passa a lê-las com B2 = Nenhum. O
+  Vitest prova esse caminho no `node:sqlite`, mas o banco real do aparelho nunca passou por ele. Como: `pnpm start`,
+  ler o QR com a câmera, abrir o app com o programa em andamento e concluir a próxima revisão semanal quando ela
+  abrir. Sem isso: um erro na leitura das respostas antigas só aparece no uso real, e a revisão fica presa na tela
+  de erro. Para conferir: a revisão abre e fecha sem a tela de erro, e a Hoje mostra a semana seguinte; o programa
+  em andamento não ganha a quest "Caminhar depois de uma refeição" por causa disso.
 
 ## Feito
 
