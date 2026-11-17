@@ -163,8 +163,9 @@ src/data/
   por célula, número do dia opcional, célula vazia e coluna de rótulo opcional), `SceneImage`, `SceneCardVeil`,
   `SceneHero` e `SceneBackdrop` (`Scene.tsx`: cena recortada por ponto de foco, véu do card, cena do topo da tela
   com véu e fundo da tela), `SceneStrip` (faixa de cena no topo de um card, com o texto por cima à esquerda;
-  superfície lisa sem imagem), `HeroScreen` (tela com cena de 300 pt atrás da barra de status, conteúdo subindo 40 pt
-  sobre ela e rodapé fixo), `IllustratedScreen` (`Screen` com fundo ilustrado), os ícones dos 7 pilares
+  superfície lisa sem imagem), `SceneBanner` (faixa de cena de altura fixa, recortada pelo ponto de foco, com o véu
+  do card, conteúdo embaixo, selo no canto de cima e `tone="dim"` para escurecer o que ainda não chegou),
+  `HeroScreen` (tela com cena de 300 pt atrás da barra de status, conteúdo subindo 40 pt sobre ela e rodapé fixo), `IllustratedScreen` (`Screen` com fundo ilustrado), os ícones dos 7 pilares
   (`icons/PillarIcons.tsx`) e os do card de quest (`icons/QuestIcons.tsx`).
 - Componentes da Hoje, reaproveitáveis: `Sheet` (folha que sobe de baixo sobre um `Modal`, com véu e alça; fecha
   no toque no véu, no Esc do navegador e no gesto de escape do VoiceOver), `ConfirmDialog` (caixa centrada sobre
@@ -207,7 +208,8 @@ src/data/
 - Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
   `src/features/illustrations/scenes.ts` por `import` estático, com o ponto de foco de cada cena em
   `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo. As sombras dos vícios ficam à parte, em
-  `src/features/illustrations/viceArt.ts` (`VICE_ART`).
+  `src/features/illustrations/viceArt.ts` (`VICE_ART`), e as regiões do mapa da jornada em
+  `src/features/illustrations/journeyArt.ts` (`JOURNEY_ART`).
 - Abertura: `AppMark` (o ícone do app desenhado no app, com a chama de `icons/flamePath.ts` e as medidas
   `APP_MARK_*` do `tokens.ts`), mostrado pelo `AppOpening` (`src/features/app`) enquanto o app abre; as outras
   telas carregam com o `BootLoading`. O ícone e o favicon saem de `assets/icon.svg` (guia em `assets/README.md`).
