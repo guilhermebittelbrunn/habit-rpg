@@ -48,6 +48,7 @@ export default function RootLayout() {
         <Stack.Screen name="(onboarding)" options={{ headerShown: false, title: t("common.appName") }} />
         <Stack.Screen name="review" options={{ headerShown: false, title: t("review.screenTitle") }} />
         <Stack.Screen name="quest" options={{ headerShown: false, title: t("quest.screenTitle") }} />
+        <Stack.Screen name="journey" options={{ headerShown: false, title: t("journeyMap.title") }} />
         <Stack.Screen
           name="cycle-end"
           options={{ headerShown: false, title: t("milestones.cycleEnd.screenTitle") }}

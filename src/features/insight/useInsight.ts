@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { openDatabase } from "@/data/openDatabase";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
+import { XpRepository } from "@/data/repositories/XpRepository";
 import { attributeInsight, commitmentProgress, dailyConsistency, weekBreakdown } from "@/engine/insight";
 import { programDayNumber, programPhase } from "@/engine/progression";
 import type {
@@ -15,6 +16,7 @@ import type {
 import type { ErrorCode } from "@/i18n/errors";
 import { loadDay1Attributes } from "../app/loadDay1Attributes";
 import { toErrorCode } from "../app/toErrorCode";
+import { type JourneyData, journeyData } from "../journey/loadJourney";
 import type { ProgramDay } from "../milestones/useMilestoneText";
 import { loadProgramState } from "../today/loadProgramState";
 import { attributeScale } from "./attributeScale";
@@ -22,6 +24,8 @@ import { attributeScale } from "./attributeScale";
 export interface InsightData {
   /** Program day and phase of today. */
   day: ProgramDay;
+  /** Region of today on the 66-day journey. */
+  journey: JourneyData;
   /** null when the 66-day commitment was not signed. */
   commitment: CommitmentProgress | null;
   attributes: AttributeInsight;
@@ -44,7 +48,11 @@ export type Insight = InsightState & { reload(): void };
 
 async function loadInsight(today: LocalDate): Promise<InsightData | null> {
   const db = await openDatabase();
-  const [loaded, stored] = await Promise.all([loadProgramState(db), new ProfileRepository(db).getLatest()]);
+  const [loaded, stored, totalXp] = await Promise.all([
+    loadProgramState(db),
+    new ProfileRepository(db).getLatest(),
+    new XpRepository(db).total(),
+  ]);
   if (!loaded || !stored) return null;
   const state = {
     program: loaded.program,
@@ -58,6 +66,7 @@ async function loadInsight(today: LocalDate): Promise<InsightData | null> {
   const dayNumber = programDayNumber(loaded.program.startDate, today);
   return {
     day: { dayNumber, phase: programPhase(dayNumber) },
+    journey: journeyData(loaded.program.startDate, today, totalXp),
     commitment: loaded.program.commitmentSignedAt === null ? null : commitmentProgress(state),
     attributes,
     attributeMax: attributeScale(attributes),
