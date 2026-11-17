@@ -639,6 +639,26 @@ Formato de cada item:
   português com o selo em "EN") pode continuar no aparelho sem ninguém ver. Para conferir: os sete passos acima
   acontecem como descrito; o roteiro completo está no §8.3 do plano da feature (I1 a I4, LF-T13 a LF-T15).
 
+- [ ] **Exportar um backup antes de abrir a versão com o registro da esteira** — origem: `treadmill-session-log` · quando: antes de abrir no Expo Go a versão com a migration `0010`
+  Por quê: a `0010` só cria a tabela `quest_sessions` e não mexe em dado existente, mas a regra do repo pede backup
+  antes de toda migration, e um backup exportado pela versão nova (formato 10) não abre numa versão anterior do app
+  (`BACKUP_FROM_NEWER_APP`). Como: Ajustes → Exportar backup → salvar no app Arquivos; depois abrir a versão nova.
+  Sem isso: voltar para a versão anterior com os seus dados fica sem caminho. Para conferir: o arquivo aparece no
+  Arquivos com a data do dia, antes da primeira abertura da versão nova.
+- [ ] **Abrir no Expo Go a versão com o registro da esteira** — origem: `treadmill-session-log` · quando: depois do merge
+  Por quê: o `/test` mede a `0010` no `node:sqlite` e no `expo-sqlite` do navegador, não no SQLite do iPhone. Como:
+  `pnpm start`, ler o QR com a câmera, esperar a Hoje carregar sem a tela de erro de boot, abrir a esteira, tocar em
+  "Registrar sessão" e salvar um registro; fechar o Expo Go por completo (deslizar para cima no seletor de apps) e
+  reabrir. Sem isso: um erro da `0010` no SQLite nativo só aparece no uso real. Para conferir: depois de reabrir, o
+  card "Sessão do dia" mostra o mesmo registro.
+- [ ] **Conferir no iPhone a folha de registro da esteira** — origem: `treadmill-session-log` · quando: depois do `/test`
+  Por quê: o navegador não tem o teclado `decimal-pad`, o teclado que empurra a folha nem o VoiceOver. Como: na tela
+  da esteira, abrir "Registrar sessão", tocar em Velocidade e ver o teclado numérico com a vírgula (ou o ponto) da
+  região; digitar "4,5" e conferir que a folha sobe com o teclado sem cobrir o Salvar; com o VoiceOver ligado, ouvir
+  "Velocidade, em quilômetros por hora" seguido da dica da faixa. Sem isso: um Salvar escondido atrás do teclado só
+  aparece no uso. Para conferir: dá para digitar e salvar sem fechar o teclado, e o VoiceOver lê o nome e a dica de
+  cada campo.
+
 ## Feito
 
 - [x] **Gerar as ilustrações e ligar cada uma no registro** — origem: `illustrations` · quando: depois do merge da F8
