@@ -555,6 +555,25 @@ Formato de cada item:
   abrir. Sem isso: um erro na leitura das respostas antigas só aparece no uso real, e a revisão fica presa na tela
   de erro. Para conferir: a revisão abre e fecha sem a tela de erro, e a Hoje mostra a semana seguinte; o programa
   em andamento não ganha a quest "Caminhar depois de uma refeição" por causa disso.
+- [ ] **Refazer o questionário para usar os dias da semana escolhidos (opcional)** — origem: `weekly-availability` · quando: quando quiser, depois de instalar a versão com a pergunta dos dias
+  Por quê: o programa em andamento foi montado sem a pergunta e continua com os 7 dias; as respostas antigas são
+  lidas como "todos os dias". Só um questionário novo leva os dias escolhidos para o plano, e ele começa um programa
+  novo. Como: Ajustes → exportar o backup, se quiser guardar o programa atual; depois Ajustes → "Refazer o
+  questionário" e responder tudo. Dá para fazer junto com os outros itens de refazer o questionário desta lista. Sem
+  isso: nada quebra, e as quests de prática continuam podendo cair em qualquer dia. Para conferir: no plano novo, as
+  quests de treino, leitura, estudo e meditação marcam só os dias escolhidos no se–então.
+- [ ] **Terminar ou descartar o questionário em andamento antes de abrir a versão com os dias da semana** — origem: `weekly-availability` · quando: antes de abrir a versão nova no Expo Go
+  Por quê: o questionário passou para a versão 4, e o app descarta o rascunho gravado por outra versão. Como: o mesmo
+  do item da `exercise-baseline` acima; se as duas versões chegarem juntas, basta fazer uma vez. Sem isso: as
+  respostas dadas até ali somem e o app volta à A1. Para conferir: um questionário novo pergunta "Em quais dias da
+  semana você consegue praticar seus hábitos?" logo depois da pergunta de rotina (S5).
+- [ ] **Conferir no iPhone os atalhos dos dias e os lembretes só nos dias escolhidos** — origem: `weekly-availability` · quando: depois do merge, ao longo da primeira semana do programa novo
+  Por quê: a fileira de atalhos e o anúncio do VoiceOver só foram vistos no navegador, e os lembretes locais só
+  existem no aparelho. Como: `pnpm start`, ler o QR com a câmera, chegar à pergunta dos dias e conferir que "Dias
+  úteis", "Seg, qua e sex" e "Todos" quebram de linha sem cortar texto na fonte nativa; com o VoiceOver ligado, tocar
+  num atalho e ouvir "selecionado"; montar o plano com seg, qua e sex e acompanhar os lembretes por uma semana. Sem
+  isso: um corte de texto ou um lembrete fora dos dias só aparece no uso real. Para conferir: nenhum lembrete de
+  quest de prática chega em terça, quinta, sábado ou domingo; água e redes continuam todos os dias.
 
 ## Feito
 
