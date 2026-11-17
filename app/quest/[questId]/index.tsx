@@ -13,6 +13,7 @@ import { QuestDetailTiles } from "@/features/quest/QuestDetailTiles";
 import { RecentDays } from "@/features/quest/RecentDays";
 import { type QuestDetailData, useQuestDetail } from "@/features/quest/useQuestDetail";
 import { useQuestDetailActions } from "@/features/quest/useQuestDetailActions";
+import { ViceShadowCard } from "@/features/shadows/ViceShadowCard";
 import { SkipSheet } from "@/features/today/SkipSheet";
 import { useQuestText } from "@/features/today/useQuestText";
 import { AppText } from "@/ui/components/AppText";
@@ -219,6 +220,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
           </AppText>
         ) : null}
       </Card>
+      {data.shadow ? <ViceShadowCard shadow={data.shadow} /> : null}
       <RecentDays recent={detail.recent} done={detail.recentDone} missed={detail.recentMissed} />
       <View style={styles.attributesRow}>
         <AppText variant="label" tone="muted" style={[styles.upper, styles.attributes]}>

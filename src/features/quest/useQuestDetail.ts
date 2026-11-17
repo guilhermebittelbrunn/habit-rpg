@@ -8,9 +8,11 @@ import { SkipRepository } from "@/data/repositories/SkipRepository";
 import { isLocalDate } from "@/engine/calendar";
 import { questDetail } from "@/engine/insight";
 import { isEditableDay } from "@/engine/progression";
-import type { LocalDate, QuestDetail } from "@/engine/types";
+import type { LocalDate, QuestDetail, ViceShadow } from "@/engine/types";
+import { viceShadow } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
 import { toErrorCode } from "../app/toErrorCode";
+import { loadAnsweredVices } from "../shadows/loadAnsweredVices";
 import { loadProgramState } from "../today/loadProgramState";
 import { type RelativeDay, relativeDay } from "../today/useSelectedDate";
 
@@ -20,6 +22,8 @@ export interface QuestDetailData {
   editable: boolean;
   date: LocalDate;
   relative: RelativeDay | null;
+  /** The shadow of a vice quest, as of today; null for any other quest. */
+  shadow: ViceShadow | null;
 }
 
 type QuestDetailState =
@@ -37,11 +41,12 @@ async function loadDetail(questId: string, date: string, today: LocalDate): Prom
   const quest = loaded?.quests.find((candidate) => candidate.questId === questId);
   if (!loaded || !quest) return null;
   const { program, quests, weeks, completions } = loaded;
-  const [skips, amounts, energy, priorCompletions] = await Promise.all([
+  const [skips, amounts, energy, priorCompletions, vices] = await Promise.all([
     new SkipRepository(db).listOn(program.id, date),
     new AmountRepository(db).listOn(program.id, date),
     new CheckinRepository(db).get(date),
     new CompletionRepository(db).countBefore(quest.questId, date),
+    loadAnsweredVices(db),
   ]);
   const detail = questDetail({
     program,
@@ -56,7 +61,13 @@ async function loadDetail(questId: string, date: string, today: LocalDate): Prom
     questId: quest.questId,
     priorCompletions,
   });
-  return { detail, editable: isEditableDay(detail.access), date, relative: relativeDay(date, today) };
+  return {
+    detail,
+    editable: isEditableDay(detail.access),
+    date,
+    relative: relativeDay(date, today),
+    shadow: viceShadow({ program, weeks, quest, completions, vices, today }),
+  };
 }
 
 /**
