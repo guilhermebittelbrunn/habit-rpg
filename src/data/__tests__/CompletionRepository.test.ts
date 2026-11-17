@@ -3,8 +3,9 @@ import type { DbAdapter } from "@/data/adapter";
 import { runMigrations } from "@/data/db";
 import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { type CompleteQuestInput, CompletionRepository } from "@/data/repositories/CompletionRepository";
+import { SessionRepository } from "@/data/repositories/SessionRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
-import type { LocalDate, XpEntry } from "@/engine/types";
+import type { LocalDate, SessionEntry, XpEntry } from "@/engine/types";
 import { completionXp } from "@/engine/xp";
 import { createMemoryAdapter } from "./memoryAdapter";
 import { countRows, seedProgram } from "./programSeed";
@@ -413,6 +414,91 @@ describe("CompletionRepository", () => {
       expect(await countRows(db, "completions")).toBe(1);
       expect(await countRows(db, "xp_ledger")).toBe(2);
       expect(await amountOf()).toBe(2);
+    });
+  });
+
+  describe("registro da sessão do dia", () => {
+    const TWO_KM: SessionEntry = { kind: "distance", distanceKm: 2 };
+    const SHORT: SessionEntry = { kind: "time_speed", minutes: 5, speedKmh: 4.5 };
+    const treadmill = (overrides: Partial<CompleteQuestInput> = {}) =>
+      completeInput({
+        questId: "treadmill",
+        questXp: completionXp({
+          questId: "treadmill",
+          date: DAY,
+          minimal: false,
+          minimalPhase: false,
+          priorCompletions: 0,
+        }),
+        ...overrides,
+      });
+    const sessionOf = async () => (await new SessionRepository(db).listOn(programId, DAY))[0]?.entry ?? null;
+
+    it("complete com sessão grava o registro na mesma transação", async () => {
+      const { created } = await repo.complete(treadmill({ session: TWO_KM }), NOW);
+
+      expect(created).toBe(true);
+      expect(await countRows(db, "completions")).toBe(1);
+      expect(await sessionOf()).toEqual(TWO_KM);
+    });
+
+    it("segundo toque com sessão troca o registro e não duplica a conclusão", async () => {
+      await repo.complete(treadmill({ session: TWO_KM }), NOW);
+      const longer: SessionEntry = { kind: "time_speed", minutes: 30, speedKmh: 6 };
+      const { created } = await repo.complete(treadmill({ session: longer }), NOW);
+
+      expect(created).toBe(false);
+      expect(await countRows(db, "completions")).toBe(1);
+      expect(await countRows(db, "quest_sessions")).toBe(1);
+      expect(await sessionOf()).toEqual(longer);
+    });
+
+    it("undo com sessão grava o registro abaixo da meta e apaga a conclusão", async () => {
+      await repo.complete(treadmill({ session: TWO_KM }), NOW);
+
+      expect(
+        await repo.undo({ programId, questId: "treadmill", date: DAY, dayXp: [], session: SHORT }, NOW),
+      ).toBe(true);
+      expect(await countRows(db, "completions")).toBe(0);
+      expect(await countRows(db, "xp_ledger")).toBe(0);
+      expect(await sessionOf()).toEqual(SHORT);
+    });
+
+    it("SL-R10: undo sem sessão apaga o registro do dia", async () => {
+      await repo.complete(treadmill({ session: TWO_KM }), NOW);
+
+      expect(await repo.undo({ programId, questId: "treadmill", date: DAY, dayXp: [] }, NOW)).toBe(true);
+      expect(await countRows(db, "completions")).toBe(0);
+      expect(await countRows(db, "quest_sessions")).toBe(0);
+    });
+
+    it("SL-R10: undo de outra quest não apaga o registro da esteira", async () => {
+      await repo.complete(treadmill({ session: TWO_KM }), NOW);
+      await repo.complete(completeInput(), NOW);
+
+      await repo.undo({ programId, questId: "water", date: DAY, dayXp: [] }, NOW);
+
+      expect(await sessionOf()).toEqual(TWO_KM);
+    });
+
+    it("complete sem sessão não toca o registro parcial", async () => {
+      await new SessionRepository(db).set({ programId, questId: "treadmill", date: DAY, entry: SHORT }, NOW);
+
+      await repo.complete(treadmill(), NOW);
+
+      expect(await countRows(db, "completions")).toBe(1);
+      expect(await sessionOf()).toEqual(SHORT);
+    });
+
+    it("falha no XP desfaz a conclusão e o registro", async () => {
+      const [questEntry] = treadmill().questXp;
+      if (!questEntry) throw new Error("no quest XP");
+
+      await expect(
+        repo.complete(treadmill({ questXp: [questEntry, questEntry], session: TWO_KM }), NOW),
+      ).rejects.toMatchObject({ code: "DB_WRITE_FAILED" });
+      expect(await countRows(db, "completions")).toBe(0);
+      expect(await countRows(db, "quest_sessions")).toBe(0);
     });
   });
 });
