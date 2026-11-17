@@ -13,10 +13,12 @@ import {
   isEditableDay,
   pendingReview,
 } from "@/engine/progression";
+import type { Vice } from "@/engine/questionnaire";
 import type { AnchorGroup, DayBoard, Energy, LocalDate, PendingReview, QuestDayStatus } from "@/engine/types";
 import { type ProgramSummary, programSummary } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
 import { toErrorCode } from "../app/toErrorCode";
+import { loadAnsweredVices } from "../shadows/loadAnsweredVices";
 import { loadProgramState } from "./loadProgramState";
 import { type DateBounds, type SelectedDate, useSelectedDate } from "./useSelectedDate";
 
@@ -40,6 +42,8 @@ export interface TodayData {
   review: PendingReview | null;
   /** XP of every program, for the header. */
   totalXp: number;
+  /** Vices marked in the questionnaire: their quests show the relapse shadow when they enter rescue. */
+  vices: readonly Vice[];
 }
 
 type LoadState =
@@ -59,12 +63,13 @@ async function loadDay(date: LocalDate, today: LocalDate): Promise<TodayData | n
   const loaded = await loadProgramState(db);
   if (!loaded) return null;
   const { program, quests, weeks, completions } = loaded;
-  const [skips, amounts, energy, totalXp, lastReviewedWeek] = await Promise.all([
+  const [skips, amounts, energy, totalXp, lastReviewedWeek, vices] = await Promise.all([
     new SkipRepository(db).listOn(program.id, date),
     new AmountRepository(db).listOn(program.id, date),
     new CheckinRepository(db).get(date),
     new XpRepository(db).total(),
     new ReviewRepository(db).getLastReviewedWeek(program.id),
+    loadAnsweredVices(db),
   ]);
   const board = buildDayBoard({ program, quests, weeks, date, today, energy, completions, skips, amounts });
   const startsIn = daysUntilStart(program, today);
@@ -98,6 +103,7 @@ async function loadDay(date: LocalDate, today: LocalDate): Promise<TodayData | n
     },
     review: pendingReview({ program, weeks, quests, today, lastReviewedWeek }),
     totalXp,
+    vices,
   };
 }
 

@@ -193,6 +193,7 @@ export default function TodayScreen() {
       ) : null}
       <TodayNotices
         rescue={rescue}
+        vices={data.vices}
         difficult={boardIsSelected && board.difficult}
         canLeaveDifficult={data.canCheckIn}
         leavingDifficult={checkin.isSaving}
