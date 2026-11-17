@@ -47,6 +47,11 @@ async function deleteProgramData(tx: DbAdapter): Promise<void> {
   }
 }
 
+export interface ReplaceAllOptions {
+  /** Keeps the device's language row (or its absence) and skips the file's. */
+  keepLanguage?: boolean;
+}
+
 export class BackupRepository {
   constructor(private readonly db: DbAdapter) {}
 
@@ -71,17 +76,25 @@ export class BackupRepository {
 
   /**
    * Deletes every table (children first) and writes the document's rows with their original ids, then records
-   * `now` as the last backup. All or nothing.
+   * `now` as the last backup. With `keepLanguage`, the device's language stays as it is. All or nothing.
    */
-  async replaceAll(document: BackupDocument, now: Date): Promise<void> {
+  async replaceAll(document: BackupDocument, now: Date, options: ReplaceAllOptions = {}): Promise<void> {
     if (document.schemaVersion !== (await getSchemaVersion(this.db))) throw invalidBackup("schemaVersion");
+    const keptSettings: string[] = options.keepLanguage
+      ? [SETTINGS_KEYS.lastBackupAt, SETTINGS_KEYS.language]
+      : [SETTINGS_KEYS.lastBackupAt];
     try {
       await this.db.transaction(async (tx) => {
         await deleteProgramData(tx);
-        await tx.run("DELETE FROM settings WHERE key <> ?", [SETTINGS_KEYS.lastBackupAt]);
+        await tx.run(
+          `DELETE FROM settings WHERE key NOT IN (${keptSettings.map(() => "?").join(", ")})`,
+          keptSettings,
+        );
         for (const spec of BACKUP_TABLES) {
           const sql = insertSql(spec);
           for (const row of document.tables[spec.name]) {
+            if (options.keepLanguage && spec.name === "settings" && row.key === SETTINGS_KEYS.language)
+              continue;
             await tx.run(
               sql,
               spec.columns.map((column) => row[column.name] ?? null),

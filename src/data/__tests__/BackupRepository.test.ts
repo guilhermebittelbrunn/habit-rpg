@@ -262,6 +262,27 @@ describe("BackupRepository", () => {
       expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBe("en");
     });
 
+    it("com keepLanguage, o idioma do aparelho fica e o do arquivo é ignorado", async () => {
+      await seedHistory(db);
+      await new SettingsRepository(db).set(SETTINGS_KEYS.language, "pt-BR", NOW);
+
+      await repo.replaceAll(backupDocumentFixture(), NOW, { keepLanguage: true });
+
+      const settings = new SettingsRepository(db);
+      expect(await settings.get(SETTINGS_KEYS.language)).toBe("pt-BR");
+      expect(await settings.get(SETTINGS_KEYS.anchorTimes)).toBe('{"wake_up":"06:45"}');
+      const { settings: _fileSettings, ...fileTables } = backupTablesFixture();
+      const { settings: _deviceSettings, ...deviceTables } = await repo.read();
+      expect(deviceTables).toEqual(fileTables);
+    });
+
+    it("com keepLanguage e sem idioma gravado, nenhuma linha de idioma é criada", async () => {
+      await repo.replaceAll(backupDocumentFixture(), NOW, { keepLanguage: true });
+
+      expect(await new SettingsRepository(db).get(SETTINGS_KEYS.language)).toBeNull();
+      expect(await countRows(db, "settings")).toBe(2);
+    });
+
     it("backup da versão 1 do questionário importa e devolve as respostas em lista", async () => {
       const tables = backupTablesFixture();
       const [first, latest] = tables.answers;
