@@ -1,3 +1,11 @@
+import {
+  SESSION_LOG_DISTANCE_KM_MAX,
+  SESSION_LOG_DISTANCE_KM_MIN,
+  SESSION_LOG_MINUTES_MAX,
+  SESSION_LOG_MINUTES_MIN,
+  SESSION_LOG_SPEED_KMH_MAX,
+  SESSION_LOG_SPEED_KMH_MIN,
+} from "@/engine/constants";
 import { ANCHORS, QUESTIONNAIRE_VERSION } from "@/engine/questionnaire";
 import {
   DOSE_LEVELS,
@@ -14,6 +22,7 @@ import {
   XP_KINDS,
 } from "@/engine/types";
 import type { SqlValue } from "../adapter";
+import { isSessionRowShape, METERS_PER_KM, SPEED_DECI_PER_KMH } from "../mappers/sessionMapper";
 import { MIGRATIONS } from "../migrations";
 import { SETTINGS_KEYS } from "../repositories/SettingsRepository";
 
@@ -36,6 +45,7 @@ export const BACKUP_TABLE_NAMES = [
   "checkins",
   "skips",
   "quest_amounts",
+  "quest_sessions",
   "xp_ledger",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLE_NAMES)[number];
@@ -66,6 +76,8 @@ export interface BackupTableSpec {
   /** Column used to order rows on export and to find duplicates. */
   key: string;
   columns: readonly BackupColumn[];
+  /** Rule across the columns of a row, checked after each column passes. */
+  rowCheck?: (row: Record<string, unknown>) => boolean;
 }
 
 const LOCAL_DATE: BackupValueCheck = { kind: "localDate" };
@@ -232,6 +244,35 @@ export const BACKUP_TABLES: readonly BackupTableSpec[] = [
       integer("amount_milli", { kind: "range", min: 0 }),
       text("updated_at", INSTANT),
     ],
+  },
+  {
+    name: "quest_sessions",
+    key: "id",
+    columns: [
+      ID,
+      PROGRAM_ID,
+      text("quest_id", QUEST_ID),
+      text("date", LOCAL_DATE),
+      nullable(
+        integer("minutes", { kind: "range", min: SESSION_LOG_MINUTES_MIN, max: SESSION_LOG_MINUTES_MAX }),
+      ),
+      nullable(
+        integer("speed_deci_kmh", {
+          kind: "range",
+          min: SESSION_LOG_SPEED_KMH_MIN * SPEED_DECI_PER_KMH,
+          max: SESSION_LOG_SPEED_KMH_MAX * SPEED_DECI_PER_KMH,
+        }),
+      ),
+      nullable(
+        integer("distance_m", {
+          kind: "range",
+          min: SESSION_LOG_DISTANCE_KM_MIN * METERS_PER_KM,
+          max: SESSION_LOG_DISTANCE_KM_MAX * METERS_PER_KM,
+        }),
+      ),
+      text("updated_at", INSTANT),
+    ],
+    rowCheck: isSessionRowShape,
   },
   {
     name: "xp_ledger",

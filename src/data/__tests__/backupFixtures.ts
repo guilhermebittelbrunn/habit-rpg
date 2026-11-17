@@ -203,6 +203,28 @@ export function backupTablesFixture(): BackupTables {
         updated_at: "2026-10-11T15:00:00.000Z",
       },
     ],
+    quest_sessions: [
+      {
+        id: 1,
+        program_id: 2,
+        quest_id: "treadmill",
+        date: "2026-10-11",
+        minutes: 20,
+        speed_deci_kmh: 60,
+        distance_m: null,
+        updated_at: "2026-10-11T18:00:00.000Z",
+      },
+      {
+        id: 2,
+        program_id: 2,
+        quest_id: "treadmill",
+        date: "2026-10-12",
+        minutes: null,
+        speed_deci_kmh: null,
+        distance_m: 2350,
+        updated_at: "2026-10-12T18:00:00.000Z",
+      },
+    ],
     xp_ledger: [
       {
         id: 1,

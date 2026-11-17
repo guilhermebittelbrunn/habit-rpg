@@ -11,6 +11,7 @@ import {
   BACKUP_TABLES,
   type BackupColumn,
   type BackupRow,
+  type BackupTableSpec,
   type BackupTables,
   type BackupValueCheck,
 } from "./schema";
@@ -126,16 +127,11 @@ function hasType(column: BackupColumn, value: unknown): value is SqlValue {
   return typeof value === "string";
 }
 
-function validateRow(
-  table: string,
-  index: number,
-  columns: readonly BackupColumn[],
-  row: unknown,
-): BackupRow {
-  const path = `${table}[${index}]`;
-  const names = columns.map((column) => column.name);
+function validateRow(spec: BackupTableSpec, index: number, row: unknown): BackupRow {
+  const path = `${spec.name}[${index}]`;
+  const names = spec.columns.map((column) => column.name);
   if (!isPlainObject(row) || !hasExactKeys(row, names)) throw invalidBackup(path);
-  for (const column of columns) {
+  for (const column of spec.columns) {
     const value = row[column.name];
     if (!hasType(column, value)) throw invalidBackup(`${path}.${column.name}`);
     if (value === null) continue;
@@ -143,6 +139,7 @@ function validateRow(
       if (!passes(check, value, row)) throw invalidBackup(`${path}.${column.name}`);
     }
   }
+  if (spec.rowCheck && !spec.rowCheck(row)) throw invalidBackup(path);
   return row as BackupRow;
 }
 
@@ -174,7 +171,7 @@ export function validateTables(tables: unknown): BackupTables {
   for (const spec of BACKUP_TABLES) {
     const rows = tables[spec.name];
     if (!Array.isArray(rows)) throw invalidBackup(spec.name);
-    const checked = rows.map((row, index) => validateRow(spec.name, index, spec.columns, row));
+    const checked = rows.map((row, index) => validateRow(spec, index, row));
     const keys = new Set(checked.map((row) => row[spec.key]));
     if (keys.size !== checked.length) throw invalidBackup(`${spec.name}.${spec.key}`);
     validated[spec.name] = checked;

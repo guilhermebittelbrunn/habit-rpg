@@ -684,6 +684,102 @@ describe("runMigrations", () => {
     });
     expect(await db.get("SELECT COUNT(*) AS total FROM quests_state")).toEqual({ total: 2 });
   });
+
+  it("a 0010 cria a tabela quest_sessions com um registro por quest e dia", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+
+    const columns = await db.all<{ name: string; notnull: number; type: string }>(
+      "PRAGMA table_info(quest_sessions)",
+    );
+
+    expect(columns.map((c) => c.name)).toEqual([
+      "id",
+      "program_id",
+      "quest_id",
+      "date",
+      "minutes",
+      "speed_deci_kmh",
+      "distance_m",
+      "updated_at",
+    ]);
+    expect(columns.filter((c) => c.notnull === 0).map((c) => c.name)).toEqual([
+      "id",
+      "minutes",
+      "speed_deci_kmh",
+      "distance_m",
+    ]);
+    expect(await foreignKeys(db, "quest_sessions")).toEqual([
+      expect.objectContaining({ table: "programs", from: "program_id", on_delete: "CASCADE" }),
+    ]);
+    expect(await uniqueColumns(db, "quest_sessions")).toEqual([["program_id", "quest_id", "date"]]);
+    expect(await indexNames(db, "quest_sessions")).toContain("quest_sessions_program_date");
+  });
+
+  it("o CHECK da 0010 recusa tempo sem velocidade e as duas formas juntas", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db);
+    const programId = await seedProgram(db);
+    const insert = (date: string, minutes: number | null, speed: number | null, distance: number | null) =>
+      db.run(
+        `INSERT INTO quest_sessions (program_id, quest_id, date, minutes, speed_deci_kmh, distance_m, updated_at)
+          VALUES (?, 'treadmill', ?, ?, ?, ?, ?)`,
+        [programId, date, minutes, speed, distance, "2026-11-09T20:00:00.000Z"],
+      );
+
+    await expect(insert("2026-11-09", 20, null, null)).rejects.toThrow();
+    await expect(insert("2026-11-09", 20, 45, 1500)).rejects.toThrow();
+    await expect(insert("2026-11-09", null, null, null)).rejects.toThrow();
+    await expect(insert("2026-11-09", null, 45, 1500)).rejects.toThrow();
+    await insert("2026-11-09", 15, 45, null);
+    await insert("2026-11-10", null, null, 2000);
+    expect(await db.get("SELECT COUNT(*) AS total FROM quest_sessions")).toEqual({ total: 2 });
+  });
+
+  it("aplica a 0010 sobre um banco na versão 9 com programa gravado sem mexer nele", async () => {
+    const db = createMemoryAdapter();
+    await runMigrations(db, MIGRATIONS.slice(0, 9));
+    const programId = await seedProgram(db);
+    await db.run(
+      "INSERT INTO completions (program_id, quest_id, date, minimal, created_at) VALUES (?, 'water', '2026-11-09', 0, ?)",
+      [programId, "2026-11-09T20:00:00.000Z"],
+    );
+    await db.run(
+      "INSERT INTO quest_amounts (program_id, quest_id, date, amount_milli, updated_at) VALUES (?, 'water', '2026-11-09', 750, ?)",
+      [programId, "2026-11-09T20:00:00.000Z"],
+    );
+    const before = {
+      programs: await db.all("SELECT * FROM programs"),
+      completions: await db.all("SELECT * FROM completions"),
+      amounts: await db.all("SELECT * FROM quest_amounts"),
+    };
+
+    const version = await runMigrations(db, MIGRATIONS.slice(0, 10));
+
+    expect(version).toBe(10);
+    expect({
+      programs: await db.all("SELECT * FROM programs"),
+      completions: await db.all("SELECT * FROM completions"),
+      amounts: await db.all("SELECT * FROM quest_amounts"),
+    }).toEqual(before);
+    expect(await db.get("SELECT COUNT(*) AS total FROM quest_sessions")).toEqual({ total: 0 });
+  });
+
+  it("apagar o programa leva os registros de sessão junto", async () => {
+    const db = createMemoryAdapter();
+    await db.exec("PRAGMA foreign_keys = ON");
+    await runMigrations(db);
+    const programId = await seedProgram(db);
+    await db.run(
+      `INSERT INTO quest_sessions (program_id, quest_id, date, minutes, speed_deci_kmh, distance_m, updated_at)
+        VALUES (?, 'treadmill', '2026-11-09', NULL, NULL, 2000, ?)`,
+      [programId, "2026-11-09T20:00:00.000Z"],
+    );
+
+    await db.run("DELETE FROM programs WHERE id = ?", [programId]);
+
+    expect(await db.get("SELECT COUNT(*) AS total FROM quest_sessions")).toEqual({ total: 0 });
+  });
 });
 
 async function uniqueColumns(db: DbAdapter, table: string): Promise<string[][]> {

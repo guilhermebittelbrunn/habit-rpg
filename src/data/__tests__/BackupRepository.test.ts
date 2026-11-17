@@ -15,6 +15,7 @@ import { CompletionRepository } from "@/data/repositories/CompletionRepository";
 import { ProfileRepository } from "@/data/repositories/ProfileRepository";
 import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
+import { SessionRepository } from "@/data/repositories/SessionRepository";
 import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
 import { answersBuilder } from "@/engine/__tests__/fixtures/builders";
@@ -436,6 +437,52 @@ describe("BackupRepository", () => {
       expect(await amounts.listOn(programId, TODAY)).toEqual([
         { questId: "water", date: TODAY, amount: 1.25 },
       ]);
+    });
+
+    it("o registro da sessão do dia volta igual pelo backup, nas duas formas", async () => {
+      const programId = await seedHistory(db);
+      const sessions = new SessionRepository(db);
+      await sessions.set(
+        {
+          programId,
+          questId: "treadmill",
+          date: TODAY,
+          entry: { kind: "time_speed", minutes: 20, speedKmh: 4.5 },
+        },
+        NOW,
+      );
+      await sessions.set(
+        {
+          programId,
+          questId: "treadmill",
+          date: "2026-11-11",
+          entry: { kind: "distance", distanceKm: 2.35 },
+        },
+        NOW,
+      );
+      const text = serializeBackup(await repo.export(NOW));
+
+      await repo.eraseAll();
+      expect(await countRows(db, "quest_sessions")).toBe(0);
+      await repo.replaceAll(parseBackup(text), NOW);
+
+      expect(await sessions.listOn(programId, TODAY)).toEqual([
+        { questId: "treadmill", date: TODAY, entry: { kind: "time_speed", minutes: 20, speedKmh: 4.5 } },
+      ]);
+      expect(await sessions.listOn(programId, "2026-11-11")).toEqual([
+        { questId: "treadmill", date: "2026-11-11", entry: { kind: "distance", distanceKm: 2.35 } },
+      ]);
+    });
+
+    it("backup da versão 9 importa sem registro de sessão", async () => {
+      const document = JSON.parse(serializeBackup(backupDocumentFixture()));
+      document.schemaVersion = 9;
+      delete document.tables.quest_sessions;
+
+      await repo.replaceAll(parseBackup(JSON.stringify(document)), NOW);
+
+      expect(await countRows(db, "quest_sessions")).toBe(0);
+      expect(await countRows(db, "quest_amounts")).toBe(backupTablesFixture().quest_amounts.length);
     });
 
     it("o compromisso assinado volta igual pelo backup", async () => {
