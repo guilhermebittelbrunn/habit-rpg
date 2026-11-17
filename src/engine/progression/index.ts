@@ -46,6 +46,8 @@ export {
   reviewedWeekPlan,
 } from "./pending";
 export {
+  type JourneyView,
+  journeyView,
   type PhaseChangeCelebration,
   type PhaseScreenInput,
   type PhaseSegment,

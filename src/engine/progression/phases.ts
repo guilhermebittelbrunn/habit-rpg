@@ -63,6 +63,24 @@ export function phaseTimeline(dayNumber: number): PhaseSegment[] {
   });
 }
 
+export interface JourneyView {
+  /** The three regions in order, with status and days reached. */
+  regions: readonly PhaseSegment[];
+  /** Region the Insight card shows: the current one; the last once the 66 days are over; null before Day 1. */
+  focus: PhaseSegment | null;
+  /** Every region is done: the 66 days are over. */
+  finished: boolean;
+}
+
+/** The three regions of the 66 days and the one the Insight card shows. */
+export function journeyView(dayNumber: number): JourneyView {
+  const regions = phaseTimeline(dayNumber);
+  if (dayNumber < 1) return { regions, focus: null, finished: false };
+  const current = regions.find((region) => region.status === "current");
+  if (current) return { regions, focus: current, finished: false };
+  return { regions, focus: regions.at(-1) ?? null, finished: true };
+}
+
 /**
  * The phase screen to open now, or null. Each opens once per program; skipped phases collapse into the current
  * one, and the end of the cycle waits for the last week review so its numbers no longer change.

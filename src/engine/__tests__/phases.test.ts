@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addDays } from "@/engine/calendar";
 import { BUILDING_LAST_DAY, FOUNDATION_LAST_DAY, PROGRAM_DAYS } from "@/engine/constants";
 import {
+  journeyView,
   type PhaseScreenInput,
   phaseChangeCelebration,
   phaseScreenDue,
@@ -147,6 +148,61 @@ describe("dados da tela da fase", () => {
 
     expect(celebration).toMatchObject({ phaseNumber: 3, dayNumber: 45 });
     expect(celebration.timeline).toEqual(phaseTimeline(45));
+  });
+});
+
+describe("mapa da jornada (JM-R1 a JM-R4)", () => {
+  const focusOf = (dayNumber: number) => {
+    const { focus } = journeyView(dayNumber);
+    return focus && [focus.phase, focus.daysIn, focus.days];
+  };
+  const statuses = (dayNumber: number) => journeyView(dayNumber).regions.map((region) => region.status);
+
+  it("Dia 1 está no dia 1 de 21 da fundação (JM-R1)", () => {
+    expect(focusOf(1)).toEqual(["foundation", 1, 21]);
+    expect(statuses(1)).toEqual(["current", "next", "next"]);
+  });
+
+  it("Dia 30 está no dia 9 de 23 da construção (JM-R1)", () => {
+    expect(focusOf(30)).toEqual(["building", 9, 23]);
+    expect(statuses(30)).toEqual(["done", "current", "next"]);
+  });
+
+  it("Dia 50: fundação e construção concluídas, consolidação em foco com 6 de 22 (JM-R2)", () => {
+    const view = journeyView(50);
+
+    expect(statuses(50)).toEqual(["done", "done", "current"]);
+    expect(focusOf(50)).toEqual(["consolidation", 6, 22]);
+    expect(view.finished).toBe(false);
+  });
+
+  it("Dia 21 e Dia 22 trocam o foco da fundação para a construção (JM-R2)", () => {
+    expect(focusOf(FOUNDATION_LAST_DAY)).toEqual(["foundation", 21, 21]);
+    expect(focusOf(FOUNDATION_LAST_DAY + 1)).toEqual(["building", 1, 23]);
+    expect(focusOf(BUILDING_LAST_DAY + 1)).toEqual(["consolidation", 1, 22]);
+  });
+
+  it("Dia 66 mantém a consolidação em foco sem concluir; Dia 67 conclui a jornada (JM-R3)", () => {
+    expect(focusOf(PROGRAM_DAYS)).toEqual(["consolidation", 22, 22]);
+    expect(journeyView(PROGRAM_DAYS).finished).toBe(false);
+
+    const after = journeyView(PROGRAM_DAYS + 1);
+    expect(focusOf(PROGRAM_DAYS + 1)).toEqual(["consolidation", 22, 22]);
+    expect(after.finished).toBe(true);
+    expect(statuses(PROGRAM_DAYS + 1)).toEqual(["done", "done", "done"]);
+  });
+
+  it("Dia 0 e Dia −3 não têm região em foco (JM-R4)", () => {
+    for (const dayNumber of [0, -3]) {
+      const view = journeyView(dayNumber);
+      expect(view.focus).toBeNull();
+      expect(view.finished).toBe(false);
+      expect(statuses(dayNumber)).toEqual(["next", "next", "next"]);
+    }
+  });
+
+  it("a mesma entrada dá a mesma jornada", () => {
+    expect(journeyView(30)).toEqual(journeyView(30));
   });
 });
 
