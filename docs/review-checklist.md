@@ -79,7 +79,7 @@ ninguém mediu.
 
 - [ ] Rota fina: sem regra de negócio, sem cálculo de XP/meta/streak na tela.
 - [ ] Hook por caso de uso; a tela não chama repositório nem motor direto.
-- [ ] Zustand só para sessão e preferências; dado persistente vem do repositório.
+- [ ] Zustand só para estado de sessão; o idioma vem do i18next e dado persistente vem do repositório.
 - [ ] Estados: carregando, vazio, erro (com `code` traduzido), conteúdo.
 - [ ] Toque repetido bloqueado durante gravação (`isPending` ou equivalente).
 - [ ] Safe area, teclado e iPhone SE considerados.

@@ -625,6 +625,19 @@ Formato de cada item:
   rolagem do Insight ou uma trilha cortada fora do recorte só aparece no uso real. Para conferir: a rolagem não
   engasga, a trilha luminosa aparece em cada faixa e o VoiceOver lê o card como link, com "Abre as três regiões da
   jornada".
+- [ ] **Conferir no iPhone o seletor de idioma do onboarding** — origem: `language-toggle-fix` · quando: depois do `/test`, no Expo Go ligado ao `pnpm start`
+  Por quê: o defeito foi visto no aparelho, e a correção só foi reproduzida em Node e no navegador; VoiceOver, Fast
+  Refresh e fechar o Expo Go só existem no iPhone. A spec só fecha depois disto. Como: (1) com o VoiceOver ligado,
+  nas boas-vindas o primeiro item lido é "Idioma: Português (Brasil)", com a dica; repetir na `plan-review` e na
+  `contract`, onde o seletor vem antes do título; (2) a bandeira dentro do seletor aparece inteira nos dois idiomas;
+  (3) abrir a folha e fechar com o gesto de escape do VoiceOver (dois dedos em Z) não troca o idioma; (4) com programa
+  e lembretes ligados, refazer o questionário, trocar o idioma na pergunta 1 e terminar: o próximo lembrete chega no
+  idioma novo; (5) nas boas-vindas, tocar no seletor por cima da arte abre a folha; (6) na tela do plano, trocar para
+  English muda a tela inteira, e fechar o Expo Go por completo e reabrir mantém English; (7) com o app em English,
+  salvar uma mudança qualquer em `src/i18n/en.ts` com o `pnpm start` rodando (e desfazer depois): a tela continua em
+  English e o selo em "EN". Não precisa de build novo, backup nem permissão. Sem isso: o defeito original (texto em
+  português com o selo em "EN") pode continuar no aparelho sem ninguém ver. Para conferir: os sete passos acima
+  acontecem como descrito; o roteiro completo está no §8.3 do plano da feature (I1 a I4, LF-T13 a LF-T15).
 
 ## Feito
 
