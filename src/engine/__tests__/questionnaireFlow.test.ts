@@ -128,19 +128,19 @@ describe("R133: voltar e mudar uma resposta não apaga as outras", () => {
 });
 
 describe("R134: progresso entre as perguntas visíveis", () => {
-  it("com Saúde e Carreira, B1 é a 3ª de 19 antes de S2 ser respondida", () => {
-    expect(questionProgress({ A2: ["health", "career"] }, "B1")).toEqual({ position: 3, total: 19 });
+  it("com Saúde e Carreira, B1 é a 3ª de 20 antes de S2 ser respondida", () => {
+    expect(questionProgress({ A2: ["health", "career"] }, "B1")).toEqual({ position: 3, total: 20 });
   });
 
   it("o total muda quando A2 muda", () => {
-    expect(questionProgress({ A2: ["career"] }, "A2").total).toBe(15);
-    expect(questionProgress({ A2: ["career", "health"] }, "A2").total).toBe(19);
-    expect(questionProgress({ A2: ["career", "health", "discipline"] }, "A2").total).toBe(20);
+    expect(questionProgress({ A2: ["career"] }, "A2").total).toBe(16);
+    expect(questionProgress({ A2: ["career", "health"] }, "A2").total).toBe(20);
+    expect(questionProgress({ A2: ["career", "health", "discipline"] }, "A2").total).toBe(21);
   });
 
   it("o total muda quando S2 deixa S3 visível", () => {
-    expect(questionProgress({ A2: ["career"], S2: "no" }, "S2")).toEqual({ position: 7, total: 15 });
-    expect(questionProgress({ A2: ["career"], S2: "sleep_more" }, "S2")).toEqual({ position: 7, total: 16 });
+    expect(questionProgress({ A2: ["career"], S2: "no" }, "S2")).toEqual({ position: 7, total: 16 });
+    expect(questionProgress({ A2: ["career"], S2: "sleep_more" }, "S2")).toEqual({ position: 7, total: 17 });
   });
 
   it("a última pergunta fica na posição igual ao total", () => {

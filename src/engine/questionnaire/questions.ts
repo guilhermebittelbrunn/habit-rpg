@@ -31,10 +31,12 @@ import {
   TRAINING_DAYS,
   VICES,
   WAKE_TARGETS,
+  WEEKDAY_SHORTCUTS,
+  WEEKDAYS,
   WORK_FOCUSES,
 } from "./options";
 
-export const QUESTIONNAIRE_VERSION = 3;
+export const QUESTIONNAIRE_VERSION = 4;
 
 export type QuestionBlock =
   | "opening"
@@ -60,6 +62,12 @@ interface QuestionBase {
   visibleWhen?: VisibilityRule;
 }
 
+/** A preset that replaces the whole selection of a multiple-choice question. */
+export interface OptionShortcut {
+  id: string;
+  options: readonly string[];
+}
+
 export type SingleQuestion = QuestionBase & { kind: "single"; options: readonly string[] };
 export type MultipleQuestion = QuestionBase & {
   kind: "multiple";
@@ -68,6 +76,7 @@ export type MultipleQuestion = QuestionBase & {
   maxSelections?: number;
   ordered?: boolean;
   exclusiveOption?: NoneOption | typeof NO_COPING;
+  shortcuts?: readonly OptionShortcut[];
 };
 export type ScaleQuestion = QuestionBase & { kind: "scale"; min: number; max: number };
 export type Question = SingleQuestion | MultipleQuestion | ScaleQuestion;
@@ -181,6 +190,14 @@ export const QUESTIONS: readonly Question[] = [
   },
   { id: "S4", block: "base", kind: "single", options: DIETS },
   { id: "S5", block: "base", kind: "single", options: RHYTHMS },
+  {
+    id: "S12",
+    block: "base",
+    kind: "multiple",
+    options: WEEKDAYS,
+    minSelections: 1,
+    shortcuts: WEEKDAY_SHORTCUTS,
+  },
   { id: "S6", block: "base", kind: "single", options: DISCIPLINE_LEVELS },
   { id: "S7", block: "base", kind: "scale", min: CONFIDENCE_MIN, max: CONFIDENCE_MAX },
   { id: "S8", block: "base", kind: "single", options: CHALLENGE_LEVELS },

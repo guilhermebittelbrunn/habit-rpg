@@ -67,6 +67,7 @@ const PLAN: Plan = buildPlan({
     dailyMinutes: 60,
     preferredTime: "morning",
     anchors: ["wake_up", "breakfast", "dinner"],
+    availableWeekdays: [0, 1, 2, 3, 4, 5, 6],
   },
   profile: PROFILE,
   baseline: null,

@@ -3,10 +3,15 @@ import { type EngineError, type InvalidAnswerReason, isEngineError } from "@/eng
 import {
   AREAS,
   type Area,
+  applyShortcut,
   deriveSignals,
+  findQuestion,
+  type MultipleQuestion,
+  matchingShortcut,
   pruneHiddenAnswers,
   SLEEP_HELP,
   scaleLevel,
+  toggleOption,
   VICES,
   validateAnswers,
   visibleQuestions,
@@ -92,13 +97,13 @@ describe("visibilidade das perguntas", () => {
     expect(visibleIds({ A2: ["career"] })).not.toContain("S3");
   });
 
-  it("mostra entre 15 e 23 perguntas em todas as combinações de A2 e S2", () => {
+  it("mostra entre 16 e 24 perguntas em todas as combinações de A2 e S2", () => {
     const sequences = areaSequences(3);
     const counts = sequences.flatMap((A2) => SLEEP_HELP.map((S2) => visibleQuestions({ A2, S2 }).length));
 
     expect(sequences).toHaveLength(400);
-    expect(Math.min(...counts)).toBe(15);
-    expect(Math.max(...counts)).toBe(23);
+    expect(Math.min(...counts)).toBe(16);
+    expect(Math.max(...counts)).toBe(24);
   });
 
   it("descarta B1, B3, B4 e B5 quando Saúde sai de A2 e mantém B2 e S1", () => {
@@ -409,5 +414,95 @@ describe("múltipla escolha nas perguntas de área e de hábito", () => {
     );
 
     expect(signals.restrictions).toEqual(["limited_mobility", "pregnancy_postpartum", "other_limitation"]);
+  });
+});
+
+function multipleQuestion(id: QuestionId): MultipleQuestion {
+  const question = findQuestion(id);
+  if (question?.kind !== "multiple") throw new Error(`${id} is not a multiple-choice question`);
+  return question;
+}
+
+describe("dias da semana para praticar (S12)", () => {
+  const S12 = multipleQuestion("S12");
+
+  it("WA-R1: S12 aparece para todos, depois de S5 e antes de S6", () => {
+    for (const A2 of areaSequences(2)) {
+      for (const S2 of SLEEP_HELP) {
+        const ids = visibleIds({ A2, S2 });
+        expect(ids.indexOf("S12")).toBe(ids.indexOf("S5") + 1);
+        expect(ids.indexOf("S6")).toBe(ids.indexOf("S12") + 1);
+      }
+    }
+  });
+
+  it("WA-R1: S12 tem os sete dias, de segunda a domingo, e pede pelo menos um", () => {
+    expect(S12.options).toEqual(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
+    expect(S12.minSelections).toBe(1);
+    expect(S12.block).toBe("base");
+  });
+
+  it("WA-R1: S12 sem nenhum dia não vale (too_few)", () => {
+    expectInvalid(answersBuilder({ S12: [] }), "S12", "too_few");
+  });
+
+  it("WA-R1: dia desconhecido em S12 não vale (unknown_option)", () => {
+    expectInvalid(answersBuilder({ S12: ["mon", "holiday"] as never }), "S12", "unknown_option");
+  });
+
+  it("WA-R1: S12 sem resposta não vale (missing)", () => {
+    const { S12: _omitted, ...withoutS12 } = answersBuilder();
+
+    expectInvalid(withoutS12, "S12", "missing");
+  });
+
+  it("WA-R2: S12 seg, qua e sex vira availableWeekdays [1, 3, 5]", () => {
+    expect(deriveSignals(answersBuilder({ S12: ["mon", "wed", "fri"] })).availableWeekdays).toEqual([
+      1, 3, 5,
+    ]);
+  });
+
+  it("WA-R2: a ordem dos toques não muda o sinal", () => {
+    expect(deriveSignals(answersBuilder({ S12: ["fri", "wed", "mon"] })).availableWeekdays).toEqual([
+      1, 3, 5,
+    ]);
+    expect(deriveSignals(answersBuilder({ S12: ["sun", "sat", "mon"] })).availableWeekdays).toEqual([
+      0, 1, 6,
+    ]);
+  });
+
+  it("WA-R3: cada atalho marca exatamente os seus dias, na ordem da pergunta", () => {
+    expect(applyShortcut(S12, "work_days")).toEqual(["mon", "tue", "wed", "thu", "fri"]);
+    expect(applyShortcut(S12, "mon_wed_fri")).toEqual(["mon", "wed", "fri"]);
+    expect(applyShortcut(S12, "every_day")).toEqual(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
+  });
+
+  it("WA-R3: atalho substitui a seleção anterior", () => {
+    const weekend = toggleOption(S12, ["sat"], "sun");
+    const replaced = applyShortcut(S12, "mon_wed_fri");
+
+    expect(weekend).toEqual(["sat", "sun"]);
+    expect(replaced).toEqual(["mon", "wed", "fri"]);
+    expect(applyShortcut(S12, "work_days")).not.toContain("sat");
+  });
+
+  it("WA-R3: seleção igual a um atalho o deixa ativo, e tirar um dia o desliga", () => {
+    expect(matchingShortcut(S12, ["fri", "mon", "wed"])).toBe("mon_wed_fri");
+    expect(matchingShortcut(S12, applyShortcut(S12, "work_days"))).toBe("work_days");
+    expect(matchingShortcut(S12, applyShortcut(S12, "every_day"))).toBe("every_day");
+    expect(matchingShortcut(S12, toggleOption(S12, ["mon", "wed", "fri"], "wed"))).toBeNull();
+    expect(matchingShortcut(S12, ["mon", "wed", "fri", "sat"])).toBeNull();
+    expect(matchingShortcut(S12, [])).toBeNull();
+  });
+
+  it("WA-R3: atalho desconhecido lança INVALID_ANSWERS", () => {
+    const error = catchEngineError(() => applyShortcut(S12, "weekend"));
+
+    expect(error.code).toBe("INVALID_ANSWERS");
+    expect(error.details).toEqual({ question: "S12", reason: "unknown_option" });
+  });
+
+  it("WA-R3: pergunta sem atalhos não tem atalho ativo", () => {
+    expect(matchingShortcut(multipleQuestion("A2"), ["career"])).toBeNull();
   });
 });

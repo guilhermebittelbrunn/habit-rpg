@@ -12,7 +12,7 @@ import { createAnchorPicker } from "./anchors";
 import { type PlannerInput, questById, validatePlannerInput, validateSelection } from "./context";
 import { computeDoseLevel } from "./dose";
 import { planGoal, questMinutes, weekFrequency } from "./goals";
-import { availableDays, spreadDays } from "./schedule";
+import { availableDays, spreadDays, startDayLimit } from "./schedule";
 import { currentTrainingDays } from "./training";
 
 function substituteFor(quest: Quest, signals: QuestionnaireSignals): SubstituteAction | null {
@@ -34,11 +34,11 @@ export function composePlan(input: PlannerInput, selection: readonly QuestSelect
   const quests = selection.map((item): PlannedQuest => {
     const quest = questById(item.questId);
     const goal = planGoal(quest, doseLevel, input);
-    const available = availableDays(quest, startDate);
+    const available = availableDays(quest, startDate, signals.availableWeekdays);
     const frequency = weekFrequency(
       quest,
       doseLevel,
-      available.length,
+      startDayLimit(quest, available, signals.availableWeekdays),
       trainingDays,
       item.currentDays ?? null,
     );

@@ -25,6 +25,7 @@ import type {
   TrainingDays,
   Vice,
   WakeTarget,
+  Weekday,
   WorkFocus,
 } from "./questionnaire/options";
 
@@ -78,6 +79,7 @@ export interface Answers {
   S9?: DailyMinutesOption;
   S10?: PreferredTime;
   S11?: readonly Anchor[];
+  S12?: readonly Weekday[];
 }
 export type QuestionId = keyof Answers;
 
@@ -114,6 +116,8 @@ export interface QuestionnaireSignals {
   dailyMinutes: number;
   preferredTime: PreferredTime;
   anchors: readonly Anchor[];
+  /** S12 days, as `weekdayOf` counts them (0 = Sunday), ascending. */
+  availableWeekdays: readonly number[];
 }
 
 /** Where a health reading came from: simulated data never counts as a measurement. */

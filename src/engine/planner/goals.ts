@@ -99,13 +99,14 @@ export function planGoal(quest: Quest, dose: DoseLevel, input: PlannerInput): Pl
 }
 
 /**
- * Week-1 times: the catalog start moved by the dose, raised to the days the person already does the quest.
- * `answeredDays` is the person's answer; without it, workouts use `trainingDays` and the rest the default.
+ * Week-1 times: the catalog start moved by the dose, raised to the days the person already does the quest, within
+ * `dayLimit`. `answeredDays` is the person's answer; without it, workouts use `trainingDays` and the rest the
+ * default.
  */
 export function weekFrequency(
   quest: Quest,
   dose: DoseLevel,
-  availableDays: number,
+  dayLimit: number,
   trainingDays: number,
   answeredDays: number | null = null,
 ): number {
@@ -113,7 +114,7 @@ export function weekFrequency(
   if (quest.substitute) return quest.frequency.start;
   const byDose = quest.frequency.start + DOSE_FREQUENCY_DELTA[dose];
   const adjusted = Math.max(byDose, answeredDays ?? suggestedCurrentDays(quest, trainingDays));
-  const ceiling = Math.min(quest.frequency.target, availableDays);
+  const ceiling = Math.min(quest.frequency.target, dayLimit);
   return Math.max(MIN_WEEKLY_FREQUENCY, Math.min(ceiling, adjusted));
 }
 

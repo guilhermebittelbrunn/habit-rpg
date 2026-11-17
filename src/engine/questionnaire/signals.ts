@@ -1,4 +1,4 @@
-import { AREA_WEIGHTS_BY_RANK, DAILY_MINUTES_BY_OPTION } from "../constants";
+import { AREA_WEIGHTS_BY_RANK, DAILY_MINUTES_BY_OPTION, WEEKDAY_NUMBER } from "../constants";
 import { EngineError } from "../errors";
 import type { Answers, QuestionId, QuestionnaireSignals } from "../types";
 import { NONE_OPTION, type NoneOption } from "./options";
@@ -58,5 +58,8 @@ export function deriveSignals(rawAnswers: Answers): QuestionnaireSignals {
     dailyMinutes: DAILY_MINUTES_BY_OPTION[required(answers.S9, "S9")],
     preferredTime: required(answers.S10, "S10"),
     anchors: required(answers.S11, "S11"),
+    availableWeekdays: required(answers.S12, "S12")
+      .map((day) => WEEKDAY_NUMBER[day])
+      .sort((a, b) => a - b),
   };
 }

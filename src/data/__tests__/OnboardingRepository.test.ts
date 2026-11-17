@@ -31,6 +31,7 @@ const DRAFT: Answers = {
   S9: "min_30",
   S10: "morning",
   S11: ["wake_up", "breakfast"],
+  S12: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
 };
 
 const BASELINE = { avgDailySteps: 7412, workoutsPerWeek: 1.6, avgSleepHours: 7.2 };

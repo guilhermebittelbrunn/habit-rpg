@@ -47,8 +47,8 @@ function invalidAnswersReason(run: () => unknown): string | undefined {
 }
 
 describe("respostas gravadas na versão 1", () => {
-  it("o questionário atual é a versão 3", () => {
-    expect(QUESTIONNAIRE_VERSION).toBe(3);
+  it("WA-R9: o questionário atual é a versão 4", () => {
+    expect(QUESTIONNAIRE_VERSION).toBe(4);
   });
 
   it("respostas da versão 1 viram listas de um item", () => {
@@ -82,7 +82,7 @@ describe("respostas gravadas na versão 1", () => {
     expect(upgradeAnswers({ ...V1_PAYLOAD, B2: level }, 1).B2).toBe(days);
   });
 
-  it("respostas da versão 1 sem B2 chegam à versão 3 com B2 Nenhum", () => {
+  it("respostas da versão 1 sem B2 chegam à versão atual com B2 Nenhum", () => {
     const { B2: _omitted, ...withoutB2 } = V1_PAYLOAD;
 
     expect(upgradeAnswers({ ...withoutB2, A2: ["career"] }, 1).B2).toBe("days_0");
@@ -216,6 +216,54 @@ describe("respostas gravadas na versão 2", () => {
 
     expect(currentTrainingDays(planner)).toBe(0);
     expect(currentTrainingDays(plannerInputBuilder({ signals: storedSignals, profile }))).toBe(0);
+    expect(result.weekNumber).toBe(1);
+    expect(result.nextWeek?.weekNumber).toBe(2);
+  });
+});
+
+const EVERY_WEEKDAY = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+/** A payload as the third questionnaire stored it: the practice days were not asked. */
+const V3_PAYLOAD: Readonly<Record<string, unknown>> = { ...V2_PAYLOAD_WITHOUT_HEALTH, B2: "days_0" };
+
+describe("respostas gravadas na versão 3", () => {
+  it("WA-R9: respostas da versão 3 sem S12 sobem com os 7 dias", () => {
+    const upgraded = upgradeAnswers(V3_PAYLOAD, 3);
+
+    expect(upgraded.S12).toEqual(EVERY_WEEKDAY);
+    expect(deriveSignals(upgraded).availableWeekdays).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+
+  it("WA-R9: respostas da versão 1 chegam à 4 com S12 e passam por deriveSignals", () => {
+    const upgraded = upgradeAnswers(V1_PAYLOAD, 1);
+
+    expect(upgraded.S12).toEqual(EVERY_WEEKDAY);
+    expect(deriveSignals(upgraded).availableWeekdays).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+
+  it("WA-R9: S12 já presente passa sem mudança", () => {
+    expect(upgradeAnswers({ ...V3_PAYLOAD, S12: ["mon", "wed", "fri"] }, 3).S12).toEqual([
+      "mon",
+      "wed",
+      "fri",
+    ]);
+  });
+
+  it("WA-R9: a subida da versão 3 não mexe no objeto recebido", () => {
+    const payload = { ...V3_PAYLOAD };
+    upgradeAnswers(payload, 3);
+
+    expect(payload).not.toHaveProperty("S12");
+  });
+
+  it("WA-R9: a revisão semanal de um programa da versão 3 fecha a semana com os 7 dias", () => {
+    const signals = deriveSignals(upgradeAnswers(V3_PAYLOAD, 3));
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
+    const planner = plannerInputBuilder({ signals, profile });
+    const { program, quests, week } = planToProgram(buildPlan(planner));
+
+    const result = reviewWeek(reviewInputBuilder({ planner, program, quests, week }));
+
     expect(result.weekNumber).toBe(1);
     expect(result.nextWeek?.weekNumber).toBe(2);
   });

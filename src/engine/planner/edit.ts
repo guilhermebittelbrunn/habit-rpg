@@ -5,7 +5,7 @@ import type { CurrentDaysQuestion, Plan, QuestId, QuestionnaireSignals, QuestSel
 import { questAlternatives } from "./alternatives";
 import { isValidCurrentDays, type PlannerInput, questById } from "./context";
 import { weekFrequency } from "./goals";
-import { availableDays } from "./schedule";
+import { availableDays, startDayLimit } from "./schedule";
 import { dropEnvironmentWithoutVice } from "./select";
 import { asksCurrentDays, currentTrainingDays, suggestedCurrentDays } from "./training";
 
@@ -72,9 +72,10 @@ export function currentDaysQuestion(
 ): CurrentDaysQuestion | null {
   const quest = questById(questId);
   if (!asksCurrentDays(quest)) return null;
-  const available = availableDays(quest, plan.startDate).length;
-  const max = Math.min(quest.frequency.target, available);
-  const byDoseAlone = weekFrequency(quest, plan.doseLevel, available, 0, 0);
+  const weekdays = input.signals.availableWeekdays;
+  const limit = startDayLimit(quest, availableDays(quest, plan.startDate, weekdays), weekdays);
+  const max = Math.min(quest.frequency.target, limit);
+  const byDoseAlone = weekFrequency(quest, plan.doseLevel, limit, 0, 0);
   if (max <= byDoseAlone) return null;
   const answered = selection.find((item) => item.questId === questId)?.currentDays;
   const value = answered ?? suggestedCurrentDays(quest, currentTrainingDays(input));

@@ -76,6 +76,9 @@ export function validatePlannerInput(input: PlannerInput): void {
   if (input.medianWakeTime !== null && parseClock(input.medianWakeTime) === null) {
     throw new EngineError("INVALID_PLAN_INPUT", { field: "medianWakeTime" });
   }
+  if (input.signals.availableWeekdays.length === 0) {
+    throw new EngineError("INVALID_PLAN_INPUT", { field: "availableWeekdays" });
+  }
 }
 
 export function validateSelection(input: PlannerInput, selection: readonly QuestSelection[]): void {

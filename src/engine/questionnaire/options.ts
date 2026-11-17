@@ -80,6 +80,13 @@ export const ANCHORS = [
   "brush_teeth_night",
   "bedtime",
 ] as const;
+/** S12 options, Monday to Sunday. */
+export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+export const WEEKDAY_SHORTCUTS = [
+  { id: "work_days", options: ["mon", "tue", "wed", "thu", "fri"] },
+  { id: "mon_wed_fri", options: ["mon", "wed", "fri"] },
+  { id: "every_day", options: WEEKDAYS },
+] as const satisfies readonly { id: string; options: readonly Weekday[] }[];
 export const NONE_OPTION = "none";
 /** The exclusive answer of C2. Not `none`: answers stored before C2 took several options already use this id. */
 export const NO_COPING = "nothing";
@@ -110,4 +117,5 @@ export type ChallengeLevel = (typeof CHALLENGE_LEVELS)[number];
 export type DailyMinutesOption = (typeof DAILY_MINUTES_OPTIONS)[number];
 export type PreferredTime = (typeof PREFERRED_TIMES)[number];
 export type Anchor = (typeof ANCHORS)[number];
+export type Weekday = (typeof WEEKDAYS)[number];
 export type NoneOption = typeof NONE_OPTION;

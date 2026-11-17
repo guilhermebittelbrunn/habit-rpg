@@ -23,7 +23,7 @@ import { questAlternatives } from "../planner/alternatives";
 import { createAnchorPicker } from "../planner/anchors";
 import { areaPillarsOf, coveredAttributes, eligibleQuests, type PlannerInput } from "../planner/context";
 import { planGoal, questMinutes, weekFrequency } from "../planner/goals";
-import { availableDays, spreadDays } from "../planner/schedule";
+import { availableDays, spreadDays, startDayLimit } from "../planner/schedule";
 import { scoreQuest } from "../planner/score";
 import { currentTrainingDays } from "../planner/training";
 import type {
@@ -125,7 +125,7 @@ function nextItemFor(
   quest: Quest,
   move: { goalUp: boolean; dayUp: boolean; stepBack: boolean },
 ): WeekItem {
-  const available = availableDays(quest, input.program.startDate);
+  const available = availableDays(quest, input.program.startDate, input.planner.signals.availableWeekdays);
   let { rampSteps, frequency, days } = item;
   if (move.goalUp) {
     rampSteps = Math.min(rampSteps + 1, rampLength(quest, state.goal, input.program.doseLevel));
@@ -364,8 +364,9 @@ export function applyReviewChoices(
   const pickAnchor = createAnchorPicker(planner.signals);
   for (const item of kept)
     pickAnchor(catalogQuest(item.questId), programQuestOf(input.quests, item.questId).anchor);
+  const weekdays = planner.signals.availableWeekdays;
   let spreadShift = kept.filter(
-    (item) => item.frequency < availableDays(catalogQuest(item.questId), program.startDate).length,
+    (item) => item.frequency < availableDays(catalogQuest(item.questId), program.startDate, weekdays).length,
   ).length;
   const flexible = FLEXIBLE_RHYTHMS.includes(planner.signals.rhythm);
   const trainingDays = currentTrainingDays(planner);
@@ -373,8 +374,13 @@ export function applyReviewChoices(
   const added = incoming.map(({ questId, origin }) => {
     const quest = catalogQuest(questId);
     const goal = planGoal(quest, program.doseLevel, planner);
-    const available = availableDays(quest, program.startDate);
-    const frequency = weekFrequency(quest, program.doseLevel, available.length, trainingDays);
+    const available = availableDays(quest, program.startDate, weekdays);
+    const frequency = weekFrequency(
+      quest,
+      program.doseLevel,
+      startDayLimit(quest, available, weekdays),
+      trainingDays,
+    );
     const shift = frequency < available.length ? spreadShift++ : 0;
     const programQuest: ProgramQuest = {
       questId,

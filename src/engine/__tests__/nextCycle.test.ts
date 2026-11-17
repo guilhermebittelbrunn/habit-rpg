@@ -452,3 +452,20 @@ describe("o ciclo novo recomeça o resgate e as fases", () => {
     expect(due(addDays(NEXT_START, 21))).toBe("building");
   });
 });
+
+describe("ciclo seguinte com os dias da S12", () => {
+  it("WA-R11: com seg, qua e sex, o próximo ciclo começando numa quinta mantém seg, qua e sex", () => {
+    const monWedFri = weekItemBuilder("push_ups", { goal: 20, frequency: 3, days: [0, 2, 4], rampSteps: 5 });
+    const next = nextCycle(
+      input({
+        weeks: [weekPlanBuilder(LAST_WEEK, [monWedFri])],
+        quests: [programQuestBuilder("push_ups")],
+      }),
+    );
+    const days = next.week.items[0]?.days ?? [];
+
+    expect(weekdayOf(NEXT_START)).toBe(4);
+    expect(days.map((offset) => weekdayOf(addDays(NEXT_START, offset))).sort()).toEqual([1, 3, 5]);
+    expect(next.week.items[0]?.frequency).toBe(3);
+  });
+});

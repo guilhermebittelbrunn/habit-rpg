@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { addDays, weekdayOf } from "@/engine/calendar";
 import { availableQuests, QUEST_CATALOG } from "@/engine/catalog";
 import { EngineError } from "@/engine/errors";
 import {
+  availableDays,
   buildPlan,
   composePlan,
   computeDoseLevel,
   confidenceToDoseScale,
   currentTrainingDays,
+  followsAvailableWeekdays,
   type PlannerInput,
   planGoal,
   preferredQuests,
@@ -15,6 +18,7 @@ import {
   scoreQuest,
   selectQuests,
   spreadDays,
+  startDayLimit,
   weekFrequency,
   weekOneDays,
 } from "@/engine/planner";
@@ -1326,6 +1330,7 @@ describe("caso reproduzido sem movimento", () => {
     S9: "min_30",
     S10: "morning",
     S11: ["wake_up", "breakfast", "lunch", "dinner"],
+    S12: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
   };
   const { B1: _b1, B3: _b3, B4: _b4, B5: _b5, ...withoutHealthBlock } = REPRODUCED;
 
@@ -1372,5 +1377,150 @@ describe("caso reproduzido sem movimento", () => {
     expect(profile.pillars.body).toBe(45);
     expect(plan.doseLevel).toBe(1);
     expect(ids(plan.quests)).toEqual(["water", "social_media", "wake_on_time", "post_meal_walk"]);
+  });
+});
+
+describe("dias da semana escolhidos na S12", () => {
+  const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+  const WORK_DAYS = [1, 2, 3, 4, 5];
+  const MON_WED_FRI = [1, 3, 5];
+  /** 2026-11-09 is a Monday; the next six dates cover every weekday as Day 1. */
+  const START_DATES = Array.from({ length: 7 }, (_, offset) => addDays("2026-11-09", offset));
+  const PRACTICE_QUESTS = QUEST_CATALOG.filter(followsAvailableWeekdays);
+
+  const weekdaysOf = (startDate: string, days: readonly number[]) =>
+    days.map((offset) => weekdayOf(addDays(startDate, offset))).sort((a, b) => a - b);
+
+  it("WA-R4: só as quests de alvo menor que 7 obedecem", () => {
+    expect(ids(PRACTICE_QUESTS.map((item) => ({ questId: item.id }))).sort()).toEqual(
+      [
+        "cycling",
+        "environment",
+        "focus_block",
+        "kindness",
+        "meditate",
+        "push_ups",
+        "reach_out",
+        "reading",
+        "sit_ups",
+        "strength_training",
+        "stretching",
+        "study",
+        "values_review",
+        "walk_run",
+      ].sort(),
+    );
+    for (const item of QUEST_CATALOG) {
+      if (item.frequency.target === 7) expect(followsAvailableWeekdays(item), item.id).toBe(false);
+    }
+  });
+
+  it("WA-R4: com seg, qua e sex, água, redes, dormir e abstinência ficam nos 7 dias", () => {
+    for (const id of ["water", "social_media", "in_bed_on_time", "no_alcohol", "post_meal_walk"] as const) {
+      expect(availableDays(quest(id), "2026-11-09", MON_WED_FRI), id).toEqual(EVERY_DAY);
+    }
+    const plan = composePlan(input({ availableWeekdays: MON_WED_FRI }), [
+      select("water", "base"),
+      select("social_media", "base"),
+    ]);
+
+    expect(planned(plan, "water")).toMatchObject({ frequency: 7, days: EVERY_DAY });
+    expect(planned(plan, "social_media")).toMatchObject({ frequency: 7, days: EVERY_DAY });
+  });
+
+  it("WA-R4: acordar no horário segue sem o Dia 1, fora da S12", () => {
+    expect(availableDays(quest("wake_on_time"), "2026-11-09", MON_WED_FRI)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("WA-R5: com dias úteis, nada de prática cai no sábado ou no domingo", () => {
+    for (const startDate of START_DATES) {
+      for (const item of PRACTICE_QUESTS) {
+        expect(weekdaysOf(startDate, availableDays(item, startDate, WORK_DAYS)), item.id).toEqual(WORK_DAYS);
+      }
+    }
+  });
+
+  it("WA-R5: com seg, qua e sex, os dias de prática ficam em seg, qua e sex qualquer que seja o Dia 1", () => {
+    for (const startDate of START_DATES) {
+      for (const item of PRACTICE_QUESTS) {
+        expect(weekdaysOf(startDate, availableDays(item, startDate, MON_WED_FRI)), item.id).toEqual(
+          MON_WED_FRI,
+        );
+      }
+    }
+  });
+
+  it("WA-R5: focus_block com dias úteis e sábado fica só nos dias úteis", () => {
+    const days = availableDays(quest("focus_block"), "2026-11-11", [...WORK_DAYS, 6]);
+
+    expect(weekdaysOf("2026-11-11", days)).toEqual(WORK_DAYS);
+  });
+
+  it("WA-R5: focus_block só com sábado e domingo cai nos dias da S12", () => {
+    const days = availableDays(quest("focus_block"), "2026-11-11", [0, 6]);
+
+    expect(weekdaysOf("2026-11-11", days)).toEqual([0, 6]);
+  });
+
+  it("WA-R6: com seg, qua e sex, um treino 2× cai em dois desses dias", () => {
+    const plan = composePlan(input({ availableWeekdays: MON_WED_FRI }), [select("push_ups")]);
+
+    expect(plan.doseLevel).toBe(2);
+    expect(planned(plan, "push_ups")).toMatchObject({ frequency: 2, days: [0, 2] });
+    expect(weekdaysOf(plan.startDate, planned(plan, "push_ups").days)).toEqual([1, 3]);
+  });
+
+  it("WA-R6: com seg, qua e sex, dose 4 não passa de 2×", () => {
+    const plan = composePlan(input({ ...NO_LIMITS, availableWeekdays: MON_WED_FRI }), [
+      select("push_ups"),
+      select("meditate"),
+    ]);
+
+    expect(plan.doseLevel).toBe(4);
+    expect(planned(plan, "push_ups").frequency).toBe(2);
+    expect(planned(plan, "meditate").frequency).toBe(2);
+  });
+
+  it("WA-R6: com dias úteis, leitura começa em 4×", () => {
+    const plan = composePlan(input({ availableWeekdays: WORK_DAYS }, { startDate: "2026-11-18" }), [
+      select("reading"),
+    ]);
+
+    expect(planned(plan, "reading")).toMatchObject({ frequency: 4, days: [0, 1, 2, 5] });
+    expect(weekdaysOf(plan.startDate, planned(plan, "reading").days)).toEqual([1, 3, 4, 5]);
+  });
+
+  it("WA-R6: com 1 dia só, toda quest de prática começa em 1×", () => {
+    const saturday = [6];
+    for (const item of PRACTICE_QUESTS) {
+      const available = availableDays(item, "2026-11-09", saturday);
+      expect(available, item.id).toEqual([5]);
+      for (const dose of [1, 2, 3, 4] as const) {
+        expect(weekFrequency(item, dose, startDayLimit(item, available, saturday), 7, 7), item.id).toBe(1);
+      }
+    }
+  });
+
+  it("WA-R6: com os 7 dias, o teto de início não corta nenhuma quest do catálogo", () => {
+    for (const startDate of START_DATES) {
+      for (const item of QUEST_CATALOG) {
+        const available = availableDays(item, startDate, EVERY_DAY);
+        const limit = startDayLimit(item, available, EVERY_DAY);
+        for (const dose of [1, 2, 3, 4] as const) {
+          for (let days = 0; days <= 7; days++) {
+            expect(weekFrequency(item, dose, limit, days, days), item.id).toBe(
+              weekFrequency(item, dose, available.length, days, days),
+            );
+          }
+        }
+      }
+    }
+  });
+
+  it("WA-R13: availableWeekdays vazio lança INVALID_PLAN_INPUT", () => {
+    const error = thrown(() => buildPlan(input({ availableWeekdays: [] })));
+
+    expect(error).toBeInstanceOf(EngineError);
+    expect(error).toMatchObject({ code: "INVALID_PLAN_INPUT", details: { field: "availableWeekdays" } });
   });
 });

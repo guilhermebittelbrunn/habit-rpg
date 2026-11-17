@@ -16,7 +16,7 @@ export type InvalidAnswerReason =
   | "out_of_range"
   | "unknown_version";
 
-export type InvalidPlanInputField = "startDate" | "medianWakeTime" | "selection";
+export type InvalidPlanInputField = "startDate" | "medianWakeTime" | "selection" | "availableWeekdays";
 
 export type InvalidProgressInputField =
   | "date"

@@ -180,7 +180,7 @@ describe("BCF-R3: a sugestão é a dos dias de treino nas quests de treino e zer
 /** The week-1 frequency as the planner computed it before the per-quest answer existed. */
 function frequencyBeforeAnswers(planInput: PlannerInput, plan: Plan, questId: QuestId): number {
   const item = quest(questId);
-  const available = availableDays(item, plan.startDate).length;
+  const available = availableDays(item, plan.startDate, planInput.signals.availableWeekdays).length;
   if (BASE_QUESTS.includes(questId)) return DAYS_PER_WEEK;
   if (item.substitute) return item.frequency.start;
   const byDose = item.frequency.start + DOSE_FREQUENCY_DELTA[plan.doseLevel];
@@ -297,7 +297,7 @@ describe("BCF-R6: os dias da semana 1 saem da frequência nova pela distribuiç�
   it("meditar com 5 dias ocupa 5 dias espaçados da semana 1", () => {
     const planInput = input();
     const plan = composePlan(planInput, [select("meditate", 5)]);
-    const available = availableDays(quest("meditate"), plan.startDate);
+    const available = availableDays(quest("meditate"), plan.startDate, planInput.signals.availableWeekdays);
 
     expect(planned(plan, "meditate").days).toHaveLength(5);
     expect(planned(plan, "meditate").days).toEqual(spreadDays(available, 5, 0));
@@ -386,5 +386,19 @@ describe("caso de referência: Saúde e Mente, B2 1 dia, academia", () => {
     expect(planned(plan, "strength_training").frequency).toBe(2);
     expect(currentDaysQuestion(planInput, plan, selection, "meditate")).toEqual({ value: 0, max: 6 });
     expect(planned(plan, "meditate").frequency).toBe(3);
+  });
+});
+
+describe("a pergunta 'você já faz isso?' com os dias da S12", () => {
+  it("WA-R6: com seg, qua e sex, a pergunta 'você já faz isso?' vai até 2 e a resposta 3 fica em 2", () => {
+    const planInput = input({ availableWeekdays: [1, 3, 5] });
+
+    expect(question(planInput, [select("sit_ups")], "sit_ups")).toEqual({ value: 0, max: 2 });
+    expect(question(planInput, [select("sit_ups", 3)], "sit_ups")).toEqual({ value: 2, max: 2 });
+    expect(frequencyOf(planInput, [select("sit_ups", 3)], "sit_ups")).toBe(2);
+  });
+
+  it("WA-R6: com seg, qua e sex, flexões no nível 2 já começam no teto e a pergunta não aparece", () => {
+    expect(question(input({ availableWeekdays: [1, 3, 5] }), [select("push_ups")], "push_ups")).toBeNull();
   });
 });

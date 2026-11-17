@@ -17,6 +17,7 @@ import type {
   TrainingDays,
   Vice,
   WakeTarget,
+  Weekday,
   WorkFocus,
 } from "./questionnaire/options";
 import {
@@ -243,6 +244,18 @@ export const PREFERRED_TIME_ANCHOR: Readonly<Record<PreferredTime, Anchor>> = {
 };
 
 export const WORKING_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5];
+/** Calendar weekday of each S12 option, as `weekdayOf` counts it (0 = Sunday). */
+export const WEEKDAY_NUMBER: Readonly<Record<Weekday, number>> = {
+  sun: 0,
+  mon: 1,
+  tue: 2,
+  wed: 3,
+  thu: 4,
+  fri: 5,
+  sat: 6,
+};
+// Week 1 leaves one of the chosen days free, so the weekly ramp has a day to add.
+export const AVAILABLE_DAYS_START_MARGIN = 1;
 export const FLEXIBLE_RHYTHMS: readonly Rhythm[] = ["shifts", "chaotic"];
 export const PLAN_ALTERNATIVES = 2;
 export const MIN_PLAN_QUESTS = 1;

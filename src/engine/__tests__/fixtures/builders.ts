@@ -37,6 +37,7 @@ export function answersBuilder(overrides: Answers = {}): Answers {
     S9: "min_30",
     S10: "morning",
     S11: ["wake_up", "breakfast"],
+    S12: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     ...overrides,
   };
 }
@@ -75,6 +76,7 @@ export function signalsBuilder(overrides: Partial<QuestionnaireSignals> = {}): Q
     dailyMinutes: 30,
     preferredTime: "morning",
     anchors: ["wake_up"],
+    availableWeekdays: [0, 1, 2, 3, 4, 5, 6],
     ...overrides,
   };
 }
