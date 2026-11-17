@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG } from "@/engine/catalog/quests";
 import { ENERGY_LEVELS, STREAK_CONTRACTS } from "@/engine/types";
+import { SHADOW_FALLBACK_OPACITY, SQUARE_ART_ASPECT_RATIO } from "@/ui/tokens";
 import {
   AVATAR_FACE_CROP,
   CELEBRATION_SCENE_FOCUS,
@@ -37,10 +38,12 @@ import {
   type SceneSource,
   streakMedal,
 } from "../scenes";
+import { MAX_VICE_ART_BYTES, rescueArt, VICE_ART, VICE_ART_FOCUS, viceShadowArt } from "../viceArt";
 
 const QUESTS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/quests", import.meta.url));
 const ONBOARDING_DIR = fileURLToPath(new URL("../../../../assets/illustrations/onboarding", import.meta.url));
 const EXTRAS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/extras", import.meta.url));
+const VICES_DIR = fileURLToPath(new URL("../../../../assets/illustrations/vices", import.meta.url));
 const EXTENSION = ".webp";
 
 interface SceneFolder {
@@ -59,6 +62,7 @@ const FOLDERS: SceneFolder[] = [
     maxBytes: MAX_ONBOARDING_SCENE_BYTES,
   },
   { dir: EXTRAS_DIR, label: "extras", registry: EXTRA_ART, maxBytes: MAX_EXTRA_ART_BYTES },
+  { dir: VICES_DIR, label: "vices", registry: VICE_ART, maxBytes: MAX_VICE_ART_BYTES },
 ];
 
 // Dotfiles (.gitkeep, .DS_Store) are never bundled, so they are not scenes.
@@ -460,5 +464,91 @@ describe("medalhas de streak e cenas das fases", () => {
       .map(([name]) => name);
 
     expect(outside).toEqual([]);
+  });
+});
+
+describe("sombras dos vícios", () => {
+  const strong = { uri: "vice_alcohol_strong.webp" };
+  const weak = { uri: "vice_alcohol_weak.webp" };
+  const fading = { uri: "vice_alcohol_fading.webp" };
+
+  it("o registro tem os 3 estágios dos 7 vícios e a recaída, com 16 artes ligadas", () => {
+    const vices = ["social_media", "porn", "smoking", "gaming", "junk_food", "alcohol", "procrastination"];
+    const expected = [
+      ...vices.flatMap((vice) => ["strong", "weak", "fading"].map((stage) => `vice_${vice}_${stage}`)),
+      "vice_relapse",
+    ];
+
+    expect(Object.keys(VICE_ART)).toEqual(expected);
+    expect(Object.values(VICE_ART).filter((source) => source !== null)).toHaveLength(16);
+  });
+
+  it("estágio com arte própria aparece inteiro", () => {
+    expect(
+      viceShadowArt("alcohol", "weak", { vice_alcohol_strong: strong, vice_alcohol_weak: weak }),
+    ).toEqual({
+      source: weak,
+      opacity: 1,
+    });
+    expect(viceShadowArt("smoking", "weak")).toEqual({ source: VICE_ART.vice_smoking_weak, opacity: 1 });
+  });
+
+  it("sem a arte do estágio, usa a do estágio anterior com opacidade menor", () => {
+    expect(
+      viceShadowArt("alcohol", "weak", { vice_alcohol_strong: strong, vice_alcohol_weak: null }),
+    ).toEqual({
+      source: strong,
+      opacity: SHADOW_FALLBACK_OPACITY.weak,
+    });
+    expect(
+      viceShadowArt("alcohol", "fading", { vice_alcohol_strong: strong, vice_alcohol_weak: weak }),
+    ).toEqual({
+      source: weak,
+      opacity: SHADOW_FALLBACK_OPACITY.fading,
+    });
+  });
+
+  it("o fallback pula dois estágios: quase vencida sem enfraquecida usa a forte", () => {
+    expect(viceShadowArt("alcohol", "fading", { vice_alcohol_strong: strong })).toEqual({
+      source: strong,
+      opacity: SHADOW_FALLBACK_OPACITY.fading,
+    });
+    expect(viceShadowArt("alcohol", "fading")).toEqual({
+      source: VICE_ART.vice_alcohol_strong,
+      opacity: SHADOW_FALLBACK_OPACITY.fading,
+    });
+  });
+
+  it("quase vencida é mais apagada que enfraquecida", () => {
+    expect(SHADOW_FALLBACK_OPACITY.fading).toBeLessThan(SHADOW_FALLBACK_OPACITY.weak);
+    expect(SHADOW_FALLBACK_OPACITY.weak).toBeLessThan(1);
+  });
+
+  it("sem nenhuma arte do vício, a miniatura fica lisa", () => {
+    expect(viceShadowArt("alcohol", "fading", {})).toEqual({ source: null, opacity: 1 });
+    expect(
+      viceShadowArt("alcohol", "strong", { vice_alcohol_weak: weak, vice_alcohol_fading: fading }),
+    ).toEqual({
+      source: null,
+      opacity: 1,
+    });
+  });
+
+  it("o resgate de quest de vício mostra a recaída quadrada", () => {
+    const relapse = { uri: "vice_relapse.webp" };
+
+    expect(rescueArt("no_alcohol", "alcohol", { vice_relapse: relapse })).toEqual({
+      source: relapse,
+      focus: VICE_ART_FOCUS,
+      aspectRatio: SQUARE_ART_ASPECT_RATIO,
+    });
+    expect(rescueArt("no_alcohol", "alcohol").source).toBe(VICE_ART.vice_relapse);
+  });
+
+  it("o resgate de quest comum, ou sem a arte da recaída, mantém a cena de resgate", () => {
+    expect(rescueArt("water", null)).toEqual(rescueNoticeScene("water"));
+    expect(rescueArt("no_alcohol", "alcohol", { vice_relapse: null })).toEqual(
+      rescueNoticeScene("no_alcohol"),
+    );
   });
 });
