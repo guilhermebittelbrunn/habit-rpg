@@ -9,10 +9,11 @@ export const resources = {
   en: { translation: en },
 } as const;
 
-// Synchronous init on import, so the bootstrap error screen is already translated.
+// Synchronous init on import, so the bootstrap error screen is already translated. Fast Refresh runs this module
+// again on the same i18next instance; keeping its language stops the texts from jumping back to the default.
 i18next.use(initReactI18next).init({
   resources,
-  lng: DEFAULT_LANGUAGE,
+  lng: i18next.isInitialized ? i18next.language : DEFAULT_LANGUAGE,
   fallbackLng: DEFAULT_LANGUAGE,
   interpolation: { escapeValue: false },
   initAsync: false,
