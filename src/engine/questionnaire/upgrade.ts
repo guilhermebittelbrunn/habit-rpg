@@ -1,6 +1,13 @@
 import { EngineError } from "../errors";
 import type { Answers, QuestionId } from "../types";
-import { FITNESS_LEVELS_V1, TRAINING_DAYS, type TrainingDays, WEEKDAYS } from "./options";
+import {
+  FITNESS_LEVELS_V1,
+  NONE_OPTION,
+  PREFER_NOT_OPTION,
+  TRAINING_DAYS,
+  type TrainingDays,
+  WEEKDAYS,
+} from "./options";
 import { QUESTIONNAIRE_VERSION } from "./questions";
 
 /** Converts a stored payload of one questionnaire version into the next one. */
@@ -42,11 +49,35 @@ const v2ToV3: AnswersUpgrade = (answers) =>
 const v3ToV4: AnswersUpgrade = (answers) =>
   answers.S12 === undefined ? { ...answers, S12: [...WEEKDAYS] } : { ...answers };
 
+// Version 4 asked B5 only with the health area and mixed home equipment with places. Version 5 splits it into B5
+// (home) and B6 (outside); an answer hidden in version 4 never counted, so it does not count now either.
+const KEPT_AT_HOME: readonly unknown[] = ["bike"];
+const MOVED_TO_ACCESS: readonly unknown[] = ["gym", "pool"];
+
+function noneIfEmpty(options: readonly unknown[]): unknown[] {
+  return options.length > 0 ? [...options] : [NONE_OPTION];
+}
+
+const v4ToV5: AnswersUpgrade = (answers) => {
+  const areas: readonly unknown[] = Array.isArray(answers.A2) ? answers.A2 : [];
+  const previous: readonly unknown[] =
+    areas.includes("health") && Array.isArray(answers.B5) ? answers.B5 : [];
+  return {
+    ...answers,
+    B5: noneIfEmpty(previous.filter((item) => KEPT_AT_HOME.includes(item))),
+    B6: noneIfEmpty(previous.filter((item) => MOVED_TO_ACCESS.includes(item))),
+    // No modality and no activity level: neither changes the score nor any goal of an old program.
+    B7: answers.B7 ?? [NONE_OPTION],
+    B8: answers.B8 ?? { activity: PREFER_NOT_OPTION },
+  };
+};
+
 /** Step n turns version n into n + 1. */
 export const ANSWERS_UPGRADES: Readonly<Record<number, AnswersUpgrade>> = {
   1: v1ToV2,
   2: v2ToV3,
   3: v3ToV4,
+  4: v4ToV5,
 };
 
 /**

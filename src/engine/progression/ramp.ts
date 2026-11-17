@@ -2,13 +2,25 @@ import {
   BASE_QUEST_RAMP_DOSE,
   BASE_QUESTS,
   DAYS_PER_WEEK,
+  GOAL_ROUNDING_TOLERANCE,
   MIN_WEEKLY_FREQUENCY,
   MINUTES_PER_DAY,
   RAMP_STEP_MINUTES,
   RAMP_TARGET_WEEK_BY_DOSE,
+  TREADMILL_MINUTES_STEP,
+  TREADMILL_SPEED_STEP_KMH,
 } from "../constants";
-import { roundTowardStart } from "../planner/goals";
-import type { AmountUnit, DayOffset, DoseLevel, PlanGoal, Quest, QuestId } from "../types";
+import { roundToTenth, roundTowardStart } from "../planner/goals";
+import type {
+  AmountUnit,
+  DayOffset,
+  DoseLevel,
+  PlanGoal,
+  Quest,
+  QuestId,
+  SessionGoal,
+  SessionPlanGoal,
+} from "../types";
 
 export function rampTargetWeek(questId: QuestId, dose: DoseLevel): number {
   return RAMP_TARGET_WEEK_BY_DOSE[BASE_QUESTS.includes(questId) ? BASE_QUEST_RAMP_DOSE : dose];
@@ -39,6 +51,46 @@ function ramped(
   return roundTowardStart(start + (target - start) * fraction, start, target, unit);
 }
 
+function minuteSteps(goal: SessionPlanGoal): number {
+  return Math.max(0, Math.ceil((goal.target.minutes - goal.start.minutes) / TREADMILL_MINUTES_STEP));
+}
+
+function speedSteps(goal: SessionPlanGoal): number {
+  const gain = goal.target.speedKmh - goal.start.speedKmh;
+  // Float noise such as 0.9 / 0.3 = 3.0000000000000013 would add a step that moves nothing; the tolerance drops it.
+  return Math.max(0, Math.ceil(gain / TREADMILL_SPEED_STEP_KMH - GOAL_ROUNDING_TOLERANCE));
+}
+
+/** Time goes up first, one step per approved week; the speed only moves once the time reached its target. */
+export function sessionAt(goal: SessionPlanGoal, steps: number): SessionGoal {
+  const timeSteps = minuteSteps(goal);
+  const minutes = Math.min(
+    goal.target.minutes,
+    goal.start.minutes + Math.min(steps, timeSteps) * TREADMILL_MINUTES_STEP,
+  );
+  const speed = goal.start.speedKmh + Math.max(0, steps - timeSteps) * TREADMILL_SPEED_STEP_KMH;
+  return { minutes, speedKmh: roundToTenth(Math.min(goal.target.speedKmh, speed)) };
+}
+
+/**
+ * The session a week or a day asks for: the minimal version is its minutes at the starting speed. Null for goals
+ * that are not sessions.
+ */
+export function weekSession(
+  goal: PlanGoal,
+  rampSteps: number,
+  minimal: boolean,
+  minimalMinutes: number | null,
+): SessionGoal | null {
+  if (goal.kind !== "session") return null;
+  if (minimal && minimalMinutes !== null) return { minutes: minimalMinutes, speedKmh: goal.start.speedKmh };
+  return sessionAt(goal, rampSteps);
+}
+
+export function sameSession(a: SessionGoal | null, b: SessionGoal | null): boolean {
+  return a?.minutes === b?.minutes && a?.speedKmh === b?.speedKmh;
+}
+
 /** The week's goal after `steps` approved steps of the ramp. */
 export function goalAt(quest: Quest, goal: PlanGoal, steps: number, dose: DoseLevel): number | null {
   switch (goal.kind) {
@@ -52,6 +104,8 @@ export function goalAt(quest: Quest, goal: PlanGoal, steps: number, dose: DoseLe
     }
     case "steps":
       return ramped(goal.start, goal.target, steps, quest.id, dose, "count");
+    case "session":
+      return sessionAt(goal, steps).minutes;
     case "amount":
       // Lines → pages has no conversion, and a range with start = target has nowhere to go.
       if (goal.targetUnit !== undefined || goal.start === goal.target) return goal.start;
@@ -72,6 +126,8 @@ export function rampLength(quest: Quest, goal: PlanGoal, dose: DoseLevel): numbe
       return Math.ceil(modulo(goal.start - goal.target, MINUTES_PER_DAY) / RAMP_STEP_MINUTES);
     case "steps":
       return goal.start === goal.target ? 0 : rampTargetWeek(quest.id, dose) - 1;
+    case "session":
+      return minuteSteps(goal) + speedSteps(goal);
     case "amount":
       if (goal.targetUnit !== undefined || goal.start === goal.target) return 0;
       return rampTargetWeek(quest.id, dose) - 1;

@@ -1,6 +1,6 @@
 import { EngineError, type InvalidAnswerReason, isEngineError } from "../errors";
-import type { Answers, QuestionId } from "../types";
-import type { MultipleQuestion, Question } from "./questions";
+import type { Answers, BodyMeasure, QuestionId } from "../types";
+import type { BodyQuestion, MeasureRange, MultipleQuestion, Question } from "./questions";
 import { visibleQuestions } from "./visibility";
 
 function invalid(question: QuestionId, reason: InvalidAnswerReason): never {
@@ -23,6 +23,34 @@ function validateMultiple(question: MultipleQuestion, value: unknown): void {
   }
 }
 
+function isMeasure(value: unknown, range: MeasureRange): boolean {
+  return typeof value === "number" && Number.isInteger(value) && value >= range.min && value <= range.max;
+}
+
+/** An empty field is valid: height and weight are optional. */
+export function isBodyMeasureValid(
+  question: BodyQuestion,
+  field: BodyMeasure,
+  value: number | null,
+): boolean {
+  return value === null || isMeasure(value, field === "heightCm" ? question.height : question.weight);
+}
+
+function validateBody(question: BodyQuestion, value: unknown): void {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) invalid(question.id, "missing");
+  const answer = value as Record<string, unknown>;
+  if (answer.activity === undefined) invalid(question.id, "missing");
+  if (typeof answer.activity !== "string" || !question.options.includes(answer.activity)) {
+    invalid(question.id, "unknown_option");
+  }
+  if (answer.heightCm !== undefined && !isMeasure(answer.heightCm, question.height)) {
+    invalid(question.id, "out_of_range");
+  }
+  if (answer.weightKg !== undefined && !isMeasure(answer.weightKg, question.weight)) {
+    invalid(question.id, "out_of_range");
+  }
+}
+
 function validateQuestion(question: Question, value: unknown): void {
   if (value === undefined) invalid(question.id, "missing");
   switch (question.kind) {
@@ -37,6 +65,9 @@ function validateQuestion(question: Question, value: unknown): void {
     case "scale":
       if (typeof value !== "number" || !Number.isInteger(value)) invalid(question.id, "out_of_range");
       if (value < question.min || value > question.max) invalid(question.id, "out_of_range");
+      return;
+    case "body":
+      validateBody(question, value);
       return;
   }
 }

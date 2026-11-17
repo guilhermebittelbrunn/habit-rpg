@@ -1,3 +1,4 @@
+import { TREADMILL_MODALITIES } from "../constants";
 import type { Restriction } from "../questionnaire/options";
 import type { Quest, QuestFilters } from "../types";
 import { SUBSTITUTE_BY_TRIGGER } from "./substitutes";
@@ -348,5 +349,20 @@ export const QUEST_CATALOG: readonly Quest[] = [
     anchorDefault: "arrive_work",
     minimalVersion: 1,
     filters: NO_FILTERS,
+  },
+  {
+    id: "treadmill",
+    pillar: "body",
+    attributes: ["STR", "CON"],
+    goal: { kind: "session" },
+    frequency: { start: 2, target: 4 },
+    anchorDefault: "wake_up",
+    minimalVersion: 10,
+    filters: {
+      // The ramp reaches running speeds, so the treadmill leaves out the same limitations as running outside.
+      excludeIf: ["knee", "ankle", "hip", "joints", "heart_breathing", ...GENERAL_LIMITATIONS],
+      requiresEquipment: ["treadmill"],
+      requiresAnyModality: TREADMILL_MODALITIES,
+    },
   },
 ];

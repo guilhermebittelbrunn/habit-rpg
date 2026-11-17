@@ -2,9 +2,10 @@ import { PROGRAM_DAYS } from "../constants";
 import { goalDisplay } from "../progression/board";
 import { validateProgramState } from "../progression/day";
 import { continuingQuests } from "../progression/nextCycle";
+import { weekSession } from "../progression/ramp";
 import { validateLocalDate } from "../progression/validate";
 import { isInProgram } from "../progression/weeks";
-import type { CommitmentProgress, FormedHabit, GoalDisplay, LocalDate, QuestId } from "../types";
+import type { CommitmentProgress, FormedHabit, GoalDisplay, LocalDate, QuestId, SessionGoal } from "../types";
 import { levelForXp } from "../xp/level";
 import { commitmentProgress } from "./commitment";
 import { formedHabits } from "./formed";
@@ -15,6 +16,8 @@ export interface ContinuingQuest {
   goalDisplay: GoalDisplay;
   /** Goal of the last week in force; null for yes/no quests. */
   goal: number | null;
+  /** Session of the last week in force; null for quests without a session goal. */
+  session: SessionGoal | null;
   frequency: number;
 }
 
@@ -54,6 +57,7 @@ export function cycleSummary(input: CycleSummaryInput): CycleSummary {
       questId: quest.questId,
       goalDisplay: goalDisplay(quest.goal),
       goal: item.goal,
+      session: weekSession(quest.goal, item.rampSteps, false, null),
       frequency: item.frequency,
     })),
   };

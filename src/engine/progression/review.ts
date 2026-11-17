@@ -177,6 +177,7 @@ function suggestionFor(
     profile: planner.profile,
     areaPillars: areaPillarsOf(planner.signals),
     covered: coveredAttributes(nextItems.map((item) => item.questId)),
+    modalities: planner.signals.modalities,
   };
 
   return (

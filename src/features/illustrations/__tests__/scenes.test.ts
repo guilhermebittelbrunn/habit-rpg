@@ -72,11 +72,11 @@ function sceneKey(file: string): string {
 }
 
 describe("registro de ilustrações", () => {
-  it("o registro tem uma entrada para cada uma das 32 quests do catálogo", () => {
+  it("o registro tem uma entrada para cada uma das 33 quests do catálogo", () => {
     const catalogIds = QUEST_CATALOG.map((quest) => quest.id).sort();
 
     expect(Object.keys(QUEST_SCENES).sort()).toEqual(catalogIds);
-    expect(catalogIds).toHaveLength(32);
+    expect(catalogIds).toHaveLength(33);
     for (const source of Object.values(QUEST_SCENES)) {
       expect(source === null || Boolean(source)).toBe(true);
     }
@@ -95,6 +95,7 @@ describe("registro de ilustrações", () => {
     expect(pickScene({ water: fake }, "water")).toBe(fake);
     expect(questScene("water")).toBe(QUEST_SCENES.water);
     expect(onboardingScene("health")).toBe(ONBOARDING_SCENES.health);
+    expect(questScene("treadmill")).toBeNull();
   });
 
   it("todo arquivo presente tem nome de quest do catálogo e extensão .webp", () => {
@@ -142,7 +143,7 @@ describe("registro de ilustrações", () => {
 });
 
 describe("ponto de foco das cenas", () => {
-  it("o registro de foco tem as 32 quests do catálogo", () => {
+  it("o registro de foco tem as 33 quests do catálogo", () => {
     const catalogIds = QUEST_CATALOG.map((quest) => quest.id).sort();
 
     expect(Object.keys(QUEST_SCENE_FOCUS).sort()).toEqual(catalogIds);

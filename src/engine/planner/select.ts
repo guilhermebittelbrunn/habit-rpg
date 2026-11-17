@@ -12,6 +12,7 @@ import {
   QUEST_LIMIT_BY_DOSE,
   QUESTS_PER_AREA,
   STEP_RESTRICTED_QUESTS,
+  TREADMILL_QUEST,
   VICE_QUEST_LIMIT,
   WAKE_QUEST,
 } from "../constants";
@@ -45,6 +46,7 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
       profile,
       areaPillars,
       covered: coveredAttributes(selected.map((item) => item.questId)),
+      modalities: signals.modalities,
     });
 
   const preferred = preferredQuests(signals, eligible).map(questById);
@@ -73,7 +75,7 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
   if (signals.sleepHelp === "sleep_more")
     selected.push({ questId: BEDTIME_QUEST, step: "sleep", score: null });
 
-  const movement = movementQuest(signals);
+  const movement = movementQuest(signals, isEligible);
   if (movement && isEligible(movement)) selected.push({ questId: movement, step: "movement", score: null });
 
   for (let pick = 0; pick < FOCUS_QUEST_COUNT; pick++) pickBest(profile.focus, "focus");
@@ -108,10 +110,12 @@ export function selectQuests(input: PlannerInput): readonly QuestSelection[] {
   return selected;
 }
 
-function movementQuest(signals: QuestionnaireSignals): QuestId | null {
+/** Eligibility already asks for a treadmill at home and a walking kind of exercise in B7. */
+function movementQuest(signals: QuestionnaireSignals, isEligible: (id: QuestId) => boolean): QuestId | null {
   if (signals.trainingDays !== MOVEMENT_SLOT_TRAINING_DAYS) return null;
   const lowImpact = signals.restrictions.some((restriction) => LOW_IMPACT_RESTRICTIONS.includes(restriction));
-  return lowImpact ? LOW_IMPACT_MOVEMENT_QUEST : MOVEMENT_QUEST;
+  if (lowImpact) return LOW_IMPACT_MOVEMENT_QUEST;
+  return isEligible(TREADMILL_QUEST) ? TREADMILL_QUEST : MOVEMENT_QUEST;
 }
 
 // Adjusting the environment only supports a vice quest; once the cut or the review removes the last one, it goes

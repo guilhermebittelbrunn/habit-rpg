@@ -22,7 +22,11 @@ const ASKING_QUESTS = QUEST_CATALOG.filter(asksCurrentDays).map((quest) => quest
 
 function inputFor(dose: DoseLevel, startDate: string): PlannerInput {
   return plannerInputBuilder({
-    signals: signalsBuilder({ ...SIGNALS_BY_DOSE[dose], equipment: ["gym", "bike", "pool"] }),
+    signals: signalsBuilder({
+      ...SIGNALS_BY_DOSE[dose],
+      equipment: ["gym", "bike", "pool", "treadmill"],
+      modalities: ["treadmill"],
+    }),
     startDate,
   });
 }

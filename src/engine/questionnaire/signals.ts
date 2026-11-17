@@ -1,7 +1,7 @@
 import { AREA_WEIGHTS_BY_RANK, DAILY_MINUTES_BY_OPTION, WEEKDAY_NUMBER } from "../constants";
 import { EngineError } from "../errors";
-import type { Answers, QuestionId, QuestionnaireSignals } from "../types";
-import { NONE_OPTION, type NoneOption } from "./options";
+import type { Answers, BodyAnswer, QuestionId, QuestionnaireSignals } from "../types";
+import { NONE_OPTION, type NoneOption, PREFER_NOT_OPTION, type RecentActivity } from "./options";
 import { findQuestion } from "./questions";
 import { validateAnswers } from "./validate";
 import { pruneHiddenAnswers } from "./visibility";
@@ -23,12 +23,17 @@ function withoutNone<T extends string>(selected: readonly (T | NoneOption)[] | u
   return (selected ?? []).filter((option): option is T => option !== NONE_OPTION);
 }
 
+function activityOf(body: BodyAnswer): RecentActivity | null {
+  return body.activity === undefined || body.activity === PREFER_NOT_OPTION ? null : body.activity;
+}
+
 export function deriveSignals(rawAnswers: Answers): QuestionnaireSignals {
   const answers = pruneHiddenAnswers(rawAnswers);
   validateAnswers(answers);
 
   const areas = required(answers.A2, "A2");
   const vices = areas.includes("discipline") ? [...required(answers.D1, "D1")] : withoutNone(answers.V1);
+  const body = required(answers.B8, "B8");
 
   return {
     lifeState: required(answers.A1, "A1"),
@@ -37,7 +42,11 @@ export function deriveSignals(rawAnswers: Answers): QuestionnaireSignals {
     trainingDays: answers.B2 ?? null,
     obstacle: answers.B3 ?? null,
     restrictions: withoutNone(answers.B4),
-    equipment: withoutNone(answers.B5),
+    equipment: [...withoutNone(answers.B5), ...withoutNone(answers.B6)],
+    modalities: withoutNone(answers.B7),
+    recentActivity: activityOf(body),
+    heightCm: body.heightCm ?? null,
+    weightKg: body.weightKg ?? null,
     mindIssues: answers.C1 ?? [],
     coping: answers.C2 ?? [],
     vices,

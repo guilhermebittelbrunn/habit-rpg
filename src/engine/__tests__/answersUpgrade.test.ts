@@ -47,8 +47,8 @@ function invalidAnswersReason(run: () => unknown): string | undefined {
 }
 
 describe("respostas gravadas na versão 1", () => {
-  it("WA-R9: o questionário atual é a versão 4", () => {
-    expect(QUESTIONNAIRE_VERSION).toBe(4);
+  it("MT-R5: o questionário atual é a versão 5", () => {
+    expect(QUESTIONNAIRE_VERSION).toBe(5);
   });
 
   it("respostas da versão 1 viram listas de um item", () => {
@@ -258,6 +258,97 @@ describe("respostas gravadas na versão 3", () => {
 
   it("WA-R9: a revisão semanal de um programa da versão 3 fecha a semana com os 7 dias", () => {
     const signals = deriveSignals(upgradeAnswers(V3_PAYLOAD, 3));
+    const profile = buildProfile({ signals, baseline: null, healthSource: null });
+    const planner = plannerInputBuilder({ signals, profile });
+    const { program, quests, week } = planToProgram(buildPlan(planner));
+
+    const result = reviewWeek(reviewInputBuilder({ planner, program, quests, week }));
+
+    expect(result.weekNumber).toBe(1);
+    expect(result.nextWeek?.weekNumber).toBe(2);
+  });
+});
+
+/** A payload as the fourth questionnaire stored it: B5 mixed home and places and was asked only with health. */
+const V4_PAYLOAD: Readonly<Record<string, unknown>> = {
+  ...V3_PAYLOAD,
+  A2: ["health", "mental", "discipline"],
+  B1: ["gain_strength"],
+  B3: "no_time",
+  B4: ["none"],
+  S12: EVERY_WEEKDAY,
+};
+
+describe("respostas gravadas na versão 4", () => {
+  it.each([
+    ["academia e bicicleta com Saúde", ["gym", "bike"], ["bike"], ["gym"]],
+    ["piscina com Saúde", ["pool"], ["none"], ["pool"]],
+    ["Nenhum com Saúde", ["none"], ["none"], ["none"]],
+  ] as const)("MT-R5: B5 %s sobe para B5 e B6", (_label, b5, home, access) => {
+    const upgraded = upgradeAnswers({ ...V4_PAYLOAD, B5: b5 }, 4);
+
+    expect(upgraded.B5).toEqual(home);
+    expect(upgraded.B6).toEqual(access);
+    expect(upgraded.B7).toEqual(["none"]);
+    expect(upgraded.B8).toEqual({ activity: "prefer_not" });
+    expect(() => deriveSignals(upgraded)).not.toThrow();
+  });
+
+  it("MT-R5: sem Saúde e sem B5, B5 e B6 sobem com Nenhum", () => {
+    const upgraded = upgradeAnswers({ ...V3_PAYLOAD, S12: EVERY_WEEKDAY }, 4);
+
+    expect(upgraded).toMatchObject({
+      B5: ["none"],
+      B6: ["none"],
+      B7: ["none"],
+      B8: { activity: "prefer_not" },
+    });
+    expect(deriveSignals(upgraded)).toMatchObject({
+      equipment: [],
+      modalities: [],
+      recentActivity: null,
+      heightCm: null,
+      weightKg: null,
+    });
+  });
+
+  it("MT-R5: B5 gravada no rascunho sem Saúde em A2 não conta, como na versão 4", () => {
+    const upgraded = upgradeAnswers({ ...V3_PAYLOAD, S12: EVERY_WEEKDAY, B5: ["gym"] }, 4);
+
+    expect(upgraded.B5).toEqual(["none"]);
+    expect(upgraded.B6).toEqual(["none"]);
+    expect(deriveSignals(upgraded).equipment).toEqual([]);
+  });
+
+  it("MT-R5: a subida libera as mesmas quests que a versão 4 liberava", () => {
+    const signals = deriveSignals(upgradeAnswers({ ...V4_PAYLOAD, B5: ["gym", "bike", "pool"] }, 4));
+
+    expect([...signals.equipment].sort()).toEqual(["bike", "gym", "pool"]);
+  });
+
+  it("MT-R5: a subida da versão 4 não mexe no objeto recebido", () => {
+    const payload = { ...V4_PAYLOAD, B5: ["gym"] };
+    upgradeAnswers(payload, 4);
+
+    expect(payload.B5).toEqual(["gym"]);
+    expect(payload).not.toHaveProperty("B6");
+    expect(payload).not.toHaveProperty("B8");
+  });
+
+  it("MT-R5: respostas da versão 1 chegam à 5 e passam por deriveSignals", () => {
+    const upgraded = upgradeAnswers(V1_PAYLOAD, 1);
+
+    expect(upgraded).toMatchObject({
+      B5: ["none"],
+      B6: ["none"],
+      B7: ["none"],
+      B8: { activity: "prefer_not" },
+    });
+    expect(deriveSignals(upgraded).recentActivity).toBeNull();
+  });
+
+  it("MT-R5: a revisão semanal de um programa da versão 4 fecha a semana sem INVALID_ANSWERS", () => {
+    const signals = deriveSignals(upgradeAnswers({ ...V4_PAYLOAD, B5: ["gym"] }, 4));
     const profile = buildProfile({ signals, baseline: null, healthSource: null });
     const planner = plannerInputBuilder({ signals, profile });
     const { program, quests, week } = planToProgram(buildPlan(planner));

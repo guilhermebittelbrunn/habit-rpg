@@ -1,4 +1,13 @@
-import { CONFIDENCE_MAX, CONFIDENCE_MIN, MAX_AREA_FOCUS_ANSWERS, MAX_AREAS } from "../constants";
+import {
+  CONFIDENCE_MAX,
+  CONFIDENCE_MIN,
+  HEIGHT_CM_MAX,
+  HEIGHT_CM_MIN,
+  MAX_AREA_FOCUS_ANSWERS,
+  MAX_AREAS,
+  WEIGHT_KG_MAX,
+  WEIGHT_KG_MIN,
+} from "../constants";
 import type { QuestionId } from "../types";
 import {
   ANCHORS,
@@ -11,16 +20,20 @@ import {
   DAILY_MINUTES_OPTIONS,
   DIETS,
   DISCIPLINE_LEVELS,
-  EQUIPMENT,
   HEALTH_GOALS,
+  HOME_EQUIPMENT,
   LIFE_STATES,
   MIND_ISSUES,
+  MODALITIES,
   NO_COPING,
   NONE_OPTION,
   type NoneOption,
   OBSTACLES,
+  OUTDOOR_ACCESS,
+  PREFER_NOT_OPTION,
   PREFERRED_TIMES,
   PURPOSE_FOCUSES,
+  RECENT_ACTIVITIES,
   RELAPSE_TRIGGERS,
   RESTRICTIONS,
   RHYTHMS,
@@ -36,7 +49,7 @@ import {
   WORK_FOCUSES,
 } from "./options";
 
-export const QUESTIONNAIRE_VERSION = 4;
+export const QUESTIONNAIRE_VERSION = 5;
 
 export type QuestionBlock =
   | "opening"
@@ -79,7 +92,19 @@ export type MultipleQuestion = QuestionBase & {
   shortcuts?: readonly OptionShortcut[];
 };
 export type ScaleQuestion = QuestionBase & { kind: "scale"; min: number; max: number };
-export type Question = SingleQuestion | MultipleQuestion | ScaleQuestion;
+export interface MeasureRange {
+  min: number;
+  max: number;
+}
+/** One activity option plus optional whole-number height and weight. */
+export type BodyQuestion = QuestionBase & {
+  kind: "body";
+  /** Activity options; the last one is "prefer not to say". */
+  options: readonly string[];
+  height: MeasureRange;
+  weight: MeasureRange;
+};
+export type Question = SingleQuestion | MultipleQuestion | ScaleQuestion | BodyQuestion;
 
 const healthArea: VisibilityRule = { kind: "areaSelected", anyOf: ["health"] };
 const mentalArea: VisibilityRule = { kind: "areaSelected", anyOf: ["mental"] };
@@ -113,15 +138,6 @@ export const QUESTIONS: readonly Question[] = [
     block: "health",
     kind: "multiple",
     options: [...RESTRICTIONS, NONE_OPTION],
-    minSelections: 1,
-    exclusiveOption: NONE_OPTION,
-    visibleWhen: healthArea,
-  },
-  {
-    id: "B5",
-    block: "health",
-    kind: "multiple",
-    options: [...EQUIPMENT, NONE_OPTION],
     minSelections: 1,
     exclusiveOption: NONE_OPTION,
     visibleWhen: healthArea,
@@ -179,6 +195,38 @@ export const QUESTIONS: readonly Question[] = [
     visibleWhen: { kind: "areaNotSelected", area: "discipline" },
   },
   { id: "B2", block: "base", kind: "single", options: TRAINING_DAYS },
+  {
+    id: "B5",
+    block: "base",
+    kind: "multiple",
+    options: [...HOME_EQUIPMENT, NONE_OPTION],
+    minSelections: 1,
+    exclusiveOption: NONE_OPTION,
+  },
+  {
+    id: "B6",
+    block: "base",
+    kind: "multiple",
+    options: [...OUTDOOR_ACCESS, NONE_OPTION],
+    minSelections: 1,
+    exclusiveOption: NONE_OPTION,
+  },
+  {
+    id: "B7",
+    block: "base",
+    kind: "multiple",
+    options: [...MODALITIES, NONE_OPTION],
+    minSelections: 1,
+    exclusiveOption: NONE_OPTION,
+  },
+  {
+    id: "B8",
+    block: "base",
+    kind: "body",
+    options: [...RECENT_ACTIVITIES, PREFER_NOT_OPTION],
+    height: { min: HEIGHT_CM_MIN, max: HEIGHT_CM_MAX },
+    weight: { min: WEIGHT_KG_MIN, max: WEIGHT_KG_MAX },
+  },
   { id: "S1", block: "base", kind: "single", options: SLEEP_QUALITIES },
   { id: "S2", block: "base", kind: "single", options: SLEEP_HELP },
   {

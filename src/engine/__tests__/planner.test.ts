@@ -332,7 +332,7 @@ describe("seleção (passos 1 a 6)", () => {
   });
 
   describe("pontuação", () => {
-    const base = { areaPillars: new Set<never>(), covered: new Set<never>() };
+    const base = { areaPillars: new Set<never>(), covered: new Set<never>(), modalities: [] };
 
     it("quest do foco com pilar 40 e atributo novo vale 0,88", () => {
       const profile = profileBuilder({ pillars: { ...profileBuilder().pillars, drive: 40 } });
@@ -1157,8 +1157,8 @@ describe("quest preferida pelas respostas de área (passos 3 e 4)", () => {
   });
 
   it("Ganhar força sem academia prefere flexões", () => {
-    const withoutGym = availableQuests({ restrictions: [], equipment: [] });
-    const withGym = availableQuests({ restrictions: [], equipment: ["gym"] });
+    const withoutGym = availableQuests({ restrictions: [], equipment: [], modalities: [] });
+    const withGym = availableQuests({ restrictions: [], equipment: ["gym"], modalities: [] });
     const goals = signalsBuilder({ healthGoals: ["gain_strength"] });
 
     expect(preferredQuests(goals, withoutGym)).toEqual(["push_ups"]);
@@ -1170,7 +1170,7 @@ describe("quest preferida pelas respostas de área (passos 3 e 4)", () => {
     const byScore = selectQuests(input(shoulder));
     const withGoal = selectQuests(input({ ...shoulder, healthGoals: ["gain_strength"] }));
 
-    const eligible = availableQuests({ restrictions: ["shoulder"], equipment: [] });
+    const eligible = availableQuests({ restrictions: ["shoulder"], equipment: [], modalities: [] });
 
     expect(preferredQuests(signalsBuilder({ healthGoals: ["gain_strength"] }), eligible)).toEqual([]);
     expect(idsAt(withGoal, "area")).toEqual(idsAt(byScore, "area"));
@@ -1277,12 +1277,141 @@ describe("vaga de movimento", () => {
       expect(idsAt(selection, "movement")).toEqual([]);
     },
   );
+
+  const TREADMILL_AT_HOME = { trainingDays: "days_0", equipment: ["treadmill"] } as const;
+
+  it.each([["walk_street"], ["treadmill"]] as const)(
+    "MT-R17: esteira em B5 e %s em B7 com B2 Nenhum põe a esteira na vaga",
+    (modality) => {
+      const selection = selectQuests(input({ ...NO_LIMITS, ...TREADMILL_AT_HOME, modalities: [modality] }));
+
+      expect(selection.filter((item) => item.step === "movement")).toEqual([
+        { questId: "treadmill", step: "movement", score: null },
+      ]);
+      expect(ids(selection)).not.toContain("post_meal_walk");
+    },
+  );
+
+  it("MT-R17: esteira sem B7 de caminhada fica com Caminhar depois de uma refeição", () => {
+    const selection = selectQuests(input({ ...NO_LIMITS, ...TREADMILL_AT_HOME, modalities: ["weights"] }));
+
+    expect(idsAt(selection, "movement")).toEqual(["post_meal_walk"]);
+  });
+
+  it("MT-R17: caminhar em B7 sem esteira em B5 fica com Caminhar depois de uma refeição", () => {
+    const selection = selectQuests(
+      input({ ...NO_LIMITS, trainingDays: "days_0", modalities: ["walk_street"] }),
+    );
+
+    expect(idsAt(selection, "movement")).toEqual(["post_meal_walk"]);
+  });
+
+  it("MT-R17: joelho com esteira vai para Alongamento", () => {
+    const selection = selectQuests(
+      input({ ...NO_LIMITS, ...TREADMILL_AT_HOME, modalities: ["treadmill"], restrictions: ["knee"] }),
+    );
+
+    expect(idsAt(selection, "movement")).toEqual(["stretching"]);
+  });
+
+  it("MT-R17: tornozelo tira a esteira e a vaga fica com Caminhar depois de uma refeição", () => {
+    const selection = selectQuests(
+      input({ ...NO_LIMITS, ...TREADMILL_AT_HOME, modalities: ["treadmill"], restrictions: ["ankle"] }),
+    );
+
+    expect(idsAt(selection, "movement")).toEqual(["post_meal_walk"]);
+  });
+
+  it("MT-R17: esteira na vaga não sai no corte com S9 = 15", () => {
+    const selection = selectQuests(
+      input({ ...DOSE_1, ...TREADMILL_AT_HOME, modalities: ["treadmill"], dailyMinutes: 15 }, starter),
+    );
+
+    expect(idsAt(selection, "movement")).toEqual(["treadmill"]);
+    expect(ids(selection)).toEqual(["water", "social_media", "treadmill"]);
+  });
+});
+
+describe("modalidade preferida (B7)", () => {
+  const base = { profile: profileBuilder(), areaPillars: new Set<never>(), covered: new Set<never>() };
+
+  it("MT-R15: Musculação em B7 soma 0,2 ao treino de força", () => {
+    const without = scoreQuest(quest("strength_training"), { ...base, modalities: [] });
+
+    expect(scoreQuest(quest("strength_training"), { ...base, modalities: ["weights"] })).toBeCloseTo(
+      without + 0.2,
+      10,
+    );
+  });
+
+  it("MT-R15: a modalidade não soma nada às quests de outra modalidade", () => {
+    const without = scoreQuest(quest("cycling"), { ...base, modalities: [] });
+
+    expect(scoreQuest(quest("cycling"), { ...base, modalities: ["weights"] })).toBeCloseTo(without, 10);
+  });
+
+  it("MT-R16: natação não pontua nenhuma quest", () => {
+    for (const candidate of QUEST_CATALOG) {
+      const without = scoreQuest(candidate, { ...base, modalities: [] });
+      expect(scoreQuest(candidate, { ...base, modalities: ["swimming"] }), candidate.id).toBeCloseTo(
+        without,
+        10,
+      );
+    }
+  });
+
+  it("MT-R16: duas modalidades da mesma quest somam 0,2 uma vez só", () => {
+    const without = scoreQuest(quest("walk_run"), { ...base, modalities: [] });
+
+    expect(scoreQuest(quest("walk_run"), { ...base, modalities: ["walk_street", "run"] })).toBeCloseTo(
+      without + 0.2,
+      10,
+    );
+  });
+
+  it.each([
+    ["walk_street", ["walk_run", "post_meal_walk", "steps"]],
+    ["run", ["walk_run"]],
+    ["treadmill", ["treadmill"]],
+    ["bike", ["cycling"]],
+    ["weights", ["strength_training"]],
+    ["bodyweight", ["push_ups", "sit_ups"]],
+    ["stretch_yoga", ["stretching"]],
+  ] as const)("MT-R16: %s favorece %j", (modality, favored) => {
+    const raised = QUEST_CATALOG.filter(
+      (candidate) =>
+        scoreQuest(candidate, { ...base, modalities: [modality] }) >
+        scoreQuest(candidate, { ...base, modalities: [] }) + 0.1,
+    ).map((candidate) => candidate.id);
+
+    expect(raised.sort()).toEqual([...favored].sort());
+  });
+
+  it("MT-R15: a modalidade decide a quest de Body na escolha por pontuação", () => {
+    const signals = { ...NO_LIMITS, areas: weightedAreas("health"), equipment: ["bike"] } as const;
+    const withoutPreference = selectQuests(input(signals));
+    const withBike = selectQuests(input({ ...signals, modalities: ["bike"] }));
+
+    expect(idsAt(withoutPreference, "area")).not.toContain("cycling");
+    expect(idsAt(withBike, "area")).toEqual(["cycling"]);
+  });
+
+  it("MT-R19: esteira de partida 25 min entra com 25 min no orçamento", () => {
+    const regular = input({
+      recentActivity: "regular_training",
+      equipment: ["treadmill"],
+      modalities: ["treadmill"],
+    });
+
+    expect(questMinutes(planGoal(quest("treadmill"), 2, regular))).toBe(25);
+    expect(questMinutes(planGoal(quest("treadmill"), 2, input()))).toBe(15);
+  });
 });
 
 describe("EB-R4: o bônus de atributo novo ignora a base universal", () => {
   const profile = profileBuilder({ focus: "body" });
   const scoreWith = (id: QuestId, covered: readonly Attribute[]) =>
-    scoreQuest(quest(id), { profile, areaPillars: new Set(), covered: new Set(covered) });
+    scoreQuest(quest(id), { profile, areaPillars: new Set(), covered: new Set(covered), modalities: [] });
 
   it("EB-R4: com só a base no plano, Flexões ganha os 0,2 de atributo novo", () => {
     const selection = selectQuests(input({ ...NO_LIMITS, sleepHelp: "no" }, { profile }));
@@ -1298,7 +1427,12 @@ describe("EB-R4: o bônus de atributo novo ignora a base universal", () => {
     const focusBlock = selection.find((item) => item.questId === "focus_block");
     const drive = profileBuilder();
     const afterReading = (covered: readonly Attribute[]) =>
-      scoreQuest(quest("focus_block"), { profile: drive, areaPillars: new Set(), covered: new Set(covered) });
+      scoreQuest(quest("focus_block"), {
+        profile: drive,
+        areaPillars: new Set(),
+        covered: new Set(covered),
+        modalities: [],
+      });
 
     expect(idsAt(selection, "focus")).toEqual(["reading", "focus_block"]);
     expect(focusBlock?.score).toBeCloseTo(afterReading(["WIS", "FOC"]), 10);
@@ -1315,6 +1449,9 @@ describe("caso reproduzido sem movimento", () => {
     B3: "no_time",
     B4: ["none"],
     B5: ["none"],
+    B6: ["none"],
+    B7: ["none"],
+    B8: { activity: "prefer_not" },
     C1: ["anxiety"],
     C2: ["phone"],
     D1: ["social_media"],
@@ -1332,7 +1469,7 @@ describe("caso reproduzido sem movimento", () => {
     S11: ["wake_up", "breakfast", "lunch", "dinner"],
     S12: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
   };
-  const { B1: _b1, B3: _b3, B4: _b4, B5: _b5, ...withoutHealthBlock } = REPRODUCED;
+  const { B1: _b1, B3: _b3, B4: _b4, ...withoutHealthBlock } = REPRODUCED;
 
   const planFrom = (answers: Answers) => {
     const signals = deriveSignals(answers);
@@ -1406,6 +1543,7 @@ describe("dias da semana escolhidos na S12", () => {
         "strength_training",
         "stretching",
         "study",
+        "treadmill",
         "values_review",
         "walk_run",
       ].sort(),

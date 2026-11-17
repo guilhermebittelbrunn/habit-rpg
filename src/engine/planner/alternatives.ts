@@ -23,6 +23,7 @@ export function questAlternatives(
     profile: input.profile,
     areaPillars: areaPillarsOf(input.signals),
     covered: coveredAttributes(rest),
+    modalities: input.signals.modalities,
   };
 
   return eligibleQuests(input)

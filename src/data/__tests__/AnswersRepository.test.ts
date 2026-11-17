@@ -13,7 +13,10 @@ const ANSWERS: Answers = {
   B2: "days_2_3",
   B3: "no_time",
   B4: ["back"],
-  B5: ["gym"],
+  B5: ["bike"],
+  B6: ["gym"],
+  B7: ["weights"],
+  B8: { activity: "some_training" },
   D1: ["smoking"],
   D2: "stress",
   S1: "ok",
@@ -28,6 +31,10 @@ const ANSWERS: Answers = {
   S10: "morning",
   S11: ["wake_up", "lunch", "bedtime"],
 };
+
+const { B5: _b5, B6: _b6, B7: _b7, B8: _b8, ...UNCHANGED_SINCE_V4 } = ANSWERS;
+/** The same answers as versions 1 to 4 stored them: B5 mixed home equipment and places, and B6 to B8 did not exist. */
+const V4_ANSWERS = { ...UNCHANGED_SINCE_V4, B5: ["gym"] };
 
 describe("AnswersRepository", () => {
   let db: DbAdapter;
@@ -75,7 +82,7 @@ describe("AnswersRepository", () => {
 
   describe("respostas gravadas na versão 1", () => {
     const V1_PAYLOAD = {
-      ...ANSWERS,
+      ...V4_ANSWERS,
       A2: ["health", "discipline", "mental"],
       B1: "gain_strength",
       B2: "beginner",
@@ -132,8 +139,8 @@ describe("AnswersRepository", () => {
   });
 
   describe("respostas gravadas na versão 2", () => {
-    const { B1, B2, B3, B4, B5, ...withoutHealth } = ANSWERS;
-    const V2_PAYLOAD: Answers = {
+    const { B1, B2, B3, B4, B5, ...withoutHealth } = V4_ANSWERS;
+    const V2_PAYLOAD = {
       ...withoutHealth,
       A2: ["mental", "discipline"],
       C1: ["anxiety"],
@@ -170,7 +177,7 @@ describe("AnswersRepository", () => {
   });
 
   describe("respostas gravadas na versão 3", () => {
-    const V3_PAYLOAD: Answers = ANSWERS;
+    const V3_PAYLOAD = V4_ANSWERS;
 
     async function insertV3(isDraft: 0 | 1 = 0): Promise<void> {
       await db.run(
@@ -208,7 +215,7 @@ describe("AnswersRepository", () => {
 
       expect(await db.get("SELECT COUNT(*) AS total FROM answers WHERE is_draft = 1")).toEqual({ total: 1 });
       expect(await db.get("SELECT questionnaire_version FROM answers WHERE is_draft = 1")).toEqual({
-        questionnaire_version: 4,
+        questionnaire_version: QUESTIONNAIRE_VERSION,
       });
     });
   });

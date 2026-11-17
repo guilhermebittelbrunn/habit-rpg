@@ -17,10 +17,14 @@ export {
   swapQuest,
 } from "./edit";
 export {
+  initialGoalValue,
   isUsageLimit,
   planGoal,
   questMinutes,
+  roundToTenth,
   roundTowardStart,
+  sessionDistanceKm,
+  treadmillStart,
   wakeWindow,
   weekFrequency,
 } from "./goals";

@@ -3,6 +3,7 @@ import { RAMP_START_QUEST_WEEK } from "../constants";
 import type {
   AdvanceHold,
   LocalDate,
+  PlanGoal,
   ProgramQuest,
   QuestReview,
   ReviewCard,
@@ -13,9 +14,9 @@ import type {
 } from "../types";
 import { goalDisplay } from "./board";
 import { isMinimalPhase, type ProgramState, programQuestOf } from "./day";
-import { isSleepGoal } from "./ramp";
+import { isSleepGoal, sameSession, weekSession } from "./ramp";
 import { applyReviewChoices, type WeekReviewInput } from "./review";
-import { invalidProgress } from "./validate";
+import { catalogQuest, invalidProgress } from "./validate";
 import { questWeekNumber } from "./weeks";
 
 /** Whole percent, rounded down so a week under the advance band never shows the band's number. */
@@ -29,10 +30,12 @@ function goalView(
   quest: ProgramQuest,
   weekNumber: number,
 ): WeekGoalView {
+  const minimalPhase = isMinimalPhase(state, { item, quest, weekNumber });
   return {
     goal: item.goal,
     frequency: item.frequency,
-    minimalPhase: isMinimalPhase(state, { item, quest, weekNumber }),
+    minimalPhase,
+    session: weekSession(quest.goal, item.rampSteps, minimalPhase, catalogQuest(item.questId).minimalVersion),
   };
 }
 
@@ -46,6 +49,7 @@ function advanceHold(
   if (review.outcome !== "advance" || next === null) return null;
   if (
     next.goal !== current.goal ||
+    !sameSession(next.session, current.session) ||
     next.frequency !== current.frequency ||
     next.minimalPhase !== current.minimalPhase
   ) {
@@ -69,9 +73,19 @@ function newDayOf(
   return offset === undefined ? null : addDays(nextStart, offset);
 }
 
-/** Rounding toward the start can leave a ramp step with the same goal, and that step raised nothing. */
-function goalRaisedOf(item: WeekItem, nextItem: WeekItem | undefined): boolean {
-  return nextItem !== undefined && nextItem.rampSteps > item.rampSteps && nextItem.goal !== item.goal;
+/**
+ * Rounding toward the start can leave a ramp step with the same goal, and that step raised nothing. A session's
+ * step past its target time raises the speed with the same minutes.
+ */
+function goalRaisedOf(goal: PlanGoal, item: WeekItem, nextItem: WeekItem | undefined): boolean {
+  if (nextItem === undefined || nextItem.rampSteps <= item.rampSteps) return false;
+  return (
+    nextItem.goal !== item.goal ||
+    !sameSession(
+      weekSession(goal, nextItem.rampSteps, false, null),
+      weekSession(goal, item.rampSteps, false, null),
+    )
+  );
 }
 
 /** What each quest's result card shows: the week that ended, the next one and why an advance held. */
@@ -98,7 +112,7 @@ export function reviewCards(input: WeekReviewInput, result: WeekReviewResult): R
       next,
       advanceHold: advanceHold(input, review, quest, current, next),
       newDay: newDayOf(item, nextItem, result.nextWeek?.startDate ?? null),
-      goalRaised: goalRaisedOf(item, nextItem),
+      goalRaised: goalRaisedOf(quest.goal, item, nextItem),
       askToChange: review.askToChange,
       swapOptions: review.swapOptions,
     };

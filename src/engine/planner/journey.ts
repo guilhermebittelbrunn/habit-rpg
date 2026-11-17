@@ -15,6 +15,7 @@ import type {
 import { projectDay66Attributes } from "../xp/attributes";
 import { composePlan } from "./compose";
 import type { PlannerInput } from "./context";
+import { initialGoalValue } from "./goals";
 
 const FIRST_WEEK = 1;
 
@@ -34,7 +35,7 @@ export function clampStartDate(today: LocalDate, chosen: LocalDate): LocalDate {
 export function plannedWeekItem(quest: PlannedQuest): WeekItem {
   return {
     questId: quest.questId,
-    goal: quest.goal.kind === "yes_no" ? null : quest.goal.start,
+    goal: initialGoalValue(quest.goal),
     frequency: quest.frequency,
     days: quest.days,
     flexible: quest.flexible,

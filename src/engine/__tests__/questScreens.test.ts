@@ -393,8 +393,26 @@ describe("metas por semana (R217)", () => {
 
   it("semanas 1 e 2, com a semana 2 em andamento", () => {
     expect(weeks({ today: day(10), completions: doneOn("push_ups", [1, 3, 8]) })).toEqual([
-      { weekNumber: 1, goal: 10, frequency: 3, minimalPhase: true, done: 2, scheduled: 3, inProgress: false },
-      { weekNumber: 2, goal: 10, frequency: 3, minimalPhase: true, done: 1, scheduled: 3, inProgress: true },
+      {
+        weekNumber: 1,
+        goal: 10,
+        frequency: 3,
+        minimalPhase: true,
+        session: null,
+        done: 2,
+        scheduled: 3,
+        inProgress: false,
+      },
+      {
+        weekNumber: 2,
+        goal: 10,
+        frequency: 3,
+        minimalPhase: true,
+        session: null,
+        done: 1,
+        scheduled: 3,
+        inProgress: true,
+      },
     ]);
   });
 

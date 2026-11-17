@@ -1,7 +1,8 @@
 import { buildDayBoard, type DayBoardInput } from "../progression/board";
 import { isMinimalPhase, type ProgramState, programQuestOf, validateProgramState } from "../progression/day";
+import { weekSession } from "../progression/ramp";
 import { questWeekRate } from "../progression/rates";
-import { validateLocalDate } from "../progression/validate";
+import { catalogQuest, validateLocalDate } from "../progression/validate";
 import {
   isInProgram,
   isQuestLiveOn,
@@ -105,11 +106,18 @@ function questWeekGoals(input: QuestHistoryInput): QuestWeekGoal[] {
     );
     const progress = weekProgress(input, input.questId, weekNumber, input.completions);
     if (!item || !progress) continue;
+    const minimalPhase = isMinimalPhase(input, { item, quest, weekNumber });
     goals.push({
       weekNumber,
       goal: item.goal,
       frequency: item.frequency,
-      minimalPhase: isMinimalPhase(input, { item, quest, weekNumber }),
+      minimalPhase,
+      session: weekSession(
+        quest.goal,
+        item.rampSteps,
+        minimalPhase,
+        catalogQuest(item.questId).minimalVersion,
+      ),
       done: progress.done,
       scheduled: progress.scheduled,
       inProgress: weekLastDay(program, weekNumber) >= input.today,

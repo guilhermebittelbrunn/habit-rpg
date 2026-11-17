@@ -169,6 +169,8 @@ const en: Dictionary = {
     },
     goal: {
       limit: "up to {{value}}",
+      session:
+        "{{minutes}} min at {{speed, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} km/h (≈ {{distance, number(maximumFractionDigits: 1)}} km)",
       clock: "at {{time}}",
       steps: "{{count, number}} steps",
       milliliters_one: "{{count, number}} ml",
@@ -278,6 +280,7 @@ const en: Dictionary = {
       frequency_other: "{{count}}× per week",
       goalWithFrequency: "{{goal}} · {{frequency}}",
       minimal: "minimal version ({{minimal}})",
+      minimalSession: "minimal version of {{session}}",
       graduated: "Moves to Formed habits. +{{xp}} XP",
     },
     outcomes: {
@@ -740,12 +743,47 @@ const en: Dictionary = {
       },
     },
     B5: {
-      title: "Equipment",
+      title: "What do you have at home to exercise with?",
+      options: {
+        treadmill: "Treadmill",
+        bike: "Bike or exercise bike",
+        dumbbells: "Dumbbells or kettlebell",
+        resistance_band: "Resistance band",
+        pull_up_bar: "Pull-up bar",
+        none: "None",
+      },
+    },
+    B6: {
+      title: "What can you use outside home?",
       options: {
         gym: "Gym",
-        bike: "Bike",
         pool: "Pool",
+        park_street: "Park or street",
         none: "None",
+      },
+    },
+    B7: {
+      title: "What kind of exercise do you prefer?",
+      options: {
+        walk_street: "Walking outside",
+        run: "Running",
+        treadmill: "Treadmill at home",
+        bike: "Cycling",
+        weights: "Weight training",
+        bodyweight: "Bodyweight training at home",
+        swimming: "Swimming",
+        stretch_yoga: "Stretching or yoga",
+        none: "No preference",
+      },
+    },
+    B8: {
+      title: "How active were you in the last 3 months?",
+      options: {
+        still: "Mostly inactive",
+        light_walks: "Light walks",
+        some_training: "Some training",
+        regular_training: "Regular training",
+        prefer_not: "I'd rather not say",
       },
     },
     C1: {
@@ -976,6 +1014,18 @@ const en: Dictionary = {
     restoreBackup: "Used the app before? Restore a backup",
     rankA11y: "{{option}}, priority {{rank}}",
     shortcutA11y: "Select {{shortcut}}",
+    body: {
+      privacy:
+        "Height and weight are optional. They stay on this device and only help pick a safe start on the treadmill.",
+      height: "Height",
+      weight: "Weight",
+      cm: "cm",
+      kg: "kg",
+      range: "Optional · {{min}} to {{max}} {{unit}}",
+      outOfRange: "Use a number from {{min}} to {{max}} {{unit}}",
+      heightA11y: "Height, in centimeters",
+      weightA11y: "Weight, in kilograms",
+    },
     scale: {
       min: "{{value}}: none",
       max: "{{value}}: complete",
@@ -1407,6 +1457,12 @@ const en: Dictionary = {
       minimal: "One small gesture",
       action: "do something kind",
       minimalAction: "do one small kind gesture",
+    },
+    treadmill: {
+      name: "Home treadmill",
+      minimal: "10 minutes on the treadmill",
+      action: "walk on the treadmill",
+      minimalAction: "walk 10 minutes on the treadmill",
     },
   },
   substitutes: {

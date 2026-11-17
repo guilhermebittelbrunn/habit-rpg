@@ -1,5 +1,6 @@
 import { EngineError } from "../errors";
-import type { MultipleQuestion, OptionShortcut } from "./questions";
+import type { BodyAnswer, BodyMeasure } from "../types";
+import type { BodyQuestion, MultipleQuestion, OptionShortcut } from "./questions";
 
 /**
  * A tap on a multiple-choice option. The result keeps tap order, which ranks the areas in A2, the vices in D1 and
@@ -42,4 +43,27 @@ export function matchingShortcut(question: MultipleQuestion, selected: readonly 
     ({ options }) => options.length === chosen.size && options.every((option) => chosen.has(option)),
   );
   return match?.id ?? null;
+}
+
+/** The B8 answer as stored, or an empty one when nothing was answered yet. */
+export function bodyAnswerOf(current: unknown): BodyAnswer {
+  return typeof current === "object" && current !== null && !Array.isArray(current)
+    ? { ...(current as BodyAnswer) }
+    : {};
+}
+
+/** A tap on a B8 activity: it replaces the activity and keeps the height and weight already typed. */
+export function chooseBodyActivity(question: BodyQuestion, current: unknown, activity: string): BodyAnswer {
+  if (!question.options.includes(activity)) {
+    throw new EngineError("INVALID_ANSWERS", { question: question.id, reason: "unknown_option" });
+  }
+  return { ...bodyAnswerOf(current), activity: activity as BodyAnswer["activity"] };
+}
+
+/** An empty field removes the measure, so the answer never stores a blank. */
+export function setBodyMeasure(current: unknown, field: BodyMeasure, value: number | null): BodyAnswer {
+  const next = bodyAnswerOf(current);
+  if (value === null) delete next[field];
+  else next[field] = value;
+  return next;
 }

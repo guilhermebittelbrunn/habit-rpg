@@ -10,12 +10,17 @@ import type {
   DisciplineLevel,
   Equipment,
   HealthGoal,
+  HomeEquipment,
   LifeState,
   MindIssue,
+  Modality,
   NoneOption,
   Obstacle,
+  OutdoorAccess,
+  PreferNotOption,
   PreferredTime,
   PurposeFocus,
+  RecentActivity,
   RelapseTrigger,
   Restriction,
   Rhythm,
@@ -50,6 +55,15 @@ export type ResetType = (typeof RESET_TYPES)[number];
 export type PillarScores = Readonly<Record<Pillar, number>>;
 export type AttributeScores = Readonly<Record<Attribute, number>>;
 
+export type BodyMeasure = "heightCm" | "weightKg";
+
+/** B8. The activity is required to continue; height and weight are optional whole numbers. */
+export interface BodyAnswer {
+  activity?: RecentActivity | PreferNotOption;
+  heightCm?: number;
+  weightKg?: number;
+}
+
 export interface Answers {
   A1?: LifeState;
   A2?: readonly Area[];
@@ -57,7 +71,10 @@ export interface Answers {
   B2?: TrainingDays;
   B3?: Obstacle;
   B4?: readonly (Restriction | NoneOption)[];
-  B5?: readonly (Equipment | NoneOption)[];
+  B5?: readonly (HomeEquipment | NoneOption)[];
+  B6?: readonly (OutdoorAccess | NoneOption)[];
+  B7?: readonly (Modality | NoneOption)[];
+  B8?: BodyAnswer;
   C1?: readonly MindIssue[];
   C2?: readonly Coping[];
   D1?: readonly Vice[];
@@ -95,7 +112,14 @@ export interface QuestionnaireSignals {
   trainingDays: TrainingDays | null;
   obstacle: Obstacle | null;
   restrictions: readonly Restriction[];
+  /** B5 and B6 together: what the equipment filters read. */
   equipment: readonly Equipment[];
+  /** B7, without "no preference". */
+  modalities: readonly Modality[];
+  /** B8 activity; null when the person preferred not to say. */
+  recentActivity: RecentActivity | null;
+  heightCm: number | null;
+  weightKg: number | null;
   mindIssues: readonly MindIssue[];
   coping: readonly Coping[];
   vices: readonly Vice[];
@@ -151,11 +175,18 @@ export type AmountUnit =
   | "conversations"
   | "gestures";
 
+/** One session of a quest measured in time and speed; the distance is derived. */
+export interface SessionGoal {
+  minutes: number;
+  speedKmh: number;
+}
+
 export type QuestGoal =
   | { kind: "amount"; unit: AmountUnit; start: number; target: number; targetUnit?: AmountUnit }
   | { kind: "steps_from_baseline"; startOffset: number; target: number }
   | { kind: "wake_time" }
   | { kind: "bedtime"; hoursBeforeWake: number }
+  | { kind: "session" }
   | { kind: "yes_no" };
 
 export interface HealthLink {
@@ -166,6 +197,8 @@ export interface HealthLink {
 export interface QuestFilters {
   excludeIf: readonly Restriction[];
   requiresEquipment: readonly Equipment[];
+  /** Any one of these B7 answers makes the quest eligible; absent means no modality is required. */
+  requiresAnyModality?: readonly Modality[];
 }
 
 export type QuestId =
@@ -200,7 +233,8 @@ export type QuestId =
   | "study"
   | "post_meal_walk"
   | "values_review"
-  | "kindness";
+  | "kindness"
+  | "treadmill";
 
 export type SubstituteAction =
   | "read_10_min"
@@ -243,7 +277,9 @@ export type PlanGoal =
   | { kind: "steps"; start: number; target: number }
   | { kind: "wake_time"; start: ClockMinutes; target: ClockMinutes }
   | { kind: "bedtime"; start: ClockMinutes; target: ClockMinutes }
+  | { kind: "session"; start: SessionGoal; target: SessionGoal }
   | { kind: "yes_no" };
+export type SessionPlanGoal = Extract<PlanGoal, { kind: "session" }>;
 
 export type ObstacleCue = Obstacle | RelapseTrigger;
 
@@ -360,7 +396,7 @@ export interface ContractOption {
 /** One quest in one week of the program. `goal` is the ramp value; the minimal phase is derived, not stored. */
 export interface WeekItem {
   questId: QuestId;
-  /** Number in the goal's unit or minutes since 00:00; null for yes/no quests. */
+  /** Number in the goal's unit or minutes since 00:00 (a session's minutes); null for yes/no quests. */
   goal: number | null;
   frequency: number;
   /** Ascending offsets from the program's start weekday. */
@@ -512,6 +548,8 @@ export interface WeekGoalView {
   frequency: number;
   /** The week asks for the minimal version (weeks 1 to 3 of the quest). */
   minimalPhase: boolean;
+  /** The week's session, the minimal one in the minimal phase; null for quests without a session goal. */
+  session: SessionGoal | null;
 }
 
 /** What the result card of a quest shows after the review. */
@@ -563,6 +601,8 @@ export interface DayQuest {
   flexible: boolean;
   /** The minimal version is asked only because the day is difficult; completing it is a minimal completion. */
   difficultMinimal: boolean;
+  /** The session the day asks for, minimal version included; null for quests without a session goal. */
+  session: SessionGoal | null;
 }
 
 export const SKIP_REASONS = ["no_time", "unwell", "away", "other"] as const;
@@ -584,6 +624,7 @@ export type GoalDisplay =
   | { kind: "amount"; unit: AmountUnit; limit: boolean }
   | { kind: "steps" }
   | { kind: "clock" }
+  | { kind: "session" }
   | { kind: "check" };
 
 export interface BoardQuest extends DayQuest {

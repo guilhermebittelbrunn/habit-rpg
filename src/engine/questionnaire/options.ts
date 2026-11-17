@@ -32,7 +32,25 @@ export const RESTRICTIONS = [
   "pregnancy_postpartum",
   "other_limitation",
 ] as const;
-export const EQUIPMENT = ["gym", "bike", "pool"] as const;
+/** B5: what the person has at home to exercise with. */
+export const HOME_EQUIPMENT = ["treadmill", "bike", "dumbbells", "resistance_band", "pull_up_bar"] as const;
+/** B6: places outside home the person can use. */
+export const OUTDOOR_ACCESS = ["gym", "pool", "park_street"] as const;
+/** Everything a quest can require: home equipment (B5) and access outside home (B6). */
+export const EQUIPMENT = [...HOME_EQUIPMENT, ...OUTDOOR_ACCESS] as const;
+/** B7: the kinds of exercise the person prefers. */
+export const MODALITIES = [
+  "walk_street",
+  "run",
+  "treadmill",
+  "bike",
+  "weights",
+  "bodyweight",
+  "swimming",
+  "stretch_yoga",
+] as const;
+/** B8: activity in the last 3 months, from the least to the most active. */
+export const RECENT_ACTIVITIES = ["still", "light_walks", "some_training", "regular_training"] as const;
 export const MIND_ISSUES = ["anxiety", "stress", "sadness", "loneliness", "anger"] as const;
 export const COPING = ["nothing", "phone", "exercise", "talking", "substances"] as const;
 export const VICES = [
@@ -88,6 +106,8 @@ export const WEEKDAY_SHORTCUTS = [
   { id: "every_day", options: WEEKDAYS },
 ] as const satisfies readonly { id: string; options: readonly Weekday[] }[];
 export const NONE_OPTION = "none";
+/** The B8 answer that skips the activity level. */
+export const PREFER_NOT_OPTION = "prefer_not";
 /** The exclusive answer of C2. Not `none`: answers stored before C2 took several options already use this id. */
 export const NO_COPING = "nothing";
 
@@ -97,7 +117,11 @@ export type HealthGoal = (typeof HEALTH_GOALS)[number];
 export type TrainingDays = (typeof TRAINING_DAYS)[number];
 export type Obstacle = (typeof OBSTACLES)[number];
 export type Restriction = (typeof RESTRICTIONS)[number];
+export type HomeEquipment = (typeof HOME_EQUIPMENT)[number];
+export type OutdoorAccess = (typeof OUTDOOR_ACCESS)[number];
 export type Equipment = (typeof EQUIPMENT)[number];
+export type Modality = (typeof MODALITIES)[number];
+export type RecentActivity = (typeof RECENT_ACTIVITIES)[number];
 export type MindIssue = (typeof MIND_ISSUES)[number];
 export type Coping = (typeof COPING)[number];
 export type Vice = (typeof VICES)[number];
@@ -119,3 +143,4 @@ export type PreferredTime = (typeof PREFERRED_TIMES)[number];
 export type Anchor = (typeof ANCHORS)[number];
 export type Weekday = (typeof WEEKDAYS)[number];
 export type NoneOption = typeof NONE_OPTION;
+export type PreferNotOption = typeof PREFER_NOT_OPTION;

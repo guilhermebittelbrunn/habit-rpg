@@ -167,6 +167,8 @@ const ptBR = {
     },
     goal: {
       limit: "até {{value}}",
+      session:
+        "{{minutes}} min a {{speed, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} km/h (≈ {{distance, number(maximumFractionDigits: 1)}} km)",
       clock: "às {{time}}",
       steps: "{{count, number}} passos",
       milliliters_one: "{{count, number}} ml",
@@ -276,6 +278,7 @@ const ptBR = {
       frequency_other: "{{count}}× por semana",
       goalWithFrequency: "{{goal}} · {{frequency}}",
       minimal: "versão mínima ({{minimal}})",
+      minimalSession: "versão mínima de {{session}}",
       graduated: "Vai para Hábitos formados. +{{xp}} XP",
     },
     outcomes: {
@@ -739,12 +742,47 @@ const ptBR = {
       },
     },
     B5: {
-      title: "Equipamentos",
+      title: "O que você tem em casa para se exercitar?",
+      options: {
+        treadmill: "Esteira",
+        bike: "Bicicleta ou ergométrica",
+        dumbbells: "Halteres ou kettlebell",
+        resistance_band: "Elástico",
+        pull_up_bar: "Barra fixa",
+        none: "Nenhum",
+      },
+    },
+    B6: {
+      title: "A que você tem acesso fora de casa?",
       options: {
         gym: "Academia",
-        bike: "Bicicleta",
         pool: "Piscina",
+        park_street: "Parque ou rua",
         none: "Nenhum",
+      },
+    },
+    B7: {
+      title: "Que tipo de exercício você prefere?",
+      options: {
+        walk_street: "Caminhar na rua",
+        run: "Correr",
+        treadmill: "Esteira em casa",
+        bike: "Bicicleta",
+        weights: "Musculação",
+        bodyweight: "Treino em casa com o peso do corpo",
+        swimming: "Natação",
+        stretch_yoga: "Alongamento ou yoga",
+        none: "Nenhum em especial",
+      },
+    },
+    B8: {
+      title: "Como foi sua atividade nos últimos 3 meses?",
+      options: {
+        still: "Fiquei parado",
+        light_walks: "Caminhadas leves",
+        some_training: "Algum treino",
+        regular_training: "Treino regular",
+        prefer_not: "Prefiro não informar",
       },
     },
     C1: {
@@ -975,6 +1013,18 @@ const ptBR = {
     restoreBackup: "Já usou o app? Restaurar um backup",
     rankA11y: "{{option}}, prioridade {{rank}}",
     shortcutA11y: "Marcar {{shortcut}}",
+    body: {
+      privacy:
+        "Altura e peso são opcionais. Ficam só neste aparelho e servem para escolher um começo seguro na esteira.",
+      height: "Altura",
+      weight: "Peso",
+      cm: "cm",
+      kg: "kg",
+      range: "Opcional · de {{min}} a {{max}} {{unit}}",
+      outOfRange: "Use um número entre {{min}} e {{max}} {{unit}}",
+      heightA11y: "Altura, em centímetros",
+      weightA11y: "Peso, em quilos",
+    },
     scale: {
       min: "{{value}}: nenhuma",
       max: "{{value}}: total",
@@ -1412,6 +1462,12 @@ const ptBR = {
       minimal: "Um gesto pequeno",
       action: "fazer um gesto de gentileza",
       minimalAction: "fazer um gesto pequeno de gentileza",
+    },
+    treadmill: {
+      name: "Esteira em casa",
+      minimal: "10 minutos de esteira",
+      action: "andar na esteira",
+      minimalAction: "andar 10 minutos na esteira",
     },
   },
   substitutes: {

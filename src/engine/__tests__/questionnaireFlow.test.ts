@@ -58,10 +58,12 @@ describe("R132: o fluxo anda só pelas perguntas visíveis, na ordem do question
     expect(nextQuestion({ A2: ["career"] }, "V1")).toBe("B2");
   });
 
-  it("EB-R1: sem Saúde, V1 leva a B2 e B2 leva a S1", () => {
+  it("EB-R1 e MT-R1: sem Saúde, V1 leva a B2, B2 leva a B5 e B8 leva a S1", () => {
     expect(nextQuestion({ A2: ["mental", "career"] }, "V1")).toBe("B2");
-    expect(nextQuestion({ A2: ["mental", "career"] }, "B2")).toBe("S1");
-    expect(previousQuestion({ A2: ["mental", "career"] }, "S1")).toBe("B2");
+    expect(nextQuestion({ A2: ["mental", "career"] }, "B2")).toBe("B5");
+    expect(nextQuestion({ A2: ["mental", "career"] }, "B8")).toBe("S1");
+    expect(previousQuestion({ A2: ["mental", "career"] }, "S1")).toBe("B8");
+    expect(previousQuestion({ A2: ["mental", "career"] }, "B5")).toBe("B2");
   });
 
   it("com Disciplina, D2 leva direto para B2 e V1 não aparece", () => {
@@ -82,8 +84,9 @@ describe("R132: o fluxo anda só pelas perguntas visíveis, na ordem do question
     expect(nextQuestion(answersBuilder(), "S11")).toBeNull();
   });
 
-  it("voltar de S1 leva a B2, de B2 sem Disciplina leva a V1, e de B1 leva a A2", () => {
-    expect(previousQuestion({ A2: ["career"] }, "S1")).toBe("B2");
+  it("voltar de S1 leva a B8, de B5 a B2, de B2 sem Disciplina leva a V1, e de B1 leva a A2", () => {
+    expect(previousQuestion({ A2: ["career"] }, "S1")).toBe("B8");
+    expect(previousQuestion({ A2: ["career"] }, "B5")).toBe("B2");
     expect(previousQuestion({ A2: ["career"] }, "B2")).toBe("V1");
     expect(previousQuestion({ A2: ["health"] }, "B1")).toBe("A2");
   });
@@ -91,7 +94,22 @@ describe("R132: o fluxo anda só pelas perguntas visíveis, na ordem do question
   it("a ordem dos blocos segue o questionário, não a ordem em que as áreas foram marcadas", () => {
     const path = walk({ A2: ["relationships", "health", "discipline"], S2: "no" });
 
-    expect(path.slice(0, 11)).toEqual(["A1", "A2", "B1", "B3", "B4", "B5", "D1", "D2", "G1", "B2", "S1"]);
+    expect(path.slice(0, 14)).toEqual([
+      "A1",
+      "A2",
+      "B1",
+      "B3",
+      "B4",
+      "D1",
+      "D2",
+      "G1",
+      "B2",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "S1",
+    ]);
   });
 
   it("nenhuma pergunta depende de pergunta posterior, então a resposta atual nunca esconde a própria pergunta", () => {
@@ -128,19 +146,19 @@ describe("R133: voltar e mudar uma resposta não apaga as outras", () => {
 });
 
 describe("R134: progresso entre as perguntas visíveis", () => {
-  it("com Saúde e Carreira, B1 é a 3ª de 20 antes de S2 ser respondida", () => {
-    expect(questionProgress({ A2: ["health", "career"] }, "B1")).toEqual({ position: 3, total: 20 });
+  it("com Saúde e Carreira, B1 é a 3ª de 23 antes de S2 ser respondida", () => {
+    expect(questionProgress({ A2: ["health", "career"] }, "B1")).toEqual({ position: 3, total: 23 });
   });
 
   it("o total muda quando A2 muda", () => {
-    expect(questionProgress({ A2: ["career"] }, "A2").total).toBe(16);
-    expect(questionProgress({ A2: ["career", "health"] }, "A2").total).toBe(20);
-    expect(questionProgress({ A2: ["career", "health", "discipline"] }, "A2").total).toBe(21);
+    expect(questionProgress({ A2: ["career"] }, "A2").total).toBe(20);
+    expect(questionProgress({ A2: ["career", "health"] }, "A2").total).toBe(23);
+    expect(questionProgress({ A2: ["career", "health", "discipline"] }, "A2").total).toBe(24);
   });
 
   it("o total muda quando S2 deixa S3 visível", () => {
-    expect(questionProgress({ A2: ["career"], S2: "no" }, "S2")).toEqual({ position: 7, total: 16 });
-    expect(questionProgress({ A2: ["career"], S2: "sleep_more" }, "S2")).toEqual({ position: 7, total: 17 });
+    expect(questionProgress({ A2: ["career"], S2: "no" }, "S2")).toEqual({ position: 11, total: 20 });
+    expect(questionProgress({ A2: ["career"], S2: "sleep_more" }, "S2")).toEqual({ position: 11, total: 21 });
   });
 
   it("a última pergunta fica na posição igual ao total", () => {

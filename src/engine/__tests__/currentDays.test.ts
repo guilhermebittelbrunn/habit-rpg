@@ -87,6 +87,7 @@ const ASKING_QUESTS: readonly QuestId[] = [
   "study",
   "post_meal_walk",
   "kindness",
+  "treadmill",
 ];
 
 describe("BCF-R1: a pergunta aparece nas quests de frequência variável, menos as de abstinência", () => {
@@ -111,7 +112,7 @@ describe("BCF-R1: a pergunta aparece nas quests de frequência variável, menos 
     }
   });
 
-  it("as 16 quests do catálogo que perguntam", () => {
+  it("as 17 quests do catálogo que perguntam", () => {
     expect(QUEST_CATALOG.filter(asksCurrentDays).map((item) => item.id)).toEqual(ASKING_QUESTS);
   });
 
@@ -166,6 +167,22 @@ describe("BCF-R3: a sugestão é a dos dias de treino nas quests de treino e zer
 
     expect(question(simulated, [select("push_ups")], "push_ups")).toEqual({ value: 1, max: 4 });
   });
+
+  it.each([
+    ["days_0", 0, 2],
+    ["days_2_3", 2, 2],
+    ["days_4_plus", 4, 4],
+  ] as const)(
+    "MT-R20: esteira com B2 %s sugere %i dias e começa em %i×",
+    (trainingDays, suggested, week1) => {
+      const planInput = input({ trainingDays, equipment: ["treadmill"], modalities: ["treadmill"] });
+      const selection = [select("treadmill")];
+
+      expect(TRAINING_QUESTS).toContain("treadmill");
+      expect(suggestedCurrentDays(quest("treadmill"), currentTrainingDays(planInput))).toBe(suggested);
+      expect(frequencyOf(planInput, selection, "treadmill")).toBe(week1);
+    },
+  );
 
   it("sem B2 e com o provider simulado a sugestão do treino é zero", () => {
     const simulated = input(
