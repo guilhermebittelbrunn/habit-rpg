@@ -4,6 +4,7 @@ import { openDatabase } from "@/data/openDatabase";
 import { AmountRepository } from "@/data/repositories/AmountRepository";
 import { CheckinRepository } from "@/data/repositories/CheckinRepository";
 import { CompletionRepository } from "@/data/repositories/CompletionRepository";
+import { SessionRepository } from "@/data/repositories/SessionRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
 import { isLocalDate } from "@/engine/calendar";
 import { questDetail } from "@/engine/insight";
@@ -41,9 +42,10 @@ async function loadDetail(questId: string, date: string, today: LocalDate): Prom
   const quest = loaded?.quests.find((candidate) => candidate.questId === questId);
   if (!loaded || !quest) return null;
   const { program, quests, weeks, completions } = loaded;
-  const [skips, amounts, energy, priorCompletions, vices] = await Promise.all([
+  const [skips, amounts, sessions, energy, priorCompletions, vices] = await Promise.all([
     new SkipRepository(db).listOn(program.id, date),
     new AmountRepository(db).listOn(program.id, date),
+    new SessionRepository(db).listOn(program.id, date),
     new CheckinRepository(db).get(date),
     new CompletionRepository(db).countBefore(quest.questId, date),
     loadAnsweredVices(db),
@@ -60,6 +62,7 @@ async function loadDetail(questId: string, date: string, today: LocalDate): Prom
     today,
     questId: quest.questId,
     priorCompletions,
+    sessions,
   });
   return {
     detail,
