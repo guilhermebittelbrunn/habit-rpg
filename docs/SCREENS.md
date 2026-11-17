@@ -84,8 +84,8 @@ comportamento e, depois da seta, a spec que leva a tela ao visual do protótipo.
 | `Welcome` | Boas-vindas | `(onboarding)/welcome` | onboarding-polish, onboarding-language-toggle, art-character-identity | Arte das boas-vindas de fundo, o que é o programa, tempo estimado; seletor de idioma no canto superior direito | Question |
 | `Question` | Pergunta de múltipla escolha | `(onboarding)/questions` | onboarding-questionnaire, onboarding-language-toggle, questionnaire-v2, engine-baseline-frequency | Progresso com o seletor de idioma na mesma linha, à direita; opções em frase; até 3 escolhas em ordem (A2), até 2 em B1, C1, F1 e H1, várias em ordem em D1; B2 pergunta quantos dias por semana você já se exercita | QuestionScale |
 | `QuestionScale` | Pergunta de escala | `(onboarding)/questions` | onboarding-questionnaire | Escala de 1 a 10 (S7) | Health |
-| `Health` | Apple Health | `(onboarding)/health` | onboarding-questionnaire, native-healthkit | O que é lido nos 30 dias, permitir ou pular | Result, HealthEmpty |
-| `HealthEmpty` | Sem dados do Apple Health | estado `noData` de `(onboarding)/health` | onboarding-polish | Acesso negado ou sem histórico; o plano usa as respostas | Result |
+| `Health` | Apple Health | `(onboarding)/health` | onboarding-questionnaire, native-healthkit, health-no-simulated-data | Até a F9, só o estado `unavailable`: um card dizendo que a leitura chega na versão nativa e que perfil, plano e metas saem das respostas, sem números. Na F9: o que é lido nos 30 dias, permitir ou pular | Result, HealthEmpty |
+| `HealthEmpty` | Sem dados do Apple Health | estado `noData` de `(onboarding)/health` | onboarding-polish, health-no-simulated-data | Acesso negado ou sem histórico; o plano usa as respostas. Só alcançável a partir da F9 | Result |
 | `Result` | Seu perfil | `(onboarding)/result` | onboarding-questionnaire, art-character-identity | Radar dos 7 pilares, tipo de reset com o retrato da classe, foco | Plan |
 | `Plan` | Seu plano | `(onboarding)/if-then`, `(onboarding)/plan-review` | onboarding-questionnaire, engine-baseline-frequency | Quests no formato "Depois de X, eu vou Y", com os dias de cada quest na semana 1 (fileira de 7 a partir do Dia 1, só no `if-then`) e, em cada quest de frequência variável, a pergunta "você já faz isso?" com o valor sugerido, que refaz a frequência e os dias da semana 1 (só no `if-then`); plano para obstáculo, troca por alternativa do mesmo pilar | AnchorEdit, JourneySummary |
 | `JourneySummary` | Resumo da jornada | `(onboarding)/journey-summary`, sem artboard | journey-summary | Data do Dia 1 (de hoje até 14 dias à frente) e do Dia 66, semana 1 com N× e os dias marcados, radar dos atributos do Dia 1 com a projeção do Dia 66. Grava o programa ao confirmar, também no refazer do questionário | Contract |
@@ -138,6 +138,7 @@ só; juntar fica fora do corte da `onboarding-polish`.
 flowchart TD
   Welcome --> Q[Perguntas<br/>14 a 23, conforme as áreas]
   Q --> H{Apple Health}
+  H -- antes da F9: sem leitura --> Health
   H -- permitiu --> Health
   H -- negou ou sem dados --> HealthEmpty
   Health --> Result

@@ -384,16 +384,18 @@ Formato de cada item:
   do plano, olhar a fileira de cada card; depois ligar o VoiceOver e passar o dedo pela fileira. Sem isso: o
   `/test` marca esse ponto como 🔒. Para conferir: as iniciais dos dias não cortam, as 7 células cabem na largura
   do card, e o VoiceOver lê de uma vez algo como "Treino de força, 4 vezes por semana: segunda-feira, …".
-- [ ] **Conferir na F9 de onde o treino parte e decidir o que fazer com perfis feitos com dado simulado** — origem: `engine-baseline-frequency` · quando: na F9 (`native-healthkit`)
-  Por quê: o perfil não guarda de onde veio a leitura de saúde, e a revisão semanal usa a fonte do provider em uso.
-  Depois da F9, um perfil feito com o simulado passa a contar como medido nas quests que entram pela revisão. Além
-  disso, com o Apple Health real, 0 treinos medidos vence o B2, e `workoutsPerWeek` conta treinos, não dias
-  distintos (dois treinos no mesmo dia contam 2). Como: no build da F9, com treinos registrados no Apple Health,
-  refazer o questionário com um B2 diferente do medido e ver o treino de força partir dos treinos medidos; depois
-  escolher entre guardar a fonte no perfil, pedir para refazer o questionário na F9 ou aceitar como está, e decidir
-  se 0 treinos medidos deve ceder ao B2. Sem isso: o treino de quem não registra treino no Apple Health começa pela
-  dose, e uma sugestão aceita na revisão pode partir do número simulado. Para conferir: o plano novo mostra o
-  treino de força com a frequência dos treinos medidos (arredondada para baixo, no máximo o alvo da quest).
+- [ ] **Conferir na F9 de onde o treino parte** — origem: `engine-baseline-frequency` · quando: na F9 (`native-healthkit`)
+  Por quê: com o Apple Health real, 0 treinos medidos vence o B2 (`currentTrainingDays`, em
+  `src/engine/planner/training.ts`), e `workoutsPerWeek` conta treinos, não dias distintos (dois treinos no mesmo
+  dia contam 2). Como: no build da F9, com treinos registrados no Apple Health, refazer o questionário com um B2
+  diferente do medido e ver o treino de força partir dos treinos medidos; depois decidir se 0 treinos medidos deve
+  ceder ao B2. Sem isso: o treino de quem não registra treino no Apple Health começa pela dose. Para conferir: o
+  plano novo mostra o treino de força com a frequência dos treinos medidos (arredondada para baixo, no máximo o
+  alvo da quest).
+  A outra metade deste item, o que fazer com perfis feitos com dado simulado, foi resolvida no código pela
+  `health-no-simulated-data` (aguardando merge): o perfil passa a gravar a fonte junto do baseline, a revisão lê
+  essa fonte em vez da do provider (`src/features/review/loadReviewInput.ts`), e um perfil antigo, sem fonte, é
+  lido como `simulated` e nunca conta como medido, nem depois da F9. Conferido lendo o código em 2026-11-16.
 - [ ] **Refazer o questionário para o programa partir dos dias que você já faz cada hábito (opcional)** — origem: `baseline-current-frequency` · quando: quando quiser, depois de abrir a versão com a pergunta "Já faço isso"
   Por quê: a resposta só existe enquanto o plano é montado no onboarding; o programa em andamento não muda. Como:
   Ajustes → "Refazer o questionário"; na tela do plano, tocar em "Já faço isso" em cada quest que você já pratica
@@ -524,6 +526,21 @@ Formato de cada item:
   Por quê: o ícone de reserva só aparece sem a arte, que vai empacotada. Como: com um build sem a arte, abrir a folha
   de energia com o VoiceOver. Sem isso: fica aceito pela leitura do código e pela passada no navegador. Para
   conferir: o VoiceOver lê só o rótulo de cada opção.
+- [ ] **Refazer o questionário para tirar o dado simulado do perfil (opcional)** — origem: `health-no-simulated-data` · quando: quando quiser, depois de abrir a versão sem dados simulados
+  Por quê: o perfil gravado antes desta versão teve os pilares calculados com passos, treinos e sono inventados pelo
+  provider simulado, e eles não são recalculados. Se o programa atual tem a quest "Caminhar", a meta dela também
+  partiu dos passos simulados e continua como está. A revisão semanal já ignora esses números. Como: Ajustes →
+  "Refazer o questionário", responder tudo e confirmar o plano novo no resumo da jornada. Dá para fazer junto com os
+  outros itens de refazer o questionário desta lista. Sem isso: nada quebra, mas o Insight e o Perfil continuam
+  mostrando pilares tirados do simulado. Para conferir: no plano do questionário refeito não aparece a quest
+  "Caminhar", a de meta em passos ("Caminhar depois de uma refeição" é outra quest e pode aparecer), e, se o plano
+  tiver a quest de acordar, o horário dela começa no alvo escolhido em S3.
+- [ ] **Conferir no iPhone a revisão semanal de um programa antigo** — origem: `health-no-simulated-data` · quando: na primeira revisão semanal depois de abrir a versão sem dados simulados
+  Por quê: o perfil gravado no SQLite do iPhone tem o baseline sem a fonte, e esse caso só foi medido no
+  `node:sqlite` dos testes. Como: `pnpm start`, ler o QR com a câmera, abrir o app com o programa em andamento e
+  fazer a revisão da semana quando ela abrir. Sem isso: o `/test` marca esse ponto como 🔒. Para conferir: a revisão
+  abre sem a tela de erro, nenhuma sugestão nem troca oferece "Caminhar" (a de passos), a quest de acordar não mostra o aviso de
+  limite de sono, e o card "Fonte dos dados" nos Ajustes mostra "Nenhuma por enquanto".
 
 ## Feito
 
