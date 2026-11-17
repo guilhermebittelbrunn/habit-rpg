@@ -35,6 +35,7 @@ import {
   type ReminderKind,
   type ResetType,
   type SessionGoal,
+  type ShadowStage,
   type StreakContract,
 } from "./types";
 
@@ -386,6 +387,11 @@ export const ATTRIBUTE_POINTS_PER_COMPLETION = 1;
 
 export const DAY_STREAK_MIN_RATE = 0.8;
 export const STREAK_FORGIVE_AFTER = 3;
+
+/** First streak of each vice shadow stage: strong from 0, weakened from 7, almost beaten from 21. */
+export const SHADOW_STAGE_STARTS: Readonly<Record<ShadowStage, number>> = { strong: 0, weak: 7, fading: 21 };
+/** Stages a vice shadow goes back when the quest's streak resets. */
+export const SHADOW_STAGES_BACK_ON_RESET = 1;
 
 /** Share of the plan the 66-day commitment asks for; provisional until the rule has a source. */
 export const COMMITMENT_MIN_RATE = 0.7;

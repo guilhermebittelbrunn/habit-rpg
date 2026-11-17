@@ -39,7 +39,23 @@ export {
   levelTier,
   xpForLevel,
 } from "./level";
-export { type OverallStreakInput, overallStreak, type QuestStreakInput, questStreak } from "./streaks";
+export {
+  type ShadowChangesInput,
+  shadowChanges,
+  shadowStageFor,
+  type ViceShadowInput,
+  viceOfQuest,
+  viceShadow,
+  visibleShadowChanges,
+} from "./shadow";
+export {
+  type OverallStreakInput,
+  overallStreak,
+  type QuestStreakInput,
+  questStreak,
+  questStreakSteps,
+  type StreakStep,
+} from "./streaks";
 export { type ProgramSummary, type ProgramSummaryInput, programSummary } from "./summary";
 export {
   type CompletionXpInput,

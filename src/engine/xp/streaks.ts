@@ -38,24 +38,43 @@ export interface QuestStreakInput {
   today: LocalDate;
 }
 
+export interface StreakStep {
+  date: LocalDate;
+  /** Streak right after this occurrence. */
+  streak: number;
+}
+
 /**
- * Scheduled occurrences done in a row. One miss right after three or more in a row is forgiven: the streak
- * stays where it was, without growing. A second miss before three new ones resets it.
+ * The streak after each scheduled occurrence up to `today`. One miss right after three or more in a row is
+ * forgiven: the streak stays where it was, without growing. A second miss before three new ones resets it.
+ * Today's occurrence still undone is left out.
  */
-export function questStreak(input: QuestStreakInput): number {
+export function questStreakSteps(input: QuestStreakInput): StreakStep[] {
   validateProgram(input.program);
   validateLocalDate(input.today);
+  const steps: StreakStep[] = [];
   let streak = 0;
   let runSinceMiss = 0;
   for (const date of questOccurrences(input.program, input.weeks, input.questId, input.today)) {
     if (isDoneOn(input.completions, input.questId, date)) {
       streak += 1;
       runSinceMiss += 1;
+    } else if (date === input.today) {
       continue;
+    } else {
+      if (runSinceMiss < STREAK_FORGIVE_AFTER) streak = 0;
+      runSinceMiss = 0;
     }
-    if (date === input.today) continue;
-    if (runSinceMiss < STREAK_FORGIVE_AFTER) streak = 0;
-    runSinceMiss = 0;
+    steps.push({ date, streak });
   }
-  return streak;
+  return steps;
+}
+
+/** Scheduled occurrences done in a row, with the forgiven miss of `questStreakSteps`. */
+export function questStreak(input: QuestStreakInput): number {
+  return lastStreak(questStreakSteps(input));
+}
+
+export function lastStreak(steps: readonly StreakStep[]): number {
+  return steps[steps.length - 1]?.streak ?? 0;
 }

@@ -903,3 +903,24 @@ export interface BackupReminder {
   /** Days from the last backup (or, without one, from the first Day 1) to today. */
   daysSince: number;
 }
+
+export const SHADOW_STAGES = ["strong", "weak", "fading"] as const;
+export type ShadowStage = (typeof SHADOW_STAGES)[number];
+
+/** The shadow of a quest tied to a vice marked in D1 or V1. */
+export interface ViceShadow {
+  questId: QuestId;
+  vice: Vice;
+  stage: ShadowStage;
+  streak: number;
+  /** Occurrences in a row still needed for the next stage; null at the last stage. */
+  toNextStage: number | null;
+}
+
+/** A shadow that changed stage during a reviewed week. */
+export interface ShadowChange {
+  questId: QuestId;
+  vice: Vice;
+  from: ShadowStage;
+  to: ShadowStage;
+}
