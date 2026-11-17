@@ -30,6 +30,7 @@ export * from "./components/QuestControls";
 export * from "./components/RadarChart";
 export * from "./components/ScaleSelector";
 export * from "./components/Scene";
+export * from "./components/SceneBanner";
 export * from "./components/SceneStrip";
 export * from "./components/Screen";
 export * from "./components/SectionLabel";

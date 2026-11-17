@@ -79,6 +79,8 @@ export const SCALE_COLUMNS = 5;
 export const QUEST_SCENE_ASPECT_RATIO = 3 / 2;
 /** Width / height of the square art: vice shadows. */
 export const SQUARE_ART_ASPECT_RATIO = 1;
+/** Width / height of a portrait art file, like the foundation map. */
+export const PORTRAIT_ART_ASPECT_RATIO = 2 / 3;
 
 export const ONBOARDING_SCENE_ASPECT_RATIO = 9 / 16;
 
@@ -317,6 +319,18 @@ export const REVIEW_BAND_HEIGHT = 240;
 
 /** Minimum height of the scene strip across the top of a card. */
 export const SCENE_STRIP_HEIGHT = 72;
+
+/** Height of the region art on the Insight journey card. */
+export const JOURNEY_CARD_ART_HEIGHT = 168;
+
+/** Height of each region's art on the journey screen. */
+export const JOURNEY_REGION_ART_HEIGHT = 184;
+
+/** Side of the character portrait that marks where you are on the journey. */
+export const JOURNEY_MARKER_SIZE = 44;
+
+/** Dark layer over a scene banner in the dim tone, for what is still ahead. */
+export const SCENE_BANNER_DIM_OPACITY = 0.6;
 
 /** Scene thumbnail at the head of the review decision sheet. */
 export const DECISION_THUMB_SIZE = 64;
