@@ -65,7 +65,7 @@ O banco SQLite sobrevive a atualizações e reinstalações, desde que o app nã
 
 ## Questionário
 
-São 14 a 23 perguntas, conforme as áreas escolhidas, contra 29 do original. Ficaram de fora idade, gênero e origem do download. Entraram três perguntas novas: minutos livres por dia (S9), preferência de horário (S10) e momentos fixos da rotina (S11). As duas primeiras limitam o plano ao tempo real disponível; a terceira dá a cada quest uma âncora.
+São 14 a 23 perguntas, conforme as áreas escolhidas, contra 29 do original. Ficaram de fora idade, gênero e origem do download. Altura e peso entram só como resposta opcional (B8), usada apenas no ponto de partida do exercício e nunca mostrada como avaliação. Entraram três perguntas novas: minutos livres por dia (S9), preferência de horário (S10) e momentos fixos da rotina (S11). As duas primeiras limitam o plano ao tempo real disponível; a terceira dá a cada quest uma âncora.
 
 ```mermaid
 flowchart LR
@@ -83,17 +83,20 @@ flowchart LR
   AH --> P["Plano se–então<br/>+ revisão"]
 ```
 
-Só aparecem os blocos das áreas marcadas em A2; o bloco de vícios (V1) entra quando Disciplina não foi escolhida.
+B2 e B5 a B8 ficam no bloco base: aparecem para todos, porque movimento entra no plano mesmo sem a área Saúde. Só aparecem os blocos das áreas marcadas em A2; o bloco de vícios (V1) entra quando Disciplina não foi escolhida.
 
 | ID | Pergunta | Opções | Quando aparece | Sinal gerado |
 | --- | --- | --- | --- | --- |
 | A1 | Como está sua vida agora? | Satisfeito · Bem, quero melhorar · Nem bem nem mal · Triste · No fundo do poço | Sempre | `estado` 1–5 |
 | A2 | Quais áreas precisam de atenção? (até 3, em ordem) | Saúde e forma física · Saúde mental · Disciplina e hábitos · Carreira e produtividade · Estudo · Relacionamentos · Propósito · Crise e reconstrução | Sempre | `areas[]` com peso 3/2/1 |
 | B1 | Objetivo de saúde | Perder peso · Ganhar força · Condicionamento · Energia e sono · Aparência | Área Saúde | `objetivo` |
-| B2 | Nível físico atual | Iniciante · Inconsistente · Às vezes · Já ativo | Área Saúde | `nivelFisico` 1–4 |
+| B2 | Quantos dias por semana você se exercita hoje? | Nenhum · 1 dia · 2 ou 3 dias · 4 dias ou mais | Sempre (bloco base) | `diasTreino`; "Nenhum" liga a vaga de movimento |
 | B3 | Maior obstáculo | Sem tempo · Sem motivação · Não sei começar · Desisto rápido · Lesão | Área Saúde | `bloqueio` |
 | B4 | Limitações físicas (várias) | Joelho · Tornozelo · Quadril · Costas · Ombro · Articulações · Coração ou respiração · Nenhuma | Área Saúde | `restricoes[]` (filtra quests) |
-| B5 | Equipamentos (vários) | Academia · Bicicleta · Piscina · Nenhum | Área Saúde | `equipamentos[]` |
+| B5 | O que você tem em casa para se exercitar? (vários) | Esteira · Bicicleta ou ergométrica · Halteres ou kettlebell · Elástico · Barra fixa · Nenhum | Sempre (bloco base) | `equipamentosCasa[]` |
+| B6 | A que você tem acesso fora de casa? (vários) | Academia · Piscina · Parque ou rua · Nenhum | Sempre (bloco base) | `acessos[]` |
+| B7 | Que tipo de exercício você prefere? (vários) | Caminhar na rua · Correr · Esteira em casa · Bicicleta · Musculação · Treino em casa com o peso do corpo · Natação · Alongamento ou yoga | Sempre (bloco base) | `modalidades[]` |
+| B8 | Altura, peso e atividade nos últimos 3 meses (opcional) | altura (cm) · peso (kg) · Parado · Caminhadas leves · Algum treino · Treino regular · Prefiro não informar | Sempre (bloco base) | ponto de partida da esteira e da caminhada |
 | C1 | O que mais afeta sua mente? | Ansiedade · Estresse · Tristeza · Solidão · Raiva | Área Mental | `mente` |
 | C2 | Como você lida hoje? | Nada · Celular · Exercício · Conversar · Substâncias | Área Mental | `enfrentamento` |
 | D1 | Mau hábito principal | Redes sociais · Pornografia · Cigarro · Games · Junk food · Álcool · Procrastinação | Área Disciplina | `vicios[0]` |
@@ -109,11 +112,12 @@ Só aparecem os blocos das áreas marcadas em A2; o bloco de vícios (V1) entra 
 | S4 | Como é sua alimentação? | Saudável · Inconsistente · Conveniência · Não penso nisso | Sempre | `alimentacao` 1–4 |
 | S5 | O quanto seus dias são previsíveis? | Muito · Quase sempre · Muda toda semana · Turnos · Caótico | Sempre | `ritmo` (espalha ou concentra dias) |
 | S6 | Qual frase te descreve? | Travo no básico · Preciso de estrutura · Já sou disciplinado · Quero alta performance | Sempre | `disciplina` 1–4 |
-| S7 | Confiança de manter a rotina por 7 dias | 1 a 10 | Sempre | `confianca` |
+| S7 | Qual a sua confiança de cumprir o plano nos dias que você escolheu? | 1 a 10 | Sempre | `confianca` |
 | S8 | Como gosta de ser desafiado? | Leve · Gradual · Puxado · Máximo | Sempre | `desafio` 1–4 |
 | S9 | Quantos minutos por dia você tem para hábitos? | 15 · 30 · 45 · 60+ | Sempre | `orcamentoMin` |
 | S10 | Quando prefere fazer as quests? | Manhã · Tarde · Noite · Tanto faz | Sempre | horário padrão dos lembretes |
 | S11 | Quais destes momentos acontecem todo dia, mais ou menos no mesmo horário? (vários) | Acordar · Café da manhã · Chegar ao trabalho · Almoço · Chegar em casa · Jantar · Escovar os dentes à noite · Deitar | Sempre | ancoras\[\] (gatilho de cada quest) |
+| S12 | Em quais dias da semana você consegue praticar seus hábitos? (vários) | Seg · Ter · Qua · Qui · Sex · Sáb · Dom, com os atalhos Dias úteis, Seg/Qua/Sex e Todos | Sempre | `diasDisponiveis[]` (teto das quests de prática) |
 | H1 | O que dá sentido aos seus dias? | Fé ou espiritualidade · Ajudar outras pessoas · Construir algo · Família · Ainda estou descobrindo | Área Propósito | foco\_proposito |
 
 Depois das perguntas vem a tela do Apple Health, que lê 30 dias de passos, distância, treinos e sono (seção Integração com Apple Health).
@@ -162,7 +166,7 @@ Empate no pilar mais fraco: vence o pilar da área escolhida primeiro em A2.
 
 ## Catálogo de quests
 
-O catálogo inicial tem 32 quests. Cada uma alimenta exatamente 2 atributos, tem uma meta inicial e uma meta da semana 10, e pode ser concluída pelo Apple Health quando houver dados. Os atributos são CON (confiança), FOC (foco), DIS (disciplina), STR (força) e WIS (sabedoria).
+O catálogo inicial tem 33 quests. Cada uma alimenta exatamente 2 atributos, tem uma meta inicial e uma meta da semana 10, e pode ser concluída pelo Apple Health quando houver dados. Os atributos são CON (confiança), FOC (foco), DIS (disciplina), STR (força) e WIS (sabedoria).
 
 | ID | Quest | Pilar | Atributos | Meta inicial → semana 10 | Frequência inicial | Auto-conclusão |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -178,6 +182,7 @@ O catálogo inicial tem 32 quests. Cada uma alimenta exatamente 2 atributos, tem
 | forca | Treino de força (academia) | Body | STR + DIS | 30 → 50 min | 2× → 4× | Treinos |
 | corrida | Caminhada ou corrida | Body | STR + CON | 1 → 5 km | 2× → 3× | Distância |
 | bike | Pedalar | Body | STR + FOC | 20 → 45 min | 1× → 3× | Treinos |
+| esteira | Esteira em casa | Body | STR + CON | Sessão de tempo e velocidade: ponto de partida por B8 → 30 min e +2,0 km/h | 2× → 4× | Manual |
 | alongar | Alongamento ou mobilidade | Body | STR + FOC | 5 → 15 min | 3× → 5× | Manual |
 | refeicao | Refeição com proteína e vegetais | Fuel | STR + CON | 1 → 2 refeições | 3× → 7× | Manual |
 | meditar | Meditar | Mind | CON + WIS | 10 → 25 min | 3× → 6× | Mindfulness |
@@ -203,7 +208,7 @@ Na v1, as quests de escrita ou de tempo (diário, gratidões, planejar, revisão
 
 **Quests de quantidade.** A água aceita registro parcial, em passos de 250 ml. A quest conta como concluída quando o total do dia chega à meta, com o XP normal; o parcial não vale XP. Um passo de 250 ml cumpre a versão mínima. Quando o Apple Health também informar a água (F9), vale o maior entre o total marcado à mão e o lido, para o mesmo copo não contar duas vezes. As outras quests de quantidade continuam com conclusão única.
 
-**Filtros:** `restricoes[]` remove quests de impacto (corrida com joelho, tornozelo ou quadril; flexões com ombro; abdominais com costas). `equipamentos[]` libera força e bike. Junk food e procrastinação não viram abstinência: entram como `refeicao` e `foco`.
+**Filtros:** `restricoes[]` remove quests de impacto (corrida com joelho, tornozelo ou quadril; flexões com ombro; abdominais com costas). `equipamentos[]` libera força e bike. Junk food e procrastinação não viram abstinência: entram como `refeicao` e `foco`. A esteira só entra para quem marcou esteira em B5. Quests da modalidade marcada em B7 somam 0,2 à pontuação (número provisório, sem fonte).
 
 **Campos extras de cada quest** (vindos da Base de conhecimento)
 
@@ -224,11 +229,15 @@ O plano da semana 1 sai de oito passos fixos, aplicados em ordem, e respeita doi
 7. **Âncora:** cada quest recebe um momento de S11, de preferência a sua `ancoraPadrao`; se ela não foi marcada, a âncora mais próxima do horário preferido (S10). No máximo 2 quests por âncora.
 8. **Plano se–então e revisão:** as duas telas finais do questionário, onde você confirma, troca ou remove cada quest.
 
+**Vaga de movimento.** Com B2 = Nenhum, entra uma quest de movimento que não sai no corte, como a base e o sono: a esteira, se B5 tem esteira e B7 tem esteira ou caminhar; senão `post_meal_walk`; com limitação de joelho ou quadril, `stretching`.
+
 **Pontuação de cada candidata**
 
 ```latex
 \text{score} = 0{,}5 \cdot \text{casa com foco ou áreas} + 0{,}3 \cdot \frac{100 - \text{pilar da quest}}{100} + 0{,}2 \cdot \text{atributo ainda não coberto}
 ```
+
+O "atributo ainda não coberto" não conta os atributos da base universal (passo 1). Sem isso, água e redes cobrem STR, CON, FOC e DIS, e nenhuma quest de Body ganha esse bônus.
 
 **Nível de dose.** Sai da média de S8 (desafio), S6 (disciplina) e da confiança S7 convertida para 1–4, arredondada, mais o ajuste do tipo de reset. O resultado fica entre 1 e 4.
 
@@ -245,6 +254,7 @@ O plano da semana 1 sai de oito passos fixos, aplicados em ordem, e respeita doi
 - Uma quest de N× por semana fica em dias espaçados (≈ 7/N dias de intervalo). Cada quest tem um deslocamento diferente, para que as de 3× não caiam todas nos mesmos dias.
 - **Dias fixos:** os dias de cada quest se repetem toda semana. Quando a frequência sobe, entra um dia novo e os antigos ficam (69% das pessoas iam à academia nos mesmos dias da semana; Buyalskaya, 2023).
 - **Manhã primeiro:** com S10 = Tanto faz, quests novas vão para âncoras da manhã (alongamento virou hábito em 106 dias de manhã contra 154 à noite; Singh, 2024).
+- **Dias disponíveis (S12):** as quests de frequência menor que 7× no catálogo só caem nos dias marcados em S12; as de 7× (água, sono, redes, abstinência e as demais diárias) seguem todos os dias. A frequência inicial é no máximo o número de dias marcados menos 1 (mínimo 1), e a rampa só soma dias dentro deles. Sem resposta, valem os 7 dias.
 - Com S5 = Caótico ou Turnos, o app sugere os dias, mas a quest fica flexível: vale qualquer dia da semana até cumprir N.
 - `acordar` não conta no Dia 1.
 
@@ -261,6 +271,8 @@ Toda semana, cada quest sobe um passo em direção à meta, e só avança se voc
 Horários andam 15 minutos por passo (acordar 9:30 → 7:15 em 9 passos, como no original). A frequência segue a mesma regra, de 1 em 1 dia.
 
 **Semanas 1–3, só a versão mínima.** Toda quest nova começa pela `versaoMinima`, porque ações simples se automatizam mais rápido. A rampa da meta começa na semana 4 da quest. Horários de sono são a exceção: andam 15 min por semana desde o início.
+
+**Esteira.** A meta é uma sessão de tempo e velocidade; a distância é calculada. No dia, você registra o que fez (tempo e velocidade, ou só a distância), e a quest conta se o registro atinge o tempo ou a distância da meta. Versão mínima: 10 minutos na velocidade de partida. Ponto de partida pela atividade de B8, ou "parado" se B8 indicar peso alto para a altura: parado, 15 min a 4,5 km/h; caminhadas leves, 20 min a 5,0 km/h; algum treino, 20 min a 6,0 km/h; treino regular, 25 min a 7,5 km/h. Sem B8, vale o nível de B2. Da semana 4 em diante, cada semana aprovada soma 5 minutos até 30; depois, 0,3 km/h por semana até +2,0 km/h sobre a velocidade de partida. Números provisórios, sem fonte.
 
 **Limite do sono:** a rampa de `acordar` e `dormir` para quando o sono medido fica abaixo de 7 h por uma semana, e nunca leva o horário para antes do que você precisa. O cronotipo é em parte genético; forçar demais dá errado.
 
@@ -289,6 +301,7 @@ Horários andam 15 minutos por passo (acordar 9:30 → 7:15 em 9 passos, como no
 - **O Dia 66 não é a linha de chegada:** quests ainda não graduadas seguem para o ciclo seguinte, partindo das metas atingidas. As graduadas ficam em "Hábitos formados", com marcação diária opcional.
 - **Ciclo seguinte:** zeram o Dia N, a fase e o contrato; continuam XP, nível, atributos e hábitos formados.
 - **Troca de fase visível:** na primeira abertura do Dia 22 e do Dia 45, uma tela explica a fase que começa. A fase atual aparece no Insight, ao lado de "Dia N de 66".
+- **Companheiro:** uma raposa com a cauda em chama acompanha o personagem. Ela cresce com a fase (filhote na fundação, jovem na construção, adulta na consolidação) e aparece em forma de chama nas celebrações. É só visual; não mexe em regra, XP nem plano.
 - **Mudança de vida** (casa nova, emprego novo, viagem longa): o app sugere refazer o questionário. As âncoras antigas somem, e é também uma janela para largar maus hábitos (Wood e Rünger, 2016).
 
 ## Recursos extras do motor
@@ -338,6 +351,7 @@ Cada quest concluída vale 25 XP e +1 ponto em cada um dos seus 2 atributos, a m
 
 - **Streak geral:** dias seguidos com pelo menos 80% das quests do dia.
 - **Streak por quest:** ocorrências agendadas seguidas concluídas (dias sem a quest não quebram). Uma falta isolada, depois de 3 cumprimentos seguidos, não zera o streak: faltar um dia não teve custo duradouro na formação do hábito (Lally, 2010).
+- **Sombra do vício:** cada quest ligada a um vício de D1 ou V1 tem uma sombra com três estágios pelo streak da quest: forte de 0 a 6, enfraquecida de 7 a 20, quase vencida de 21 em diante. Quando a quest gradua, a sombra some. Quando o streak zera, a sombra volta um estágio. É só visual; não muda XP nem plano.
 - **Contrato:** você escolhe uma meta de 7, 14, 30 ou 50 dias no fim do onboarding; ao atingi-la, recebe o bônus de marco. Só o marco do contrato paga bônus e abre a tela do marco, que aparece ao fechar o dia, depois de "Dia completo" e "Subiu de nível". Se o streak quebrar antes da meta, o app não avisa: o contrato continua valendo para o próximo streak.
 
 ## Integração com Apple Health
@@ -359,6 +373,8 @@ O app lê 6 tipos de dado para montar o ponto de partida e concluir quests sozin
 - `passos` e `corrida`: a soma do dia atinge a meta.
 - `forca` e `bike`: um treino do tipo certo com pelo menos 80% da duração-alvo.
 - O app confere ao abrir e em segundo plano (`subscribeToChanges`); você sempre pode marcar ou desmarcar à mão.
+
+**Antes da fase nativa:** até a F9 o app não lê dados de saúde. Sem dado real, perfil, plano e metas saem só das respostas. Dado simulado nunca entra no perfil, no plano, nas metas nem na revisão; ele existe só em teste e em desenvolvimento. A tela de saúde do onboarding diz que a leitura chega na versão nativa.
 
 **Sem dados:** sono só aparece com Apple Watch ou app de sono. Sem ele, os horários vêm das respostas e as quests de sono ficam manuais, como o original faz ("Not in Apple Health. Your answers cover this.").
 
