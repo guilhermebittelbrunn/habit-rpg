@@ -17,7 +17,9 @@ import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { ReviewRepository } from "@/data/repositories/ReviewRepository";
 import { SETTINGS_KEYS, SettingsRepository } from "@/data/repositories/SettingsRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
+import { answersBuilder } from "@/engine/__tests__/fixtures/builders";
 import { nextCycle } from "@/engine/progression";
+import { deriveSignals } from "@/engine/questionnaire";
 import type { WeekReviewResult } from "@/engine/types";
 import { programSummary } from "@/engine/xp";
 import { backupDocumentFixture, backupTablesFixture } from "./backupFixtures";
@@ -285,6 +287,42 @@ describe("BackupRepository", () => {
         D1: ["porn"],
         F1: ["read_more"],
       });
+    });
+
+    it("WA-R9: backup da versão 4 com S12 seg, qua e sex volta com os mesmos dias, sem virar os 7", async () => {
+      const tables = backupTablesFixture();
+      const [first, latest] = tables.answers;
+      if (!first || !latest) throw new Error("fixture without answers");
+      const v4Payload = answersBuilder({ S12: ["fri", "mon", "wed"] });
+      const answers = [first, { ...latest, questionnaire_version: 4, payload: JSON.stringify(v4Payload) }];
+      const document = backupDocumentFixture({ ...tables, answers });
+
+      await repo.replaceAll(parseBackup(serializeBackup(document)), NOW);
+      const stored = await new AnswersRepository(db).getLatest();
+      if (!stored) throw new Error("no answers");
+
+      expect(stored.questionnaireVersion).toBe(4);
+      expect(stored.answers.S12).toEqual(["fri", "mon", "wed"]);
+      expect(deriveSignals(stored.answers).availableWeekdays).toEqual([1, 3, 5]);
+    });
+
+    it("WA-R13: backup da versão 4 com S12 vazia importa, mas a resposta não vira sinal", async () => {
+      const tables = backupTablesFixture();
+      const [first, latest] = tables.answers;
+      if (!first || !latest) throw new Error("fixture without answers");
+      const answers = [
+        first,
+        { ...latest, questionnaire_version: 4, payload: JSON.stringify(answersBuilder({ S12: [] })) },
+      ];
+      const document = backupDocumentFixture({ ...tables, answers });
+
+      await repo.replaceAll(parseBackup(serializeBackup(document)), NOW);
+      const stored = await new AnswersRepository(db).getLatest();
+      if (!stored) throw new Error("no answers");
+
+      expect(() => deriveSignals(stored.answers)).toThrow(
+        expect.objectContaining({ code: "INVALID_ANSWERS" }),
+      );
     });
 
     it("backup com baseline sem fonte importa e o perfil é lido como simulado", async () => {

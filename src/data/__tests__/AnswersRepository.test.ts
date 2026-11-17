@@ -169,6 +169,50 @@ describe("AnswersRepository", () => {
     });
   });
 
+  describe("respostas gravadas na versão 3", () => {
+    const V3_PAYLOAD: Answers = ANSWERS;
+
+    async function insertV3(isDraft: 0 | 1 = 0): Promise<void> {
+      await db.run(
+        "INSERT INTO answers (questionnaire_version, payload, created_at, is_draft) VALUES (?, ?, ?, ?)",
+        [3, JSON.stringify(V3_PAYLOAD), "2026-11-01T10:00:00.000Z", isDraft],
+      );
+    }
+
+    it("WA-R9: getLatest lê a linha da versão 3 com os 7 dias", async () => {
+      await insertV3();
+      const latest = await repo.getLatest();
+      if (!latest) throw new Error("no answers");
+
+      expect(latest.questionnaireVersion).toBe(3);
+      expect(latest.answers.S12).toEqual(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
+      expect(deriveSignals(latest.answers).availableWeekdays).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    });
+
+    it("WA-R9: a leitura da versão 3 não reescreve a linha gravada", async () => {
+      await insertV3();
+      await repo.getLatest();
+
+      expect(await db.get("SELECT questionnaire_version, payload FROM answers")).toEqual({
+        questionnaire_version: 3,
+        payload: JSON.stringify(V3_PAYLOAD),
+      });
+    });
+
+    it("WA-R9: getDraft descarta o rascunho da versão 3, e o próximo saveDraft regrava na versão atual", async () => {
+      await insertV3(1);
+
+      expect(await repo.getDraft()).toBeNull();
+
+      await repo.saveDraft({ A1: "sad" }, new Date("2026-11-09T10:05:00.000Z"));
+
+      expect(await db.get("SELECT COUNT(*) AS total FROM answers WHERE is_draft = 1")).toEqual({ total: 1 });
+      expect(await db.get("SELECT questionnaire_version FROM answers WHERE is_draft = 1")).toEqual({
+        questionnaire_version: 4,
+      });
+    });
+  });
+
   describe("rascunho", () => {
     const PARTIAL: Answers = { A1: "sad", A2: ["health"], B1: ["lose_weight"] };
 
