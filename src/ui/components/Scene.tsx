@@ -97,17 +97,24 @@ export interface SceneThumbProps {
   focus: SceneFocus;
   size: number;
   faded?: boolean;
+  /** Width / height of the image file; quest scenes by default. */
+  aspectRatio?: number;
 }
 
 /** Square crop of a quest scene; plain surface without an image or when it fails to load. */
-export function SceneThumb({ source, focus, size, faded = false }: SceneThumbProps) {
+export function SceneThumb({ source, focus, size, faded = false, aspectRatio }: SceneThumbProps) {
   const [failed, setFailed] = useState(false);
 
   return (
     <View style={[styles.thumb, { width: size, height: size }]} {...hiddenFromAccessibility}>
       {source != null && !failed ? (
         <>
-          <SceneImage source={source} focus={focus} onFailed={() => setFailed(true)} />
+          <SceneImage
+            source={source}
+            focus={focus}
+            aspectRatio={aspectRatio}
+            onFailed={() => setFailed(true)}
+          />
           {faded ? <SceneFade /> : null}
         </>
       ) : null}

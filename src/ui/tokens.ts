@@ -77,6 +77,8 @@ export const SCALE_COLUMNS = 5;
 
 /** Width / height of a quest scene file; cards and the quest screen crop it around a focus point. */
 export const QUEST_SCENE_ASPECT_RATIO = 3 / 2;
+/** Width / height of the square art: vice shadows. */
+export const SQUARE_ART_ASPECT_RATIO = 1;
 
 export const ONBOARDING_SCENE_ASPECT_RATIO = 9 / 16;
 
@@ -172,6 +174,12 @@ export const CHAIN_CONNECTOR_WIDTH = 2;
 export const CHAIN_CONNECTOR_HEIGHT = 10;
 
 export const NOTICE_THUMB_SIZE = 56;
+
+/** Side of a vice shadow's art on the quest screen. */
+export const SHADOW_ART_SIZE = 112;
+
+/** Opacity of a shadow drawn with the art of an earlier stage, dimmer the further it stands; provisional. */
+export const SHADOW_FALLBACK_OPACITY = { weak: 0.7, fading: 0.45 } as const;
 
 /** Scene at the top of the quest screen; the content rises over its bottom edge. */
 export const QUEST_HERO_HEIGHT = 300;
