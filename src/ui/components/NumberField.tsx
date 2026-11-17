@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
-import { parseWholeNumber } from "../numberText";
+import { formatDecimal, parseDecimal, parseWholeNumber, sanitizeDecimalText } from "../numberText";
 import { colors, DISABLED_OPACITY, MIN_TOUCH_SIZE, radius, space, typography } from "../tokens";
 import { AppText } from "./AppText";
 
@@ -17,9 +17,22 @@ export interface NumberFieldProps {
   disabled?: boolean;
   accessibilityLabel: string;
   onChange: (value: number | null) => void;
+  /** Decimal places accepted; 0 (default) keeps whole numbers. */
+  decimals?: number;
+  /** Separator shown in decimal values. Typing accepts "," and ".". */
+  decimalSeparator?: string;
 }
 
-/** A whole-number field with its unit beside it. Only digits get in; an empty field reports null. */
+const DECIMAL_SEPARATOR = /[.,]/;
+
+function decimalText(value: number | null, separator: string): string {
+  return value === null ? "" : formatDecimal(value, separator);
+}
+
+/**
+ * A number field with its unit beside it. Only digits get in, plus one separator when `decimals` allows it; an
+ * empty field reports null.
+ */
 export function NumberField({
   label,
   unit,
@@ -31,10 +44,28 @@ export function NumberField({
   disabled = false,
   accessibilityLabel,
   onChange,
+  decimals = 0,
+  decimalSeparator = ".",
 }: NumberFieldProps) {
   // Red only after leaving the field: typing the "1" of "170" must not flag an error.
   const [blurred, setBlurred] = useState(false);
   const showError = invalid && blurred;
+  const isDecimal = decimals > 0;
+  // A decimal field keeps the typed text: "4," must survive until the next digit.
+  const [text, setText] = useState(() => decimalText(value, decimalSeparator));
+  const [textValue, setTextValue] = useState(value);
+  if (isDecimal && value !== textValue) {
+    setTextValue(value);
+    if (parseDecimal(text) !== value) setText(decimalText(value, decimalSeparator));
+  }
+
+  const changeDecimal = (typed: string) => {
+    const clean = sanitizeDecimalText(typed, decimals).replace(DECIMAL_SEPARATOR, decimalSeparator);
+    const parsed = parseDecimal(clean);
+    setText(clean);
+    setTextValue(parsed);
+    onChange(parsed);
+  };
 
   return (
     <View style={[styles.field, disabled && styles.disabled]}>
@@ -43,11 +74,11 @@ export function NumberField({
       </AppText>
       <View style={[styles.box, showError && styles.boxInvalid]}>
         <TextInput
-          value={value === null ? "" : String(value)}
-          onChangeText={(text) => onChange(parseWholeNumber(text))}
+          value={isDecimal ? text : value === null ? "" : String(value)}
+          onChangeText={isDecimal ? changeDecimal : (typed) => onChange(parseWholeNumber(typed))}
           onBlur={() => setBlurred(true)}
-          inputMode="numeric"
-          keyboardType="number-pad"
+          inputMode={isDecimal ? "decimal" : "numeric"}
+          keyboardType={isDecimal ? "decimal-pad" : "number-pad"}
           maxLength={maxLength}
           editable={!disabled}
           accessibilityLabel={accessibilityLabel}
