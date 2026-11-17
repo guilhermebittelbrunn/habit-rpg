@@ -52,8 +52,12 @@ export function useQuestDetailText(): QuestDetailText {
 
   const minimal = (questId: QuestId) => t(`quests.${questId}.minimal`);
 
-  /** Goal of a week: the minimal version in words in the minimal phase; null for yes/no quests. */
+  /**
+   * Goal of a week: the minimal version in words in the minimal phase (a session keeps its time and speed); null
+   * for yes/no quests.
+   */
   const weekGoal = (questId: QuestId, display: GoalDisplay, week: QuestWeekGoal): string | null => {
+    if (week.session !== null) return goalText(display, week.session.minutes, week.session);
     if (week.minimalPhase) return minimal(questId);
     return week.goal === null ? null : goalText(display, week.goal);
   };
@@ -63,6 +67,9 @@ export function useQuestDetailText(): QuestDetailText {
   return {
     dayLabel: (relative, date) => (relative ? t(`quest.detail.day.${relative}`) : shortDate(date)),
     dayValue: (quest) => {
+      const session =
+        quest.session === null ? null : goalText(quest.goalDisplay, quest.session.minutes, quest.session);
+      if (session !== null) return session;
       if (quest.minimalPhase || quest.difficultMinimal) return minimal(quest.questId);
       const goal = quest.dayGoal === null ? null : goalText(quest.goalDisplay, quest.dayGoal);
       return goal ?? t("quest.detail.checkGoal");

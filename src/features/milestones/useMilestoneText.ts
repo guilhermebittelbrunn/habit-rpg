@@ -87,7 +87,7 @@ export function useMilestoneText(): MilestoneText {
     carryLabel: t("milestones.cycleEnd.carryLabel"),
     inProgressItem: (quest) => {
       const frequency = t("review.result.frequency", { count: quest.frequency });
-      const goal = quest.goal === null ? null : goalText(quest.goalDisplay, quest.goal);
+      const goal = quest.goal === null ? null : goalText(quest.goalDisplay, quest.goal, quest.session);
       return t("milestones.cycleEnd.inProgressItem", {
         name: t(`quests.${quest.questId}.name`),
         goal: goal ? t("review.result.goalWithFrequency", { goal, frequency }) : frequency,

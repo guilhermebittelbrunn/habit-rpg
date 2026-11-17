@@ -75,11 +75,14 @@ export function useReviewText(): ReviewText {
 
   function weekGoal(questId: QuestId, display: GoalDisplay, view: WeekGoalView): string {
     const frequency = t("review.result.frequency", { count: view.frequency });
+    const session = view.session === null ? null : goalText(display, view.session.minutes, view.session);
+    const minimal = () =>
+      session === null
+        ? t("review.result.minimal", { minimal: t(`quests.${questId}.minimal`) })
+        : t("review.result.minimalSession", { session });
     const goal = view.minimalPhase
-      ? t("review.result.minimal", { minimal: t(`quests.${questId}.minimal`) })
-      : view.goal === null
-        ? null
-        : goalText(display, view.goal);
+      ? minimal()
+      : (session ?? (view.goal === null ? null : goalText(display, view.goal)));
     return goal === null ? frequency : t("review.result.goalWithFrequency", { goal, frequency });
   }
 

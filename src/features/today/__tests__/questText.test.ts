@@ -43,6 +43,7 @@ function boardQuest(overrides: Partial<BoardQuest> = {}): BoardQuest {
     goalDisplay: { kind: "amount", unit: "count", limit: false },
     streak: 0,
     amount: null,
+    session: null,
     ...overrides,
   };
 }
@@ -207,5 +208,44 @@ describe("useQuestText: quantidade da água", () => {
 
     expect(useQuestText().meta(water())).toEqual(["1.75 of 2 L"]);
     expect(useQuestText().amountStep(water())).toBe("250 ml");
+  });
+});
+
+describe("useQuestText: sessão da esteira", () => {
+  const treadmill = (overrides: Partial<BoardQuest>) =>
+    boardQuest({ questId: "treadmill", goalDisplay: { kind: "session" }, frequency: 3, ...overrides });
+
+  it("nas semanas 1 a 3 o card mostra a versão mínima com tempo, velocidade e distância", async () => {
+    await instance.changeLanguage("pt-BR");
+    const quest = treadmill({ minimalPhase: true, dayGoal: 10, session: { minutes: 10, speedKmh: 4.5 } });
+
+    expect(useQuestText().goal(quest)).toBe("Versão mínima: 10 min a 4,5 km/h (≈ 0,8 km)");
+  });
+
+  it("depois da fase mínima o card mostra a meta da sessão", async () => {
+    await instance.changeLanguage("pt-BR");
+    const quest = treadmill({ dayGoal: 30, session: { minutes: 30, speedKmh: 5.4 } });
+
+    expect(useQuestText().meta(quest)).toEqual(["Meta: 30 min a 5,4 km/h (≈ 2,7 km)", "3× por semana"]);
+  });
+
+  it("5,0 km/h sai com a casa decimal, nos dois idiomas", async () => {
+    const quest = treadmill({ dayGoal: 20, session: { minutes: 20, speedKmh: 5 } });
+
+    await instance.changeLanguage("pt-BR");
+    expect(useQuestText().goal(quest)).toBe("Meta: 20 min a 5,0 km/h (≈ 1,7 km)");
+    await instance.changeLanguage("en");
+    expect(useQuestText().goal(quest)).toBe("Goal: 20 min at 5.0 km/h (≈ 1.7 km)");
+  });
+
+  it("dia difícil na fase de velocidade pede a sessão mínima na velocidade de partida", async () => {
+    await instance.changeLanguage("en");
+    const quest = treadmill({ difficultMinimal: true, dayGoal: 10, session: { minutes: 10, speedKmh: 4.5 } });
+
+    expect(useQuestText().meta(quest)).toEqual([
+      "Minimal version: 10 min at 4.5 km/h (≈ 0.8 km)",
+      "Half the XP",
+      "3× a week",
+    ]);
   });
 });

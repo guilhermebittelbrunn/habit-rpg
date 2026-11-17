@@ -46,6 +46,7 @@ function boardQuest(overrides: Partial<BoardQuest> = {}): BoardQuest {
     goalDisplay: COUNT,
     streak: 0,
     amount: null,
+    session: null,
     ...overrides,
   };
 }
@@ -56,6 +57,7 @@ function weekGoal(overrides: Partial<QuestWeekGoal> = {}): QuestWeekGoal {
     goal: 15,
     frequency: 3,
     minimalPhase: false,
+    session: null,
     done: 2,
     scheduled: 3,
     inProgress: false,
@@ -229,6 +231,46 @@ describe("useQuestDetailText: meta por semana", () => {
     await instance.changeLanguage("en");
     expect(useQuestDetailText().weekGoalA11y("push_ups", COUNT, week)).toBe(
       "Week 4, in progress: 15 reps, 3×, 1 of 3 done",
+    );
+  });
+});
+
+describe("useQuestDetailText: sessão da esteira", () => {
+  const SESSION: GoalDisplay = { kind: "session" };
+
+  it("o primeiro tile mostra tempo, velocidade e distância, também na versão mínima", async () => {
+    await instance.changeLanguage("pt-BR");
+    const text = useQuestDetailText();
+
+    expect(
+      text.dayValue(
+        boardQuest({
+          questId: "treadmill",
+          goalDisplay: SESSION,
+          minimalPhase: true,
+          dayGoal: 10,
+          session: { minutes: 10, speedKmh: 4.5 },
+        }),
+      ),
+    ).toBe("10 min a 4,5 km/h (≈ 0,8 km)");
+    expect(
+      text.dayValue(
+        boardQuest({
+          questId: "treadmill",
+          goalDisplay: SESSION,
+          dayGoal: 30,
+          session: { minutes: 30, speedKmh: 5.4 },
+        }),
+      ),
+    ).toBe("30 min a 5,4 km/h (≈ 2,7 km)");
+  });
+
+  it("o histórico mostra a sessão de cada semana", async () => {
+    await instance.changeLanguage("en");
+    const week = weekGoal({ goal: 30, session: { minutes: 30, speedKmh: 4.8 } });
+
+    expect(useQuestDetailText().weekGoalValue("treadmill", SESSION, week)).toBe(
+      "30 min at 4.8 km/h (≈ 2.4 km) · 3× · 2/3",
     );
   });
 });
