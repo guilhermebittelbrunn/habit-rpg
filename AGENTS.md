@@ -98,9 +98,15 @@ src/data/
 
 - `HealthProvider` é uma interface: `getBaseline(days, until)` (a data final vem por parâmetro; o provider não lê relógio), `getDailySummary(date)`, `getSleep(range)`,
   `writeMindfulSession(session)`, `subscribe(onChange)`, e o campo `source`, que diz de onde vêm os dados
-  (`simulated` no mock, `appleHealth` no HealthKit). Os Ajustes mostram essa fonte.
-- `MockHealthProvider` (padrão até a F9) devolve dados determinísticos configuráveis — inclusive o caso
-  "sem dados de sono".
+  (`simulated` no mock, `appleHealth` no HealthKit). Os Ajustes mostram "Nenhuma por enquanto" para qualquer
+  fonte que não seja `appleHealth`.
+- `MockHealthProvider` (padrão até a F9) começa **sem dados** (cenário `noData`). Os outros cenários
+  (`typical`, `noSleep` e `shortSleep`, com números determinísticos, e `denied`, sem dados e com a escrita
+  recusada) se ligam por `EXPO_PUBLIC_MOCK_HEALTH_SCENARIO`, só em desenvolvimento e teste
+  (`EXPO_PUBLIC_MOCK_HEALTH_SCENARIO=typical pnpm web --clear`).
+- O motor só usa leitura com fonte `appleHealth` (`src/engine/health.ts`): perfil, plano, metas, sugestões,
+  trocas e o limite de sono da revisão ignoram dado simulado. O baseline gravado no perfil leva a fonte junto,
+  e linha antiga sem fonte é lida como `simulated`.
 - `HealthKitProvider` (F9) é a única que importa `@kingstinct/react-native-healthkit`.
 - Permissão negada ou dado ausente **nunca** quebra o fluxo: a quest fica manual e a tela explica.
 
