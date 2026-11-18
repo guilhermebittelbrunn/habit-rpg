@@ -662,6 +662,8 @@ export interface BoardQuest extends DayQuest {
   streak: number;
   /** null for quests without partial amounts. */
   amount: QuestAmountView | null;
+  /** Completing, undoing, skipping and recording are open for this quest on the day. */
+  editable: boolean;
 }
 
 /** Progress of a quest that accepts partial amounts. */

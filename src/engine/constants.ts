@@ -32,6 +32,7 @@ import {
   PILLARS,
   type Pillar,
   type QuestId,
+  type QuestStatus,
   type ReminderKind,
   type ResetType,
   type SessionGoal,
@@ -410,6 +411,9 @@ export const COMMITMENT_MIN_RATE = 0.7;
 export const DIFFICULT_DAY_ENERGY: Energy = "low";
 
 export const EDITABLE_PAST_DAYS = 1;
+
+/** Statuses a review gives to a quest the person takes out of the plan; such a quest takes no more changes. */
+export const REVIEW_CLOSED_STATUSES: readonly QuestStatus[] = ["paused", "removed"];
 
 /** Size of one tap for quests that accept partial amounts, in the goal's unit. Only water has one. */
 export const AMOUNT_STEP_BY_QUEST: Readonly<Partial<Record<QuestId, number>>> = { water: 0.25 };

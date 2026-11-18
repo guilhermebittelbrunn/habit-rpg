@@ -46,6 +46,7 @@ function boardQuest(overrides: Partial<BoardQuest> = {}): BoardQuest {
     goalDisplay: COUNT,
     streak: 0,
     amount: null,
+    editable: true,
     session: null,
     ...overrides,
   };

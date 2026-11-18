@@ -23,7 +23,7 @@ import type {
   SessionLogView,
   SessionRecord,
 } from "../types";
-import { requireEditableDay } from "./access";
+import { requireEditableQuest } from "./access";
 import { isDoneOn, type ProgramState, questsForDay } from "./day";
 import { invalidProgress } from "./validate";
 
@@ -108,7 +108,7 @@ export function isSessionEntryValid(entry: SessionEntry): boolean {
  * short of a done quest takes the completion back, as removing a step of water does.
  */
 export function planSessionLog(input: SessionLogInput): SessionLogChange {
-  requireEditableDay(input.program, input.today, input.date);
+  requireEditableQuest(input);
   if (!isSessionEntryValid(input.entry)) throw invalidProgress("session");
   const dayQuest = questsForDay(input).find((quest) => quest.questId === input.questId);
   if (!dayQuest || dayQuest.session === null) throw invalidProgress("quest");
