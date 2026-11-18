@@ -42,6 +42,7 @@ não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o f
 | Região do mapa da jornada (3) | 2:3 (fundação) e 3:2 | 800 × 1200 px e 1200 × 800 px | WebP | 250 KB | `assets/illustrations/journey/map_{foundation,building,consolidation}.webp` |
 | Companheiro, retrato e espírito (4) | 1:1 | 612 × 612 px | WebP | 100 KB | `assets/illustrations/companion/companion_{kit,young,adult,spirit}.webp` |
 | Companheiro, cena (3) | 3:2 | cerca de 752 × 497 px | WebP | 100 KB | `assets/illustrations/companion/companion_{lace,notebook,fistbump}.webp` |
+| Capa de capítulo (11) | paisagem (1 a 8) e retrato (9, 10 e epílogo) | 455 × 300 a 580 × 340 px e 470 × 580 a 470 × 600 px | WebP | 100 KB | `assets/illustrations/chapters/chapter_{1..10,epilogue}.webp` |
 
 O nome do arquivo é o id da quest como está no catálogo (`src/engine/catalog/quests.ts`), por exemplo
 `phone_out_of_bedroom.webp`. O `pnpm test` reprova arquivo com nome desconhecido, extensão diferente de `.webp`, peso
@@ -113,8 +114,16 @@ falta a medalha. Com a entrada em `null`, o lugar volta ao visual anterior: Perf
 card do companheiro, `rescue` no resgate, `review_intro` na revisão, `celebration` no dia completo e nível e marco sem o
 espírito. `companion_bed` e `companion_sheet` ficam só em `docs/design/scenes/rpg/`, porque nenhuma tela usa as duas.
 
-Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 92 imagens somam cerca de 4,85 MB; no
-limite de peso, chegariam a cerca de 10,40 MB.
+As capas dos capítulos ficam em `chapters/`, no registro `CHAPTER_ART` (`src/features/illustrations/chapterArt.ts`).
+São cópias sem recompressão das originais de `docs/design/scenes/rpg/`, com o mesmo nome; dá para conferir com `cmp`.
+A abertura da revisão da semana N mostra `chapter_<N>`, o fim do ciclo mostra `chapter_10` e o contrato do ciclo
+seguinte, `chapter_epilogue`. A capa fica no espaço acima do texto, na própria proporção, e só é recortada quando não
+cabe. A proporção de cada arquivo fica em `CHAPTER_ART_ASPECT_RATIO` e o foco do recorte, em `CHAPTER_ART_FOCUS`. Com a
+entrada em `null`, a tela volta ao visual anterior: `companion_notebook` na revisão, `cycle_end` no fim do ciclo e o
+contrato sem epílogo.
+
+Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 103 imagens somam cerca de 5,39 MB; no
+limite de peso, chegariam a cerca de 11,50 MB.
 
 ## Composição
 
