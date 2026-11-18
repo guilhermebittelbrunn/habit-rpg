@@ -1,7 +1,7 @@
 ---
 id: weekly-availability
 title: Dias da semana disponíveis para os hábitos
-status: in-progress
+status: done
 roadmap: F2
 value: alto
 effort: M
@@ -68,6 +68,8 @@ quests abaixo de 7× seguem esses dias, menos o acordar (`schedule.ts:17`). A pa
 em `src/engine/__tests__/planner.test.ts`, `weeklyReview.test.ts`, `currentDays.test.ts`, `nextCycle.test.ts` e
 `answersUpgrade.test.ts`. A feature passou por analyze, develop, review e test sem falha
 (`docs/features/weekly-availability/STATE.md`). Para fechar falta o merge em `main`.
+
+Nota da auditoria de 2026-11-17 contra `main` (`fac903a`, PR #9, com o working tree limpo): conferi de novo os seis itens no código de `main`. Uma correção na nota acima: as linhas `:128`, `:370` e `:378` de `src/engine/progression/review.ts` chamam `availableDays`, e o `startDayLimit` da revisão está em `:382`; em `compose.ts`, `availableDays` está em `:37` e `startDayLimit` em `:41`. A spec passa a `done` e fica arquivada com a feature. Os roteiros WA-P1 a WA-P3 (`docs/PENDING.md:558`, `:565` e `:570`) seguem abertos e não fazem parte do corte.
 
 ### Telas
 

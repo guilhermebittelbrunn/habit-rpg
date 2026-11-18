@@ -1,7 +1,7 @@
 ---
 id: vice-shadows
 title: Sombras dos vícios
-status: in-progress
+status: done
 roadmap: F8
 value: médio
 effort: M
@@ -65,6 +65,8 @@ artes ainda faltam, os estágios enfraquecido e quase vencido de junk food, álc
 Deriva: a sombra também some em quest removida ou encerrada, não só na graduada (`viceShadow`,
 `src/engine/xp/shadow.ts:66`), por decisão do orquestrador no review. O PRODUCT-SPEC § XP › Streaks (linha 354) só fala
 da graduação; o texto proposto está na tabela "Texto atrás do código" do `BACKLOG.md`.
+
+Nota da auditoria de 2026-11-17 contra `main` (`fac903a`, PR #9, com o working tree limpo): conferi de novo os cinco itens no código de `main`. Correção de linhas na nota acima: a escolha da arte com fallback é `viceShadowArt`, em `src/features/illustrations/viceArt.ts:71` a `:79`, e a arte do resgate é `rescueArt`, em `viceArt.ts:87`, chamada em `src/features/today/TodayNotices.tsx:52`; a tela da quest recebe a sombra de `src/features/quest/useQuestDetail.ts:72`. A spec passa a `done` e fica arquivada com a feature. As seis artes que faltam (`docs/PENDING.md:605`) e a conferência da sombra da pornografia (`:613`) seguem abertas e não fazem parte do corte.
 
 ### Telas
 

@@ -683,6 +683,91 @@ describe("âncora (passo 7)", () => {
     ]);
     expect(anchorsOf(plan)).toEqual(["wake_up", "wake_up", "breakfast"]);
   });
+
+  describe("acordar no horário", () => {
+    const wakeEarlier = (anchors: QuestionnaireSignals["anchors"]) =>
+      input({ sleepHelp: "wake_earlier", wakeTarget: "between_6_7", anchors });
+
+    it("acordar no horário fica em Acordar mesmo com as 2 vagas ocupadas", () => {
+      const plan = composePlan(wakeEarlier(["wake_up", "breakfast"]), [
+        select("water", "base"),
+        select("social_media", "base"),
+        select("wake_on_time", "sleep"),
+      ]);
+      expect(anchorsOf(plan)).toEqual(["wake_up", "wake_up", "wake_up"]);
+    });
+
+    it("acordar no horário conta na carga de Acordar", () => {
+      const plan = composePlan(wakeEarlier(["wake_up", "breakfast"]), [
+        select("water", "base"),
+        select("social_media", "base"),
+        select("wake_on_time", "sleep"),
+        select("stretching"),
+      ]);
+      expect(anchorsOf(plan)).toEqual(["wake_up", "wake_up", "wake_up", "breakfast"]);
+    });
+
+    it("o acordar ocupa uma das 2 vagas de Acordar: a quest seguinte de Acordar vai para o Café", () => {
+      const plan = composePlan(wakeEarlier(["wake_up", "breakfast"]), [
+        select("water", "base"),
+        select("wake_on_time", "sleep"),
+        select("stretching"),
+      ]);
+      expect(anchorsOf(plan)).toEqual(["wake_up", "wake_up", "breakfast"]);
+    });
+
+    it("sem Acordar marcada, acordar no horário segue a âncora marcada com vaga mais próxima", () => {
+      const plan = composePlan(wakeEarlier(["lunch", "dinner"]), [
+        select("water", "base"),
+        select("social_media", "base"),
+        select("wake_on_time", "sleep"),
+      ]);
+      expect(anchorsOf(plan)).toEqual(["lunch", "lunch", "dinner"]);
+    });
+
+    it("âncora escolhida pela pessoa vence a regra do acordar", () => {
+      const plan = composePlan(wakeEarlier(["wake_up", "lunch"]), [
+        select("water", "base"),
+        select("social_media", "base"),
+        select("wake_on_time", "sleep", { anchor: "lunch" }),
+      ]);
+      expect(anchorsOf(plan)).toEqual(["wake_up", "wake_up", "lunch"]);
+    });
+  });
+});
+
+describe("frases observadas com S2 = Acordar mais cedo", () => {
+  const anchoredQuests = (anchors: QuestionnaireSignals["anchors"]) =>
+    buildPlan(input({ sleepHelp: "wake_earlier", wakeTarget: "between_6_7", anchors })).quests.map(
+      (item) => `${item.questId}@${item.anchor}`,
+    );
+
+  it("Acordar e Café marcados: o acordar não vai para depois do café da manhã", () => {
+    expect(anchoredQuests(["wake_up", "breakfast"])).toEqual([
+      "water@wake_up",
+      "social_media@wake_up",
+      "wake_on_time@wake_up",
+      "reading@breakfast",
+    ]);
+  });
+
+  it("Acordar, Almoço e Deitar marcados: o acordar não vai para depois do almoço", () => {
+    expect(anchoredQuests(["wake_up", "lunch", "bedtime"])).toEqual([
+      "water@wake_up",
+      "social_media@wake_up",
+      "wake_on_time@wake_up",
+      "reading@bedtime",
+    ]);
+  });
+
+  it("Acordar e Jantar marcados: o acordar não vai para depois do jantar", () => {
+    expect(anchoredQuests(["wake_up", "dinner"])).toEqual([
+      "water@wake_up",
+      "social_media@wake_up",
+      "wake_on_time@wake_up",
+      "reading@dinner",
+    ]);
+  });
 });
 
 describe("distribuição na semana", () => {

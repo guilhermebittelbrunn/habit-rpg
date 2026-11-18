@@ -1,7 +1,7 @@
 ---
 id: exercise-baseline
 title: Movimento garantido para quem é sedentário
-status: in-progress
+status: done
 roadmap: F2
 value: alto
 effort: M
@@ -70,6 +70,8 @@ nula, que o corte não tira (`src/engine/planner/select.ts:78`, `:79` e `:114`).
 (`docs/features/exercise-baseline/STATE.md`). Para fechar falta o merge em `main`. Depois desta spec, a
 `exercise-modality-treadmill` subiu o questionário para a versão 5 e trocou a vaga pela esteira quando ela é elegível
 (`src/engine/planner/select.ts:118`), como a própria spec previa.
+
+Nota da auditoria de 2026-11-17 contra `main` (`fac903a`, PR #9, com o working tree limpo): conferi de novo os cinco itens no código de `main`, nas mesmas linhas da nota acima (`src/engine/questionnaire/questions.ts:197`, `upgrade.ts:43`, `src/engine/planner/select.ts:48`, `:78`, `:79`, `:114` e `:118`, testes em `planner.test.ts:1488` e `:1504`). A spec passa a `done` e fica arquivada com a feature. O roteiro EB-P2 do iPhone (`docs/PENDING.md:551`) segue aberto e não faz parte do corte.
 
 ### Telas
 

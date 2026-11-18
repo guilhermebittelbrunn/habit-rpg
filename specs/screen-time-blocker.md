@@ -10,7 +10,7 @@ expo_go: não
 depends_on: [native-healthkit]
 contends_on: [app.json, package.json]
 feature: -
-updated: 2026-11-13
+updated: 2026-11-17
 ---
 
 # Bloqueio de redes sociais pelo Tempo de Uso do iOS
@@ -36,8 +36,8 @@ dentro do app e, se der, concluir a quest sozinho.
 
 ## O que já existe no repo
 
-- `src/engine/catalog/quests.ts:26`: a quest `redes` (id `social_media` no código), com meta de uso que desce (`isUsageLimit` em
-  `src/engine/planner/goals.ts:119`).
+- `src/engine/catalog/quests.ts:27`: a quest `redes` (id `social_media` no código), com meta de uso que desce (`isUsageLimit` em
+  `src/engine/planner/goals.ts:178`).
 - `src/health/types.ts:42`: o `HealthProvider` é a única porta para dados do aparelho; não lê Tempo de Uso.
 - Nenhum módulo nativo de Tempo de Uso, nenhuma extensão de app e nenhuma capability além das do Expo.
 - **Lacuna:** tudo.

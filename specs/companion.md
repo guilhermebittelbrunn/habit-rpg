@@ -8,9 +8,9 @@ effort: M
 area: [assets, ui, app, i18n]
 expo_go: sim
 depends_on: []
-contends_on: [app/(tabs)/today.tsx]
+contends_on: [src/features/today/TodayNotices.tsx, src/features/illustrations/viceArt.ts]
 feature: -
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # Companheiro raposa
@@ -37,13 +37,18 @@ avanço nos 66 dias também aparece nele.
 - `docs/design/scenes/rpg/`: folha da raposa (`companion_sheet`), os estágios (`companion_kit`,
   `companion_young`, `companion_adult`, `companion_spirit`) e quatro cenas com o personagem
   (`companion_lace`, `companion_notebook`, `companion_fistbump`, `companion_bed`).
+- Desde a PR #9 (`fac903a`), a arte do aviso de resgate vem de `rescueArt` (`src/features/illustrations/viceArt.ts:87`,
+  chamada em `src/features/today/TodayNotices.tsx:52`): uma quest de vício em resgate mostra a sombra da recaída
+  (`vice_relapse`), e as outras quests, a cena de resgate de sempre. A troca por `companion_lace` passa por essa
+  função. Nota da auditoria de 2026-11-17.
 - **Lacuna:** o companheiro no app.
 
 ## Proposta — corte mínimo
 
 - [ ] O Perfil mostra o companheiro no estágio da fase atual: filhote na fundação, jovem na construção,
       adulto na consolidação.
-- [ ] O aviso de resgate usa `companion_lace` no lugar da arte atual.
+- [ ] O aviso de resgate de uma quest que não é de vício usa `companion_lace` no lugar da cena de resgate atual. A
+      quest de vício em resgate continua com a sombra da recaída (`vice_relapse`).
 - [ ] A abertura da revisão usa `companion_notebook`.
 - [ ] "Dia completo" usa `companion_fistbump`; "Subiu de nível" e a tela do marco mostram `companion_spirit`
       ao lado do personagem.
@@ -55,7 +60,7 @@ avanço nos 66 dias também aparece nele.
 
 ### Fora do corte
 
-- Nome escolhido pela pessoa.
+- Nome escolhido pela pessoa no app: o nome é fixo.
 - Falas do companheiro.
 - Aparências alternativas da raposa (conceito em `docs/design/concepts/cosmetics_draft_2.webp`, item de v2).
 
@@ -72,7 +77,9 @@ avanço nos 66 dias também aparece nele.
 
 - A arte de resgate atual (`rescue`) e a de abertura da revisão (`review_intro`) deixam de aparecer. Elas
   continuam como fallback.
-- Disputa `app/(tabs)/today.tsx` com outras specs da Hoje.
+- Disputa o aviso de resgate com outras specs da Hoje. O `contends_on` mudou na auditoria de 2026-11-17: a arte do
+  resgate é escolhida em `rescueArt` (`src/features/illustrations/viceArt.ts:87`) e desenhada em
+  `src/features/today/TodayNotices.tsx:52`; `app/(tabs)/today.tsx` só repassa o aviso.
 
 ## Sinais de pronto
 
@@ -83,4 +90,10 @@ avanço nos 66 dias também aparece nele.
 
 Decidido em 2026-11-16, com as recomendações desta spec. A regra do companheiro entrou no PRODUCT-SPEC.
 
-- Nome do companheiro: **aberta**. Um nome fixo, igual em pt-BR e en, escolhido por você antes do `/analyze`.
+Decidido por você em 2026-11-17, com as recomendações da auditoria:
+
+- Nome do companheiro: **Brasa**, igual em pt-BR e en.
+- Resgate de quest de vício: a quest de vício mantém `vice_relapse`, e só as outras quests trocam a cena de resgate
+  por `companion_lace`. O corte mínimo acima já reflete isso.
+
+Sem pergunta aberta.

@@ -20,6 +20,7 @@ export {
   reviewCelebrations,
   type StreakMilestoneCelebration,
 } from "./celebrations";
+export { companionStage } from "./companion";
 export { contractOptions, keptContract, needsContract, reachedMilestones } from "./contract";
 export {
   type CompletionPlan,

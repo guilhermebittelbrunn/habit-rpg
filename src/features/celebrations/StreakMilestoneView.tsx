@@ -23,6 +23,7 @@ import {
   typography,
 } from "@/ui";
 import { CELEBRATION_SCENE_FOCUS, celebrationScene, streakMedal, WHOLE_IMAGE } from "../illustrations/scenes";
+import { CompanionSpirit } from "./CompanionSpirit";
 import { useCelebrationText } from "./useCelebrationText";
 
 export interface StreakMilestoneViewProps {
@@ -30,6 +31,9 @@ export interface StreakMilestoneViewProps {
   leaving: boolean;
   onDone(): void;
 }
+
+/** The flame with the number below it, the hero the spirit sits beside when the medal art is missing. */
+const FLAME_HERO_HEIGHT = MEDAL_ICON_SIZE + space[1] + typography.display.lineHeight;
 
 function MilestoneHero({ contract }: { contract: number }) {
   return (
@@ -43,6 +47,7 @@ function MilestoneHero({ contract }: { contract: number }) {
           </AppText>
         </View>
       </PopIn>
+      <CompanionSpirit heroSize={FLAME_HERO_HEIGHT} placement="beside" />
     </View>
   );
 }
@@ -63,10 +68,14 @@ function MedalHero({
   contract: number;
   space: HeroSpace;
 }) {
+  const medalSize = medalSizeFor(free);
   return (
     <PopIn durationMs={MEDAL_POP_DURATION_MS} fromScale={MEDAL_POP_FROM_SCALE}>
       <View style={styles.heroContent}>
-        <CroppedImage source={medal} crop={WHOLE_IMAGE} size={medalSizeFor(free)} />
+        <View>
+          <CroppedImage source={medal} crop={WHOLE_IMAGE} size={medalSize} />
+          <CompanionSpirit heroSize={medalSize} />
+        </View>
         <AppText variant="display" style={styles.number}>
           {contract}
         </AppText>

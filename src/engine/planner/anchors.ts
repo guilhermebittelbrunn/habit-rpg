@@ -1,4 +1,4 @@
-import { MAX_QUESTS_PER_ANCHOR, PREFERRED_TIME_ANCHOR } from "../constants";
+import { MAX_QUESTS_PER_ANCHOR, PREFERRED_TIME_ANCHOR, WAKE_QUEST } from "../constants";
 import { ANCHORS, type Anchor } from "../questionnaire/options";
 import type { Quest, QuestionnaireSignals } from "../types";
 
@@ -29,10 +29,13 @@ export function createAnchorPicker(signals: QuestionnaireSignals): (quest: Quest
     const reference = marked.includes(quest.anchorDefault)
       ? quest.anchorDefault
       : PREFERRED_TIME_ANCHOR[signals.preferredTime];
+    // Waking up is the cue of the wake quest itself, so it stays on that anchor even when the anchor is full.
+    const pinned =
+      quest.id === WAKE_QUEST && marked.includes(quest.anchorDefault) ? quest.anchorDefault : undefined;
     const withRoom = marked.filter((anchor) => (load.get(anchor) ?? 0) < MAX_QUESTS_PER_ANCHOR);
     // With every marked anchor full, the quest still gets one: a quest without an anchor has no cue.
     const anchor =
-      chosen ?? nearest(withRoom, reference) ?? nearest(marked, reference) ?? quest.anchorDefault;
+      chosen ?? pinned ?? nearest(withRoom, reference) ?? nearest(marked, reference) ?? quest.anchorDefault;
     load.set(anchor, (load.get(anchor) ?? 0) + 1);
     return anchor;
   };

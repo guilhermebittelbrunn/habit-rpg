@@ -18,6 +18,7 @@ import smokingWeakArt from "../../../assets/illustrations/vices/vice_smoking_wea
 import socialMediaFadingArt from "../../../assets/illustrations/vices/vice_social_media_fading.webp";
 import socialMediaStrongArt from "../../../assets/illustrations/vices/vice_social_media_strong.webp";
 import socialMediaWeakArt from "../../../assets/illustrations/vices/vice_social_media_weak.webp";
+import { COMPANION_ART, type CompanionArtSources, companionScene } from "./companionArt";
 import {
   EXTRA_ART,
   type ExtraArtSources,
@@ -83,14 +84,21 @@ export interface RescueArt extends SceneArt {
   aspectRatio?: number;
 }
 
-/** A vice quest in rescue shows the relapse shadow; any other quest keeps the rescue scene. */
+/**
+ * A vice quest in rescue shows the relapse shadow; any other quest, or a vice quest without that art, shows the
+ * fox pulling the lace; without it, the rescue scene.
+ */
 export function rescueArt(
   questId: QuestId,
   vice: Vice | null,
   art: ViceArtSources = VICE_ART,
   extras: ExtraArtSources = EXTRA_ART,
+  companion: CompanionArtSources = COMPANION_ART,
 ): RescueArt {
   const relapse = pickScene(art, "vice_relapse");
-  if (vice === null || relapse === null) return rescueNoticeScene(questId, extras);
-  return { source: relapse, focus: VICE_ART_FOCUS, aspectRatio: SQUARE_ART_ASPECT_RATIO };
+  if (vice !== null && relapse !== null) {
+    return { source: relapse, focus: VICE_ART_FOCUS, aspectRatio: SQUARE_ART_ASPECT_RATIO };
+  }
+  const lace = companionScene("companion_lace", companion);
+  return lace.source !== null ? lace : rescueNoticeScene(questId, extras);
 }

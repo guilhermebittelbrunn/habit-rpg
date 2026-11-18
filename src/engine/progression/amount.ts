@@ -8,7 +8,7 @@ import type {
   QuestAmountView,
   QuestId,
 } from "../types";
-import { requireEditableDay } from "./access";
+import { requireEditableQuest } from "./access";
 import { isDoneOn, type ProgramState, questsForDay } from "./day";
 import { invalidProgress } from "./validate";
 
@@ -48,7 +48,7 @@ function reaches(amount: number, goal: number): boolean {
  * reaches the day's goal, and removing a step below the goal of a done quest takes the completion back.
  */
 export function planAmountChange(input: AmountChangeInput): AmountChange {
-  requireEditableDay(input.program, input.today, input.date);
+  requireEditableQuest(input);
   const step = amountStepOf(input.questId);
   if (step === null) throw invalidProgress("quest");
   if (!(Number.isFinite(input.current) && input.current >= 0)) throw invalidProgress("amount");

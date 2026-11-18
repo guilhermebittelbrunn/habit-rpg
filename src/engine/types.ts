@@ -662,6 +662,8 @@ export interface BoardQuest extends DayQuest {
   streak: number;
   /** null for quests without partial amounts. */
   amount: QuestAmountView | null;
+  /** Completing, undoing, skipping and recording are open for this quest on the day. */
+  editable: boolean;
 }
 
 /** Progress of a quest that accepts partial amounts. */
@@ -932,6 +934,10 @@ export interface BackupReminder {
 
 export const SHADOW_STAGES = ["strong", "weak", "fading"] as const;
 export type ShadowStage = (typeof SHADOW_STAGES)[number];
+
+/** Stages of the fox companion, smallest first. */
+export const COMPANION_STAGES = ["kit", "young", "adult"] as const;
+export type CompanionStage = (typeof COMPANION_STAGES)[number];
 
 /** The shadow of a quest tied to a vice marked in D1 or V1. */
 export interface ViceShadow {

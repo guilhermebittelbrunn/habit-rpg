@@ -95,7 +95,8 @@ export default function TodayScreen() {
   const programFinished = board.access === "outside" && isToday && data.summary.phase === "after";
   const allDone = tab === "todo" && board.fullDay && isToday;
   const checkinOpen = sheet?.kind === "checkin" || (sheet === null && prompt.due);
-  const skipQuest = sheet?.kind === "skip" && editable ? findQuest(board.todo, sheet.questId) : null;
+  const skipCandidate = sheet?.kind === "skip" && editable ? findQuest(board.todo, sheet.questId) : null;
+  const skipQuest = skipCandidate?.editable ? skipCandidate : null;
   const rescue = boardIsSelected
     ? board.rescue
         .filter((questId) => questId !== feedback.celebrating?.questId)

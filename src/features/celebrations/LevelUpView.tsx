@@ -21,6 +21,7 @@ import {
 } from "@/ui";
 import { characterPortrait, hasTierPortrait } from "../illustrations/scenes";
 import { AttributeRow } from "./AttributeRow";
+import { CompanionSpirit } from "./CompanionSpirit";
 import { useCelebrationText } from "./useCelebrationText";
 
 export interface LevelUpViewProps {
@@ -52,6 +53,7 @@ function LevelHero({ celebration, space: free }: { celebration: LevelUpCelebrati
         <PopIn durationMs={FACE_POP_DURATION_MS}>
           <CelebrationPortrait source={portrait.source} crop={portrait.crop} size={faceSize} />
         </PopIn>
+        <CompanionSpirit heroSize={faceSize} bottomInset={span - badgeTop} />
       </View>
       <View style={[styles.badge, { top: badgeTop, left: (span - LEVEL_BADGE_SIZE) / 2 }]}>
         <PopIn durationMs={BADGE_POP_DURATION_MS} delayMs={BADGE_POP_DELAY_MS}>

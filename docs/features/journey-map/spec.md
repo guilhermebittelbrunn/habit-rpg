@@ -1,7 +1,7 @@
 ---
 id: journey-map
 title: Mapa da jornada dos 66 dias
-status: in-progress
+status: done
 roadmap: F5
 value: médio
 effort: P
@@ -50,6 +50,8 @@ Nota da auditoria incremental de 2026-11-17 (branch `guilhermebittelbrunn/cycle-
 Tocar abre `app/journey.tsx`. As três artes têm de 164 a 199 KB (`assets/illustrations/journey/`). A feature passou
 por analyze, develop, review e test sem falha (`docs/features/journey-map/STATE.md`). Para fechar falta o merge em
 `main`; o JM-P1 do iPhone (`docs/PENDING.md:620`) não bloqueia.
+
+Nota da auditoria de 2026-11-17 contra `main` (`fac903a`, PR #9, com o working tree limpo): conferi de novo os quatro itens no código de `main`, nas mesmas linhas da nota acima; a rota `journey` está registrada em `app/_layout.tsx:51`. A spec passa a `done` e fica arquivada com a feature. O roteiro JM-P1 do iPhone (`docs/PENDING.md:620`) segue aberto e não faz parte do corte.
 
 ### Telas
 

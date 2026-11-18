@@ -1,6 +1,7 @@
 import { daysBetween } from "../calendar";
-import { EDITABLE_PAST_DAYS } from "../constants";
-import type { DayAccess, Energy, LocalDate, ProgramInfo } from "../types";
+import { EDITABLE_PAST_DAYS, REVIEW_CLOSED_STATUSES } from "../constants";
+import type { DayAccess, Energy, LocalDate, ProgramInfo, ProgramQuest, QuestId } from "../types";
+import { programQuestOf } from "./day";
 import { invalidProgress, validateLocalDate, validateProgram } from "./validate";
 import { isInProgram } from "./weeks";
 
@@ -53,4 +54,26 @@ export function checkinPromptDue(input: CheckinPromptInput): boolean {
 /** Throws `INVALID_PROGRESS_INPUT` on `date` when the day no longer accepts changes, as at midnight. */
 export function requireEditableDay(program: ProgramInfo, today: LocalDate, date: LocalDate): void {
   if (!isEditableDay(dayAccess(program, today, date))) throw invalidProgress("date");
+}
+
+/** A status only leaves `active` when a review is saved, so a paused or removed quest is past that review. */
+export function isClosedByReview(quest: ProgramQuest): boolean {
+  return REVIEW_CLOSED_STATUSES.includes(quest.status);
+}
+
+export interface QuestEditInput {
+  program: ProgramInfo;
+  quests: readonly ProgramQuest[];
+  today: LocalDate;
+  date: LocalDate;
+  questId: QuestId;
+}
+
+/**
+ * Throws `INVALID_PROGRESS_INPUT` on `date` when the day no longer accepts changes, then on `quest` when a review
+ * took the quest out of the plan, even on the last day of the reviewed week while it is still yesterday.
+ */
+export function requireEditableQuest(input: QuestEditInput): void {
+  requireEditableDay(input.program, input.today, input.date);
+  if (isClosedByReview(programQuestOf(input.quests, input.questId))) throw invalidProgress("quest");
 }

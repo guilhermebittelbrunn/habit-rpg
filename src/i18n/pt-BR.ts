@@ -450,6 +450,7 @@ const ptBR = {
       distanceOnly: "{{distance, number(maximumFractionDigits: 2)}} km",
       met: "Conta como feito",
       metTodo: "Atinge a meta do dia, mas a quest está a fazer",
+      metClosed: "Atingiu a meta do dia, mas o dia fechou sem conclusão",
       short: "Abaixo da meta de {{goal}}",
       shortDone: "Abaixo da meta de {{goal}}, mas a quest está feita",
       log: "Registrar sessão",
@@ -577,6 +578,10 @@ const ptBR = {
       label: "Contrato cumprido",
       value: "{{days}} dias seguidos",
       a11y: "Contrato de {{days}} dias seguidos cumprido",
+    },
+    companion: {
+      label: "Companheiro",
+      a11y: "Companheiro {{name}}. {{stage}}.",
     },
     day: {
       label: "Dia",
@@ -1551,6 +1556,14 @@ const ptBR = {
     message_someone: "Mandar mensagem para alguém próximo",
     rehearsed_refusal: "Recusar com uma frase já ensaiada",
   },
+  companion: {
+    name: "Brasa",
+    stage: {
+      kit: "Filhote de raposa",
+      young: "Raposa jovem",
+      adult: "Raposa adulta",
+    },
+  },
   shadows: {
     name: {
       social_media: "sombra das redes",
@@ -1576,7 +1589,8 @@ const ptBR = {
       porn: "Cada dia agendado sem pornografia a enfraquece.",
       smoking: "Cada dia agendado sem fumar a enfraquece.",
       gaming: "Cada dia agendado dentro do limite de games a enfraquece.",
-      junk_food: "A refeição equilibrada toma o lugar da junk food: cada dia cumprido enfraquece a sombra.",
+      junk_food:
+        "A refeição com proteína e vegetais toma o lugar da junk food: cada dia cumprido enfraquece a sombra.",
       alcohol: "Cada dia agendado sem beber a enfraquece.",
       procrastination:
         "O bloco de foco toma o lugar da procrastinação: cada dia cumprido enfraquece a sombra.",

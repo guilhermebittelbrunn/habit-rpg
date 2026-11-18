@@ -452,6 +452,7 @@ const en: Dictionary = {
       distanceOnly: "{{distance, number(maximumFractionDigits: 2)}} km",
       met: "Counts as done",
       metTodo: "Reaches the day's goal, but the quest is still to do",
+      metClosed: "Reached the day's goal, but the day closed without completion",
       short: "Below the goal of {{goal}}",
       shortDone: "Below the goal of {{goal}}, but the quest is done",
       log: "Log session",
@@ -579,6 +580,10 @@ const en: Dictionary = {
       label: "Contract kept",
       value: "{{days}} days in a row",
       a11y: "{{days}}-day streak contract kept",
+    },
+    companion: {
+      label: "Companion",
+      a11y: "Companion {{name}}. {{stage}}.",
     },
     day: {
       label: "Day",
@@ -1546,6 +1551,14 @@ const en: Dictionary = {
     message_someone: "Text someone close",
     rehearsed_refusal: "Say no with a line you rehearsed",
   },
+  companion: {
+    name: "Brasa",
+    stage: {
+      kit: "Fox kit",
+      young: "Young fox",
+      adult: "Adult fox",
+    },
+  },
   shadows: {
     name: {
       social_media: "social media shadow",
@@ -1571,7 +1584,8 @@ const en: Dictionary = {
       porn: "Every scheduled day without porn weakens it.",
       smoking: "Every scheduled day without smoking weakens it.",
       gaming: "Every scheduled day within your gaming limit weakens it.",
-      junk_food: "A balanced meal takes the place of junk food: every day you do it weakens the shadow.",
+      junk_food:
+        "A meal with protein and vegetables takes the place of junk food: every day you do it weakens the shadow.",
       alcohol: "Every scheduled day without drinking weakens it.",
       procrastination:
         "A focus block takes the place of procrastination: every day you do it weakens the shadow.",

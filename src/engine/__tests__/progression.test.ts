@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addDays } from "@/engine/calendar";
 import { QUEST_CATALOG } from "@/engine/catalog";
 import { EngineError } from "@/engine/errors";
-import { planGoal } from "@/engine/planner";
+import { composePlan, planGoal } from "@/engine/planner";
 import {
   addWeekDay,
   applyReviewChoices,
@@ -45,6 +45,7 @@ import { overallStreak } from "@/engine/xp";
 import {
   baselineBuilder,
   plannerInputBuilder,
+  planToProgram,
   profileBuilder,
   programInfoBuilder,
   programQuestBuilder,
@@ -1096,6 +1097,62 @@ describe("revisão semanal (R100 a R114)", () => {
         days: [0, 1, 2, 3, 4],
         flexible: false,
         rampSteps: 0,
+      });
+    });
+
+    describe("acordar no horário em Acordar", () => {
+      const wakeEarlierProgram = (wakeAnchor: "wake_up" | "lunch") => {
+        const planner = plannerInputBuilder({
+          signals: signalsBuilder({
+            sleepHelp: "wake_earlier",
+            wakeTarget: "between_6_7",
+            anchors: ["wake_up", "lunch"],
+            dailyMinutes: 60,
+          }),
+        });
+        const { program, quests } = planToProgram(
+          composePlan(planner, [
+            { questId: "water", step: "base", score: null },
+            { questId: "wake_on_time", step: "sleep", score: null, anchor: wakeAnchor },
+            { questId: "reading", step: "focus", score: null, anchor: "lunch" },
+          ]),
+        );
+        const week = weekPlanBuilder(
+          4,
+          (["water", "wake_on_time", "reading"] as const).map((questId) => weekItemBuilder(questId)),
+        );
+        const input: WeekReviewInput = {
+          ...reviewInputBuilder({ planner, program, quests }),
+          week,
+          completions: allDone(week),
+          notes: { reading: { automaticity: 8, liking: null } },
+          previous: { reading: { done: 5, scheduled: 5, automaticity: 9, liking: null } },
+        };
+        const result = reviewWeek(input);
+        return applyReviewChoices(input, result, {
+          acceptSuggestion: true,
+          swaps: [],
+          pause: [],
+          remove: [],
+        });
+      };
+
+      it("na revisão, a quest aceita não entra em Acordar quando o acordar já completa a âncora", () => {
+        const applied = wakeEarlierProgram("wake_up");
+
+        expect(applied.addedQuests.map(({ questId, anchor }) => `${questId}@${anchor}`)).toEqual([
+          "plan_day@lunch",
+        ]);
+      });
+
+      it("a revisão não move o acordar gravado fora de Acordar", () => {
+        const applied = wakeEarlierProgram("lunch");
+
+        expect(applied.addedQuests.map(({ questId, anchor }) => `${questId}@${anchor}`)).toEqual([
+          "plan_day@wake_up",
+        ]);
+        expect(applied.statusChanges.map((change) => change.questId)).not.toContain("wake_on_time");
+        expect(applied.nextWeek?.items.map((item) => item.questId)).toContain("wake_on_time");
       });
     });
   });

@@ -26,12 +26,15 @@ import {
   type AmountUnit,
   type Attribute,
   type ClockMinutes,
+  type CompanionStage,
   type DoseLevel,
   type Energy,
   type HealthDataSource,
   PILLARS,
   type Pillar,
+  type ProgramPhase,
   type QuestId,
+  type QuestStatus,
   type ReminderKind,
   type ResetType,
   type SessionGoal,
@@ -404,12 +407,26 @@ export const SHADOW_STAGE_STARTS: Readonly<Record<ShadowStage, number>> = { stro
 /** Stages a vice shadow goes back when the quest's streak resets. */
 export const SHADOW_STAGES_BACK_ON_RESET = 1;
 
+/**
+ * The fox grows with the program phase. Staying adult after Day 66 until the next cycle is provisional until the
+ * rule has a source.
+ */
+export const COMPANION_STAGE_BY_PHASE: Readonly<Record<ProgramPhase, CompanionStage>> = {
+  foundation: "kit",
+  building: "young",
+  consolidation: "adult",
+  after: "adult",
+};
+
 /** Share of the plan the 66-day commitment asks for; provisional until the rule has a source. */
 export const COMMITMENT_MIN_RATE = 0.7;
 
 export const DIFFICULT_DAY_ENERGY: Energy = "low";
 
 export const EDITABLE_PAST_DAYS = 1;
+
+/** Statuses a review gives to a quest the person takes out of the plan; such a quest takes no more changes. */
+export const REVIEW_CLOSED_STATUSES: readonly QuestStatus[] = ["paused", "removed"];
 
 /** Size of one tap for quests that accept partial amounts, in the goal's unit. Only water has one. */
 export const AMOUNT_STEP_BY_QUEST: Readonly<Partial<Record<QuestId, number>>> = { water: 0.25 };

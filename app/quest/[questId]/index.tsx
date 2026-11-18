@@ -120,6 +120,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
   const [skipOpen, setSkipOpen] = useState(false);
   const [sessionOpen, setSessionOpen] = useState(false);
   const { detail, editable, date, relative } = data;
+  const questEditable = editable && quest.editable;
   const { actions, celebratingXp, busy } = detailActions;
   const name = text.name(quest);
   const status = text.status(quest);
@@ -133,7 +134,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
   };
 
   function footer() {
-    if (!editable) return undefined;
+    if (!questEditable) return undefined;
     if (quest.status === "done") {
       return (
         <Button
@@ -220,7 +221,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
           goal={session}
           log={detail.sessionLog}
           done={quest.status === "done"}
-          editable={editable}
+          editable={questEditable}
           disabled={busy}
           onOpen={() => setSessionOpen(true)}
         />
@@ -250,7 +251,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
         </AppText>
       ) : null}
       <SkipSheet
-        visible={skipOpen && editable && quest.status === "todo"}
+        visible={skipOpen && questEditable && quest.status === "todo"}
         questName={name}
         minimal={text.minimal(quest)}
         disabled={busy}
@@ -261,7 +262,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
         onDoMinimal={complete}
         onClose={() => setSkipOpen(false)}
       />
-      {session && sessionOpen && editable ? (
+      {session && sessionOpen && questEditable ? (
         <SessionLogSheet
           visible
           questName={name}

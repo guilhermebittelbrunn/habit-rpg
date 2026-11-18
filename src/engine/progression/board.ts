@@ -13,7 +13,7 @@ import type {
   SkipRecord,
 } from "../types";
 import { questStreak } from "../xp/streaks";
-import { dayAccess } from "./access";
+import { dayAccess, isClosedByReview, isEditableDay } from "./access";
 import { amountView } from "./amount";
 import { isDifficultDay, type ProgramState, programQuestOf, questsForDay } from "./day";
 import { rescueStartsOn } from "./rescue";
@@ -67,6 +67,7 @@ function statusOf(completion: CompletionRecord | undefined, skip: SkipRecord | u
 export function buildDayBoard(input: DayBoardInput): DayBoard {
   const access = dayAccess(input.program, input.today, input.date);
   const quests = questsForDay(input).map((dayQuest): BoardQuest => {
+    const programQuest = programQuestOf(input.quests, dayQuest.questId);
     const completion = input.completions.find(
       (candidate) => candidate.questId === dayQuest.questId && candidate.date === input.date,
     );
@@ -80,7 +81,8 @@ export function buildDayBoard(input: DayBoardInput): DayBoard {
       doneMinimal: completion?.minimal ?? false,
       skipReason: status === "skipped" ? (skip?.reason ?? null) : null,
       attributes: catalogQuest(dayQuest.questId).attributes,
-      goalDisplay: goalDisplay(programQuestOf(input.quests, dayQuest.questId).goal),
+      goalDisplay: goalDisplay(programQuest.goal),
+      editable: isEditableDay(access) && !isClosedByReview(programQuest),
       streak: questStreak({
         program: input.program,
         weeks: input.weeks,

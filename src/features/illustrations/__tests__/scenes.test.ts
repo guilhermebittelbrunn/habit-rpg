@@ -3,13 +3,21 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { QUEST_CATALOG } from "@/engine/catalog/quests";
-import { ENERGY_LEVELS, STREAK_CONTRACTS } from "@/engine/types";
+import { COMPANION_STAGES, ENERGY_LEVELS, STREAK_CONTRACTS } from "@/engine/types";
 import {
   PORTRAIT_ART_ASPECT_RATIO,
   QUEST_SCENE_ASPECT_RATIO,
   SHADOW_FALLBACK_OPACITY,
   SQUARE_ART_ASPECT_RATIO,
 } from "@/ui/tokens";
+import {
+  COMPANION_ART,
+  COMPANION_SCENE_FOCUS,
+  companionPortrait,
+  companionScene,
+  companionSpirit,
+  MAX_COMPANION_ART_BYTES,
+} from "../companionArt";
 import {
   JOURNEY_ART,
   JOURNEY_ART_ASPECT_RATIO,
@@ -57,6 +65,7 @@ const ONBOARDING_DIR = fileURLToPath(new URL("../../../../assets/illustrations/o
 const EXTRAS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/extras", import.meta.url));
 const VICES_DIR = fileURLToPath(new URL("../../../../assets/illustrations/vices", import.meta.url));
 const JOURNEY_DIR = fileURLToPath(new URL("../../../../assets/illustrations/journey", import.meta.url));
+const COMPANION_DIR = fileURLToPath(new URL("../../../../assets/illustrations/companion", import.meta.url));
 const EXTENSION = ".webp";
 
 interface SceneFolder {
@@ -77,6 +86,7 @@ const FOLDERS: SceneFolder[] = [
   { dir: EXTRAS_DIR, label: "extras", registry: EXTRA_ART, maxBytes: MAX_EXTRA_ART_BYTES },
   { dir: VICES_DIR, label: "vices", registry: VICE_ART, maxBytes: MAX_VICE_ART_BYTES },
   { dir: JOURNEY_DIR, label: "journey", registry: JOURNEY_ART, maxBytes: MAX_JOURNEY_ART_BYTES },
+  { dir: COMPANION_DIR, label: "companion", registry: COMPANION_ART, maxBytes: MAX_COMPANION_ART_BYTES },
 ];
 
 // Dotfiles (.gitkeep, .DS_Store) are never bundled, so they are not scenes.
@@ -559,11 +569,80 @@ describe("sombras dos vícios", () => {
     expect(rescueArt("no_alcohol", "alcohol").source).toBe(VICE_ART.vice_relapse);
   });
 
-  it("o resgate de quest comum, ou sem a arte da recaída, mantém a cena de resgate", () => {
-    expect(rescueArt("water", null)).toEqual(rescueNoticeScene("water"));
+  it("o resgate de quest comum mostra a Brasa puxando o cadarço, sem a proporção quadrada", () => {
+    expect(rescueArt("water", null)).toEqual(companionScene("companion_lace"));
+    expect(rescueArt("water", null).source).toBe(COMPANION_ART.companion_lace);
+    expect(rescueArt("water", null).aspectRatio).toBeUndefined();
+  });
+
+  it("o resgate de quest de vício sem a arte da recaída mostra o laço da Brasa", () => {
     expect(rescueArt("no_alcohol", "alcohol", { vice_relapse: null })).toEqual(
+      companionScene("companion_lace"),
+    );
+  });
+
+  it("sem o laço da Brasa, o resgate volta à cena de resgate de antes", () => {
+    expect(rescueArt("water", null, VICE_ART, EXTRA_ART, {})).toEqual(rescueNoticeScene("water"));
+    expect(rescueArt("no_alcohol", "alcohol", { vice_relapse: null }, EXTRA_ART, {})).toEqual(
       rescueNoticeScene("no_alcohol"),
     );
+    expect(rescueArt("no_alcohol", "alcohol", VICE_ART, EXTRA_ART, {}).source).toBe(VICE_ART.vice_relapse);
+  });
+});
+
+describe("artes do companheiro", () => {
+  it("o registro tem os três estágios, o espírito e as três cenas, todos ligados", () => {
+    expect(Object.keys(COMPANION_ART)).toEqual([
+      "companion_kit",
+      "companion_young",
+      "companion_adult",
+      "companion_spirit",
+      "companion_lace",
+      "companion_notebook",
+      "companion_fistbump",
+    ]);
+    for (const source of Object.values(COMPANION_ART)) {
+      expect(source).not.toBeNull();
+    }
+  });
+
+  it("cada estágio mostra o retrato dele", () => {
+    expect(COMPANION_STAGES.map((stage) => companionPortrait(stage))).toEqual([
+      COMPANION_ART.companion_kit,
+      COMPANION_ART.companion_young,
+      COMPANION_ART.companion_adult,
+    ]);
+  });
+
+  it("sem a arte do estágio não há retrato, e o Perfil fica sem o card", () => {
+    expect(companionPortrait("kit", {})).toBeNull();
+    expect(
+      companionPortrait("young", { companion_young: null, companion_kit: COMPANION_ART.companion_kit }),
+    ).toBeNull();
+  });
+
+  it("o espírito aparece só com a arte dele", () => {
+    expect(companionSpirit()).toBe(COMPANION_ART.companion_spirit);
+    expect(companionSpirit({})).toBeNull();
+  });
+
+  it("a cena do companheiro devolve a arte e o foco dela", () => {
+    expect(companionScene("companion_notebook")).toEqual({
+      source: COMPANION_ART.companion_notebook,
+      focus: COMPANION_SCENE_FOCUS.companion_notebook,
+    });
+    expect(companionScene("companion_lace", {})).toEqual({
+      source: null,
+      focus: COMPANION_SCENE_FOCUS.companion_lace,
+    });
+  });
+
+  it("todo ponto de foco do companheiro fica entre 0 e 1", () => {
+    const outside = Object.entries(COMPANION_SCENE_FOCUS)
+      .filter(([, focus]) => [focus.x, focus.y].some((value) => value < 0 || value > 1))
+      .map(([name]) => name);
+
+    expect(outside).toEqual([]);
   });
 });
 

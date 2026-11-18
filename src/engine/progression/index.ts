@@ -3,8 +3,11 @@ export {
   canCheckIn,
   checkinPromptDue,
   dayAccess,
+  isClosedByReview,
   isEditableDay,
+  type QuestEditInput,
   requireEditableDay,
+  requireEditableQuest,
 } from "./access";
 export {
   type AmountChange,

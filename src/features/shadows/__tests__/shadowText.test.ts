@@ -67,7 +67,7 @@ describe("textos da sombra", () => {
   it("junk food e procrastinação explicam que a quest substitui o vício", () => {
     const text = useShadowText();
 
-    expect(text.how("junk_food")).toContain("refeição equilibrada");
+    expect(text.how("junk_food")).toContain(instance.t("quests.balanced_meal.name").toLowerCase());
     expect(text.how("procrastination")).toContain("bloco de foco");
   });
 
@@ -81,5 +81,6 @@ describe("textos da sombra", () => {
     expect(text.reviewLine({ questId: "no_smoking", vice: "smoking", from: "strong", to: "weak" }).text).toBe(
       "The smoking shadow weakened.",
     );
+    expect(text.how("junk_food")).toContain(instance.t("quests.balanced_meal.name").toLowerCase());
   });
 });

@@ -1,5 +1,5 @@
 import { addDays } from "../calendar";
-import { requireEditableDay } from "../progression/access";
+import { requireEditableQuest } from "../progression/access";
 import { isDoneOn, type ProgramState, questsForDay, validateProgramState } from "../progression/day";
 import { invalidProgress, validateLocalDate } from "../progression/validate";
 import type { CompletionDayXp, CompletionRecord, DayXp, Energy, LocalDate, QuestId, XpEntry } from "../types";
@@ -98,7 +98,7 @@ function laterQuestXp(input: LaterQuestXpInput): CompletionDayXp[] {
 }
 
 export function planCompletion(input: CompletionPlanInput): CompletionPlan {
-  requireEditableDay(input.program, input.today, input.date);
+  requireEditableQuest(input);
   const dayQuest = questsForDay(input).find((quest) => quest.questId === input.questId);
   if (!dayQuest) throw invalidProgress("quest");
   const minimal = dayQuest.difficultMinimal;
@@ -130,7 +130,7 @@ export interface UndoPlan {
 }
 
 export function planUndo(input: UndoPlanInput): UndoPlan {
-  requireEditableDay(input.program, input.today, input.date);
+  requireEditableQuest(input);
   const completions = input.completions.filter(
     (completion) => !(completion.questId === input.questId && completion.date === input.date),
   );

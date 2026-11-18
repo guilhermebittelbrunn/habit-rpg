@@ -47,9 +47,10 @@ export function TodayQuestList({
   const text = useQuestText();
 
   const isCelebrating = (quest: BoardQuest) => celebrating?.questId === quest.questId;
+  const canEdit = (quest: BoardQuest) => editable && quest.editable;
 
   function questCheck(quest: BoardQuest): QuestCardCheck | undefined {
-    if (!editable) return undefined;
+    if (!canEdit(quest)) return undefined;
     const name = text.name(quest);
     if (isCelebrating(quest)) {
       return {
@@ -95,7 +96,8 @@ export function TodayQuestList({
     if (quest.amount === null) return undefined;
     const progress = quest.amount.progress;
     const step = text.amountStep(quest);
-    if (!editable || quest.status !== "todo" || isCelebrating(quest) || step === null) return { progress };
+    if (!canEdit(quest) || quest.status !== "todo" || isCelebrating(quest) || step === null)
+      return { progress };
     const name = text.name(quest);
     const pending = actions.pendingQuestId === quest.questId;
     const disabled = actions.isSaving;
@@ -127,7 +129,7 @@ export function TodayQuestList({
   }
 
   function questLongPress(quest: BoardQuest): QuestCardLongPress | undefined {
-    if (!editable || quest.status !== "todo" || isCelebrating(quest)) return undefined;
+    if (!canEdit(quest) || quest.status !== "todo" || isCelebrating(quest)) return undefined;
     return {
       accessibilityLabel: t("today.quest.skipA11y", { quest: text.name(quest) }),
       accessibilityHint: t("today.quest.skipHint"),
