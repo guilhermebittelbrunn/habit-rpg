@@ -40,6 +40,8 @@ não carrega, fica com o card liso, e tela do onboarding sem imagem fica com o f
 | Cena de fase e de fim de ciclo (3) | 3:2 | cerca de 755 × 500 px | WebP | 100 KB | `assets/illustrations/extras/{phase_foundation,phase_building,cycle_end}.webp` |
 | Sombra de vício (16 de 22) | 1:1 | 612 × 612 px | WebP | 100 KB | `assets/illustrations/vices/vice_<vício>_<estágio>.webp` e `vice_relapse.webp` |
 | Região do mapa da jornada (3) | 2:3 (fundação) e 3:2 | 800 × 1200 px e 1200 × 800 px | WebP | 250 KB | `assets/illustrations/journey/map_{foundation,building,consolidation}.webp` |
+| Companheiro, retrato e espírito (4) | 1:1 | 612 × 612 px | WebP | 100 KB | `assets/illustrations/companion/companion_{kit,young,adult,spirit}.webp` |
+| Companheiro, cena (3) | 3:2 | cerca de 752 × 497 px | WebP | 100 KB | `assets/illustrations/companion/companion_{lace,notebook,fistbump}.webp` |
 
 O nome do arquivo é o id da quest como está no catálogo (`src/engine/catalog/quests.ts`), por exemplo
 `phone_out_of_bedroom.webp`. O `pnpm test` reprova arquivo com nome desconhecido, extensão diferente de `.webp`, peso
@@ -99,8 +101,20 @@ cwebp -q 75 -m 6 -resize 1200 800 docs/design/scenes/rpg/map_consolidation.webp 
 
 O resultado tem 181 022 B (fundação), 199 246 B (construção) e 164 346 B (consolidação).
 
-Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 85 imagens somam cerca de 4,54 MB; no
-limite de peso, chegariam a cerca de 9,70 MB.
+As artes da Brasa, a raposa companheira, ficam em `companion/`, no registro `COMPANION_ART`
+(`src/features/illustrations/companionArt.ts`). São cópias sem recompressão das originais de `docs/design/scenes/rpg/`,
+com o mesmo nome, e dá para conferir uma com `cmp`. O Perfil mostra, num círculo, o retrato do estágio da fase
+(`companion_kit` na fundação, `companion_young` na construção e `companion_adult` da consolidação em diante). O aviso de
+resgate de uma quest que não é de vício mostra `companion_lace`, e o de uma quest de vício sem `vice_relapse` também. A
+abertura da revisão usa `companion_notebook` de fundo, e "Dia completo", `companion_fistbump`. O foco de cada cena fica
+em `COMPANION_SCENE_FOCUS`. "Subiu de nível" e a tela do marco mostram `companion_spirit` num círculo dourado: no nível, à
+direita do retrato e logo acima do selo; no marco, no canto de baixo à direita da medalha, ou ao lado da chama quando
+falta a medalha. Com a entrada em `null`, o lugar volta ao visual anterior: Perfil sem o
+card do companheiro, `rescue` no resgate, `review_intro` na revisão, `celebration` no dia completo e nível e marco sem o
+espírito. `companion_bed` e `companion_sheet` ficam só em `docs/design/scenes/rpg/`, porque nenhuma tela usa as duas.
+
+Os 1200 px da cena cobrem a largura do card num iPhone de tela 3x. Hoje as 92 imagens somam cerca de 4,85 MB; no
+limite de peso, chegariam a cerca de 10,40 MB.
 
 ## Composição
 
