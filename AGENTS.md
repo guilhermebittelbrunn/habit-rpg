@@ -188,9 +188,10 @@ src/data/
 - Celebrações (dia completo, nível, hábito formado; os marcos usam o mesmo padrão): `CelebrationScreen` (tela
   cheia com a arte atrás, um herói que encolhe para caber no espaço livre de cima, texto embaixo e um único botão,
   com `afterAction` para uma ação em texto ou uma nota logo abaixo dele e `overlay` para controles no canto superior
-  direito, que rolam com o conteúdo; no mesmo arquivo, `CelebrationPortrait`, o rosto redondo com anel e halo dourados, e `CelebrationMedal`, a
+  direito, que rolam com o conteúdo, e `heroMinHeight` para reservar mais espaço ao herói; no mesmo arquivo, `CelebrationPortrait`, o rosto redondo com anel e halo dourados, e `CelebrationMedal`, a
   medalha com o troféu), `CelebrationBackdrop` (`Scene.tsx`: cena de tela inteira com véu de baixo para cima),
-  `CelebrationGlow` (brilho e raios dourados girando), `CroppedImage` (recorte quadrado de uma imagem quadrada, como
+  `ChapterCover` (capa de capítulo na largura do pai, na própria proporção, sem véu nem texto por cima, recortada
+  pelo foco só quando passa da altura máxima), `CelebrationGlow` (brilho e raios dourados girando), `CroppedImage` (recorte quadrado de uma imagem quadrada, como
   o rosto na folha do personagem), `PopIn` (entrada em escala, com giro opcional), `LevelBar` e `LevelBadge` (barra
   dourada de nível com dois rótulos e o número do nível em anel ou disco) e `Button variant="gold"`. As telas são
   mostradas pela fila `src/state/celebrations.ts` e pelo `CelebrationHost`, montado em `app/_layout.tsx`.
@@ -204,14 +205,15 @@ src/data/
 - Gráficos e medidores do Insight e do Perfil: `MeterRow` (linha com rótulo que quebra, barra curta, número e,
   opcionais, ícone antes e seta de link depois; lida inteira pelo leitor de tela) e `ConsistencyBars` (uma barra
   por dia crescendo de baixo, o dia aberto tracejado, lida como uma imagem só).
-- Funções puras de apoio, com teste em `src/ui/__tests__`: `coverFrame` (`sceneFrame.ts`, recorte da cena pelo
-  ponto de foco), `withOpacity` (`color.ts`, token com canal alfa, no lugar de `rgba` escrito à mão) e `barHeight`
+- Funções puras de apoio, com teste em `src/ui/__tests__`: `coverFrame` e `coverHeight` (`sceneFrame.ts`, recorte da
+  cena pelo ponto de foco e altura de uma capa limitada pelo espaço), `withOpacity` (`color.ts`, token com canal alfa, no lugar de `rgba` escrito à mão) e `barHeight`
   (`meter.ts`, altura da barra de um dia, com o traço mínimo para 0%).
 - Ilustrações: arquivos em `assets/illustrations/` (guia em `assets/README.md`), ligados em
   `src/features/illustrations/scenes.ts` por `import` estático, com o ponto de foco de cada cena em
   `QUEST_SCENE_FOCUS`; sem imagem, o card fica liso e a tela fica sem fundo. As sombras dos vícios ficam à parte, em
   `src/features/illustrations/viceArt.ts` (`VICE_ART`), e as regiões do mapa da jornada em
-  `src/features/illustrations/journeyArt.ts` (`JOURNEY_ART`).
+  `src/features/illustrations/journeyArt.ts` (`JOURNEY_ART`), e as capas dos capítulos em
+  `src/features/illustrations/chapterArt.ts` (`CHAPTER_ART`).
 - Abertura: `AppMark` (o ícone do app desenhado no app, com a chama de `icons/flamePath.ts` e as medidas
   `APP_MARK_*` do `tokens.ts`), mostrado pelo `AppOpening` (`src/features/app`) enquanto o app abre; as outras
   telas carregam com o `BootLoading`. O ícone e o favicon saem de `assets/icon.svg` (guia em `assets/README.md`).
