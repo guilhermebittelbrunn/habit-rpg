@@ -229,6 +229,7 @@ const en: Dictionary = {
     },
     opening: {
       eyebrow: "Week {{week}} closed",
+      chapterEyebrow: "Chapter {{chapter}} · week {{week}} closed",
       title: "Review time",
       body: "Two ratings per quest, both optional. They set the goals for week {{week}}.",
       bodyLast: "Two ratings per quest, both optional. This is the last week of the program.",
@@ -1312,6 +1313,7 @@ const en: Dictionary = {
     cycleEnd: {
       screenTitle: "End of the cycle",
       eyebrow: "Day {{days}} · cycle complete",
+      chapterEyebrow: "Chapter {{chapter}} · {{title}}",
       title: "Not the finish line",
       body_zero: "No habit has formed yet, and that's fine: a habit takes 4 to 335 days to become automatic.",
       body_one:
@@ -1557,6 +1559,52 @@ const en: Dictionary = {
       kit: "Fox kit",
       young: "Young fox",
       adult: "Adult fox",
+    },
+  },
+  chapters: {
+    chapter_1: {
+      title: "Awakening",
+      line: "The first week was made of small starts. They count.",
+    },
+    chapter_2: {
+      title: "Strength",
+      line: "Strength comes from repeating, not from overdoing it.",
+    },
+    chapter_3: {
+      title: "Breath",
+      line: "Three weeks of groundwork. What took effort starts to feel lighter.",
+    },
+    chapter_4: {
+      title: "Freedom",
+      line: "With solid ground under you, there is room to grow.",
+    },
+    chapter_5: {
+      title: "Discipline",
+      line: "On the days you don't feel like it, the anchor does the work.",
+    },
+    chapter_6: {
+      title: "Balance",
+      line: "The goals go up and the pace holds. You found your stride.",
+    },
+    chapter_7: {
+      title: "Purpose",
+      line: "Your habits already tell who you are becoming.",
+    },
+    chapter_8: {
+      title: "Transformation",
+      line: "What used to take effort now almost happens on its own.",
+    },
+    chapter_9: {
+      title: "Achievement",
+      line: "The goals are reaching their targets. Almost there.",
+    },
+    chapter_10: {
+      title: "Harmony",
+      line: "Sixty-six days in, the routine is yours.",
+    },
+    chapter_epilogue: {
+      title: "Epilogue",
+      line: "A new cycle starts where you left off: the goals you reached come with you.",
     },
   },
   shadows: {
