@@ -1,7 +1,7 @@
 ---
 id: closed-days
 title: Quest que saiu na revisão e dia fechado sem "a fazer"
-status: approved
+status: done
 roadmap: F4
 value: baixo
 effort: P
@@ -9,8 +9,8 @@ area: [engine, app, i18n]
 expo_go: sim
 depends_on: []
 contends_on: [src/engine/progression/review.ts, src/engine/progression/weeks.ts]
-feature: -
-updated: 2026-11-17
+feature: closed-days
+updated: 2026-11-18
 ---
 
 # Quest que saiu na revisão e dia fechado sem "a fazer"
@@ -60,13 +60,13 @@ tabela (linha 288), sem editar o arquivo:
 
 ## Proposta — corte mínimo
 
-- [ ] Depois que a revisão é salva, a quest removida ou trocada nela não oferece "Concluir" (nem pular) em nenhum
+- [x] Depois que a revisão é salva, a quest removida ou trocada nela não oferece "Concluir" (nem pular) em nenhum
       dia: nem no último dia da semana revisada, quando ele ainda é "ontem", nem na tela da quest.
-- [ ] O que já foi feito nessa quest antes da revisão continua contando: a taxa da semana revisada, o XP e o
+- [x] O que já foi feito nessa quest antes da revisão continua contando: a taxa da semana revisada, o XP e o
       histórico da quest não mudam.
-- [ ] Num dia que não aceita mais conclusão, com o registro na meta e a quest não feita, o card da sessão mostra um
+- [x] Num dia que não aceita mais conclusão, com o registro na meta e a quest não feita, o card da sessão mostra um
       texto de dia fechado, em pt-BR e en, no lugar de `quest.session.metTodo`.
-- [ ] Teste do motor: quest removida na revisão feita no dia seguinte ao último dia da semana, com e sem conclusão
+- [x] Teste do motor: quest removida na revisão feita no dia seguinte ao último dia da semana, com e sem conclusão
       nesse último dia.
 
 ### Telas
@@ -115,3 +115,26 @@ tabela (linha 288), sem editar o arquivo:
 - Depois da revisão salva, o último dia da semana revisada deveria fechar para todas as quests, já que a taxa e o
   bônus da semana foram calculados com ele? **Recomendação:** fica fora deste corte, que segue a sua decisão de
   2026-11-17. Vale uma conversa à parte se concluir outra quest em "ontem" depois da revisão incomodar.
+
+## Entrega
+
+Auditoria de 2026-11-18, contra `main` em `0ac7195` (PR #10). Os quatro itens do corte estão no código:
+
+- `requireEditableQuest` (`src/engine/progression/access.ts:76`) recusa a quest pausada ou removida
+  (`REVIEW_CLOSED_STATUSES`, `src/engine/constants.ts:429`) e é chamada nos planos de conclusão e desfazer
+  (`src/engine/xp/edit.ts:101` e `:133`), de quantidade (`src/engine/progression/amount.ts:51`), de sessão
+  (`src/engine/progression/session.ts:111`) e no pular (`src/features/today/useQuestActions.ts:276` e `:283`).
+- O quadro marca a quest fechada como não editável (`src/engine/progression/board.ts:85`), e a Hoje e a tela da quest
+  escondem as ações (`src/features/today/TodayQuestList.tsx:50`; `app/quest/[questId]/index.tsx:123`).
+- O card da sessão troca o texto pelo `editable` (`src/features/quest/SessionLogCard.tsx:48`), com
+  `quest.session.metClosed` em `src/i18n/pt-BR.ts:453` e `src/i18n/en.ts:455`.
+- Os testes ficaram em `src/engine/__tests__/closedDays.test.ts`, fora de `weeklyReview.test.ts`, com o caso com e sem
+  conclusão no último dia (`:263` e `:291`).
+
+As três perguntas foram adotadas pela recomendação: a pausa segue a regra, o texto do card é o proposto e o último dia
+não fecha para as outras quests. O `/test` deu 12 ✅ e 1 🔒 (dica do VoiceOver, sem ser item do corte).
+
+Deriva e perguntas novas do plano: a quest graduada ou encerrada na revisão continua editável no último dia (CD-Q1,
+provisória). A tela da quest fechada não diz por que não há ações (CD-Q2). O texto do card sem registro não muda num
+dia fechado (CD-Q3). O review achou a CD-Q5: com a quest removida e não feita, o último dia da semana revisada não vira
+dia completo, mesmo concluindo as outras em "ontem" (`closedDays.test.ts:352`). A recomendação do review é aceitar.

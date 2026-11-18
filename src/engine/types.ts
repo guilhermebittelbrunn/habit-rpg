@@ -939,6 +939,12 @@ export type ShadowStage = (typeof SHADOW_STAGES)[number];
 export const COMPANION_STAGES = ["kit", "young", "adult"] as const;
 export type CompanionStage = (typeof COMPANION_STAGES)[number];
 
+/** Chapters of the story, one per week of the 66-day program. */
+export const STORY_CHAPTERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+export type StoryChapter = (typeof STORY_CHAPTERS)[number];
+/** A chapter of the 66 days, or the epilogue shown when the next cycle starts. */
+export type StoryCover = StoryChapter | "epilogue";
+
 /** The shadow of a quest tied to a vice marked in D1 or V1. */
 export interface ViceShadow {
   questId: QuestId;

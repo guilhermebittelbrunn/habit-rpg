@@ -1,4 +1,11 @@
+import { LAST_STORY_CHAPTER } from "@/engine/constants";
 import type { PhaseScreen } from "@/engine/types";
+import {
+  CHAPTER_ART,
+  type ChapterArtSources,
+  type CoverArt,
+  chapterCoverOrNull,
+} from "../illustrations/chapterArt";
 import {
   CELEBRATION_SCENE_FOCUS,
   EXTRA_ART,
@@ -29,4 +36,9 @@ export function phaseChangeScene(
 
 export function cycleEndScene(art: ExtraArtSources = EXTRA_ART): SceneArt {
   return phaseArtOr("cycle_end", celebration(art), art);
+}
+
+/** The last chapter's cover; null when its art is missing, and the cycle end keeps its own scene. */
+export function cycleEndChapterCover(art: ChapterArtSources = CHAPTER_ART): CoverArt | null {
+  return chapterCoverOrNull(LAST_STORY_CHAPTER, art);
 }

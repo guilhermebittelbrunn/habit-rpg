@@ -1,7 +1,7 @@
 ---
 id: companion
 title: Companheiro raposa
-status: approved
+status: done
 roadmap: F8
 value: médio
 effort: M
@@ -9,8 +9,8 @@ area: [assets, ui, app, i18n]
 expo_go: sim
 depends_on: []
 contends_on: [src/features/today/TodayNotices.tsx, src/features/illustrations/viceArt.ts]
-feature: -
-updated: 2026-11-17
+feature: companion
+updated: 2026-11-18
 ---
 
 # Companheiro raposa
@@ -45,14 +45,14 @@ avanço nos 66 dias também aparece nele.
 
 ## Proposta — corte mínimo
 
-- [ ] O Perfil mostra o companheiro no estágio da fase atual: filhote na fundação, jovem na construção,
+- [x] O Perfil mostra o companheiro no estágio da fase atual: filhote na fundação, jovem na construção,
       adulto na consolidação.
-- [ ] O aviso de resgate de uma quest que não é de vício usa `companion_lace` no lugar da cena de resgate atual. A
+- [x] O aviso de resgate de uma quest que não é de vício usa `companion_lace` no lugar da cena de resgate atual. A
       quest de vício em resgate continua com a sombra da recaída (`vice_relapse`).
-- [ ] A abertura da revisão usa `companion_notebook`.
-- [ ] "Dia completo" usa `companion_fistbump`; "Subiu de nível" e a tela do marco mostram `companion_spirit`
+- [x] A abertura da revisão usa `companion_notebook`.
+- [x] "Dia completo" usa `companion_fistbump`; "Subiu de nível" e a tela do marco mostram `companion_spirit`
       ao lado do personagem.
-- [ ] Sem as artes do companheiro, cada tela continua como hoje.
+- [x] Sem as artes do companheiro, cada tela continua como hoje.
 
 ### Telas
 
@@ -97,3 +97,26 @@ Decidido por você em 2026-11-17, com as recomendações da auditoria:
   por `companion_lace`. O corte mínimo acima já reflete isso.
 
 Sem pergunta aberta.
+
+## Entrega
+
+Auditoria de 2026-11-18, contra `main` em `0ac7195` (PR #10). Os cinco itens do corte estão no código:
+
+- O estágio vem da fase (`companionStage`, `src/engine/xp/companion.ts:4`; tabela em `src/engine/constants.ts:414`), e
+  o Perfil mostra o `CompanionCard` (`app/(tabs)/profile.tsx:48`; `src/features/profile/CompanionCard.tsx:16`).
+- O resgate de quest comum usa `companion_lace`, e a de vício mantém `vice_relapse`
+  (`src/features/illustrations/viceArt.ts:99` a `:103`, chamada em `src/features/today/TodayNotices.tsx:52`).
+- A abertura da revisão usa `companion_notebook` (`src/features/review/reviewScene.ts:23`).
+- O "Dia completo" usa `companion_fistbump` (`src/features/celebrations/dayCompleteScene.ts:15`), e o espírito aparece
+  no nível e no marco (`src/features/celebrations/LevelUpView.tsx:56`; `StreakMilestoneView.tsx:50` e `:77`).
+- Cada tela tem fallback para a arte anterior, testado em
+  `src/features/illustrations/__tests__/companionFallback.test.ts`.
+
+Deriva: entraram 7 das 9 artes; `companion_bed` e `companion_sheet` ficaram fora porque nenhuma tela as usa (CP-Q1). O
+card fica num componente próprio abaixo do cabeçalho, e não dentro do `ProfileHeader` (CP-Q5). Depois do Dia 66 a
+raposa continua adulta, e no ciclo seguinte volta a filhote (CP-Q2 e CP-Q3, provisórias).
+
+Achado aberto do `/test` (C9 e C10 ❌): na abertura da revisão e no "Dia completo", a cena é paisagem e ocupa a altura
+da tela, e o texto cobre a raposa. A 375 × 667 sobram as pontas das orelhas na revisão. O corte está cumprido (as
+telas usam as artes), mas a raposa quase não aparece nelas. A PR #10 entrou com a opção 1 do relatório, uma pendência
+de arte para refazer as duas cenas na vertical (`docs/PENDING.md:685`).

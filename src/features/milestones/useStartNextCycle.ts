@@ -18,7 +18,12 @@ export interface StartNextCycle {
   start(): Promise<void>;
 }
 
-function leaveTo(href: "/" | "/today" | "/contract"): void {
+/** Tells the contract screen it opens a cycle that follows a finished one, so it shows the epilogue. */
+export const CONTRACT_FROM_NEXT_CYCLE = "cycle";
+
+const NEXT_CYCLE_CONTRACT = { pathname: "/contract", params: { from: CONTRACT_FROM_NEXT_CYCLE } } as const;
+
+function leaveTo(href: "/" | "/today" | typeof NEXT_CYCLE_CONTRACT): void {
   if (router.canDismiss()) router.dismissAll();
   router.replace(href);
 }
@@ -43,14 +48,14 @@ export function useStartNextCycle(): StartNextCycle {
       const db = await openDatabase();
       const loaded = await loadProgramState(db);
       if (!loaded) return leaveTo("/");
-      if (today <= loaded.program.endDate) return leaveTo("/contract");
+      if (today <= loaded.program.endDate) return leaveTo(NEXT_CYCLE_CONTRACT);
       const lastReviewedWeek = await new ReviewRepository(db).getLastReviewedWeek(loaded.program.id);
       if (pendingReview({ ...loaded, today, lastReviewedWeek }) !== null) return leaveTo("/today");
       const cycle = nextCycle({ ...loaded, startDate: today });
       await new ProgramRepository(db).createNextCycle({ fromProgramId: loaded.program.id, cycle }, now);
       useReviewSession.getState().finish();
       void requestReminderSync();
-      leaveTo("/contract");
+      leaveTo(NEXT_CYCLE_CONTRACT);
     } catch (error) {
       setErrorCode(toErrorCode(error));
     } finally {

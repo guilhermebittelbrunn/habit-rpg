@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { FOUNDATION_LAST_DAY, MAX_NEW_QUESTS, PROGRAM_DAYS } from "@/engine/constants";
+import { FOUNDATION_LAST_DAY, LAST_STORY_CHAPTER, MAX_NEW_QUESTS, PROGRAM_DAYS } from "@/engine/constants";
 import type { ContinuingQuest } from "@/engine/insight";
 import type { PhaseChangeCelebration, PhaseSegment } from "@/engine/progression";
 import type { ActivePhase, ProgramPhase } from "@/engine/types";
@@ -20,6 +20,8 @@ export interface MilestoneText {
   phaseContinue(dayNumber: number): string;
   timelineA11y(celebration: PhaseChangeCelebration): string;
   cycleEyebrow: string;
+  /** Eyebrow when the last chapter's cover is shown: its number and title. */
+  cycleChapterEyebrow: string;
   cycleTitle: string;
   /** `forming`: some quest is still forming and goes on to the next cycle. */
   cycleBody(formed: number, forming: boolean): string;
@@ -75,6 +77,10 @@ export function useMilestoneText(): MilestoneText {
       });
     },
     cycleEyebrow: t("milestones.cycleEnd.eyebrow", { days: PROGRAM_DAYS }),
+    cycleChapterEyebrow: t("milestones.cycleEnd.chapterEyebrow", {
+      chapter: LAST_STORY_CHAPTER,
+      title: t(`chapters.chapter_${LAST_STORY_CHAPTER}.title`),
+    }),
     cycleTitle: t("milestones.cycleEnd.title"),
     cycleBody: (count, forming) =>
       t(forming || count === 0 ? "milestones.cycleEnd.body" : "milestones.cycleEnd.bodyNoneForming", {

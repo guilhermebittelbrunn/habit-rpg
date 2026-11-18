@@ -1,7 +1,7 @@
 ---
 id: wake-anchor
 title: Acordar no horário preso à âncora Acordar
-status: approved
+status: done
 roadmap: F2
 value: médio
 effort: P
@@ -9,8 +9,8 @@ area: [engine]
 expo_go: sim
 depends_on: []
 contends_on: [src/engine/planner/anchors.ts]
-feature: -
-updated: 2026-11-17
+feature: wake-anchor
+updated: 2026-11-18
 ---
 
 # Acordar no horário preso à âncora Acordar
@@ -62,11 +62,11 @@ A regra ainda não está no PRODUCT-SPEC. Texto proposto para o passo 7 (linha 2
 
 ## Proposta — corte mínimo
 
-- [ ] Com Acordar marcada em S11, `wake_on_time` recebe a âncora Acordar mesmo quando ela já tem
+- [x] Com Acordar marcada em S11, `wake_on_time` recebe a âncora Acordar mesmo quando ela já tem
       `MAX_QUESTS_PER_ANCHOR` quests. A quest conta na carga da âncora, como as outras.
-- [ ] A regra vale na montagem do plano e na revisão semanal (os dois chamadores do picker).
-- [ ] A âncora escolhida pela pessoa na edição do plano continua vencendo.
-- [ ] Teste do motor com os dois casos observados: Acordar e Café da manhã marcados, e Acordar, Almoço e Deitar
+- [x] A regra vale na montagem do plano e na revisão semanal (os dois chamadores do picker).
+- [x] A âncora escolhida pela pessoa na edição do plano continua vencendo.
+- [x] Teste do motor com os dois casos observados: Acordar e Café da manhã marcados, e Acordar, Almoço e Deitar
       marcados, ambos com S2 = Acordar mais cedo. A frase passa a sair "Depois de acordar, eu vou levantar às …".
 
 ### Telas
@@ -111,3 +111,23 @@ Nenhuma tela muda. A frase nova aparece nos artboards que já existem: `Plan` e 
 - Sem Acordar marcada em S11, a quest de acordar também vai para Acordar? **Recomendação:** não. Ela continua na
   âncora marcada mais próxima, como hoje. A edição de âncora do onboarding só oferece os momentos marcados, e quem não
   marcou Acordar disse que acordar não é um momento fixo da rotina. Adotada se ninguém decidir diferente.
+
+## Entrega
+
+Auditoria de 2026-11-18, contra `main` em `0ac7195` (PR #10). Os quatro itens do corte estão no código:
+
+- A exceção está em `createAnchorPicker` (`src/engine/planner/anchors.ts:33` e `:34`): com Acordar marcada,
+  `WAKE_QUEST` fica nela mesmo cheia, e a escolha soma na carga (`:39`).
+- A montagem do plano (`src/engine/planner/compose.ts:29` e `:50`) e a revisão (`src/engine/progression/review.ts:365`,
+  `:367` e `:388`) usam o mesmo picker.
+- A âncora escolhida vence porque `chosen` vem antes de `pinned` (`anchors.ts:38`).
+- Os dois casos observados têm teste em `src/engine/__tests__/planner.test.ts:745` e `:754`, e a regra tem o bloco
+  "acordar no horário" (`:687` a `:735`). A revisão tem os casos em `src/engine/__tests__/progression.test.ts:1103`.
+
+O `/test` conferiu a frase no navegador em pt-BR e en (8 critérios ✅). O lembrete diário ficou 🔒, sem ser item do
+corte (`docs/PENDING.md:668`). O texto do passo 7 continua fora do PRODUCT-SPEC (WA-Q2).
+
+Deriva: em plano com mais quests, a vaga que o acordar ocupa pode mandar outra quest para outro momento (WA-Q3,
+adotada). O sinal de pronto "nenhuma outra quest muda de âncora" vale nos planos observados, não em todo plano. Na
+cadeia de Acordar da Hoje, levantar aparece depois da água e das redes, porque a cadeia segue a ordem de entrada no
+plano; o protótipo põe o acordar primeiro. A ordem não era do corte.

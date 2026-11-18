@@ -39,6 +39,7 @@ import {
   type ResetType,
   type SessionGoal,
   type ShadowStage,
+  type StoryChapter,
   type StreakContract,
 } from "./types";
 
@@ -417,6 +418,9 @@ export const COMPANION_STAGE_BY_PHASE: Readonly<Record<ProgramPhase, CompanionSt
   consolidation: "adult",
   after: "adult",
 };
+
+/** One chapter per week of the 66-day program; the cycle end shows the last one. */
+export const LAST_STORY_CHAPTER: StoryChapter = 10;
 
 /** Share of the plan the 66-day commitment asks for; provisional until the rule has a source. */
 export const COMMITMENT_MIN_RATE = 0.7;

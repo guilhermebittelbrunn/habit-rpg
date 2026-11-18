@@ -227,6 +227,7 @@ const ptBR = {
     },
     opening: {
       eyebrow: "Semana {{week}} fechou",
+      chapterEyebrow: "Capítulo {{chapter}} · semana {{week}} fechou",
       title: "Hora da revisão",
       body: "Duas notas por quest, as duas opcionais. Com elas o app ajusta as metas da semana {{week}}.",
       bodyLast: "Duas notas por quest, as duas opcionais. É a última semana do programa.",
@@ -1311,6 +1312,7 @@ const ptBR = {
     cycleEnd: {
       screenTitle: "Fim do ciclo",
       eyebrow: "Dia {{days}} · ciclo completo",
+      chapterEyebrow: "Capítulo {{chapter}} · {{title}}",
       title: "Não é a linha de chegada",
       body_zero:
         "Nenhum hábito se formou ainda, e tudo bem: um hábito leva de 4 a 335 dias para virar automático.",
@@ -1562,6 +1564,52 @@ const ptBR = {
       kit: "Filhote de raposa",
       young: "Raposa jovem",
       adult: "Raposa adulta",
+    },
+  },
+  chapters: {
+    chapter_1: {
+      title: "Despertar",
+      line: "A primeira semana foi feita de começos pequenos. Eles contam.",
+    },
+    chapter_2: {
+      title: "Força",
+      line: "A força vem de repetir, não de exagerar.",
+    },
+    chapter_3: {
+      title: "Respiro",
+      line: "Três semanas de base. O que era esforço começa a ficar leve.",
+    },
+    chapter_4: {
+      title: "Liberdade",
+      line: "Com a base firme, sobra espaço para crescer.",
+    },
+    chapter_5: {
+      title: "Disciplina",
+      line: "Nos dias sem vontade, a âncora faz o trabalho.",
+    },
+    chapter_6: {
+      title: "Equilíbrio",
+      line: "As metas sobem e o ritmo se mantém. Você achou o seu passo.",
+    },
+    chapter_7: {
+      title: "Propósito",
+      line: "Seus hábitos já contam quem você está virando.",
+    },
+    chapter_8: {
+      title: "Transformação",
+      line: "O que pedia esforço agora acontece quase sozinho.",
+    },
+    chapter_9: {
+      title: "Conquista",
+      line: "As metas chegam ao alvo. Falta pouco.",
+    },
+    chapter_10: {
+      title: "Harmonia",
+      line: "Sessenta e seis dias depois, a rotina é sua.",
+    },
+    chapter_epilogue: {
+      title: "Epílogo",
+      line: "Um ciclo novo começa de onde você parou: as metas que você atingiu seguem com você.",
     },
   },
   shadows: {

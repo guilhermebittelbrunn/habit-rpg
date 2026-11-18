@@ -28,3 +28,9 @@ export function coverFrame(box: SceneBox, imageAspectRatio: number, focus: Scene
     top: -(height - box.height) * focus.y,
   };
 }
+
+/** Height of an image as wide as `width`, at its own proportions, never taller than `maxHeight`. */
+export function coverHeight(width: number, aspectRatio: number, maxHeight: number): number {
+  if (width <= 0 || aspectRatio <= 0) return 0;
+  return Math.min(width / aspectRatio, Math.max(0, maxHeight));
+}

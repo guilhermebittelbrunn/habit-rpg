@@ -231,6 +231,8 @@ export const GRADUATION_SCENE_VEIL = [
 
 /** Free space kept above a celebration's text for the face, the badge or the medal; below it the screen scrolls. */
 export const CELEBRATION_HERO_MIN_HEIGHT = 160;
+/** Height a chapter cover gets on a screen that scrolls (cycle end, next-cycle contract). */
+export const CHAPTER_COVER_HEIGHT = 240;
 
 /** Level-up glow: accent at the center fading to gold, then to nothing. */
 export const CELEBRATION_GLOW_SIZE = 560;

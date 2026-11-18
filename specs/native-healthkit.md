@@ -10,7 +10,7 @@ expo_go: não
 depends_on: [onboarding-questionnaire, today-screen]
 contends_on: [app.json, package.json, app/settings.tsx]
 feature: -
-updated: 2026-11-17
+updated: 2026-11-18
 ---
 
 # Fase nativa com Apple Health
@@ -39,7 +39,7 @@ HealthKit.
   2026-11-11). O `app.json` também não tem `ios.bundleIdentifier` nem `locales`, que os textos de permissão em
   pt-BR e en vão pedir.
 - O motor só aceita leitura com fonte `appleHealth` (`isMeasuredHealthSource` e `measuredBaseline` em
-  `src/engine/health.ts`; `MEASURED_HEALTH_SOURCES` em `src/engine/constants.ts:329`): perfil, treino
+  `src/engine/health.ts`; `MEASURED_HEALTH_SOURCES` em `src/engine/constants.ts:332`): perfil, treino
   (`currentTrainingDays`, `src/engine/planner/training.ts:7`), elegibilidade e meta de passos, horário de acordar e
   sono da revisão. A fonte chega pelo `healthSource` do planner (`src/features/onboarding/useOnboardingInputs.ts:33`,
   `src/features/review/loadReviewInput.ts:67`) e pelo `sleepSource` da revisão (`loadReviewInput.ts:78`), e o

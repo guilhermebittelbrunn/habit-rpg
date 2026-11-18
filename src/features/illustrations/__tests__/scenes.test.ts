@@ -10,6 +10,7 @@ import {
   SHADOW_FALLBACK_OPACITY,
   SQUARE_ART_ASPECT_RATIO,
 } from "@/ui/tokens";
+import { CHAPTER_ART, MAX_CHAPTER_ART_BYTES } from "../chapterArt";
 import {
   COMPANION_ART,
   COMPANION_SCENE_FOCUS,
@@ -66,6 +67,7 @@ const EXTRAS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/extra
 const VICES_DIR = fileURLToPath(new URL("../../../../assets/illustrations/vices", import.meta.url));
 const JOURNEY_DIR = fileURLToPath(new URL("../../../../assets/illustrations/journey", import.meta.url));
 const COMPANION_DIR = fileURLToPath(new URL("../../../../assets/illustrations/companion", import.meta.url));
+const CHAPTERS_DIR = fileURLToPath(new URL("../../../../assets/illustrations/chapters", import.meta.url));
 const EXTENSION = ".webp";
 
 interface SceneFolder {
@@ -87,6 +89,7 @@ const FOLDERS: SceneFolder[] = [
   { dir: VICES_DIR, label: "vices", registry: VICE_ART, maxBytes: MAX_VICE_ART_BYTES },
   { dir: JOURNEY_DIR, label: "journey", registry: JOURNEY_ART, maxBytes: MAX_JOURNEY_ART_BYTES },
   { dir: COMPANION_DIR, label: "companion", registry: COMPANION_ART, maxBytes: MAX_COMPANION_ART_BYTES },
+  { dir: CHAPTERS_DIR, label: "chapters", registry: CHAPTER_ART, maxBytes: MAX_CHAPTER_ART_BYTES },
 ];
 
 // Dotfiles (.gitkeep, .DS_Store) are never bundled, so they are not scenes.

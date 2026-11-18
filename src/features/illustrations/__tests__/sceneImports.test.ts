@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CHAPTER_ART } from "../chapterArt";
 import { COMPANION_ART } from "../companionArt";
 import { JOURNEY_ART } from "../journeyArt";
 import { EXTRA_ART, ONBOARDING_SCENES, QUEST_SCENES, type SceneSource } from "../scenes";
@@ -11,6 +12,7 @@ const REGISTRIES: { label: string; registry: Record<string, SceneSource> }[] = [
   { label: "vices", registry: VICE_ART },
   { label: "journey", registry: JOURNEY_ART },
   { label: "companion", registry: COMPANION_ART },
+  { label: "chapters", registry: CHAPTER_ART },
 ];
 
 describe("imports do registro de ilustrações", () => {
