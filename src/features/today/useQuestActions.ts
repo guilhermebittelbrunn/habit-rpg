@@ -6,7 +6,7 @@ import { CompletionRepository } from "@/data/repositories/CompletionRepository";
 import { SessionRepository } from "@/data/repositories/SessionRepository";
 import { SkipRepository } from "@/data/repositories/SkipRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
-import { amountStepOf, planAmountChange, planSessionLog, requireEditableDay } from "@/engine/progression";
+import { amountStepOf, planAmountChange, planSessionLog, requireEditableQuest } from "@/engine/progression";
 import type { LocalDate, QuestId, SessionEntry, SkipReason } from "@/engine/types";
 import { planCompletion, planUndo } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
@@ -272,15 +272,15 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
     run(questId, (context) => changeAmount(context, questId, date, "remove"));
 
   const skip = (questId: QuestId, date: LocalDate, reason: SkipReason | null) =>
-    run(questId, async ({ db, now, today, program }) => {
-      requireEditableDay(program, today, date);
+    run(questId, async ({ db, now, today, program, quests }) => {
+      requireEditableQuest({ program, quests, today, date, questId });
       await new SkipRepository(db).skip({ programId: program.id, questId, date, reason }, now);
       return { kind: "skip", questId };
     });
 
   const unskip = (questId: QuestId, date: LocalDate) =>
-    run(questId, async ({ db, today, program }) => {
-      requireEditableDay(program, today, date);
+    run(questId, async ({ db, today, program, quests }) => {
+      requireEditableQuest({ program, quests, today, date, questId });
       await new SkipRepository(db).unskip(program.id, questId, date);
       return { kind: "unskip", questId };
     });

@@ -14,7 +14,7 @@ export interface SessionLogCardProps {
   log: SessionLogView | null;
   /** The quest is done on the day; a one-tap completion keeps a record below the goal. */
   done: boolean;
-  /** The day still accepts a record: the button shows. */
+  /** The quest still accepts a record on the day: the button shows and the met text says it is still to do. */
   editable: boolean;
   disabled: boolean;
   onOpen(): void;
@@ -44,7 +44,9 @@ export function SessionLogCard({
               {t("quest.session.met")}
             </AppText>
           ) : log.met ? (
-            <AppText tone="muted">{t("quest.session.metTodo")}</AppText>
+            <AppText tone="muted">
+              {t(editable ? "quest.session.metTodo" : "quest.session.metClosed")}
+            </AppText>
           ) : (
             <AppText tone="muted">
               {t(done ? "quest.session.shortDone" : "quest.session.short", { goal: text.sessionGoal(goal) })}
