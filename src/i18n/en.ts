@@ -452,6 +452,7 @@ const en: Dictionary = {
       distanceOnly: "{{distance, number(maximumFractionDigits: 2)}} km",
       met: "Counts as done",
       metTodo: "Reaches the day's goal, but the quest is still to do",
+      metClosed: "Reached the day's goal, but the day closed without completion",
       short: "Below the goal of {{goal}}",
       shortDone: "Below the goal of {{goal}}, but the quest is done",
       log: "Log session",

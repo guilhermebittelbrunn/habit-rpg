@@ -450,6 +450,7 @@ const ptBR = {
       distanceOnly: "{{distance, number(maximumFractionDigits: 2)}} km",
       met: "Conta como feito",
       metTodo: "Atinge a meta do dia, mas a quest está a fazer",
+      metClosed: "Atingiu a meta do dia, mas o dia fechou sem conclusão",
       short: "Abaixo da meta de {{goal}}",
       shortDone: "Abaixo da meta de {{goal}}, mas a quest está feita",
       log: "Registrar sessão",
