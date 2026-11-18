@@ -658,6 +658,43 @@ Formato de cada item:
   "Velocidade, em quilômetros por hora" seguido da dica da faixa. Sem isso: um Salvar escondido atrás do teclado só
   aparece no uso. Para conferir: dá para digitar e salvar sem fechar o teclado, e o VoiceOver lê o nome e a dica de
   cada campo.
+- [ ] **Refazer o questionário se quiser a frase nova do acordar no plano atual (opcional)** — origem: `wake-anchor` · quando: depois do merge, se quiser
+  Por quê: a regra nova só vale para planos montados depois dela; o plano já confirmado no iPhone guarda a âncora
+  antiga, e a revisão semanal e o ciclo seguinte copiam essa âncora. Quem tem a quest de acordar em outro momento
+  continua vendo, por exemplo, "Depois do almoço, eu vou levantar às 06:00", na Hoje e no lembrete. Como: Ajustes →
+  "Refazer o questionário", marcando Acordar em S11. Custo: começa um ciclo novo no Dia 1, as quests atuais e a
+  sequência recomeçam; histórico, XP e nível ficam. Se a frase atual não incomoda, não precisa fazer nada. Para
+  conferir: no plano novo, a quest de acordar aparece em Acordar com "Depois de acordar, eu vou levantar às …".
+- [ ] **Conferir no iPhone o lembrete da quest de acordar (opcional)** — origem: `wake-anchor` · quando: junto com o item acima
+  Por quê: o lembrete diário só aparece com notificação real, e o navegador não mostra. Como: com o plano novo e os
+  lembretes ligados, esperar o lembrete da quest de acordar. Para conferir: o texto começa com "Depois de acordar…"
+  (ou "After I wake up…" com o app em English).
+- [ ] **Conferir a Brasa no iPhone** — origem: `companion` · quando: depois do merge, no Expo Go
+  Por quê: o recorte das artes da raposa, a posição do espírito em chama perto do selo de nível e a leitura do
+  VoiceOver só aparecem de verdade no aparelho; o navegador mede a geometria, mas não a tela nem o leitor de tela do
+  iPhone. Como: (1) `pnpm start` e ler o QR com a câmera; (2) abrir o Perfil e ver, logo abaixo do cabeçalho, o card
+  "Companheiro · Brasa" com o filhote (fundação, Dias 1 a 21), a jovem (Dias 22 a 44) ou a adulta (Dia 45 em diante);
+  (3) quando aparecer um aviso de resgate na Hoje, olhar a miniatura: numa quest comum, a raposa puxando o cadarço;
+  numa quest de vício marcado, a sombra da recaída, como antes; (4) na próxima revisão semanal, a abertura com a raposa
+  dormindo no caderno; (5) no próximo "Dia completo", o toque de punho ao fundo; (6) no próximo "Subiu de nível", o
+  espírito num círculo dourado à direita do retrato, sem cobrir o selo nem os olhos do personagem; (7) com o VoiceOver
+  ligado, parar no card do Perfil. Não precisa de build novo, backup nem permissão, e nada fica gravado. Sem isso: um
+  recorte que esconda a raposa, um espírito em cima do rosto num iPhone menor ou um card lido em pedaços pelo VoiceOver
+  só aparecem no uso real. Para conferir: os seis primeiros passos mostram o que está descrito, e o VoiceOver lê o card
+  de uma vez, "Companheiro Brasa. Filhote de raposa." (ou "Companion Brasa. Fox kit." com o app em English).
+- [ ] **Refazer as cenas `companion_notebook` e `companion_fistbump` com a raposa no terço de cima** — origem: `companion` · quando: quando o gerador de imagem liberar (não bloqueia nada)
+  Por quê: na abertura da revisão e no "Dia completo" a cena é paisagem e ocupa a altura inteira da tela, e o texto
+  dessas telas fica na metade de baixo, justo onde está a raposa. Medido no navegador: na revisão sobram as orelhas e o
+  topo da cabeça a 390 × 844, e só as pontas das orelhas a 375 × 667; no "Dia completo" o título passa por cima do toque
+  de punho e a cauda em chama fica fora do quadro. Mudar o foco não resolve nessa proporção. Como: gerar as duas cenas
+  avulsas com o prompt de cena única e as descrições 2 e 3 do "Item 10 — Hero and companion" de
+  `docs/design/art-prompts.md`, acrescentando `vertical framing, companion and hero in the upper third of the frame,
+  empty dark floor in the lower half`. Salvar em `docs/design/scenes/rpg/companion_notebook.webp` e
+  `companion_fistbump.webp` e copiar por cima dos arquivos de mesmo nome em `assets/illustrations/companion/`; o
+  registro (`src/features/illustrations/companionArt.ts`) já importa esses arquivos, e o foco de cada cena fica no
+  mesmo arquivo. Sem isso: as duas telas mostram a cena nova com a raposa quase toda escondida pelo texto, e a
+  presença do companheiro nelas fica só nas orelhas. Para conferir: na revisão semanal e no "Dia completo", a 390 × 844
+  e a 375 × 667, a cabeça da raposa aparece inteira acima do título.
 
 ## Feito
 
