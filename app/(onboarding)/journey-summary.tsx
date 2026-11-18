@@ -39,7 +39,7 @@ export default function JourneySummaryScreen() {
   async function handleConfirm() {
     if (journey.status !== "ready") return;
     if (await confirmation.confirm(journey.inputs, journey.selection, summary.startDate)) {
-      router.dismissAll();
+      if (router.canDismiss()) router.dismissAll();
       router.replace(routeAfterOnboarding());
     }
   }
