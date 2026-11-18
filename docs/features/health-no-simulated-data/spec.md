@@ -1,7 +1,7 @@
 ---
 id: health-no-simulated-data
 title: Sem dados simulados do Apple Health
-status: in-progress
+status: done
 roadmap: F2
 value: alto
 effort: M
@@ -80,6 +80,8 @@ simulada (`src/data/mappers/profileMapper.ts:88` e `:99`). A tela de saúde tem 
 enquanto" (`src/features/settings/HealthSourceCard.tsx:16`; `src/i18n/pt-BR.ts:647`). A feature passou por analyze,
 develop, review e test sem falha (`docs/features/health-no-simulated-data/STATE.md`). Para fechar falta o merge em
 `main`. Os critérios 🔒 do iPhone (HS-P1 e HS-P2, `docs/PENDING.md:529` e `:538`) não bloqueiam o fechamento.
+
+Nota da auditoria de 2026-11-17 contra `main` (`fac903a`, PR #9, com o working tree limpo): conferi de novo os seis itens no código de `main`, e as linhas da nota acima continuam valendo. A spec passa a `done` e fica arquivada com a feature. Os roteiros HS-P1 e HS-P2 do iPhone (`docs/PENDING.md:529` e `:538`) seguem abertos e não fazem parte do corte.
 
 ### Telas
 

@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: [foundation]
 contends_on: [src/data/migrations/index.ts]
 feature: rules-engine-progression-xp
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # Motor de regras
@@ -146,6 +146,8 @@ A deriva da `rescueQuests` está fechada. A PR #7 deslocou o caso montado à mã
 `progression.test.ts:1197`, e não mais na 1204; o de `planner.test.ts:981` continua no lugar. As outras linhas da
 nota de 2026-11-11 não mudaram. `src/engine/__tests__/fixtures/` ainda só tem `builders.ts`, e o corte desta spec
 continua com um item aberto.
+
+Nota da auditoria de 2026-11-17 (`origin/main` em `fac903a`, PR #9): a PR #9 mudou 38 arquivos de `src/engine` fora dos testes e deslocou as linhas da nota de 2026-11-16. Hoje `rescueStartsOn` está em `src/engine/progression/rescue.ts:29`, exportada em `src/engine/progression/index.ts:72` e chamada em `board.ts:101` e `src/engine/reminders/schedule.ts:89`; os casos montados à mão começam em `planner.test.ts:1045` (W1) e `progression.test.ts:1318` (W2). As migrations vão até a `0010_quest_sessions`. `src/engine/__tests__/fixtures/` continua só com `builders.ts`, e o item das fixtures segue aberto, sem feature ativa.
 
 ### Fora do corte
 

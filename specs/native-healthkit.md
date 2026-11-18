@@ -10,7 +10,7 @@ expo_go: não
 depends_on: [onboarding-questionnaire, today-screen]
 contends_on: [app.json, package.json, app/settings.tsx]
 feature: -
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # Fase nativa com Apple Health
@@ -31,28 +31,33 @@ HealthKit.
 
 - F0: interface `HealthProvider` em `src/health/types.ts:42` (o método de mudanças se chama `subscribe`,
   na linha 49; o campo `source`, na linha 43, entrou com a `settings-polish`) e mock em
-  `src/health/MockHealthProvider.ts:145`, com `source: "simulated"` e cenários em `:12`.
-  A escolha do provider fica em `getHealthProvider()` (`src/health/index.ts:6`), que hoje devolve sempre o
-  mock. F2/F3: telas que consomem o provider.
+  `src/health/MockHealthProvider.ts:145`, com `source: "simulated"` (`:146`) e cenários em `:12`.
+  A escolha do provider fica em `getHealthProvider()` (`src/health/index.ts:6`), que devolve sempre o mock; desde a
+  `health-no-simulated-data` o mock começa em `noData` (`src/health/MockHealthProvider.ts:17`), e os outros cenários
+  só valem com `EXPO_PUBLIC_MOCK_HEALTH_SCENARIO` (`src/health/index.ts:9`). F2/F3: telas que consomem o provider.
 - Nada de HealthKit, Nitro ou `expo-dev-client` no `package.json`, no `app.json` ou em `src/` (conferido em
   2026-11-11). O `app.json` também não tem `ios.bundleIdentifier` nem `locales`, que os textos de permissão em
   pt-BR e en vão pedir.
-- O planner já distingue dado real de simulado: `currentTrainingDays` (`src/engine/planner/training.ts:6`) só usa os treinos por semana quando a fonte é `appleHealth`, e a
-  fonte chega pelo `healthSource` do planner (`src/features/onboarding/useOnboardingInputs.ts:41` e
-  `src/features/review/loadReviewInput.ts:60`). Quando esta spec trocar o provider, o treino passa a partir do
-  Apple Health. Fica em aberto se 0 treino medido deve vencer a resposta de B2 (`docs/PENDING.md`, item da
-  `engine-baseline-frequency` para a F9).
+- O motor só aceita leitura com fonte `appleHealth` (`isMeasuredHealthSource` e `measuredBaseline` em
+  `src/engine/health.ts`; `MEASURED_HEALTH_SOURCES` em `src/engine/constants.ts:329`): perfil, treino
+  (`currentTrainingDays`, `src/engine/planner/training.ts:7`), elegibilidade e meta de passos, horário de acordar e
+  sono da revisão. A fonte chega pelo `healthSource` do planner (`src/features/onboarding/useOnboardingInputs.ts:33`,
+  `src/features/review/loadReviewInput.ts:67`) e pelo `sleepSource` da revisão (`loadReviewInput.ts:78`), e o
+  baseline do perfil é gravado com a fonte (`src/data/mappers/profileMapper.ts:88`). Quando esta spec trocar o
+  provider, tudo isso passa a ler o Apple Health sem outra mudança no motor. Fica em aberto se 0 treino medido deve
+  vencer a resposta de B2 (`docs/PENDING.md:387`, item da `engine-baseline-frequency` para a F9).
 - Com a fatia 2 da `engine-baseline-frequency` (em `main` desde a PR #5, `0d05e1a`), o número medido vira só a
   sugestão marcada no "Já faço isso" de cada quest de treino (`suggestedCurrentDays`,
-  `src/engine/planner/training.ts:20`); se a pessoa mudar a resposta, vale a resposta. Decidir se o treino
+  `src/engine/planner/training.ts:21`); se a pessoa mudar a resposta, vale a resposta. Decidir se o treino
   medido vence uma resposta mudada é a BCF-Q4, registrada no `docs/PENDING.md` para a F9.
 - A `app-icon-splash` (em `main` desde a PR #5) deixou duas pendências para esta spec: conferir o ícone e
   a abertura no primeiro build de desenvolvimento (AIS-P1) e decidir a abertura nativa, que pede o
   `expo-splash-screen` (AIS-P2). As duas estão no `docs/PENDING.md`.
-- A [`health-no-simulated-data`](health-no-simulated-data.md), aprovada em 2026-11-16 e ainda sem código, troca o
-  padrão de `getHealthProvider()` para "sem dados" e põe a tela `Health` no estado "chega na versão nativa".
-  Se ela entrar antes, esta spec parte desse padrão: o provider nativo substitui o "sem dados", e a tela volta a
-  mostrar a leitura. Nota da auditoria de 2026-11-16.
+- A [`health-no-simulated-data`](../docs/features/health-no-simulated-data/spec.md) está em `main` desde a PR #9
+  (`fac903a`): sem o provider nativo o app não tem dado de saúde, e a tela `Health` do onboarding fica no estado
+  `unavailable`, sem números (`app/(onboarding)/health.tsx:43`; `src/features/onboarding/useHealthRead.ts:36`). Esta
+  spec parte desse padrão: o provider nativo substitui o "sem dados", e a tela volta a mostrar a leitura. Nota da
+  auditoria de 2026-11-17.
 - **Lacuna:** a implementação HealthKit e o build.
 
 ## Proposta — corte mínimo
@@ -74,7 +79,7 @@ Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md):
 
 - `Health` e `HealthEmpty`: leitura dos 30 dias com dados reais, acesso negado e falta de dados.
 - `TodayStates`: selo "via Apple Health" no card concluído sozinho.
-- `Settings`: linha do Apple Health. A `settings-polish` entregou a linha mostrando a fonte dos dados ("Simulado", `src/features/settings/HealthSourceCard.tsx:15`); esta spec troca a fonte para Apple Health e decide se a linha ganha status de conexão.
+- `Settings`: linha do Apple Health. Desde a `health-no-simulated-data`, a linha mostra "Nenhuma por enquanto" enquanto a fonte não é `appleHealth` (`src/features/settings/HealthSourceCard.tsx:16` e `:17`); esta spec troca a fonte para Apple Health e decide se a linha ganha status de conexão.
 
 ### Fora do corte
 
@@ -91,7 +96,7 @@ Artboards do [`docs/SCREENS.md`](../docs/SCREENS.md):
 
 ## Riscos e trade-offs
 
-- Exige Xcode 26.4+ (medido em 2026-11-16: 26.2, build 17C52): pendência em `docs/PENDING.md`. Não roda no Expo Go nem
+- Exige Xcode 26.4+ (medido em 2026-11-17: 26.2, build 17C52): pendência em `docs/PENDING.md`. Não roda no Expo Go nem
   no `pnpm web`, então o `/cycle` não consegue validar esta spec sozinho.
 - O artboard `Health` tem "Permitir acesso" e "Agora não"; hoje a tela só tem "Continuar". O pedido de
   autorização e o que fazer com leitura negada, que o HealthKit não informa, não estão no PRODUCT-SPEC.

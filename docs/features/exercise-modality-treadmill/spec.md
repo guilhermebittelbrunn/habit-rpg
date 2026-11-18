@@ -1,7 +1,7 @@
 ---
 id: exercise-modality-treadmill
 title: Modalidade de exercício, equipamento em casa e quest de esteira
-status: in-progress
+status: done
 roadmap: F2
 value: alto
 effort: G
@@ -82,6 +82,8 @@ falha. Para fechar falta o merge em `main`. A cena `treadmill` continua sem arte
 
 Deriva: o "peso alto para a altura" ficou em IMC ≥ 25 (`TREADMILL_HIGH_BMI`, `src/engine/constants.ts:196`), por
 decisão do orquestrador do `/cycle`. O plano recomendava 30 (MT-Q2). Os dois números são provisórios; a escolha é sua.
+
+Nota da auditoria de 2026-11-17 contra `main` (`fac903a`, PR #9, com o working tree limpo): conferi de novo os oito itens no código de `main`, nas mesmas linhas da nota acima. A partida da esteira usa `TREADMILL_HIGH_BMI` e `TREADMILL_START_BY_ACTIVITY` em `src/engine/planner/goals.ts:70` e `:71`, e o bônus da modalidade está em `src/engine/planner/score.ts:26` e `:33`. A spec passa a `done` e fica arquivada com a fatia 1 (`docs/features/exercise-modality-treadmill/`); a fatia 2 continua em `docs/features/treadmill-session-log/`, com `spec: exercise-modality-treadmill` no `STATE.md`. A cena `treadmill` segue sem arte (`docs/PENDING.md:577`), e o IMC 25 contra 30 continua decisão sua.
 
 ### Telas
 
