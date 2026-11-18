@@ -1,6 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { PILLAR_SCALE } from "@/engine/constants";
-import type { Pillar, Profile, ProfileProgress, ResetType, StreakContract } from "@/engine/types";
+import type {
+  CompanionStage,
+  Pillar,
+  Profile,
+  ProfileProgress,
+  ResetType,
+  StreakContract,
+} from "@/engine/types";
 import type { LevelProgress } from "@/engine/xp";
 
 export interface ProfileText {
@@ -28,6 +35,11 @@ export interface ProfileText {
   contractLabel: string;
   contractValue(days: StreakContract): string;
   contractA11y(days: StreakContract): string;
+  /** "Companion": above the companion's name on the profile. */
+  companionLabel: string;
+  companionName: string;
+  companionStage(stage: CompanionStage): string;
+  companionA11y(stage: CompanionStage): string;
 }
 
 const nextLevelXp = (level: LevelProgress, totalXp: number) => totalXp + level.nextLevelXp - level.levelXp;
@@ -74,5 +86,10 @@ export function useProfileText(): ProfileText {
     contractLabel: t("profile.contract.label"),
     contractValue: (days) => t("profile.contract.value", { days }),
     contractA11y: (days) => t("profile.contract.a11y", { days }),
+    companionLabel: t("profile.companion.label"),
+    companionName: t("companion.name"),
+    companionStage: (stage) => t(`companion.stage.${stage}`),
+    companionA11y: (stage) =>
+      t("profile.companion.a11y", { name: t("companion.name"), stage: t(`companion.stage.${stage}`) }),
   };
 }

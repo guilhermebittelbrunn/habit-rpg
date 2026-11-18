@@ -13,7 +13,7 @@ import {
   StatTile,
   space,
 } from "@/ui";
-import { CELEBRATION_SCENE_FOCUS, celebrationScene } from "../illustrations/scenes";
+import { dayCompleteScene } from "./dayCompleteScene";
 import { useCelebrationText } from "./useCelebrationText";
 
 export interface DayCompleteViewProps {
@@ -28,12 +28,11 @@ export function DayCompleteView({ summary, nextLevel, leaving, onDone }: DayComp
   const text = useCelebrationText();
   const standing = { totalXp: summary.totalXp, progress: summary.level };
   const { levelXp, nextLevelXp } = summary.level;
+  const scene = dayCompleteScene();
 
   return (
     <CelebrationScreen
-      backdrop={
-        <CelebrationBackdrop source={celebrationScene()} focus={CELEBRATION_SCENE_FOCUS} veil="day" />
-      }
+      backdrop={<CelebrationBackdrop source={scene.source} focus={scene.focus} veil="day" />}
       align="start"
       eyebrow={text.dayEyebrow(summary.dayNumber, summary.totalDays)}
       eyebrowTone="accent"

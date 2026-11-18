@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
+import { CompanionCard } from "@/features/profile/CompanionCard";
 import { ContractMedal } from "@/features/profile/ContractMedal";
 import { FormedHabitList } from "@/features/profile/FormedHabitList";
 import { PillarList } from "@/features/profile/PillarList";
@@ -44,6 +45,7 @@ export default function ProfileScreen() {
         tier={data.tier}
         resetType={profile.resetType}
       />
+      <CompanionCard stage={data.companion} />
       <ProfileStats summary={data.summary} progress={data.progress} />
       {data.keptContract !== null ? <ContractMedal contract={data.keptContract} /> : null}
       <PillarList profile={profile} />

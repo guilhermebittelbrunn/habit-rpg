@@ -5,8 +5,22 @@ import { ProfileRepository } from "@/data/repositories/ProfileRepository";
 import { ProgramRepository } from "@/data/repositories/ProgramRepository";
 import { XpRepository } from "@/data/repositories/XpRepository";
 import { formedHabits, profileProgress } from "@/engine/insight";
-import type { FormedHabit, LocalDate, Profile, ProfileProgress, StreakContract } from "@/engine/types";
-import { keptContract, type LevelTier, levelTier, type ProgramSummary, programSummary } from "@/engine/xp";
+import type {
+  CompanionStage,
+  FormedHabit,
+  LocalDate,
+  Profile,
+  ProfileProgress,
+  StreakContract,
+} from "@/engine/types";
+import {
+  companionStage,
+  keptContract,
+  type LevelTier,
+  levelTier,
+  type ProgramSummary,
+  programSummary,
+} from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
 import { toErrorCode } from "../app/toErrorCode";
 import { loadProgramState } from "../today/loadProgramState";
@@ -19,6 +33,8 @@ export interface ProfileOverview {
   progress: ProfileProgress;
   /** The character's look for the current level. */
   tier: LevelTier;
+  /** The fox's look for the current phase. */
+  companion: CompanionStage;
   /** Habits formed in every program. */
   formed: readonly FormedHabit[];
   /** The current program's contract, once its milestone bonus was paid. */
@@ -51,6 +67,7 @@ async function loadOverview(today: LocalDate): Promise<ProfileOverview | null> {
     totalXp,
     progress: profileProgress({ program, quests, weeks, completions, today }),
     tier: levelTier(summary.level.level),
+    companion: companionStage(summary.phase),
     formed: formedHabits(graduated),
     keptContract: keptContract(program, xpEntries),
   };
