@@ -291,6 +291,15 @@ export const STREAK_MEDAL_SIZE = 200;
 /** Side of the kept-contract medal on the profile. */
 export const PROFILE_MEDAL_SIZE = 56;
 
+/** Side of the companion's portrait on the profile. */
+export const PROFILE_COMPANION_SIZE = 72;
+
+/** Largest side of the companion's spirit beside a celebration's hero; it shrinks with the hero. */
+export const CELEBRATION_COMPANION_SIZE = 88;
+
+/** The spirit is at most this fraction of the hero it sits beside. */
+export const CELEBRATION_COMPANION_HERO_RATIO = 0.4;
+
 /** Entry of the face, the badge and the medal: grows past full size, then settles. */
 export const POP_FROM_SCALE = 0.4;
 
