@@ -935,6 +935,10 @@ export interface BackupReminder {
 export const SHADOW_STAGES = ["strong", "weak", "fading"] as const;
 export type ShadowStage = (typeof SHADOW_STAGES)[number];
 
+/** Stages of the fox companion, smallest first. */
+export const COMPANION_STAGES = ["kit", "young", "adult"] as const;
+export type CompanionStage = (typeof COMPANION_STAGES)[number];
+
 /** The shadow of a quest tied to a vice marked in D1 or V1. */
 export interface ViceShadow {
   questId: QuestId;

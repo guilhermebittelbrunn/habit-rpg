@@ -26,11 +26,13 @@ import {
   type AmountUnit,
   type Attribute,
   type ClockMinutes,
+  type CompanionStage,
   type DoseLevel,
   type Energy,
   type HealthDataSource,
   PILLARS,
   type Pillar,
+  type ProgramPhase,
   type QuestId,
   type QuestStatus,
   type ReminderKind,
@@ -404,6 +406,17 @@ export const STREAK_FORGIVE_AFTER = 3;
 export const SHADOW_STAGE_STARTS: Readonly<Record<ShadowStage, number>> = { strong: 0, weak: 7, fading: 21 };
 /** Stages a vice shadow goes back when the quest's streak resets. */
 export const SHADOW_STAGES_BACK_ON_RESET = 1;
+
+/**
+ * The fox grows with the program phase. Staying adult after Day 66 until the next cycle is provisional until the
+ * rule has a source.
+ */
+export const COMPANION_STAGE_BY_PHASE: Readonly<Record<ProgramPhase, CompanionStage>> = {
+  foundation: "kit",
+  building: "young",
+  consolidation: "adult",
+  after: "adult",
+};
 
 /** Share of the plan the 66-day commitment asks for; provisional until the rule has a source. */
 export const COMMITMENT_MIN_RATE = 0.7;
