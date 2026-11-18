@@ -10,7 +10,7 @@ expo_go: sim
 depends_on: []
 contends_on: [app/(onboarding)/health.tsx]
 feature: language-toggle-fix
-updated: 2026-11-17
+updated: 2026-11-18
 ---
 
 # Seletor de idioma que funciona em todo o onboarding
@@ -61,6 +61,8 @@ review e test sem falha (`docs/features/language-toggle-fix/STATE.md`). Para fec
 roteiro do iPhone, que é item do corte (LF-P1, `docs/PENDING.md:628`); sem ele marcado, a spec não vai para `done`.
 
 Nota da auditoria de 2026-11-17 contra `main` (`fac903a`, PR #9, com o working tree limpo): os quatro primeiros itens estão em `main`. `grep -rn usePreferences src app` continua vazio; o `LanguageToggle` aparece nas nove rotas de `app/(onboarding)/`; restaurar pelo onboarding usa `keepLanguage` (`app/settings.tsx:31`; `src/data/repositories/BackupRepository.ts:52`). O quinto item, o roteiro do iPhone (LF-P1, `docs/PENDING.md:628`), continua desmarcado, então a spec segue `in-progress` e não é arquivada. Não há feature em andamento: o que falta é seu, no aparelho, e não é trabalho do `/cycle`. Com o LF-P1 marcado, o próximo `/spec --sync` fecha a spec e a arquiva em `docs/features/language-toggle-fix/spec.md`. As linhas da seção "O que já existe no repo" descrevem `04d9666`, antes da correção (o seletor de `questions.tsx` está hoje na linha 104).
+
+Nota da auditoria de 2026-11-18 contra `main` (`0ac7195`, PR #10): nada mudou. O código continua em `main` (o `LanguageToggle` segue nas nove rotas de `app/(onboarding)/`; `app/settings.tsx:31` e `src/data/repositories/BackupRepository.ts:52` iguais), e o LF-P1 (`docs/PENDING.md:628`) continua desmarcado. A spec segue `in-progress`.
 
 ### Telas
 
