@@ -579,6 +579,10 @@ const ptBR = {
       value: "{{days}} dias seguidos",
       a11y: "Contrato de {{days}} dias seguidos cumprido",
     },
+    companion: {
+      label: "Companheiro",
+      a11y: "Companheiro {{name}}. {{stage}}.",
+    },
     day: {
       label: "Dia",
       value: "{{day}}/{{total}}",
@@ -1551,6 +1555,14 @@ const ptBR = {
     guided_breathing: "Respiração guiada",
     message_someone: "Mandar mensagem para alguém próximo",
     rehearsed_refusal: "Recusar com uma frase já ensaiada",
+  },
+  companion: {
+    name: "Brasa",
+    stage: {
+      kit: "Filhote de raposa",
+      young: "Raposa jovem",
+      adult: "Raposa adulta",
+    },
   },
   shadows: {
     name: {

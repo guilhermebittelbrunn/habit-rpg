@@ -581,6 +581,10 @@ const en: Dictionary = {
       value: "{{days}} days in a row",
       a11y: "{{days}}-day streak contract kept",
     },
+    companion: {
+      label: "Companion",
+      a11y: "Companion {{name}}. {{stage}}.",
+    },
     day: {
       label: "Day",
       value: "{{day}}/{{total}}",
@@ -1546,6 +1550,14 @@ const en: Dictionary = {
     guided_breathing: "Guided breathing",
     message_someone: "Text someone close",
     rehearsed_refusal: "Say no with a line you rehearsed",
+  },
+  companion: {
+    name: "Brasa",
+    stage: {
+      kit: "Fox kit",
+      young: "Young fox",
+      adult: "Adult fox",
+    },
   },
   shadows: {
     name: {
