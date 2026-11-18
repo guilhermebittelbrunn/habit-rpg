@@ -18,6 +18,7 @@ export {
 } from "./amount";
 export { buildDayBoard, type DayBoardInput, goalDisplay, groupByAnchor } from "./board";
 export { ratePercent, reviewCards, suggestionStart } from "./cards";
+export { storyChapter } from "./chapters";
 export {
   canAcceptSuggestion,
   type DecisionPrompt,
