@@ -7,6 +7,7 @@ export * from "./components/Card";
 export * from "./components/CelebrationGlow";
 export * from "./components/CelebrationScreen";
 export * from "./components/ChainCard";
+export * from "./components/ChapterCover";
 export * from "./components/Chip";
 export * from "./components/ChoiceList";
 export * from "./components/ConfirmDialog";

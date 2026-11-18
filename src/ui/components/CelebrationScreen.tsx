@@ -41,6 +41,8 @@ export interface CelebrationScreenProps {
   overlay?: ReactNode;
   /** Drawn centered in the free space above the text; gets the size of that space. */
   hero?: (space: HeroSpace) => ReactNode;
+  /** Free space kept for the hero before the screen scrolls; the celebration minimum by default. */
+  heroMinHeight?: number;
   align: "start" | "center";
   eyebrow: string;
   eyebrowTone: "accent" | "gold";
@@ -61,6 +63,7 @@ export function CelebrationScreen({
   backdrop,
   overlay,
   hero,
+  heroMinHeight,
   align,
   eyebrow,
   eyebrowTone,
@@ -87,7 +90,10 @@ export function CelebrationScreen({
         contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
       >
         {overlay ? <View style={[styles.overlay, { top: insets.top + space[4] }]}>{overlay}</View> : null}
-        <View style={styles.hero} onLayout={onHeroLayout}>
+        <View
+          style={[styles.hero, heroMinHeight !== undefined && { minHeight: heroMinHeight }]}
+          onLayout={onHeroLayout}
+        >
           {hero && heroSpace ? hero(heroSpace) : null}
         </View>
         <View style={[styles.bottom, { paddingBottom: insets.bottom + space[8] }]}>

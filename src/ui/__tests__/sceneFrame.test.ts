@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverFrame } from "../sceneFrame";
+import { coverFrame, coverHeight } from "../sceneFrame";
 
 const SCENE_RATIO = 3 / 2;
 const CENTER = { x: 0.5, y: 0.5 };
@@ -91,5 +91,24 @@ describe("recorte da cena pelo ponto de foco", () => {
   it("caixa sem largura ou sem altura não tem recorte", () => {
     expect(coverFrame({ width: 0, height: 156 }, SCENE_RATIO, CENTER)).toBeNull();
     expect(coverFrame({ width: 358, height: 0 }, SCENE_RATIO, CENTER)).toBeNull();
+  });
+});
+
+describe("altura da capa de capítulo", () => {
+  const LANDSCAPE = 580 / 340;
+  const PORTRAIT = 470 / 580;
+
+  it("capa que cabe fica inteira, na própria proporção", () => {
+    expect(coverHeight(358, LANDSCAPE, 290)).toBeCloseTo(209.862, 3);
+  });
+
+  it("capa mais alta que o espaço para no limite de altura", () => {
+    expect(coverHeight(343, PORTRAIT, 240)).toBe(240);
+  });
+
+  it("sem largura, sem proporção ou sem espaço, a capa não tem altura", () => {
+    expect(coverHeight(0, LANDSCAPE, 240)).toBe(0);
+    expect(coverHeight(358, 0, 240)).toBe(0);
+    expect(coverHeight(358, LANDSCAPE, -10)).toBe(0);
   });
 });
