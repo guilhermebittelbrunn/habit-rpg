@@ -8,12 +8,14 @@ import {
   Card,
   CelebrationBackdrop,
   CelebrationScreen,
+  CHAPTER_COVER_HEIGHT,
+  ChapterCover,
   SectionLabel,
   StatTile,
   space,
 } from "@/ui";
 import { CommitmentCard } from "../insight/CommitmentCard";
-import { cycleEndScene } from "./phaseScene";
+import { cycleEndChapterCover, cycleEndScene } from "./phaseScene";
 import { useMilestoneText } from "./useMilestoneText";
 
 export interface CycleEndViewProps {
@@ -42,16 +44,34 @@ export function CycleEndView({
 }: CycleEndViewProps) {
   const { t } = useTranslation();
   const text = useMilestoneText();
-  const scene = cycleEndScene();
+  const cover = cycleEndChapterCover();
+  const scene = cover === null ? cycleEndScene() : null;
   const canCarry = summary.inProgress.length > 0;
   const busy = carrying || starting;
   const shownError = carryErrorCode ?? errorCode;
 
   return (
     <CelebrationScreen
-      backdrop={<CelebrationBackdrop source={scene.source} focus={scene.focus} veil="graduation" />}
+      backdrop={
+        scene ? <CelebrationBackdrop source={scene.source} focus={scene.focus} veil="graduation" /> : null
+      }
+      heroMinHeight={cover ? CHAPTER_COVER_HEIGHT + COVER_SLOT_PADDING * 2 : undefined}
+      hero={
+        cover
+          ? (hero) => (
+              <View style={styles.coverSlot}>
+                <ChapterCover
+                  source={cover.source}
+                  focus={cover.focus}
+                  aspectRatio={cover.aspectRatio}
+                  maxHeight={hero.height - COVER_SLOT_PADDING * 2}
+                />
+              </View>
+            )
+          : undefined
+      }
       align="start"
-      eyebrow={text.cycleEyebrow}
+      eyebrow={cover ? text.cycleChapterEyebrow : text.cycleEyebrow}
       eyebrowTone="gold"
       title={text.cycleTitle}
       body={text.cycleBody(summary.formed.length, canCarry)}
@@ -104,6 +124,9 @@ export function CycleEndView({
   );
 }
 
+const COVER_SLOT_PADDING = space[4];
+
 const styles = StyleSheet.create({
+  coverSlot: { alignSelf: "stretch", padding: COVER_SLOT_PADDING },
   tiles: { flexDirection: "row", gap: space[2] },
 });

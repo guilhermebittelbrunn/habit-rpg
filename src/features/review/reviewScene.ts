@@ -1,4 +1,11 @@
-import type { QuestId } from "@/engine/types";
+import { storyChapter } from "@/engine/progression";
+import type { QuestId, StoryChapter } from "@/engine/types";
+import {
+  CHAPTER_ART,
+  type ChapterArtSources,
+  type CoverArt,
+  chapterCoverOrNull,
+} from "../illustrations/chapterArt";
 import { COMPANION_ART, type CompanionArtSources, companionScene } from "../illustrations/companionArt";
 import {
   EXTRA_ART,
@@ -27,4 +34,16 @@ export function reviewIntroScene(
     { source: questScene(REVIEW_SCENE_QUEST), focus: questSceneFocus(REVIEW_SCENE_QUEST) },
     art,
   );
+}
+
+export interface ReviewChapter {
+  chapter: StoryChapter;
+  /** Null when the cover art is missing, and the opening stays as it was before chapters. */
+  cover: CoverArt | null;
+}
+
+/** The chapter of the reviewed week and its cover. */
+export function reviewChapter(weekNumber: number, art: ChapterArtSources = CHAPTER_ART): ReviewChapter {
+  const chapter = storyChapter(weekNumber);
+  return { chapter, cover: chapterCoverOrNull(chapter, art) };
 }

@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
+import { useChapterText } from "@/features/illustrations/useChapterText";
 import { ReviewError } from "@/features/review/ReviewError";
-import { reviewIntroScene } from "@/features/review/reviewScene";
+import { reviewChapter, reviewIntroScene } from "@/features/review/reviewScene";
 import { useReviewText } from "@/features/review/useReviewText";
 import { useWeeklyReview } from "@/features/review/useWeeklyReview";
 import {
@@ -13,6 +14,7 @@ import {
   Button,
   CelebrationBackdrop,
   CelebrationScreen,
+  ChapterCover,
   REPEAT_PRESS_GUARD_MS,
   StatTile,
   space,
@@ -23,6 +25,7 @@ export default function ReviewIntroScreen() {
   const today = useCurrentDate();
   const review = useWeeklyReview(today);
   const text = useReviewText();
+  const chapterText = useChapterText();
   const lastStartAt = useRef(0);
 
   if (review.status === "loading") return <BootLoading />;
@@ -32,7 +35,12 @@ export default function ReviewIntroScreen() {
   if (review.status === "none") return <Redirect href="/today" />;
 
   const { pending, opening } = review;
-  const scene = reviewIntroScene();
+  const { chapter, cover } = reviewChapter(pending.weekNumber);
+  const scene = cover === null ? reviewIntroScene() : null;
+  const explanation =
+    opening.nextWeekNumber === null
+      ? t("review.opening.bodyLast")
+      : t("review.opening.body", { week: opening.nextWeekNumber });
 
   function start() {
     const now = Date.now();
@@ -43,16 +51,32 @@ export default function ReviewIntroScreen() {
 
   return (
     <CelebrationScreen
-      backdrop={<CelebrationBackdrop source={scene.source} focus={scene.focus} veil="graduation" />}
-      align="start"
-      eyebrow={t("review.opening.eyebrow", { week: pending.weekNumber })}
-      eyebrowTone="accent"
-      title={t("review.opening.title")}
-      body={
-        opening.nextWeekNumber === null
-          ? t("review.opening.bodyLast")
-          : t("review.opening.body", { week: opening.nextWeekNumber })
+      backdrop={
+        scene ? <CelebrationBackdrop source={scene.source} focus={scene.focus} veil="graduation" /> : null
       }
+      hero={
+        cover
+          ? (hero) => (
+              <View style={styles.coverSlot}>
+                <ChapterCover
+                  source={cover.source}
+                  focus={cover.focus}
+                  aspectRatio={cover.aspectRatio}
+                  maxHeight={hero.height - COVER_SLOT_PADDING * 2}
+                />
+              </View>
+            )
+          : undefined
+      }
+      align="start"
+      eyebrow={
+        cover
+          ? t("review.opening.chapterEyebrow", { chapter, week: pending.weekNumber })
+          : t("review.opening.eyebrow", { week: pending.weekNumber })
+      }
+      eyebrowTone="accent"
+      title={cover ? chapterText.title(chapter) : t("review.opening.title")}
+      body={cover ? chapterText.line(chapter) : explanation}
       action={{ label: t("review.opening.start"), onPress: start }}
       afterAction={
         pending.canDefer ? (
@@ -74,11 +98,19 @@ export default function ReviewIntroScreen() {
           tone={opening.decisionCount > 0 ? "accent" : "default"}
         />
       </View>
+      {cover ? (
+        <AppText variant="small" tone="muted">
+          {explanation}
+        </AppText>
+      ) : null}
     </CelebrationScreen>
   );
 }
 
+const COVER_SLOT_PADDING = space[4];
+
 const styles = StyleSheet.create({
+  coverSlot: { alignSelf: "stretch", padding: COVER_SLOT_PADDING },
   tiles: { flexDirection: "row", gap: space[2] },
   hint: { textAlign: "center" },
 });
