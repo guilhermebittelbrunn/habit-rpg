@@ -1572,7 +1572,8 @@ const en: Dictionary = {
       porn: "Every scheduled day without porn weakens it.",
       smoking: "Every scheduled day without smoking weakens it.",
       gaming: "Every scheduled day within your gaming limit weakens it.",
-      junk_food: "A balanced meal takes the place of junk food: every day you do it weakens the shadow.",
+      junk_food:
+        "A meal with protein and vegetables takes the place of junk food: every day you do it weakens the shadow.",
       alcohol: "Every scheduled day without drinking weakens it.",
       procrastination:
         "A focus block takes the place of procrastination: every day you do it weakens the shadow.",

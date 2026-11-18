@@ -1577,7 +1577,8 @@ const ptBR = {
       porn: "Cada dia agendado sem pornografia a enfraquece.",
       smoking: "Cada dia agendado sem fumar a enfraquece.",
       gaming: "Cada dia agendado dentro do limite de games a enfraquece.",
-      junk_food: "A refeição equilibrada toma o lugar da junk food: cada dia cumprido enfraquece a sombra.",
+      junk_food:
+        "A refeição com proteína e vegetais toma o lugar da junk food: cada dia cumprido enfraquece a sombra.",
       alcohol: "Cada dia agendado sem beber a enfraquece.",
       procrastination:
         "O bloco de foco toma o lugar da procrastinação: cada dia cumprido enfraquece a sombra.",
