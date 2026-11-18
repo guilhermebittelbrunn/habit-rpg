@@ -675,8 +675,8 @@ Formato de cada item:
   iPhone. Como: (1) `pnpm start` e ler o QR com a câmera; (2) abrir o Perfil e ver, logo abaixo do cabeçalho, o card
   "Companheiro · Brasa" com o filhote (fundação, Dias 1 a 21), a jovem (Dias 22 a 44) ou a adulta (Dia 45 em diante);
   (3) quando aparecer um aviso de resgate na Hoje, olhar a miniatura: numa quest comum, a raposa puxando o cadarço;
-  numa quest de vício marcado, a sombra da recaída, como antes; (4) na próxima revisão semanal, a abertura com a raposa
-  dormindo no caderno; (5) no próximo "Dia completo", o toque de punho ao fundo; (6) no próximo "Subiu de nível", o
+  numa quest de vício marcado, a sombra da recaída, como antes; (4) na próxima revisão semanal, a abertura com a capa
+  do capítulo da semana (desde a `chapter-covers`; a raposa dormindo no caderno só aparece se faltar a capa); (5) no próximo "Dia completo", o toque de punho ao fundo; (6) no próximo "Subiu de nível", o
   espírito num círculo dourado à direita do retrato, sem cobrir o selo nem os olhos do personagem; (7) com o VoiceOver
   ligado, parar no card do Perfil. Não precisa de build novo, backup nem permissão, e nada fica gravado. Sem isso: um
   recorte que esconda a raposa, um espírito em cima do rosto num iPhone menor ou um card lido em pedaços pelo VoiceOver
@@ -695,6 +695,39 @@ Formato de cada item:
   mesmo arquivo. Sem isso: as duas telas mostram a cena nova com a raposa quase toda escondida pelo texto, e a
   presença do companheiro nelas fica só nas orelhas. Para conferir: na revisão semanal e no "Dia completo", a 390 × 844
   e a 375 × 667, a cabeça da raposa aparece inteira acima do título.
+  Atualização de 2026-11-18 (`chapter-covers`): a abertura da revisão passou a mostrar a capa do capítulo da semana,
+  no espaço acima do texto, e a raposa aparece em todas as capas. A `companion_notebook` só volta a aparecer quando
+  falta a capa daquele capítulo. Para a revisão, refazer a cena perdeu quase todo o motivo; o motivo continua inteiro
+  para a `companion_fistbump` no "Dia completo".
+- [ ] **Conferir no iPhone a quest que saiu na revisão, com o VoiceOver (opcional)** — origem: `closed-days` · quando: na próxima revisão em que você remover uma quest
+  Por quê: o navegador não lê a dica do VoiceOver nem mede o toque longo do iPhone (CD-C13 do `/test`, 🔒). Como: (1)
+  numa revisão semanal que pergunte por uma quest abaixo de 25% por 2 semanas, salvar removendo essa quest sem tê-la
+  concluído no último dia da semana; (2) na Hoje, ir para ontem e tocar e segurar o card da quest removida: a folha de
+  pular não abre; (3) com o VoiceOver, parar no card dela e depois no de uma quest ativa do mesmo dia; (4) tocar o card
+  da removida. Item registrado pela auditoria do backlog de 2026-11-18, a partir do roteiro em
+  `docs/features/closed-days/test/report.md`. Para conferir: a dica da removida é só "Toque para abrir a quest.", a da
+  ativa inclui "Toque e segure para pular.", e a tela da removida abre sem concluir nem pular.
+- [ ] **Conferir no iPhone a frase da sombra da junk food (opcional)** — origem: `findings-sweep` · quando: quando abrir uma quest de refeição no Expo Go
+  Por quê: a frase ficou maior, e a fonte nativa do iPhone pode cortar onde o navegador não corta (FS-C9 do `/test`,
+  🔒). Como: com junk food marcada no questionário, abrir "Refeição com proteína e vegetais" pela Hoje e rolar até
+  "SOMBRA DA JUNK FOOD"; depois trocar para English nos Ajustes e voltar à quest. Item registrado pela auditoria do
+  backlog de 2026-11-18, a partir do roteiro em `docs/features/findings-sweep/test/report.md`. Para conferir: "A
+  refeição com proteína e vegetais toma o lugar da junk food: cada dia cumprido enfraquece a sombra." e "A meal with
+  protein and vegetables takes the place of junk food: every day you do it weakens the shadow." aparecem inteiras, sem
+  reticências.
+- [ ] **Conferir os capítulos no iPhone** — origem: `chapter-covers` · quando: depois do merge, no Expo Go
+  Por quê: o navegador mede onde a capa fica, mas não mostra o `Image` nativo, o recorte na tela real nem a leitura do
+  VoiceOver. Como: (1) `pnpm start` e ler o QR com a câmera; (2) na próxima revisão semanal, ver a capa do capítulo da
+  semana no alto, com o texto abaixo dela (num iPhone pequeno, a capa da semana 9 mostra o rosto do
+  personagem e deixa a raposa quase fora do quadro, por escolha); (3) com o VoiceOver ligado, conferir que ele pula a capa
+  e lê "Capítulo N · semana N fechou", o título e a frase; (4) no Dia 66, depois da revisão da semana 10, ver o fim do
+  ciclo com a capa 10 e "Capítulo 10 · Harmonia"; (5) em "Começar o próximo ciclo", ver o epílogo no topo do contrato.
+  Os passos 4 e 5 só acontecem no fim de um programa real. Não precisa de build novo, backup nem permissão. Para
+  conferir: em nenhuma das três telas o texto fica por cima da capa, e o VoiceOver não para na imagem.
+- [ ] **Ler as frases dos capítulos e dizer se alguma deve mudar** — origem: `chapter-covers` · quando: quando puder
+  Por quê: as 11 frases (capítulos 1 a 10 e epílogo) foram escritas na análise da feature, porque a spec deixou isso
+  em aberto. Como: ler `chapters` em `src/i18n/pt-BR.ts` e `src/i18n/en.ts`, ou percorrer as revisões no app. Para
+  conferir: cada frase soa natural nos dois idiomas; as que não soarem viram uma tarefa curta de texto.
 
 ## Feito
 
