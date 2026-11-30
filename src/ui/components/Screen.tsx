@@ -9,8 +9,30 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors, space } from "../tokens";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { colors, SCREEN_GUTTER, space } from "../tokens";
 import { AppText } from "./AppText";
+import { hiddenFromAccessibility, useGradientId } from "./Scene";
+
+/** Height of the fade that lets content slide under the pinned footer instead of hitting a line. */
+const FOOTER_FADE_HEIGHT = 28;
+
+function FooterFade() {
+  const id = useGradientId("screenFooterFade");
+  return (
+    <View style={styles.footerFade} {...hiddenFromAccessibility}>
+      <Svg width="100%" height="100%" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.background} stopOpacity={0} />
+            <Stop offset="1" stopColor={colors.background} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
 
 export interface ScreenProps {
   children?: ReactNode;
@@ -59,7 +81,7 @@ export function Screen({
               {eyebrow}
             </AppText>
           ) : null}
-          <AppText variant="title" accessibilityRole="header">
+          <AppText variant="title" accessibilityRole="header" style={styles.title}>
             {title}
           </AppText>
         </View>
@@ -87,7 +109,12 @@ export function Screen({
           {content}
         </View>
       )}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? (
+        <View style={styles.footer}>
+          <FooterFade />
+          {footer}
+        </View>
+      ) : null}
     </>
   );
 
@@ -116,20 +143,28 @@ const styles = StyleSheet.create({
   accessory: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    paddingHorizontal: space[4],
+    paddingHorizontal: SCREEN_GUTTER,
     paddingTop: space[2],
   },
-  content: { padding: space[4], gap: space[4] },
+  content: { paddingHorizontal: SCREEN_GUTTER, paddingTop: space[4], paddingBottom: space[8], gap: space[5] },
   centered: { flexGrow: 1, justifyContent: "center" },
   centeredFill: { justifyContent: "center" },
-  heading: { gap: space[1], marginBottom: space[2] },
+  heading: { gap: space[2], marginBottom: space[1] },
   eyebrow: { textTransform: "uppercase" },
+  title: { maxWidth: 560 },
   footer: {
-    paddingHorizontal: space[4],
-    paddingVertical: space[3],
+    paddingHorizontal: SCREEN_GUTTER,
+    paddingTop: space[2],
+    paddingBottom: space[3],
     gap: space[2],
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
     backgroundColor: colors.background,
+  },
+  footerFade: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: -FOOTER_FADE_HEIGHT,
+    height: FOOTER_FADE_HEIGHT,
+    pointerEvents: "none",
   },
 });

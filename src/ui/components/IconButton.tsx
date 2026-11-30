@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { withOpacity } from "../color";
+import type { HapticKind } from "../haptics";
 import {
   BACKDROP_BUTTON_BORDER_OPACITY,
   BACKDROP_BUTTON_FILL_OPACITY,
+  CHECK_PRESS_SCALE,
   colors,
-  DISABLED_OPACITY,
   MIN_TOUCH_SIZE,
-  PRESSED_OPACITY,
   radius,
 } from "../tokens";
+import { PressableScale } from "./PressableScale";
 
 export interface IconButtonProps {
   onPress: () => void;
@@ -17,6 +18,9 @@ export interface IconButtonProps {
   disabled?: boolean;
   /** Round dark fill and a faint border, for buttons drawn over a scene. */
   backdrop?: boolean;
+  /** Round raised fill, for a button that sits on the plain background. */
+  filled?: boolean;
+  haptic?: HapticKind;
   children: ReactNode;
 }
 
@@ -25,24 +29,24 @@ export function IconButton({
   accessibilityLabel,
   disabled = false,
   backdrop = false,
+  filled = false,
+  haptic,
   children,
 }: IconButtonProps) {
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={disabled}
+      haptic={haptic}
+      scaleTo={CHECK_PRESS_SCALE}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.button,
-        backdrop && styles.backdrop,
-        pressed && styles.pressed,
-        disabled && styles.disabled,
-      ]}
+      style={[styles.button, filled && styles.filled, backdrop && styles.backdrop]}
+      pressedStyle={styles.pressed}
     >
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -54,11 +58,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: radius.pill,
   },
+  filled: { backgroundColor: colors.surface },
   backdrop: {
     backgroundColor: withOpacity(colors.background, BACKDROP_BUTTON_FILL_OPACITY),
     borderWidth: 1,
     borderColor: withOpacity(colors.text, BACKDROP_BUTTON_BORDER_OPACITY),
   },
-  pressed: { opacity: PRESSED_OPACITY },
-  disabled: { opacity: DISABLED_OPACITY },
+  pressed: { backgroundColor: colors.raised },
 });
