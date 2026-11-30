@@ -23,6 +23,7 @@ export function PhaseChangeView({ celebration, leaving, onDone }: PhaseChangeVie
       title={text.phaseName(celebration.phase)}
       body={text.phaseBody(celebration.phase)}
       action={{ label: text.phaseContinue(celebration.dayNumber), onPress: onDone, disabled: leaving }}
+      entrance
     >
       <PhaseTimeline
         segments={celebration.timeline}
