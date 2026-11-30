@@ -728,6 +728,26 @@ Formato de cada item:
   Por quê: as 11 frases (capítulos 1 a 10 e epílogo) foram escritas na análise da feature, porque a spec deixou isso
   em aberto. Como: ler `chapters` em `src/i18n/pt-BR.ts` e `src/i18n/en.ts`, ou percorrer as revisões no app. Para
   conferir: cada frase soa natural nos dois idiomas; as que não soarem viram uma tarefa curta de texto.
+- [ ] **Sentir o toque e o háptico do redesign no iPhone** — origem: `ui-campaign-journal` · quando: depois do merge, no Expo Go
+  Por quê: o navegador mostra o layout, mas não a vibração nem a sensação da escala sob o dedo. Como: (1) `pnpm start`
+  e ler o QR com a câmera; (2) na Hoje, marcar uma quest pelo check: o check dá um pulo, o "+XP" sobe e o iPhone vibra
+  leve uma vez; (3) segurar o texto de um card: o card inteiro afunda um pouco; (4) num botão cheio, numa opção do
+  check-in e num chip do Pular, ver o afundar e sentir a vibração curta de seleção; (5) abrir uma folha (check-in ou
+  Pular) e fechá-la puxando a alça para baixo, devagar por mais de 120 pt e depois com um peteleco rápido; (6)
+  fechar o dia e sentir a vibração de sucesso quando a celebração aparece; (7) no contrato, segurar até assinar e
+  sentir a vibração média. Para conferir: cada evento vibra uma vez só, nada vibra ao rolar e nenhum toque fica sem
+  resposta visual.
+- [ ] **Conferir o redesign com "Reduzir movimento" ligado no iPhone** — origem: `ui-campaign-journal` · quando: junto com o item acima
+  Por quê: o app troca escala e deslocamento por opacidade quando a preferência está ligada, e o iPhone é o único
+  lugar onde a preferência do sistema chega como no uso real. Como: Ajustes do iPhone → Acessibilidade → Movimento →
+  Reduzir Movimento; fechar e reabrir o Expo Go; repetir os passos do item acima. Para conferir: botões e cards só
+  escurecem ao toque, o check não pula, o "+XP" não aparece, os raios da celebração ficam parados e a folha aparece
+  sem subir.
+- [ ] **Medir a fluidez das animações num build de release** — origem: `ui-campaign-journal` · quando: depois da F9, quando houver build de desenvolvimento e de release
+  Por quê: o Expo Go roda o JavaScript em modo de desenvolvimento, então engasgo de animação ali não prova nada, e a
+  fluidez do Reanimated só se julga num build de release no aparelho. Como: gerar o build de release da F9, abrir a
+  Hoje, marcar e desmarcar quests seguidas, abrir e arrastar folhas e passar por uma celebração. Para conferir: nenhum
+  quadro travado visível no pulo do check, na folha e nos raios da celebração.
 
 ## Feito
 
