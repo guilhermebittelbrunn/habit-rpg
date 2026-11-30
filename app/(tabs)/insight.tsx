@@ -39,10 +39,16 @@ export default function InsightScreen() {
       </Screen>
     );
 
+  // From Day 1 the journey art opens the screen and carries the heading; before it, the plain title does.
+  const hasJourney = data.journey.view.focus !== null;
   return (
-    <Screen scroll title={t("insight.title")} eyebrow={milestoneText.dayLabel(data.day)}>
-      {data.journey.view.focus ? (
-        <JourneyCard journey={data.journey} onOpen={() => open("/journey")} />
+    <Screen
+      scroll
+      title={hasJourney ? undefined : t("insight.title")}
+      eyebrow={hasJourney ? undefined : milestoneText.dayLabel(data.day)}
+    >
+      {hasJourney ? (
+        <JourneyCard journey={data.journey} heading={t("insight.title")} onOpen={() => open("/journey")} />
       ) : null}
       {data.commitment ? <CommitmentCard commitment={data.commitment} /> : null}
       <AttributeCard attributes={data.attributes} max={data.attributeMax} />

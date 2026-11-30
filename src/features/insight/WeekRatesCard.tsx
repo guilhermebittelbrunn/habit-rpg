@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
+import { StyleSheet, View } from "react-native";
 import type { CompletionRate, QuestId, RateStanding, WeekBreakdown } from "@/engine/types";
 import { AppText } from "@/ui/components/AppText";
 import { Card } from "@/ui/components/Card";
 import { MeterRow, type MeterRowProps } from "@/ui/components/MeterRow";
 import { SectionLabel } from "@/ui/components/SectionLabel";
+import { space } from "@/ui/tokens";
 import { useInsightText } from "./useInsightText";
 
 export type WeekRatesCardProps =
@@ -45,17 +47,19 @@ export function WeekRatesCard(props: WeekRatesCardProps) {
     : t(quests ? "insight.week.questsLabelEmpty" : "insight.week.pillarsLabelEmpty");
 
   return (
-    <Card>
-      <SectionLabel>{title}</SectionLabel>
+    <Card style={styles.block}>
+      <View style={styles.head}>
+        <SectionLabel>{title}</SectionLabel>
+        {quests && rows.length > 0 ? (
+          <AppText variant="small" tone="muted">
+            {t("insight.week.note")}
+          </AppText>
+        ) : null}
+      </View>
       {rows.length === 0 ? (
         <AppText tone="muted">{t(week ? "insight.week.noneScheduled" : "insight.week.empty")}</AppText>
       ) : (
-        <>
-          {quests ? (
-            <AppText variant="label" tone="muted">
-              {t("insight.week.note")}
-            </AppText>
-          ) : null}
+        <View>
           {rows.map((row) => {
             const rowText = text.weekRow(row.label, row, quests ? "quest" : "pillar");
             return (
@@ -70,8 +74,13 @@ export function WeekRatesCard(props: WeekRatesCardProps) {
               />
             );
           })}
-        </>
+        </View>
       )}
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  block: { gap: space[3] },
+  head: { gap: space[1] },
+});

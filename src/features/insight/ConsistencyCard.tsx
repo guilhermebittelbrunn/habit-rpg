@@ -14,40 +14,49 @@ export interface ConsistencyCardProps {
 
 export function ConsistencyCard({ consistency }: ConsistencyCardProps) {
   const text = useInsightText().consistency(consistency);
+  const hasToday = consistency.days.some((day) => day.open);
 
   return (
-    <Card>
+    <Card style={styles.block}>
       <View style={styles.header}>
         <SectionLabel>{text.label}</SectionLabel>
-        <AppText variant="heading" {...hiddenFromAccessibility}>
+        <AppText variant="numericLarge" {...hiddenFromAccessibility}>
           {text.rate}
         </AppText>
       </View>
-      <ConsistencyBars
-        bars={consistency.days.map((day) => ({
-          key: day.date,
-          ratio: day.percent === null ? null : day.done / day.scheduled,
-          open: day.open,
-        }))}
-        accessibilityLabel={text.accessibilityLabel}
-      />
-      <View style={[styles.labels, !text.firstLabel && styles.lastOnly]} {...hiddenFromAccessibility}>
-        {text.firstLabel ? (
-          <AppText variant="label" tone="muted" style={styles.label}>
-            {text.firstLabel}
+      <View style={styles.chart}>
+        <ConsistencyBars
+          bars={consistency.days.map((day) => ({
+            key: day.date,
+            ratio: day.percent === null ? null : day.done / day.scheduled,
+            open: day.open,
+          }))}
+          accessibilityLabel={text.accessibilityLabel}
+        />
+        <View style={[styles.labels, !text.firstLabel && styles.lastOnly]} {...hiddenFromAccessibility}>
+          {text.firstLabel ? (
+            <AppText variant="small" tone="muted" style={styles.tabular}>
+              {text.firstLabel}
+            </AppText>
+          ) : null}
+          <AppText
+            variant={hasToday ? "smallStrong" : "small"}
+            tone={hasToday ? "accent" : "muted"}
+            style={styles.tabular}
+          >
+            {text.lastLabel}
           </AppText>
-        ) : null}
-        <AppText variant="label" tone="muted" style={styles.label}>
-          {text.lastLabel}
-        </AppText>
+        </View>
       </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  block: { gap: space[4] },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space[2] },
+  chart: { gap: space[1] },
   labels: { flexDirection: "row", justifyContent: "space-between", gap: space[2] },
   lastOnly: { justifyContent: "flex-end" },
-  label: { textTransform: "uppercase" },
+  tabular: { fontVariant: ["tabular-nums"] },
 });
