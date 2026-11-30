@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { type ImageSourcePropType, StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { withOpacity } from "../color";
 import { FlameIcon } from "../icons/QuestIcons";
 import type { SceneFocus } from "../sceneFrame";
@@ -22,6 +23,7 @@ import {
   type QuestCardOpen,
   QuestCheck,
   QuestPressArea,
+  useQuestPressFeedback,
 } from "./QuestControls";
 import { hiddenFromAccessibility, SceneCardVeil, SceneFade, SceneImage } from "./Scene";
 import { XpRise } from "./XpRise";
@@ -31,7 +33,7 @@ export type QuestCardState = "todo" | "done" | "skipped";
 export interface QuestCardProps {
   name: string;
   sentence: string;
-  /** Short facts in the mono line: the day's goal, the weekly frequency, the day's status. */
+  /** Short facts under the sentence: the day's goal, the weekly frequency, the day's status. */
   meta: readonly string[];
   streak: string;
   state: QuestCardState;
@@ -45,12 +47,13 @@ export interface QuestCardProps {
   open?: QuestCardOpen;
   /** "+35 XP" while a just-completed quest celebrates: the check pops and the label rises. */
   celebrate?: string;
-  /** Bar under the mono line; with `amount.add`, the add and remove buttons take the place of the check. */
+  /** Bar under the facts; with `amount.add`, the add and remove buttons take the place of the check. */
   amount?: QuestCardAmount;
 }
 
 const CENTER_FOCUS: SceneFocus = { x: 0.5, y: 0.5 };
 
+/** A quest on the Today screen: its scene fills the card, the text sits low on the left and the check low on the right. */
 export function QuestCard({
   name,
   sentence,
@@ -66,11 +69,12 @@ export function QuestCard({
   amount,
 }: QuestCardProps) {
   const [sceneFailed, setSceneFailed] = useState(false);
+  const press = useQuestPressFeedback();
   const showScene = scene != null && !sceneFailed;
   const faded = state !== "todo";
 
   return (
-    <View style={styles.card}>
+    <Animated.View style={[styles.card, press.style]}>
       {showScene ? (
         <View style={[StyleSheet.absoluteFill, styles.scene]} {...hiddenFromAccessibility}>
           <SceneImage
@@ -83,19 +87,21 @@ export function QuestCard({
         </View>
       ) : null}
       <View style={styles.badge}>
-        <FlameIcon color={colors.accent} size={SCENE_BADGE_ICON_SIZE} />
+        <FlameIcon color={faded ? colors.textMuted : colors.accent} size={SCENE_BADGE_ICON_SIZE} />
         <AppText variant="label">{streak}</AppText>
       </View>
       <View style={styles.bottom}>
-        <QuestPressArea open={open} longPress={longPress} style={styles.info}>
-          <AppText variant="heading" tone={faded ? "muted" : "default"}>
+        <QuestPressArea open={open} longPress={longPress} feedback={press.feedback} style={styles.info}>
+          <AppText variant="heading" tone={faded ? "muted" : "default"} numberOfLines={2}>
             {name}
           </AppText>
-          <AppText>{sentence}</AppText>
+          <AppText variant="small" tone={faded ? "muted" : "default"}>
+            {sentence}
+          </AppText>
           {meta.length > 0 ? (
             <View style={styles.meta}>
               {meta.map((item) => (
-                <AppText key={item} variant="label">
+                <AppText key={item} variant="label" tone="muted">
                   {item}
                 </AppText>
               ))}
@@ -110,19 +116,17 @@ export function QuestCard({
         ) : null}
       </View>
       {celebrate ? <XpRise label={celebrate} style={styles.xp} /> : null}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     minHeight: QUEST_CARD_MIN_HEIGHT,
-    padding: space[3],
-    gap: space[3],
+    padding: space[4],
+    gap: space[4],
     justifyContent: "space-between",
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
     overflow: "hidden",
   },
@@ -134,13 +138,17 @@ const styles = StyleSheet.create({
     gap: space[1],
     paddingVertical: space[1],
     paddingHorizontal: space[2],
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderRadius: radius.pill,
     backgroundColor: withOpacity(colors.background, SCENE_BADGE_OPACITY),
   },
   bottom: { flexDirection: "row", alignItems: "flex-end", gap: space[3] },
-  info: { flex: 1, gap: space[1], paddingLeft: space[1] },
-  meta: { flexDirection: "row", flexWrap: "wrap", columnGap: space[3], rowGap: space[1] },
-  xp: { right: space[3], bottom: space[3] + QUEST_CHECK_SIZE + space[1] },
+  info: { flex: 1, minWidth: 0, gap: space[1] },
+  meta: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: space[3],
+    rowGap: space[1],
+    marginTop: space[1],
+  },
+  xp: { right: space[4], bottom: space[4] + QUEST_CHECK_SIZE + space[1] },
 });
