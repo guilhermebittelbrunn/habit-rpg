@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { ChevronRightIcon } from "../icons/ChevronIcons";
 import {
   colors,
@@ -8,19 +8,20 @@ import {
   METER_ROW_MIN_HEIGHT,
   METER_VALUE_WIDTH,
   MIN_TOUCH_SIZE,
-  PRESSED_OPACITY,
   radius,
   space,
 } from "../tokens";
 import { AppText } from "./AppText";
+import { PressableScale } from "./PressableScale";
 
 const PERCENT = 100;
+const CHEVRON_SIZE = 18;
 
 export interface MeterRowProps {
   label: string;
   /** Fill of the bar, 0 to 1. */
   value: number;
-  /** Short text at the end, in mono: "86%", "62". */
+  /** Short text at the end, in tabular figures: "86%", "62". */
   valueText: string;
   /** The whole row is read as one element. */
   accessibilityLabel: string;
@@ -64,23 +65,26 @@ export function MeterRow({
           ]}
         />
       </View>
-      <AppText variant="label" tone={accent ? "accent" : "default"} style={styles.value}>
+      <AppText variant="numeric" tone={accent ? "accent" : "default"} style={styles.value}>
         {valueText}
       </AppText>
-      {onPress ? <ChevronRightIcon color={accent ? colors.accent : colors.textMuted} /> : null}
+      {onPress ? (
+        <ChevronRightIcon color={accent ? colors.accent : colors.textMuted} size={CHEVRON_SIZE} />
+      ) : null}
     </>
   );
 
   if (onPress)
     return (
-      <Pressable
+      <PressableScale
         role="link"
         accessibilityLabel={accessibilityLabel}
         onPress={onPress}
-        style={({ pressed }) => [styles.row, styles.link, pressed && styles.pressed]}
+        style={[styles.row, styles.link]}
+        pressedStyle={styles.pressed}
       >
         {content}
-      </Pressable>
+      </PressableScale>
     );
 
   return (
@@ -91,15 +95,20 @@ export function MeterRow({
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: METER_ROW_MIN_HEIGHT, flexDirection: "row", alignItems: "center", gap: space[2] },
-  link: { minHeight: MIN_TOUCH_SIZE },
-  pressed: { opacity: PRESSED_OPACITY },
+  row: { minHeight: METER_ROW_MIN_HEIGHT, flexDirection: "row", alignItems: "center", gap: space[3] },
+  link: {
+    minHeight: MIN_TOUCH_SIZE,
+    marginHorizontal: -space[2],
+    paddingHorizontal: space[2],
+    borderRadius: radius.sm,
+  },
+  pressed: { backgroundColor: colors.raised },
   label: { flex: 1, minWidth: 0 },
   track: {
     width: METER_BAR_WIDTH,
     height: METER_BAR_HEIGHT,
     borderRadius: radius.pill,
-    backgroundColor: colors.border,
+    backgroundColor: colors.sunken,
     overflow: "hidden",
   },
   fill: { height: "100%", borderRadius: radius.pill },

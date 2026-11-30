@@ -22,7 +22,7 @@ export interface LevelBarProps {
   accessibilityLabel: string;
 }
 
-/** Two mono labels over a gold bar: the XP and the next level. */
+/** The XP and the next level over a gold bar, in tabular figures so the numbers hold still as they grow. */
 export function LevelBar({
   leftLabel,
   rightLabel,
@@ -33,10 +33,10 @@ export function LevelBar({
   return (
     <View style={styles.bar}>
       <View style={styles.labels} {...hiddenFromAccessibility}>
-        <AppText variant="label" tone="muted" style={[styles.label, leftTone === "gold" && styles.gold]}>
+        <AppText variant="smallStrong" tone={leftTone} style={styles.label}>
           {leftLabel}
         </AppText>
-        <AppText variant="label" tone="muted" style={[styles.label, styles.right]}>
+        <AppText variant="small" tone="muted" style={[styles.label, styles.right]}>
           {rightLabel}
         </AppText>
       </View>
@@ -64,9 +64,8 @@ export function LevelBadge({ level, size }: LevelBadgeProps) {
 const styles = StyleSheet.create({
   bar: { gap: space[2] },
   labels: { flexDirection: "row", justifyContent: "space-between", gap: space[2] },
-  label: { textTransform: "uppercase", flexShrink: 1 },
+  label: { flexShrink: 1, fontVariant: ["tabular-nums"] },
   right: { textAlign: "right" },
-  gold: { color: colors.gold },
   badge: { alignItems: "center", justifyContent: "center", flexShrink: 0 },
   ring: {
     width: LEVEL_RING_SIZE,

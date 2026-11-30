@@ -42,6 +42,10 @@ const FULL_TURN = 2 * Math.PI;
 const TOP = -Math.PI / 2;
 // Labels within this horizontal distance of the center are centered on their axis instead of anchored to a side.
 const CENTERED_LABEL_TOLERANCE = 1;
+// The outer ring holds a faint well, so the chart reads as one shape against the block behind it.
+const RADAR_WELL_OPACITY = 0.6;
+// A ring of the block's color around each dot keeps it apart from the lines it sits on.
+const RADAR_DOT_RING = 1.5;
 
 interface Point {
   x: number;
@@ -75,15 +79,18 @@ export function RadarChart({ axes, max, size, accessibilityLabel, layers = [] }:
   const outlineLayers = layers.filter((layer) => layer.variant === "outline");
   const dashedLayers = layers.filter((layer) => layer.variant === "dashed");
 
+  const outerRing = rings.length - 1;
+
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <Svg width={size} height={height}>
-        {rings.map((ring) => (
+        {rings.map((ring, index) => (
           <Polygon
             key={ring.key}
-            points={toPoints(axes.map((_, index) => pointAt(index, ring.radius)))}
-            fill="none"
-            stroke={colors.border}
+            points={toPoints(axes.map((_, axis) => pointAt(axis, ring.radius)))}
+            fill={index === outerRing ? colors.sunken : "none"}
+            fillOpacity={index === outerRing ? RADAR_WELL_OPACITY : undefined}
+            stroke={index === outerRing ? colors.borderStrong : colors.border}
             strokeWidth={1}
           />
         ))}
@@ -101,6 +108,8 @@ export function RadarChart({ axes, max, size, accessibilityLabel, layers = [] }:
             />
           );
         })}
+        <Polygon points={toPoints(valuePoints)} fill={colors.accent} fillOpacity={RADAR_FILL_OPACITY} />
+        {/* Drawn over the fill: the starting shape usually sits inside today's and would sink under it. */}
         {outlineLayers.map((layer) => (
           <Polygon
             key={layer.key}
@@ -108,14 +117,15 @@ export function RadarChart({ axes, max, size, accessibilityLabel, layers = [] }:
             fill="none"
             stroke={colors.textMuted}
             strokeWidth={RADAR_LAYER_STROKE_WIDTH}
+            strokeLinejoin="round"
           />
         ))}
         <Polygon
           points={toPoints(valuePoints)}
-          fill={colors.accent}
-          fillOpacity={RADAR_FILL_OPACITY}
+          fill="none"
           stroke={colors.accent}
-          strokeWidth={2}
+          strokeWidth={RADAR_LAYER_STROKE_WIDTH}
+          strokeLinejoin="round"
         />
         {dashedLayers.map((layer) => (
           <Polygon
@@ -125,6 +135,7 @@ export function RadarChart({ axes, max, size, accessibilityLabel, layers = [] }:
             stroke={colors.gold}
             strokeWidth={RADAR_LAYER_STROKE_WIDTH}
             strokeDasharray={RADAR_DASH_PATTERN}
+            strokeLinejoin="round"
           />
         ))}
         {axes.map((axis, index) => {
@@ -137,6 +148,8 @@ export function RadarChart({ axes, max, size, accessibilityLabel, layers = [] }:
               cy={point.y}
               r={RADAR_DOT_RADIUS}
               fill={axis.highlighted ? colors.gold : colors.accent}
+              stroke={colors.surface}
+              strokeWidth={RADAR_DOT_RING}
             />
           );
         })}
@@ -151,9 +164,9 @@ export function RadarChart({ axes, max, size, accessibilityLabel, layers = [] }:
               x={anchor.x}
               y={below ? anchor.y + fontSize : anchor.y}
               textAnchor={textAnchor}
-              fontFamily={axis.highlighted ? fonts.bodyStrong : fonts.body}
+              fontFamily={axis.highlighted ? fonts.bodyBold : fonts.bodyStrong}
               fontSize={fontSize}
-              fill={axis.highlighted ? colors.gold : colors.textMuted}
+              fill={axis.highlighted ? colors.gold : colors.text}
             >
               {axis.label}
             </SvgText>

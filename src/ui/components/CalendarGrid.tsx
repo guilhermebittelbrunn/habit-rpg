@@ -72,7 +72,7 @@ function GridCell({ cell, maxSize }: { cell: CalendarGridCell; maxSize: number }
       style={[styles.cell, styles.gridCell, styles.flexCell, { maxWidth: maxSize }, cellStyles[cell.state]]}
     >
       {cell.label ? (
-        <AppText variant="label" numberOfLines={1} style={[styles.cellLabel, labelTones[cell.state]]}>
+        <AppText variant="numeric" numberOfLines={1} style={[styles.cellLabel, labelTones[cell.state]]}>
           {cell.label}
         </AppText>
       ) : null}
