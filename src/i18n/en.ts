@@ -39,6 +39,8 @@ const en: Dictionary = {
       dayA11y: "Day {{day}} of {{total}}",
       finished: "Program complete",
       progressA11y: "{{done}} of {{total}} quests done on this day",
+      progressCount: "{{done}}/{{total}}",
+      phase: "Phase {{number}} · {{phase}} · Days {{first}} to {{last}}",
     },
     nav: {
       previous: "Previous day",
@@ -151,7 +153,6 @@ const en: Dictionary = {
       actionA11y: "Do the minimal version of {{quest}} now",
     },
     foundation: {
-      eyebrow: "Phase 1 · Foundation · Days 1 to {{last}}",
       title: "Protecting the streak matters more than hitting the goal.",
       body: "In each quest's first {{weeks}} weeks, the goal is the minimal version, when there is one. Doing just that counts.",
       bodyNoMinimal:
@@ -343,12 +344,11 @@ const en: Dictionary = {
       legendFinal: "Final",
       legendProjection: "Day {{day}} (projection)",
       gain: "+{{gain}}",
-      row: "{{day1}} → {{current}}",
-      projection: "Day {{day}}: {{value}}",
       rowA11y: "{{attribute}}: Day 1 {{day1}}, today {{current}}, Day {{day}} projection {{projection}}",
       rowFinalA11y: "{{attribute}}: Day 1 {{day1}}, final {{current}}",
       projectionNote: "The projection assumes every quest of the current week is done until Day {{day}}.",
       finished: "The program is over. These are your final attributes.",
+      columnProjection: "Day {{day}}",
     },
     consistency: {
       label: "Consistency · {{days}} days",
@@ -380,12 +380,13 @@ const en: Dictionary = {
     },
     commitment: {
       label: "{{days}}-day commitment",
-      value: "{{percent}}% of the plan · goal {{target}}%",
       until: "Until {{date, datetime}}",
       empty: "It starts counting once Day 1 is over.",
       kept: "Commitment kept: {{percent}}% of the plan",
       missed: "Commitment missed: {{percent}}% of {{target}}%",
       barA11y: "{{percent}}% of the plan done, goal {{target}}%",
+      percent: "{{percent}}%",
+      share: "of the plan · goal {{target}}%",
     },
   },
   quest: {
@@ -576,6 +577,8 @@ const en: Dictionary = {
       value_one: "{{count}} day",
       value_other: "{{count}} days",
       hint: "Days in a row with at least {{percent}}% of the day's quests.",
+      statLabel: "Day streak",
+      number: "{{value, number}}",
     },
     contract: {
       label: "Contract kept",
