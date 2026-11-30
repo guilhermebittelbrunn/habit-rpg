@@ -178,6 +178,7 @@ export function SessionLogSheet({
       <View style={styles.actions}>
         <Button
           label={t("quest.session.sheet.save")}
+          haptic={null}
           disabled={draft.entry === null || saving}
           loading={saving}
           onPress={() => {
