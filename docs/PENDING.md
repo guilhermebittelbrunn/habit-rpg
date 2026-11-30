@@ -743,6 +743,12 @@ Formato de cada item:
   Reduzir Movimento; fechar e reabrir o Expo Go; repetir os passos do item acima. Para conferir: botões e cards só
   escurecem ao toque, o check não pula, o "+XP" não aparece, os raios da celebração ficam parados e a folha aparece
   sem subir.
+- [ ] **Ver o número do dia da Hoje com "Texto Maior" no iPhone** — origem: `ui-campaign-journal` · quando: junto com o item do toque e do háptico, com o programa no Dia 20 ou depois
+  Por quê: o número do dia encolhe para caber ao lado de "/ 66" e das setas, e o navegador não aplica esse ajuste
+  nem o tamanho de texto do sistema. Como: (1) app em inglês, aba Hoje; (2) Ajustes do iPhone → Acessibilidade →
+  Tela e Tamanho do Texto → Texto Maior, subir dois ou três passos; (3) voltar ao Expo Go e olhar a linha "Day …
+  / 66"; (4) se tiver um iPhone de tela pequena (SE ou mini), repetir no tamanho padrão. Para conferir: o número
+  aparece inteiro, sem reticências, e não encosta nas setas.
 - [ ] **Medir a fluidez das animações num build de release** — origem: `ui-campaign-journal` · quando: depois da F9, quando houver build de desenvolvimento e de release
   Por quê: o Expo Go roda o JavaScript em modo de desenvolvimento, então engasgo de animação ali não prova nada, e a
   fluidez do Reanimated só se julga num build de release no aparelho. Como: gerar o build de release da F9, abrir a
