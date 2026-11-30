@@ -8,6 +8,7 @@ import { useReminderPrompt } from "@/features/reminders/useReminderPrompt";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { IconTile } from "@/ui/components/IconTile";
+import { Reveal } from "@/ui/components/Reveal";
 import { Screen } from "@/ui/components/Screen";
 import { BellIcon } from "@/ui/icons/OnboardingIcons";
 import { colors, space } from "@/ui/tokens";
@@ -43,16 +44,18 @@ export default function ReminderPermissionScreen() {
   return (
     <Screen scroll centerContent accessory={<LanguageToggle />} footer={footer}>
       <View style={styles.content}>
-        <IconTile tone="accent">
-          <BellIcon color={colors.accent} />
-        </IconTile>
-        <View style={styles.text}>
+        <Reveal index={0} style={styles.text}>
+          <IconTile tone="accent">
+            <BellIcon color={colors.accent} />
+          </IconTile>
           <AppText variant="title" accessibilityRole="header">
             {t("notifPermission.title")}
           </AppText>
           <AppText tone="muted">{t("notifPermission.body")}</AppText>
-        </View>
-        <ReminderIntroCard />
+        </Reveal>
+        <Reveal index={1}>
+          <ReminderIntroCard />
+        </Reveal>
       </View>
     </Screen>
   );
@@ -60,5 +63,5 @@ export default function ReminderPermissionScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: space[6] },
-  text: { gap: space[2] },
+  text: { gap: space[3] },
 });

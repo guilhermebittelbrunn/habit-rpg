@@ -14,8 +14,9 @@ import { Card } from "@/ui/components/Card";
 import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
 import { ProgressBar } from "@/ui/components/ProgressBar";
 import { RadarChart } from "@/ui/components/RadarChart";
+import { Reveal } from "@/ui/components/Reveal";
 import { SectionLabel } from "@/ui/components/SectionLabel";
-import { CLASS_PORTRAIT_SIZE, colors, RADAR_MAX_SIZE, space } from "@/ui/tokens";
+import { colors, RADAR_MAX_SIZE, RESULT_PORTRAIT_SIZE, SCREEN_GUTTER, space } from "@/ui/tokens";
 
 export default function ResultScreen() {
   const { t } = useTranslation();
@@ -40,7 +41,15 @@ export default function ResultScreen() {
       accessory={<LanguageToggle />}
       footer={<Button label={t("onboardingResult.continue")} onPress={() => router.push("/if-then")} />}
     >
-      <View style={styles.radar}>
+      <Reveal index={0} style={styles.resetType}>
+        <ClassPortrait type={profile.resetType} size={RESULT_PORTRAIT_SIZE} />
+        <View style={styles.resetTypeText}>
+          <SectionLabel>{t("onboardingResult.resetTypeLabel")}</SectionLabel>
+          <AppText variant="heading">{t(`resetTypes.${profile.resetType}`)}</AppText>
+          <AppText tone="muted">{t("onboardingResult.resetTypeBody")}</AppText>
+        </View>
+      </Reveal>
+      <Reveal index={1} style={styles.radar}>
         <RadarChart
           axes={pillars.map(({ pillar, value, isFocus }) => ({
             key: pillar,
@@ -49,55 +58,65 @@ export default function ResultScreen() {
             highlighted: isFocus,
           }))}
           max={scale}
-          size={Math.min(width - 2 * space[4], RADAR_MAX_SIZE)}
+          size={Math.min(width - 2 * SCREEN_GUTTER, RADAR_MAX_SIZE)}
           accessibilityLabel={t("onboardingResult.radarA11y", { summary: pillarA11y.join(", ") })}
         />
-      </View>
-      <Card style={styles.focus}>
-        <SectionLabel>{t("onboardingResult.focusLabel")}</SectionLabel>
-        <AppText variant="heading" style={styles.gold}>
-          {focusName}
-        </AppText>
-        <AppText tone="muted">{t("onboardingResult.focusBody", { pillar: focusName })}</AppText>
-      </Card>
-      <Card style={styles.resetType}>
-        <ClassPortrait type={profile.resetType} size={CLASS_PORTRAIT_SIZE} />
-        <View style={styles.resetTypeText}>
-          <SectionLabel>{t("onboardingResult.resetTypeLabel")}</SectionLabel>
-          <AppText variant="heading">{t(`resetTypes.${profile.resetType}`)}</AppText>
-          <AppText tone="muted">{t("onboardingResult.resetTypeBody")}</AppText>
-        </View>
-      </Card>
-      <Card>
-        <SectionLabel>{t("onboardingResult.pillarsLabel")}</SectionLabel>
-        {pillars.map(({ pillar, value, isFocus }, index) => (
-          <View key={pillar} style={styles.pillar}>
-            <View style={styles.pillarHeader} importantForAccessibility="no-hide-descendants">
-              <View style={styles.pillarName}>
-                <PillarIcon pillar={pillar} color={isFocus ? colors.gold : colors.textMuted} />
-                <AppText variant={isFocus ? "bodyStrong" : "body"} style={isFocus ? styles.gold : undefined}>
-                  {t(`pillars.${pillar}`)}
+      </Reveal>
+      <Reveal index={2}>
+        <Card tone="gold" style={styles.focus}>
+          <SectionLabel tone="gold">{t("onboardingResult.focusLabel")}</SectionLabel>
+          <AppText variant="heading" tone="gold">
+            {focusName}
+          </AppText>
+          <AppText tone="muted">{t("onboardingResult.focusBody", { pillar: focusName })}</AppText>
+        </Card>
+      </Reveal>
+      <Reveal index={3}>
+        <Card style={styles.pillars}>
+          <SectionLabel>{t("onboardingResult.pillarsLabel")}</SectionLabel>
+          {pillars.map(({ pillar, value, isFocus }, index) => (
+            <View key={pillar} style={styles.pillar}>
+              <View style={styles.pillarHeader} importantForAccessibility="no-hide-descendants">
+                <View style={styles.pillarName}>
+                  <PillarIcon pillar={pillar} color={isFocus ? colors.gold : colors.textMuted} />
+                  <AppText
+                    variant={isFocus ? "bodyStrong" : "body"}
+                    tone={isFocus ? "gold" : "default"}
+                    style={styles.pillarLabel}
+                  >
+                    {t(`pillars.${pillar}`)}
+                  </AppText>
+                </View>
+                <AppText variant="numeric" tone={isFocus ? "gold" : "muted"}>
+                  {value}
                 </AppText>
               </View>
-              <AppText variant="label" tone="muted">
-                {value}
-              </AppText>
+              <ProgressBar
+                value={value / scale}
+                tone={isFocus ? "gold" : "accent"}
+                accessibilityLabel={pillarA11y[index] ?? ""}
+              />
             </View>
-            <ProgressBar value={value / scale} accessibilityLabel={pillarA11y[index] ?? ""} />
-          </View>
-        ))}
-      </Card>
+          ))}
+        </Card>
+      </Reveal>
     </IllustratedScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  resetType: { flexDirection: "row", alignItems: "center", gap: space[4] },
+  resetTypeText: { flex: 1, minWidth: 0, gap: space[1] },
   radar: { alignItems: "center" },
-  focus: { borderColor: colors.gold },
-  gold: { color: colors.gold },
-  resetType: { flexDirection: "row", alignItems: "flex-start", gap: space[3] },
-  resetTypeText: { flex: 1, minWidth: 0, gap: space[2] },
-  pillar: { gap: space[1] },
-  pillarHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  pillarName: { flexDirection: "row", alignItems: "center", gap: space[2], flexShrink: 1 },
+  focus: { padding: space[5], gap: space[2] },
+  pillars: { padding: space[5], gap: space[4] },
+  pillar: { gap: space[2] },
+  pillarHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: space[3],
+  },
+  pillarName: { flexDirection: "row", alignItems: "center", gap: space[2], flexShrink: 1, minWidth: 0 },
+  pillarLabel: { flexShrink: 1 },
 });

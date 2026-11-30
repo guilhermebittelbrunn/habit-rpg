@@ -9,6 +9,7 @@ import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { Card } from "@/ui/components/Card";
 import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
+import { Reveal } from "@/ui/components/Reveal";
 import { SectionLabel } from "@/ui/components/SectionLabel";
 import { colors, space } from "@/ui/tokens";
 
@@ -33,7 +34,9 @@ export default function HealthScreen() {
       footer={footer}
     >
       {health.status === "ready" || health.status === "noData" ? (
-        <AppText>{t("healthRead.intro")}</AppText>
+        <Reveal index={0}>
+          <AppText tone="muted">{t("healthRead.intro")}</AppText>
+        </Reveal>
       ) : null}
       {health.status === "loading" ? (
         <View style={styles.loading} accessibilityLiveRegion="polite">
@@ -41,23 +44,29 @@ export default function HealthScreen() {
           <AppText tone="muted">{t("healthRead.loading")}</AppText>
         </View>
       ) : health.status === "unavailable" ? (
-        <Card>
-          <SectionLabel>{t("healthRead.unavailable.eyebrow")}</SectionLabel>
-          <AppText variant="heading" accessibilityRole="header">
-            {t("healthRead.unavailable.title")}
-          </AppText>
-          <AppText tone="muted">{t("healthRead.unavailable.body")}</AppText>
-        </Card>
+        <Reveal index={1}>
+          <Card style={styles.notice}>
+            <SectionLabel>{t("healthRead.unavailable.eyebrow")}</SectionLabel>
+            <AppText variant="heading" accessibilityRole="header">
+              {t("healthRead.unavailable.title")}
+            </AppText>
+            <AppText tone="muted">{t("healthRead.unavailable.body")}</AppText>
+          </Card>
+        </Reveal>
       ) : health.status === "noData" ? (
-        <Card>
-          <SectionLabel>{t("healthRead.noData.eyebrow")}</SectionLabel>
-          <AppText variant="heading" accessibilityRole="header">
-            {t("healthRead.noData.title")}
-          </AppText>
-          <AppText tone="muted">{t("healthRead.noData.body")}</AppText>
-        </Card>
+        <Reveal index={1}>
+          <Card style={styles.notice}>
+            <SectionLabel>{t("healthRead.noData.eyebrow")}</SectionLabel>
+            <AppText variant="heading" accessibilityRole="header">
+              {t("healthRead.noData.title")}
+            </AppText>
+            <AppText tone="muted">{t("healthRead.noData.body")}</AppText>
+          </Card>
+        </Reveal>
       ) : (
-        <HealthSummaryCard reading={health.reading} />
+        <Reveal index={1}>
+          <HealthSummaryCard reading={health.reading} />
+        </Reveal>
       )}
     </IllustratedScreen>
   );
@@ -65,4 +74,5 @@ export default function HealthScreen() {
 
 const styles = StyleSheet.create({
   loading: { flexDirection: "row", alignItems: "center", gap: space[3] },
+  notice: { padding: space[5], gap: space[3] },
 });

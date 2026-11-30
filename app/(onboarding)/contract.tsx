@@ -1,9 +1,10 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { chapterCoverOrNull } from "@/features/illustrations/chapterArt";
+import { onboardingScene } from "@/features/illustrations/scenes";
 import { useChapterText } from "@/features/illustrations/useChapterText";
 import { CONTRACT_FROM_NEXT_CYCLE } from "@/features/milestones/useStartNextCycle";
 import { routeAfterContract } from "@/features/onboarding/afterOnboarding";
@@ -15,7 +16,8 @@ import { getNotificationScheduler } from "@/features/reminders/scheduler";
 import { AppText } from "@/ui/components/AppText";
 import { ChapterCover } from "@/ui/components/ChapterCover";
 import { HoldButton } from "@/ui/components/HoldButton";
-import { Screen } from "@/ui/components/Screen";
+import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
+import { Reveal } from "@/ui/components/Reveal";
 import { CHAPTER_COVER_HEIGHT, SIGN_HOLD_MS, space } from "@/ui/tokens";
 
 const MS_PER_SECOND = 1000;
@@ -64,10 +66,16 @@ export default function ContractScreen() {
     </>
   );
 
+  // The epilogue brings its own cover; a scene behind it would compete with it.
   return (
-    <Screen scroll accessory={<LanguageToggle />} footer={footer}>
+    <IllustratedScreen
+      scene={epilogue ? null : onboardingScene("plan")}
+      scroll
+      accessory={<LanguageToggle />}
+      footer={footer}
+    >
       {epilogue ? (
-        <View style={styles.epilogue}>
+        <Reveal index={0} style={styles.epilogue}>
           <ChapterCover
             source={epilogue.source}
             focus={epilogue.focus}
@@ -78,9 +86,9 @@ export default function ContractScreen() {
             {chapterText.title("epilogue")}
           </AppText>
           <AppText tone="muted">{chapterText.line("epilogue")}</AppText>
-        </View>
+        </Reveal>
       ) : null}
-      <View style={styles.heading}>
+      <Reveal index={epilogue ? 1 : 0} style={styles.heading}>
         <AppText variant="label" tone="accent" style={styles.eyebrow}>
           {t("contract.eyebrow")}
         </AppText>
@@ -88,20 +96,24 @@ export default function ContractScreen() {
           {t("contract.title")}
         </AppText>
         <AppText tone="muted">{t("contract.intro")}</AppText>
-      </View>
-      <CommitmentPledgeCard endDate={contract.endDate} />
-      <ContractOptions
-        options={contract.options}
-        selected={contract.selected}
-        disabled={contract.isSaving}
-        onSelect={contract.select}
-      />
-    </Screen>
+      </Reveal>
+      <Reveal index={epilogue ? 2 : 1}>
+        <CommitmentPledgeCard endDate={contract.endDate} />
+      </Reveal>
+      <Reveal index={epilogue ? 3 : 2}>
+        <ContractOptions
+          options={contract.options}
+          selected={contract.selected}
+          disabled={contract.isSaving}
+          onSelect={contract.select}
+        />
+      </Reveal>
+    </IllustratedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  epilogue: { gap: space[2] },
+  epilogue: { gap: space[3] },
   heading: { gap: space[2] },
   eyebrow: { textTransform: "uppercase" },
   note: { textAlign: "center" },

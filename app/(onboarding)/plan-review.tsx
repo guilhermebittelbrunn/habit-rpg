@@ -13,6 +13,7 @@ import { usePlanText } from "@/features/onboarding/usePlanText";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
+import { Reveal } from "@/ui/components/Reveal";
 import { SectionLabel } from "@/ui/components/SectionLabel";
 import { space } from "@/ui/tokens";
 
@@ -49,84 +50,89 @@ export default function PlanReviewScreen() {
       accessory={<LanguageToggle />}
       footer={footer}
     >
-      <AppText tone="muted">{t("planReview.intro")}</AppText>
-      <AppText variant="label" tone="muted">
-        {t("planReview.count", { count: draft.quests.length })}
-      </AppText>
+      <Reveal index={0} style={styles.intro}>
+        <AppText tone="muted">{t("planReview.intro")}</AppText>
+        <SectionLabel>{t("planReview.count", { count: draft.quests.length })}</SectionLabel>
+      </Reveal>
       {draft.editErrorCode ? (
         <AppText tone="danger" accessibilityRole="alert">
           {t(`errors.${draft.editErrorCode}`)}
         </AppText>
       ) : null}
-      {draft.quests.map(({ planned, pillar, obstacle, alternatives, canRemove }) => {
+      {draft.quests.map(({ planned, pillar, obstacle, alternatives, canRemove }, index) => {
         const name = text.questName(planned.questId);
         const isSwapping = swapping === planned.questId;
         return (
-          <PlanQuestCard
-            key={planned.questId}
-            name={name}
-            caption={t(`pillars.${pillar}`)}
-            sentence={text.ifThenSentence(planned)}
-            obstacle={text.obstacleSentence(planned.questId, obstacle)}
-          >
-            {isSwapping ? (
-              <View style={styles.swap}>
-                <SectionLabel>{t("planReview.swapTitle")}</SectionLabel>
-                {alternatives.length === 0 ? (
-                  <AppText tone="muted">{t("planReview.noAlternatives")}</AppText>
-                ) : (
-                  alternatives.map((alternative) => {
-                    const alternativeName = text.questName(alternative);
-                    return (
-                      <Button
-                        key={alternative}
-                        variant="secondary"
-                        label={alternativeName}
-                        accessibilityLabel={t("planReview.swapOptionA11y", {
-                          quest: name,
-                          alternative: alternativeName,
-                        })}
-                        onPress={() => {
-                          draft.swap(planned.questId, alternative);
-                          setSwapping(null);
-                        }}
-                      />
-                    );
-                  })
-                )}
-                <Button
-                  variant="secondary"
-                  label={t("planReview.cancel")}
-                  onPress={() => setSwapping(null)}
-                />
-              </View>
-            ) : (
-              <View style={styles.actions}>
-                <View style={styles.action}>
+          <Reveal key={planned.questId} index={index + 1}>
+            <PlanQuestCard
+              name={name}
+              caption={t(`pillars.${pillar}`)}
+              sentence={text.ifThenSentence(planned)}
+              obstacle={text.obstacleSentence(planned.questId, obstacle)}
+            >
+              {isSwapping ? (
+                <View style={styles.swap}>
+                  <SectionLabel>{t("planReview.swapTitle")}</SectionLabel>
+                  {alternatives.length === 0 ? (
+                    <AppText tone="muted">{t("planReview.noAlternatives")}</AppText>
+                  ) : (
+                    alternatives.map((alternative) => {
+                      const alternativeName = text.questName(alternative);
+                      return (
+                        <Button
+                          key={alternative}
+                          variant="secondary"
+                          compact
+                          label={alternativeName}
+                          accessibilityLabel={t("planReview.swapOptionA11y", {
+                            quest: name,
+                            alternative: alternativeName,
+                          })}
+                          onPress={() => {
+                            draft.swap(planned.questId, alternative);
+                            setSwapping(null);
+                          }}
+                        />
+                      );
+                    })
+                  )}
                   <Button
-                    variant="secondary"
-                    label={t("planReview.swap")}
-                    accessibilityLabel={t("planReview.swapA11y", { quest: name })}
-                    onPress={() => setSwapping(planned.questId)}
+                    variant="ghost"
+                    compact
+                    label={t("planReview.cancel")}
+                    onPress={() => setSwapping(null)}
                   />
                 </View>
-                <View style={styles.action}>
-                  <Button
-                    variant="secondary"
-                    label={t("planReview.remove")}
-                    accessibilityLabel={t("planReview.removeA11y", { quest: name })}
-                    disabled={!canRemove}
-                    onPress={() => draft.remove(planned.questId)}
-                  />
+              ) : (
+                <View style={styles.actions}>
+                  <View style={styles.action}>
+                    <Button
+                      variant="secondary"
+                      compact
+                      label={t("planReview.swap")}
+                      accessibilityLabel={t("planReview.swapA11y", { quest: name })}
+                      onPress={() => setSwapping(planned.questId)}
+                    />
+                  </View>
+                  <View style={styles.action}>
+                    <Button
+                      variant="secondary"
+                      compact
+                      label={t("planReview.remove")}
+                      accessibilityLabel={t("planReview.removeA11y", { quest: name })}
+                      disabled={!canRemove}
+                      onPress={() => draft.remove(planned.questId)}
+                    />
+                  </View>
                 </View>
-              </View>
-            )}
-            {!canRemove && !isSwapping ? (
-              <AppText variant="label" tone="muted">
-                {t("planReview.lastQuest")}
-              </AppText>
-            ) : null}
-          </PlanQuestCard>
+              )}
+              {!canRemove && !isSwapping ? (
+                <AppText variant="small" tone="muted">
+                  {t("planReview.lastQuest")}
+                </AppText>
+              ) : null}
+            </PlanQuestCard>
+          </Reveal>
         );
       })}
     </IllustratedScreen>
@@ -134,6 +140,7 @@ export default function PlanReviewScreen() {
 }
 
 const styles = StyleSheet.create({
+  intro: { gap: space[3] },
   swap: { gap: space[2] },
   actions: { flexDirection: "row", gap: space[2] },
   action: { flex: 1 },
