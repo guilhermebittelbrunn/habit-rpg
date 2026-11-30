@@ -1,7 +1,6 @@
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native";
 import { FULL_DAY_XP, PROGRAM_DAYS } from "@/engine/constants";
 import {
   type BoardQuest,
@@ -19,28 +18,28 @@ import { useRedoQuestionnaire } from "@/features/backup/useRedoQuestionnaire";
 import { useMilestoneScreens } from "@/features/milestones/useMilestoneScreens";
 import { ReviewReminder } from "@/features/review/ReviewReminder";
 import { useReviewGate } from "@/features/review/useReviewGate";
-import { DayNavigator } from "@/features/today/DayNavigator";
+import { DayAccessNote, DayNavigator } from "@/features/today/DayNavigator";
+import { DayOpening } from "@/features/today/DayOpening";
 import { EnergySheet } from "@/features/today/EnergySheet";
 import { foundationBody } from "@/features/today/foundationNotice";
 import { NotStartedNotice } from "@/features/today/NotStartedNotice";
 import { SkipSheet } from "@/features/today/SkipSheet";
 import { TodayAllDoneScene } from "@/features/today/TodayAllDoneScene";
-import { TodayHeader } from "@/features/today/TodayHeader";
-import { TodayNotices } from "@/features/today/TodayNotices";
+import { DayProgress, TodayHeader } from "@/features/today/TodayHeader";
+import { FoundationNote, TodayNotices } from "@/features/today/TodayNotices";
 import { TodayQuestList } from "@/features/today/TodayQuestList";
 import { useCheckin } from "@/features/today/useCheckin";
 import { useCheckinPrompt } from "@/features/today/useCheckinPrompt";
 import { useCompletionFeedback } from "@/features/today/useCompletionFeedback";
+import { usePhaseLabel } from "@/features/today/usePhaseLabel";
 import { useQuestActions } from "@/features/today/useQuestActions";
 import { useQuestText } from "@/features/today/useQuestText";
 import { useTodayQuests } from "@/features/today/useTodayQuests";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
-import { ProgressBar } from "@/ui/components/ProgressBar";
 import { Screen } from "@/ui/components/Screen";
 import { SectionLabel } from "@/ui/components/SectionLabel";
 import { SegmentBar } from "@/ui/components/SegmentBar";
-import { colors } from "@/ui/tokens";
 
 type OpenSheet = { kind: "checkin" } | { kind: "skip"; questId: QuestId };
 
@@ -76,6 +75,7 @@ export default function TodayScreen() {
   const reviewGate = useReviewGate(ready ? ready.review : null);
   const backupReminder = useBackupReminder(today);
   const redo = useRedoQuestionnaire();
+  const phaseLabel = usePhaseLabel(boardIsSelected ? ready.board.dayNumber : null);
   useMilestoneScreens({
     programId: ready ? ready.programId : null,
     today,
@@ -143,32 +143,36 @@ export default function TodayScreen() {
 
   return (
     <Screen scroll>
-      <TodayHeader
-        summary={data.summary}
-        totalXp={data.totalXp}
-        energy={data.energy}
-        difficult={board.difficult}
-        canCheckIn={data.canCheckIn}
-        onOpenCheckin={() => setSheet({ kind: "checkin" })}
-      />
-      <DayNavigator
-        date={selected.date}
+      <DayOpening phase={data.summary.phase}>
+        <DayNavigator
+          date={selected.date}
+          relative={selected.relative}
+          dayNumber={boardIsSelected ? board.dayNumber : null}
+          totalDays={PROGRAM_DAYS}
+          finished={programFinished}
+          phaseLabel={phaseLabel}
+          canGoBack={selected.canGoBack}
+          canGoForward={selected.canGoForward}
+          onPrevious={leaveDay(selected.previous)}
+          onNext={leaveDay(selected.next)}
+        />
+        {total > 0 ? <DayProgress done={counts.done} total={total} /> : null}
+        <TodayHeader
+          summary={data.summary}
+          totalXp={data.totalXp}
+          energy={data.energy}
+          difficult={board.difficult}
+          canCheckIn={data.canCheckIn}
+          onOpenCheckin={() => setSheet({ kind: "checkin" })}
+        />
+      </DayOpening>
+      <DayAccessNote
         relative={selected.relative}
-        dayNumber={boardIsSelected ? board.dayNumber : null}
         access={boardIsSelected ? board.access : null}
-        totalDays={PROGRAM_DAYS}
-        finished={programFinished}
-        canGoBack={selected.canGoBack}
-        canGoForward={selected.canGoForward}
-        onPrevious={leaveDay(selected.previous)}
-        onNext={leaveDay(selected.next)}
         onBackToToday={leaveDay(selected.backToToday)}
       />
-      {total > 0 ? (
-        <ProgressBar
-          value={counts.done / total}
-          accessibilityLabel={t("today.header.progressA11y", { done: counts.done, total })}
-        />
+      {boardIsSelected && isToday && data.startsIn === 0 && data.summary.phase === "foundation" ? (
+        <FoundationNote body={foundationBody(board)} />
       ) : null}
       {actions.errorCode ? (
         <AppText tone="danger" accessibilityRole="alert">
@@ -198,11 +202,6 @@ export default function TodayScreen() {
         difficult={boardIsSelected && board.difficult}
         canLeaveDifficult={data.canCheckIn}
         leavingDifficult={checkin.isSaving}
-        foundation={
-          boardIsSelected && isToday && data.startsIn === 0 && data.summary.phase === "foundation"
-            ? foundationBody(board)
-            : null
-        }
         pendingQuestId={actions.pendingQuestId}
         isSaving={actions.isSaving}
         onDoMinimal={completeQuest}
@@ -254,7 +253,7 @@ export default function TodayScreen() {
             }))}
           />
           {tab === "done" && board.fullDay ? (
-            <AppText variant="bodyStrong" style={styles.fullDay}>
+            <AppText variant="bodyStrong" tone="gold">
               {t("today.fullDay", { xp: FULL_DAY_XP })}
             </AppText>
           ) : null}
@@ -305,7 +304,3 @@ export default function TodayScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  fullDay: { color: colors.gold },
-});
