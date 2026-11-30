@@ -10,6 +10,7 @@ import { amountStepOf, planAmountChange, planSessionLog, requireEditableQuest } 
 import type { LocalDate, QuestId, SessionEntry, SkipReason } from "@/engine/types";
 import { planCompletion, planUndo } from "@/engine/xp";
 import type { ErrorCode } from "@/i18n/errors";
+import { haptics } from "@/ui/haptics";
 import { useReducedMotion } from "@/ui/motion";
 import { XP_RISE_DURATION_MS } from "@/ui/tokens";
 import { toLocalDate } from "../app/localDate";
@@ -77,9 +78,12 @@ export function useQuestActions(onSaved: (saved: QuestSaved) => void): QuestActi
       const loaded = await loadProgramState(db);
       if (!loaded) throw new Error("No program to change");
       const saved = await work({ ...loaded, db, now, today: toLocalDate(now) });
+      // The tap lands with the check's pop and the rising XP, whichever control completed the quest.
+      if (saved.kind === "complete") haptics.light();
       onSaved(saved);
       void requestReminderSync();
     } catch (error) {
+      haptics.error();
       setErrorCode(toErrorCode(error));
     } finally {
       savingRef.current = false;

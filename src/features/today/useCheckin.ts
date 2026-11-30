@@ -3,6 +3,7 @@ import { openDatabase } from "@/data/openDatabase";
 import { CheckinRepository } from "@/data/repositories/CheckinRepository";
 import type { Energy } from "@/engine/types";
 import type { ErrorCode } from "@/i18n/errors";
+import { haptics } from "@/ui/haptics";
 import { toLocalDate } from "../app/localDate";
 import { toErrorCode } from "../app/toErrorCode";
 
@@ -30,6 +31,7 @@ export function useCheckin(onSaved: () => void): Checkin {
       onSaved();
       return true;
     } catch (error) {
+      haptics.error();
       setErrorCode(toErrorCode(error));
       return false;
     } finally {
