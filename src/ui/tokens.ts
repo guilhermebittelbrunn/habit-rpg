@@ -535,3 +535,11 @@ export const NOTICE_SCENE_HEIGHT = 112;
 
 /** On a short screen the opening gives up art height first, so the first quest stays near the fold. */
 export const DAY_OPENING_MAX_SCREEN_SHARE = 0.4;
+
+/** Below this window width the day number drops to a compact size, so "Day 66" fits beside "/ 66" and the arrows. */
+export const DAY_NUMBER_COMPACT_BELOW_WIDTH = 380;
+
+export const DAY_NUMBER_COMPACT_TYPE = { fontSize: 36, lineHeight: 40 } as const;
+
+/** Floor for shrinking the day number to fit when the system text size is larger. */
+export const DAY_NUMBER_MIN_FONT_SCALE = 0.8;
