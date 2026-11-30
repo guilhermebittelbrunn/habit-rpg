@@ -240,3 +240,103 @@ O usuário aprovou o plano e pediu os 39 commits em sequência, sem parar entre 
 39. `1e3c4c9` docs(features): ui-campaign-journal
 
 Título de PR sugerido: `feat(app): campaign journal redesign with reanimated motion and haptics`
+
+## Rodada 2
+
+Escopo: só o delta do working tree depois do `/test`. Os 39 commits já enviados a `origin` ficaram fora. O delta tem
+as correções do B1 e do B2 feitas no loop principal, os três arquivos de teste criados pelo QA e os artefatos do
+`/test`. A revisão leu o diff e os arquivos novos, rodou `pnpm check` e `pnpm typecheck` e não executou o app nem a
+suíte.
+
+### Branch
+
+`feat/ui-campaign-journal`, reutilizada, com upstream em `origin/feat/ui-campaign-journal`. O regex do
+`.claude/rules/git-commits.md` passa (`branch OK: feat/ui-campaign-journal`). Nada foi renomeado.
+
+### Achados
+
+| Severidade | Onde | Problema | Ação |
+|------------|------|----------|------|
+| 🟡 | `src/ui/__tests__/motion.test.ts:46` | O teste do `enterFrom` comparava a lista de chamadas da cadeia do Reanimated na ordem exata. Trocar `.delay()` com `.duration()` quebrava o teste sem mudar a animação. | Corrigido: compara o objeto de configuração montado a partir das chamadas, sem ordem. |
+| 🟡 | `src/features/insight/__tests__/radarSize.test.ts:6` | Os valores 303 e 318 repetiam a fórmula da linha de cima com o número calculado à mão. Uma mudança em `SCREEN_GUTTER` ou `space[4]` quebraria o teste sem bug no `radarSize`. | Corrigido: as duas larguras usam a fórmula com os tokens. |
+| 🟢 | `src/ui/tokens.ts:542` | `DAY_NUMBER_COMPACT_TYPE` não tem JSDoc próprio; o comentário do token anterior explica o uso. | Não aplicado. |
+| ✅ | `src/features/celebrations/StreakMilestoneView.tsx:7` | O import de `CelebrationGlow` continua em uso no `MilestoneHero` (linha 40). Sem import órfão. | Nenhuma. |
+| ✅ | `src/features/celebrations/StreakMilestoneView.tsx:71` | O comentário diz por que a medalha não tem os raios atrás (a arte não tem transparência). Segue a regra de comentários e não cita o fluxo. | Nenhuma. |
+| ✅ | `src/features/today/DayNavigator.tsx:53` | Tamanho, largura de corte e escala mínima vêm de `src/ui/tokens.ts`. `adjustsFontSizeToFit` e `minimumFontScale` chegam ao `Text` pelo `...rest` do `AppText`. O `flexShrink: 1` de `styles.day` limita a largura, que é o que o iOS precisa para encolher a fonte. | Nenhuma. |
+| ✅ | `src/features/today/__tests__/usePhaseLabel.test.ts` | Segue o padrão do `questText.test.ts`: `react-i18next` simulado sobre os dicionários reais, sem mexer no hook. O teste depende do texto do rótulo em pt-BR e en, que é o próprio comportamento testado. | Nenhuma. |
+
+### Correções aplicadas
+
+- `src/ui/__tests__/motion.test.ts`: `stepsOf` virou `configOf`, que transforma as chamadas em objeto. As três
+  asserções do `enterFrom` comparam objetos.
+- `src/features/insight/__tests__/radarSize.test.ts`: saíram os números fixos 303 e 318; a largura de 390 passou a
+  usar a mesma fórmula da de 375.
+- `docs/PENDING.md`: novo item "Ver o número do dia da Hoje com "Texto Maior" no iPhone". O `/test` mediu a correção
+  do B1 só no navegador, que não aplica `adjustsFontSizeToFit` nem o tamanho de texto do sistema.
+
+### Raio de impacto
+
+Os três tokens novos só aparecem no `DayNavigator`, e o `DayNavigator` só é usado em `app/(tabs)/today.tsx`. A
+mudança no `StreakMilestoneView` atinge só o ramo com arte de medalha (`MedalHero`). O ramo sem arte
+(`MilestoneHero`) continua com os raios. Os testes novos cobrem código já commitado (`radarSize.ts`,
+`usePhaseLabel.ts`, `motion.ts`) e não mudam produção.
+
+### Verificar no `/test`
+
+- B2 (critério C32): a medalha do marco de streak aparece sobre o fundo liso, sem quadrado preto e sem raios.
+  Repro: questionário completo com o contrato de 7 dias, sete dias seguidos com tudo feito (relógio +1 dia por vez);
+  no Dia 7, a segunda celebração depois do dia completo.
+- `pnpm test`: esta revisão alterou `motion.test.ts` e `radarSize.test.ts` e não rodou a suíte. A contagem esperada
+  continua a do relatório (2406 testes), porque nenhum caso foi criado ou removido.
+- B1 no aparelho: fica no item novo do `docs/PENDING.md`. No navegador o `/test` já mediu "Day 66" inteiro a 375 e a
+  390.
+
+### Lacunas de teste
+
+| Lacuna | Veredito |
+|--------|----------|
+| `radarSize`, `usePhaseLabel`, `staggerDelay` sem teste (rodada 1) | Fechada pelo `/test`, com os ajustes desta rodada |
+| Escolha do tamanho compacto do número do dia pela largura | Fora de escopo: é uma comparação na tela, e telas não têm teste unitário na v1 |
+
+### Decisões em aberto
+
+Nenhuma.
+
+### Gates
+
+| Gate | Resultado |
+|------|-----------|
+| `pnpm check` | 536 arquivos, nenhuma correção, sem erro |
+| `pnpm typecheck` | sem erro |
+| `pnpm test` | não rodado nesta etapa |
+
+### Plano de commits
+
+Ordem: `ui` → `app` → `docs` → `docs(features)`. Os testes que cobrem código já commitado entram como `test(...)` na
+camada do código.
+
+| # | Mensagem | Arquivos |
+|---|----------|----------|
+| 1 | `fix(ui): add compact day number tokens` | `src/ui/tokens.ts` |
+| 2 | `test(ui): cover the staggered entrance helpers` | `src/ui/__tests__/motion.test.ts` |
+| 3 | `fix(app): fit the day number beside the total on narrow screens` | `src/features/today/DayNavigator.tsx` |
+| 4 | `fix(app): drop the rays behind the streak medal art` | `src/features/celebrations/StreakMilestoneView.tsx` |
+| 5 | `test(app): cover the today phase label` | `src/features/today/__tests__/usePhaseLabel.test.ts` |
+| 6 | `test(app): cover the insight radar size` | `src/features/insight/__tests__/radarSize.test.ts` |
+| 7 | `docs(docs): add the day number check with larger text` | `docs/PENDING.md` |
+| 8 | `docs(features): ui-campaign-journal test and fixes` | `docs/features/ui-campaign-journal/STATE.md`, `docs/features/ui-campaign-journal/review/review.md`, `docs/features/ui-campaign-journal/test/criterios-aceite.md`, `docs/features/ui-campaign-journal/test/report.md` |
+
+`docs/features/ui-campaign-journal/test/e2e/` está no `.gitignore` e não entra.
+
+### Commits realizados (rodada 2)
+
+O usuário aprovou o plano e pediu os 8 commits em sequência. Cada um foi conferido com `git show --name-only` contra a lista do plano, sem divergência. Antes dos commits, `pnpm test` rodou com os dois testes ajustados: 108 arquivos e 2406 testes passando. Os commits foram enviados a `origin/feat/ui-campaign-journal` com `git push`. O último recebeu, por emenda antes do push, esta lista e a linha `review` do `STATE.md`, por isso o hash dele difere do registrado aqui.
+
+1. `94c9bf9` fix(ui): add compact day number tokens
+2. `6051421` test(ui): cover the staggered entrance helpers
+3. `d6b21fd` fix(app): fit the day number beside the total on narrow screens
+4. `e93a40f` fix(app): drop the rays behind the streak medal art
+5. `18a62b5` test(app): cover the today phase label
+6. `8c312c1` test(app): cover the insight radar size
+7. `34d0750` docs(docs): add the day number check with larger text
+8. `385aba7` docs(features): ui-campaign-journal test and fixes
