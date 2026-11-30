@@ -248,8 +248,8 @@ Estes padrões se repetem no protótipo. Uma tela nova deve usar um deles antes 
   lista. A ação de cancelar vem como texto, não como botão.
 - **Diálogo de confirmação:** só para ação que apaga ou substitui dado (importar, refazer o
   questionário). Diz o que muda e o que fica. No código é o `ConfirmDialog`.
-- **Rótulos em mono:** JetBrains Mono em caixa alta para números e rótulos curtos; Unbounded para
-  títulos; Inter para o resto.
+- **Tipografia:** Unbounded no número do dia, no nível e nos títulos; Inter no resto, inclusive nos rótulos curtos
+  em caixa alta; JetBrains Mono só em números lado a lado.
 
 Todo texto das telas passa pelo `src/i18n`, em pt-BR e en, inclusive os textos de exemplo do protótipo
 quando viram código.
