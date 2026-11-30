@@ -1,7 +1,15 @@
-import { useEffect, useRef } from "react";
-import { Animated, Easing, StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { StyleSheet } from "react-native";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
-import { NATIVE_DRIVER, useReducedMotion } from "../motion";
+import { easeOut, useReducedMotion } from "../motion";
 import {
   CELEBRATION_GLOW_ACCENT_OPACITY,
   CELEBRATION_GLOW_END_AT,
@@ -15,6 +23,7 @@ import {
   CELEBRATION_RAYS_SIZE,
   CELEBRATION_RAYS_TURN_MS,
   colors,
+  ENTER_MS,
 } from "../tokens";
 import { hiddenFromAccessibility, useGradientId } from "./Scene";
 
@@ -35,36 +44,42 @@ function raySector(index: number): string {
 
 const RAY_PATHS = Array.from({ length: CELEBRATION_RAYS }, (_, index) => raySector(index));
 
-/** Warm glow and slowly turning gold rays, centered on the parent; decorative, still with reduce motion. */
+/**
+ * Warm glow and slowly turning gold rays, centered on the parent. Both fade in first, under the hero; the rays
+ * stand still with reduce motion. Decorative.
+ */
 export function CelebrationGlow() {
   const reducedMotion = useReducedMotion();
-  const turn = useRef(new Animated.Value(0)).current;
+  const shown = useSharedValue(0);
+  const turn = useSharedValue(0);
   const glowId = useGradientId("glow");
   const rayId = useGradientId("ray");
 
   useEffect(() => {
+    shown.set(withTiming(1, { duration: ENTER_MS, easing: easeOut }));
+    return () => cancelAnimation(shown);
+  }, [shown]);
+
+  useEffect(() => {
     if (reducedMotion) {
-      turn.setValue(0);
+      cancelAnimation(turn);
+      turn.set(0);
       return;
     }
-    const spin = Animated.loop(
-      Animated.timing(turn, {
-        toValue: 1,
-        duration: CELEBRATION_RAYS_TURN_MS,
-        easing: Easing.linear,
-        useNativeDriver: NATIVE_DRIVER,
-      }),
+    turn.set(0);
+    turn.set(
+      withRepeat(withTiming(FULL_TURN, { duration: CELEBRATION_RAYS_TURN_MS, easing: Easing.linear }), -1),
     );
-    spin.start();
-    return () => spin.stop();
+    return () => cancelAnimation(turn);
   }, [reducedMotion, turn]);
 
-  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${FULL_TURN}deg`] });
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: shown.get() }));
+  const turnStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
   const glowCenter = CELEBRATION_GLOW_SIZE / 2;
   const rayCenter = CELEBRATION_RAYS_SIZE / 2;
 
   return (
-    <View style={styles.anchor} {...hiddenFromAccessibility}>
+    <Animated.View style={[styles.anchor, fadeStyle]} {...hiddenFromAccessibility}>
       <Svg style={styles.glow} width={CELEBRATION_GLOW_SIZE} height={CELEBRATION_GLOW_SIZE}>
         <Defs>
           <RadialGradient
@@ -85,7 +100,7 @@ export function CelebrationGlow() {
         </Defs>
         <Circle cx={glowCenter} cy={glowCenter} r={glowCenter} fill={`url(#${glowId})`} />
       </Svg>
-      <Animated.View style={[styles.rays, { transform: [{ rotate }] }]}>
+      <Animated.View style={[styles.rays, turnStyle]}>
         <Svg width={CELEBRATION_RAYS_SIZE} height={CELEBRATION_RAYS_SIZE}>
           <Defs>
             <RadialGradient
@@ -104,7 +119,7 @@ export function CelebrationGlow() {
           ))}
         </Svg>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 
