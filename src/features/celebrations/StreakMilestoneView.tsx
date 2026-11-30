@@ -68,9 +68,9 @@ function MedalHero({
   space: HeroSpace;
 }) {
   const medalSize = medalSizeFor(free);
+  // The medal art has no transparency: rays behind it would show its dark square.
   return (
     <View style={styles.hero}>
-      <CelebrationGlow />
       <PopIn durationMs={MEDAL_POP_DURATION_MS}>
         <View style={styles.heroContent}>
           <View>
