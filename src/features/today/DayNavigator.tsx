@@ -1,11 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import type { DayAccess, LocalDate } from "@/engine/types";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { IconButton } from "@/ui/components/IconButton";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/ui/icons/ChevronIcons";
-import { colors, space } from "@/ui/tokens";
+import {
+  colors,
+  DAY_NUMBER_COMPACT_BELOW_WIDTH,
+  DAY_NUMBER_COMPACT_TYPE,
+  DAY_NUMBER_MIN_FONT_SCALE,
+  space,
+} from "@/ui/tokens";
 import type { RelativeDay } from "./useSelectedDate";
 
 export interface DayNavigatorProps {
@@ -44,6 +50,7 @@ export function DayNavigator({
   onNext,
 }: DayNavigatorProps) {
   const { t } = useTranslation();
+  const compact = useWindowDimensions().width < DAY_NUMBER_COMPACT_BELOW_WIDTH;
   const formatted = t("today.nav.date", { date: calendarDate(date), formatParams: { date: DATE_FORMAT } });
   const relativeLabel = relative ? t(`today.nav.${relative}`) : null;
   const caption = relativeLabel
@@ -69,7 +76,13 @@ export function DayNavigator({
         >
           {dayNumber !== null ? (
             <View style={styles.dayLine}>
-              <AppText variant="display" numberOfLines={1} style={styles.day}>
+              <AppText
+                variant="display"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={DAY_NUMBER_MIN_FONT_SCALE}
+                style={[styles.day, compact && DAY_NUMBER_COMPACT_TYPE]}
+              >
                 {t("today.header.day", { day: dayNumber })}
               </AppText>
               <AppText variant="heading" tone="muted" numberOfLines={1}>
