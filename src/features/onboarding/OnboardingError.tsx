@@ -16,13 +16,22 @@ export function OnboardingError({ errorCode, onRetry }: OnboardingErrorProps) {
   const { t } = useTranslation();
   const review = needsAnswerReview(errorCode);
   return (
-    <Screen>
-      <AppText accessibilityRole="alert">{t(`errors.${errorCode}`)}</AppText>
-      {review ? (
-        <Button label={t("onboardingResult.reviewAnswers")} onPress={() => router.dismissTo("/questions")} />
-      ) : (
-        <Button label={t("common.retry")} onPress={onRetry} />
-      )}
+    <Screen
+      centerContent
+      footer={
+        review ? (
+          <Button
+            label={t("onboardingResult.reviewAnswers")}
+            onPress={() => router.dismissTo("/questions")}
+          />
+        ) : (
+          <Button label={t("common.retry")} onPress={onRetry} />
+        )
+      }
+    >
+      <AppText variant="heading" accessibilityRole="alert">
+        {t(`errors.${errorCode}`)}
+      </AppText>
     </Screen>
   );
 }

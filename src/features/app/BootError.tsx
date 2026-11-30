@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { ErrorCode } from "@/i18n/errors";
+import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
-import { colors, space, typography } from "@/ui/tokens";
+import { colors, SCREEN_GUTTER, space } from "@/ui/tokens";
 
 export interface BootErrorProps {
   errorCode: ErrorCode;
@@ -13,10 +14,12 @@ export function BootError({ errorCode, onRetry }: BootErrorProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <Text accessibilityRole="alert" style={styles.message}>
+      <AppText accessibilityRole="alert" style={styles.message}>
         {t(`errors.${errorCode}`)}
-      </Text>
-      <Button label={t("common.retry")} onPress={onRetry} />
+      </AppText>
+      <View style={styles.action}>
+        <Button label={t("common.retry")} onPress={onRetry} />
+      </View>
     </View>
   );
 }
@@ -26,14 +29,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: space[4],
-    padding: space[6],
+    gap: space[6],
+    padding: SCREEN_GUTTER,
     backgroundColor: colors.background,
   },
-  message: {
-    color: colors.text,
-    fontSize: typography.body.fontSize,
-    lineHeight: typography.body.lineHeight,
-    textAlign: "center",
-  },
+  message: { textAlign: "center" },
+  action: { alignSelf: "stretch" },
 });
