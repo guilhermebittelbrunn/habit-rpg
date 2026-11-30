@@ -1,14 +1,7 @@
-import { Pressable, StyleSheet, View } from "react-native";
-import {
-  colors,
-  DISABLED_OPACITY,
-  MIN_TOUCH_SIZE,
-  PRESSED_OPACITY,
-  radius,
-  SCALE_COLUMNS,
-  space,
-} from "../tokens";
+import { StyleSheet, View } from "react-native";
+import { colors, MIN_TOUCH_SIZE, OPTION_ROW_MIN_HEIGHT, radius, SCALE_COLUMNS, space } from "../tokens";
 import { AppText } from "./AppText";
+import { PressableScale } from "./PressableScale";
 
 export interface ScaleSelectorProps {
   min: number;
@@ -49,34 +42,32 @@ export function ScaleSelector({
             {row.map((option) => {
               const isSelected = option === value;
               return (
-                <Pressable
+                <PressableScale
                   key={option}
                   onPress={() => onSelect(option)}
                   disabled={disabled}
+                  haptic="selection"
+                  scaleTo={0.94}
                   accessibilityRole="radio"
                   accessibilityLabel={optionLabel(option)}
                   aria-checked={isSelected}
-                  style={({ pressed }) => [
-                    styles.cell,
-                    isSelected && styles.selected,
-                    pressed && styles.pressed,
-                    disabled && styles.disabled,
-                  ]}
+                  style={[styles.cell, isSelected && styles.selected]}
+                  pressedStyle={isSelected ? undefined : styles.pressed}
                 >
-                  <AppText variant="bodyStrong" style={isSelected ? styles.selectedText : undefined}>
+                  <AppText variant="numericLarge" style={isSelected ? styles.selectedText : undefined}>
                     {option}
                   </AppText>
-                </Pressable>
+                </PressableScale>
               );
             })}
           </View>
         ))}
       </View>
       <View style={styles.legend}>
-        <AppText variant="label" tone="muted">
+        <AppText variant="small" tone="muted" style={styles.legendText}>
           {minLabel}
         </AppText>
-        <AppText variant="label" tone="muted">
+        <AppText variant="small" tone="muted" style={[styles.legendText, styles.legendEnd]}>
           {maxLabel}
         </AppText>
       </View>
@@ -90,18 +81,19 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space[2] },
   cell: {
     flex: 1,
-    minHeight: MIN_TOUCH_SIZE,
+    minHeight: OPTION_ROW_MIN_HEIGHT,
     minWidth: MIN_TOUCH_SIZE,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.raised,
   },
   selected: { backgroundColor: colors.accent, borderColor: colors.accent },
   selectedText: { color: colors.background },
-  pressed: { opacity: PRESSED_OPACITY },
-  disabled: { opacity: DISABLED_OPACITY },
-  legend: { flexDirection: "row", justifyContent: "space-between" },
+  pressed: { backgroundColor: colors.borderStrong },
+  legend: { flexDirection: "row", justifyContent: "space-between", gap: space[4] },
+  legendText: { flexShrink: 1 },
+  legendEnd: { textAlign: "right" },
 });

@@ -49,6 +49,7 @@ export function NumberField({
 }: NumberFieldProps) {
   // Red only after leaving the field: typing the "1" of "170" must not flag an error.
   const [blurred, setBlurred] = useState(false);
+  const [focused, setFocused] = useState(false);
   const showError = invalid && blurred;
   const isDecimal = decimals > 0;
   // A decimal field keeps the typed text: "4," must survive until the next digit.
@@ -69,14 +70,18 @@ export function NumberField({
 
   return (
     <View style={[styles.field, disabled && styles.disabled]}>
-      <AppText variant="bodyStrong" importantForAccessibility="no" accessibilityElementsHidden>
+      <AppText variant="smallStrong" tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
         {label}
       </AppText>
-      <View style={[styles.box, showError && styles.boxInvalid]}>
+      <View style={[styles.box, focused && styles.boxFocused, showError && styles.boxInvalid]}>
         <TextInput
           value={isDecimal ? text : value === null ? "" : String(value)}
           onChangeText={isDecimal ? changeDecimal : (typed) => onChange(parseWholeNumber(typed))}
-          onBlur={() => setBlurred(true)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false);
+            setBlurred(true);
+          }}
           inputMode={isDecimal ? "decimal" : "numeric"}
           keyboardType={isDecimal ? "decimal-pad" : "number-pad"}
           maxLength={maxLength}
@@ -92,7 +97,7 @@ export function NumberField({
         </AppText>
       </View>
       <AppText
-        variant="small"
+        variant={showError ? "smallStrong" : "small"}
         tone={showError ? "danger" : "muted"}
         importantForAccessibility="no"
         accessibilityElementsHidden
@@ -104,7 +109,7 @@ export function NumberField({
 }
 
 const styles = StyleSheet.create({
-  field: { gap: space[1] },
+  field: { gap: space[2] },
   disabled: { opacity: DISABLED_OPACITY },
   box: {
     minHeight: MIN_TOUCH_SIZE,
@@ -114,12 +119,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[4],
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.sunken,
   },
+  boxFocused: { borderColor: colors.accent },
   boxInvalid: { borderColor: colors.danger },
   input: {
-    ...typography.body,
+    ...typography.bodyStrong,
+    fontVariant: ["tabular-nums"],
     flex: 1,
     minWidth: 0,
     minHeight: MIN_TOUCH_SIZE,
