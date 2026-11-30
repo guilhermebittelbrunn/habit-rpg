@@ -1,8 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { AppText } from "@/ui/components/AppText";
-import { Button } from "@/ui/components/Button";
-import { Card } from "@/ui/components/Card";
-import { SectionLabel } from "@/ui/components/SectionLabel";
+import { ListBlock, ListGroup, ListRow } from "@/ui/components/ListGroup";
 import { backupDates } from "./dateParams";
 import { ImportSummary } from "./ImportSummary";
 import type { ExportBackup } from "./useExportBackup";
@@ -22,50 +20,66 @@ export function BackupCard({ lastBackupAt, exporter, importer, disabled }: Backu
   const { preview } = importer;
   const showSummary = preview !== null && (importer.step === "summary" || importer.step === "replacing");
   const errorCode = exporter.errorCode ?? importer.errorCode;
+  const loadingStatus = lastBackupAt === undefined;
 
   return (
-    <Card>
-      <SectionLabel>{t("settings.backup.label")}</SectionLabel>
-      <AppText tone="muted">{t("settings.backup.explanation")}</AppText>
-      {lastBackupAt === undefined ? null : (
-        <AppText variant="bodyStrong">
-          {lastBackupAt
-            ? t("settings.backup.last", backupDates({ date: lastBackupAt }))
-            : t("settings.backup.never")}
-        </AppText>
+    <ListGroup
+      label={t("settings.backup.label")}
+      footer={
+        showSummary
+          ? t("settings.backup.explanation")
+          : [t("settings.backup.explanation"), t("settings.backup.importHint")]
+      }
+    >
+      {loadingStatus ? null : (
+        <ListBlock key="status">
+          <AppText variant="bodyStrong">
+            {lastBackupAt
+              ? t("settings.backup.last", backupDates({ date: lastBackupAt }))
+              : t("settings.backup.never")}
+          </AppText>
+        </ListBlock>
       )}
       {errorCode ? (
-        <AppText tone="danger" accessibilityRole="alert">
-          {t(`errors.${errorCode}`)}
-        </AppText>
+        <ListBlock key="error">
+          <AppText tone="danger" accessibilityRole="alert">
+            {t(`errors.${errorCode}`)}
+          </AppText>
+        </ListBlock>
       ) : null}
       {showSummary ? (
-        <ImportSummary
-          exportedAt={new Date(preview.document.exportedAt)}
-          file={preview.file}
-          device={preview.device}
-          isReplacing={importer.step === "replacing"}
-          onConfirm={importer.confirm}
-          onCancel={importer.cancel}
+        <ListBlock key="summary">
+          <ImportSummary
+            exportedAt={new Date(preview.document.exportedAt)}
+            file={preview.file}
+            device={preview.device}
+            isReplacing={importer.step === "replacing"}
+            onConfirm={importer.confirm}
+            onCancel={importer.cancel}
+          />
+        </ListBlock>
+      ) : null}
+      {showSummary ? null : (
+        <ListRow
+          key="export"
+          tone="accent"
+          label={t("settings.backup.export")}
+          loading={exporter.isExporting}
+          disabled={disabled || loadingStatus}
+          haptic="light"
+          onPress={exporter.exportBackup}
         />
-      ) : (
-        <>
-          <Button
-            label={t("settings.backup.export")}
-            loading={exporter.isExporting}
-            disabled={disabled || lastBackupAt === undefined}
-            onPress={exporter.exportBackup}
-          />
-          <AppText tone="muted">{t("settings.backup.importHint")}</AppText>
-          <Button
-            variant="secondary"
-            label={t("settings.backup.import")}
-            loading={importer.step === "picking"}
-            disabled={disabled || lastBackupAt === undefined}
-            onPress={importer.choose}
-          />
-        </>
       )}
-    </Card>
+      {showSummary ? null : (
+        <ListRow
+          key="import"
+          label={t("settings.backup.import")}
+          loading={importer.step === "picking"}
+          disabled={disabled || loadingStatus}
+          haptic="light"
+          onPress={importer.choose}
+        />
+      )}
+    </ListGroup>
   );
 }

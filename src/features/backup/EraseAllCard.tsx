@@ -2,8 +2,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
-import { Card } from "@/ui/components/Card";
-import { SectionLabel } from "@/ui/components/SectionLabel";
+import { ListBlock, ListGroup, ListRow } from "@/ui/components/ListGroup";
 import { space } from "@/ui/tokens";
 import type { EraseAll } from "./useEraseAll";
 
@@ -18,62 +17,69 @@ export function EraseAllCard({ erase, disabled }: EraseAllCardProps) {
   function confirmation() {
     if (erase.step === 1) {
       return (
-        <View key="first" style={styles.step}>
-          <AppText variant="bodyStrong">{t("settings.erase.firstTitle")}</AppText>
+        <ListBlock key="first">
+          <AppText variant="heading">{t("settings.erase.firstTitle")}</AppText>
           <AppText tone="muted">{t("settings.erase.firstBody")}</AppText>
-          <Button variant="danger" label={t("settings.erase.firstConfirm")} onPress={erase.advance} />
-          <Button variant="secondary" label={t("settings.erase.cancel")} onPress={erase.cancel} />
-        </View>
+          <View style={styles.actions}>
+            <Button variant="danger" label={t("settings.erase.firstConfirm")} onPress={erase.advance} />
+            <Button variant="secondary" label={t("settings.erase.cancel")} onPress={erase.cancel} />
+          </View>
+        </ListBlock>
       );
     }
     // Repeating the first body keeps this text block at least as tall as the one before, so "Cancel" starts at or
     // below the first confirmation: a quick second tap on it never reaches the final button, whatever the line wrap.
     return (
-      <View key="second" style={styles.step}>
-        <AppText variant="bodyStrong">{t("settings.erase.secondTitle")}</AppText>
+      <ListBlock key="second">
+        <AppText variant="heading">{t("settings.erase.secondTitle")}</AppText>
         <AppText tone="muted">{t("settings.erase.firstBody")}</AppText>
         <AppText tone="muted">{t("settings.erase.secondBody")}</AppText>
-        <Button
-          variant="secondary"
-          label={t("settings.erase.cancel")}
-          disabled={erase.isErasing}
-          onPress={erase.cancel}
-        />
-        <Button
-          variant="danger"
-          label={t("settings.erase.secondConfirm")}
-          loading={erase.isErasing}
-          onPress={erase.confirm}
-        />
-      </View>
+        <View style={styles.actions}>
+          <Button
+            variant="secondary"
+            label={t("settings.erase.cancel")}
+            disabled={erase.isErasing}
+            onPress={erase.cancel}
+          />
+          <Button
+            variant="danger"
+            label={t("settings.erase.secondConfirm")}
+            loading={erase.isErasing}
+            onPress={erase.confirm}
+          />
+        </View>
+      </ListBlock>
     );
   }
 
   return (
-    <Card>
-      <SectionLabel>{t("settings.erase.label")}</SectionLabel>
+    <ListGroup
+      label={t("settings.erase.label")}
+      footer={erase.step === 0 ? t("settings.erase.explanation") : undefined}
+    >
       {erase.step === 0 ? (
-        <>
-          <AppText tone="muted">{t("settings.erase.explanation")}</AppText>
-          <Button
-            variant="danger"
-            label={t("settings.erase.start")}
-            disabled={disabled}
-            onPress={erase.advance}
-          />
-        </>
+        <ListRow
+          key="start"
+          tone="danger"
+          label={t("settings.erase.start")}
+          disabled={disabled}
+          haptic="light"
+          onPress={erase.advance}
+        />
       ) : (
         confirmation()
       )}
       {erase.errorCode ? (
-        <AppText tone="danger" accessibilityRole="alert">
-          {t(`errors.${erase.errorCode}`)}
-        </AppText>
+        <ListBlock key="error">
+          <AppText tone="danger" accessibilityRole="alert">
+            {t(`errors.${erase.errorCode}`)}
+          </AppText>
+        </ListBlock>
       ) : null}
-    </Card>
+    </ListGroup>
   );
 }
 
 const styles = StyleSheet.create({
-  step: { gap: space[2] },
+  actions: { gap: space[2], marginTop: space[1] },
 });

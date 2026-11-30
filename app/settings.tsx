@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { StyleSheet, View } from "react-native";
 import { BackupCard } from "@/features/backup/BackupCard";
 import { EraseAllCard } from "@/features/backup/EraseAllCard";
 import { RedoQuestionnaireCard } from "@/features/backup/RedoQuestionnaireCard";
@@ -17,9 +18,8 @@ import { LanguagePicker } from "@/features/settings/LanguagePicker";
 import { useHealthSource } from "@/features/settings/useHealthSource";
 import { useLanguagePreference } from "@/features/settings/useLanguagePreference";
 import { AppText } from "@/ui/components/AppText";
-import { Card } from "@/ui/components/Card";
 import { Screen } from "@/ui/components/Screen";
-import { SectionLabel } from "@/ui/components/SectionLabel";
+import { space } from "@/ui/tokens";
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -45,9 +45,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen scroll>
-      <Card>
-        <SectionLabel>{t("settings.language.label")}</SectionLabel>
-        <AppText tone="muted">{t("settings.language.hint")}</AppText>
+      <View style={styles.group}>
         <LanguagePicker
           value={languagePreference.language}
           options={languagePreference.options}
@@ -55,11 +53,11 @@ export default function SettingsScreen() {
           onSelect={languagePreference.selectLanguage}
         />
         {languagePreference.errorCode ? (
-          <AppText tone="danger" accessibilityRole="alert">
+          <AppText tone="danger" accessibilityRole="alert" style={styles.error}>
             {t(`errors.${languagePreference.errorCode}`)}
           </AppText>
         ) : null}
-      </Card>
+      </View>
       <ReminderPermissionCard
         permission={reminders.permission}
         sync={reminders.sync}
@@ -83,7 +81,7 @@ export default function SettingsScreen() {
         disabled={busy}
       />
       {backup.errorCode ? (
-        <AppText tone="danger" accessibilityRole="alert">
+        <AppText tone="danger" accessibilityRole="alert" style={styles.error}>
           {t(`errors.${backup.errorCode}`)}
         </AppText>
       ) : null}
@@ -94,3 +92,8 @@ export default function SettingsScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  group: { gap: space[2] },
+  error: { paddingHorizontal: space[4] },
+});
