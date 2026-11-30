@@ -1,7 +1,7 @@
 import { Redirect, router } from "expo-router";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
 import { useChapterText } from "@/features/illustrations/useChapterText";
@@ -16,9 +16,11 @@ import {
   CelebrationScreen,
   ChapterCover,
   REPEAT_PRESS_GUARD_MS,
-  StatTile,
+  Reveal,
+  SCREEN_GUTTER,
   space,
 } from "@/ui";
+import { StatLedger } from "@/ui/components/StatLedger";
 
 export default function ReviewIntroScreen() {
   const { t } = useTranslation();
@@ -57,14 +59,14 @@ export default function ReviewIntroScreen() {
       hero={
         cover
           ? (hero) => (
-              <View style={styles.coverSlot}>
+              <Reveal style={styles.coverSlot}>
                 <ChapterCover
                   source={cover.source}
                   focus={cover.focus}
                   aspectRatio={cover.aspectRatio}
                   maxHeight={hero.height - COVER_SLOT_PADDING * 2}
                 />
-              </View>
+              </Reveal>
             )
           : undefined
       }
@@ -88,16 +90,20 @@ export default function ReviewIntroScreen() {
           </>
         ) : null
       }
+      entrance
     >
-      <View style={styles.tiles}>
-        <StatTile label={t("review.opening.quests")} value={String(opening.questCount)} />
-        <StatTile label={t("review.opening.rate")} value={text.percentValue(opening.percent)} />
-        <StatTile
-          label={t("review.opening.decisions")}
-          value={String(opening.decisionCount)}
-          tone={opening.decisionCount > 0 ? "accent" : "default"}
-        />
-      </View>
+      <StatLedger
+        stats={[
+          { id: "quests", label: t("review.opening.quests"), value: String(opening.questCount) },
+          { id: "rate", label: t("review.opening.rate"), value: text.percentValue(opening.percent) },
+          {
+            id: "decisions",
+            label: t("review.opening.decisions"),
+            value: String(opening.decisionCount),
+            tone: opening.decisionCount > 0 ? "accent" : "default",
+          },
+        ]}
+      />
       {cover ? (
         <AppText variant="small" tone="muted">
           {explanation}
@@ -110,7 +116,6 @@ export default function ReviewIntroScreen() {
 const COVER_SLOT_PADDING = space[4];
 
 const styles = StyleSheet.create({
-  coverSlot: { alignSelf: "stretch", padding: COVER_SLOT_PADDING },
-  tiles: { flexDirection: "row", gap: space[2] },
+  coverSlot: { alignSelf: "stretch", paddingHorizontal: SCREEN_GUTTER, paddingVertical: COVER_SLOT_PADDING },
   hint: { textAlign: "center" },
 });

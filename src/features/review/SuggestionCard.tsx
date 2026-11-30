@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { AppText } from "@/ui/components/AppText";
 import { Card } from "@/ui/components/Card";
 import { Chip } from "@/ui/components/Chip";
+import { SectionLabel } from "@/ui/components/SectionLabel";
 import { space } from "@/ui/tokens";
 
 export interface SuggestionCardProps {
@@ -32,9 +33,7 @@ export function SuggestionCard({
 
   return (
     <Card>
-      <AppText variant="label" tone="accent">
-        {t("review.suggestion.title")}
-      </AppText>
+      <SectionLabel tone="accent">{t("review.suggestion.title")}</SectionLabel>
       <AppText variant="heading">{questName}</AppText>
       <AppText tone="muted">{reason}</AppText>
       <AppText>{start}</AppText>
