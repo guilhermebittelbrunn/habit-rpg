@@ -1,16 +1,26 @@
-import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
-import { colors, DISABLED_OPACITY, MIN_TOUCH_SIZE, PRESSED_OPACITY, radius, space } from "../tokens";
+import { type ReactNode, useState } from "react";
+import { ActivityIndicator, type ImageSourcePropType, StyleSheet, View } from "react-native";
+import type { SceneFocus } from "../sceneFrame";
+import { colors, MIN_TOUCH_SIZE, NOTICE_SCENE_HEIGHT, radius, space } from "../tokens";
 import { AppText } from "./AppText";
+import { PressableScale } from "./PressableScale";
+import { hiddenFromAccessibility, SceneImage } from "./Scene";
 
 export interface NoticeAction {
   label: string;
   onPress(): void;
-  /** link: mono text under the body; button: full-width bar at the foot of the card. */
+  /** link: text under the body; button: full-width bar at the foot of the card. */
   kind: "link" | "button";
   loading?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
+}
+
+export interface NoticeScene {
+  source: ImageSourcePropType | null;
+  focus: SceneFocus;
+  /** Width / height of the image file; quest scenes by default. */
+  aspectRatio?: number;
 }
 
 export interface NoticeProps {
@@ -20,18 +30,37 @@ export interface NoticeProps {
   body?: string;
   /** Drawn at the left of the text, such as a scene thumbnail. */
   leading?: ReactNode;
+  /** Scene across the top of the card; nothing when the art is missing or fails to load. */
+  scene?: NoticeScene;
   action?: NoticeAction;
 }
 
 const TONE_COLOR = { accent: colors.accent, gold: colors.gold } as const;
 
-/** Card with a colored border that tells something about the day, with an optional action. */
-export function Notice({ tone, title, eyebrow, body, leading, action }: NoticeProps) {
+function NoticeSceneBand({ scene }: { scene: NoticeScene }) {
+  const [failed, setFailed] = useState(false);
+  if (scene.source === null || failed) return null;
+  return (
+    <View style={styles.band} {...hiddenFromAccessibility}>
+      <SceneImage
+        source={scene.source}
+        focus={scene.focus}
+        aspectRatio={scene.aspectRatio}
+        onFailed={() => setFailed(true)}
+      />
+    </View>
+  );
+}
+
+/** A block that tells something about the day, with an optional scene on top and an optional action. */
+export function Notice({ tone, title, eyebrow, body, leading, scene, action }: NoticeProps) {
   const toneColor = TONE_COLOR[tone];
   const inactive = action ? Boolean(action.disabled || action.loading) : false;
+  const dimmed = action ? Boolean(action.disabled && !action.loading) : false;
 
   return (
-    <View style={[styles.card, { borderColor: toneColor }]}>
+    <View style={styles.card}>
+      {scene ? <NoticeSceneBand scene={scene} /> : null}
       <View style={styles.top}>
         {leading}
         <View style={styles.text}>
@@ -47,33 +76,37 @@ export function Notice({ tone, title, eyebrow, body, leading, action }: NoticePr
             </AppText>
           ) : null}
           {action?.kind === "link" ? (
-            <Pressable
-              onPress={action.onPress}
-              disabled={inactive}
+            <PressableScale
+              onPress={inactive ? undefined : action.onPress}
+              disabled={dimmed}
               accessibilityRole="button"
               accessibilityLabel={action.accessibilityLabel ?? action.label}
               aria-busy={action.loading}
-              style={({ pressed }) => [styles.link, pressed && styles.pressed, inactive && styles.disabled]}
+              aria-disabled={inactive}
+              style={styles.link}
             >
               {action.loading ? (
                 <ActivityIndicator color={colors.accent} />
               ) : (
-                <AppText variant="label" tone="accent" style={styles.upper}>
+                <AppText variant="smallStrong" tone="accent">
                   {action.label}
                 </AppText>
               )}
-            </Pressable>
+            </PressableScale>
           ) : null}
         </View>
       </View>
       {action?.kind === "button" ? (
-        <Pressable
-          onPress={action.onPress}
-          disabled={inactive}
+        <PressableScale
+          onPress={inactive ? undefined : action.onPress}
+          disabled={dimmed}
+          scaleTo={1}
           accessibilityRole="button"
           accessibilityLabel={action.accessibilityLabel ?? action.label}
           aria-busy={action.loading}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed, inactive && styles.disabled]}
+          aria-disabled={inactive}
+          style={styles.button}
+          pressedStyle={styles.buttonPressed}
         >
           {action.loading ? (
             <ActivityIndicator color={colors.background} />
@@ -82,7 +115,7 @@ export function Notice({ tone, title, eyebrow, body, leading, action }: NoticePr
               {action.label}
             </AppText>
           )}
-        </Pressable>
+        </PressableScale>
       ) : null}
     </View>
   );
@@ -91,22 +124,26 @@ export function Notice({ tone, title, eyebrow, body, leading, action }: NoticePr
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
-    borderWidth: 1,
     backgroundColor: colors.surface,
     overflow: "hidden",
   },
-  top: { flexDirection: "row", gap: space[3], padding: space[3] + 2 },
+  band: {
+    height: NOTICE_SCENE_HEIGHT,
+    overflow: "hidden",
+    isolation: "isolate",
+    backgroundColor: colors.raised,
+  },
+  top: { flexDirection: "row", gap: space[3], padding: space[4] },
   text: { flex: 1, minWidth: 0, gap: space[1] },
   upper: { textTransform: "uppercase" },
   link: { alignSelf: "flex-start", minHeight: MIN_TOUCH_SIZE, justifyContent: "center" },
   button: {
-    minHeight: MIN_TOUCH_SIZE,
+    minHeight: MIN_TOUCH_SIZE + space[1],
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space[4],
     backgroundColor: colors.accent,
   },
+  buttonPressed: { backgroundColor: colors.accentDeep },
   buttonLabel: { color: colors.background },
-  pressed: { opacity: PRESSED_OPACITY },
-  disabled: { opacity: DISABLED_OPACITY },
 });

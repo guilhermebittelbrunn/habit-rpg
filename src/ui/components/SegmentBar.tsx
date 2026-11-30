@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet, View } from "react-native";
-import { colors, MIN_TOUCH_SIZE, PRESSED_OPACITY, radius, space } from "../tokens";
+import { StyleSheet, View } from "react-native";
+import { haptics } from "../haptics";
+import { colors, MIN_TOUCH_SIZE, radius, space } from "../tokens";
 import { AppText } from "./AppText";
+import { PressableScale } from "./PressableScale";
 
 export interface SegmentBarOption<T extends string> {
   value: T;
@@ -16,6 +18,7 @@ export interface SegmentBarProps<T extends string> {
   accessibilityLabel?: string;
 }
 
+/** Peers switched in place: a quiet well with the chosen segment lifted. Switching never animates. */
 export function SegmentBar<T extends string>({
   options,
   value,
@@ -27,23 +30,26 @@ export function SegmentBar<T extends string>({
       {options.map((option) => {
         const selected = option.value === value;
         return (
-          <Pressable
+          <PressableScale
             key={option.value}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              if (selected) return;
+              haptics.selection();
+              onChange(option.value);
+            }}
             accessibilityRole="tab"
             accessibilityLabel={option.accessibilityLabel ?? option.label}
             aria-selected={selected}
-            style={({ pressed }) => [styles.segment, selected && styles.selected, pressed && styles.pressed]}
+            style={[styles.segment, selected && styles.selected]}
           >
             <AppText
-              variant={selected ? "bodyStrong" : "body"}
-              tone="muted"
-              style={selected && styles.selectedLabel}
+              variant={selected ? "smallStrong" : "small"}
+              tone={selected ? "default" : "muted"}
               numberOfLines={1}
             >
               {option.label}
             </AppText>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -56,9 +62,7 @@ const styles = StyleSheet.create({
     gap: space[1],
     padding: space[1],
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    backgroundColor: colors.sunken,
   },
   segment: {
     flex: 1,
@@ -69,7 +73,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[1],
     borderRadius: radius.sm,
   },
-  selected: { backgroundColor: colors.text },
-  selectedLabel: { color: colors.background },
-  pressed: { opacity: PRESSED_OPACITY },
+  selected: { backgroundColor: colors.raised },
 });
