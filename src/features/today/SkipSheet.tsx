@@ -90,6 +90,6 @@ export function SkipSheet({
 const styles = StyleSheet.create({
   heading: { gap: space[1] + 2 },
   reasons: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
-  rule: { padding: space[3], borderRadius: radius.md, backgroundColor: colors.background },
+  rule: { padding: space[3], borderRadius: radius.md, backgroundColor: colors.sunken },
   actions: { gap: space[2] },
 });

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { type ImageSourcePropType, StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 import type { SceneFocus } from "../sceneFrame";
 import {
   CHAIN_CONNECTOR_HEIGHT,
@@ -21,6 +22,7 @@ import {
   type QuestCardOpen,
   QuestCheck,
   QuestPressArea,
+  useQuestPressFeedback,
 } from "./QuestControls";
 import { hiddenFromAccessibility, SceneThumb } from "./Scene";
 import { XpRise } from "./XpRise";
@@ -38,7 +40,7 @@ export interface ChainItem {
   open?: QuestCardOpen;
   /** "+35 XP" while a just-completed quest celebrates. */
   celebrate?: string;
-  /** Bar under the mono line; with `amount.add`, the add and remove buttons take the place of the check. */
+  /** Bar under the facts; with `amount.add`, the add and remove buttons take the place of the check. */
   amount?: QuestCardAmount;
 }
 
@@ -49,63 +51,73 @@ export interface ChainCardProps {
 
 const ROW_MIN_HEIGHT = space[10] + space[4];
 
-/** Quests done one after the other, from the same anchor, in one card joined by a line. */
+/** Quests done one after the other, from the same anchor, in one block joined by a thin line. */
 export function ChainCard({ title, items }: ChainCardProps) {
   return (
     <View style={styles.card}>
       <AppText variant="label" tone="muted" style={styles.title}>
         {title}
       </AppText>
-      {items.map((item, index) => {
-        const faded = item.state !== "todo";
-        return (
-          <Fragment key={item.key}>
-            {index > 0 ? <View style={styles.connector} {...hiddenFromAccessibility} /> : null}
-            <View style={styles.row}>
-              <SceneThumb source={item.scene} focus={item.sceneFocus} size={CHAIN_THUMB_SIZE} faded={faded} />
-              <QuestPressArea open={item.open} longPress={item.longPress} style={styles.info}>
-                <AppText
-                  variant="bodyStrong"
-                  tone={item.state === "done" ? "muted" : "default"}
-                  style={item.state === "done" && styles.struck}
-                >
-                  {item.name}
-                </AppText>
-                {item.meta.length > 0 ? (
-                  <View style={styles.meta}>
-                    {item.meta.map((fact) => (
-                      <AppText key={fact} variant="label" tone="muted">
-                        {fact}
-                      </AppText>
-                    ))}
-                  </View>
-                ) : null}
-                {item.amount ? <QuestAmountBar progress={item.amount.progress} /> : null}
-              </QuestPressArea>
-              {item.amount?.add ? (
-                <QuestAmountControls amount={item.amount} size={MIN_TOUCH_SIZE} />
-              ) : item.check ? (
-                <QuestCheck check={item.check} size={MIN_TOUCH_SIZE} popping={item.celebrate !== undefined} />
-              ) : null}
-              {item.celebrate ? <XpRise label={item.celebrate} style={styles.xp} /> : null}
-            </View>
-          </Fragment>
-        );
-      })}
+      {items.map((item, index) => (
+        <Fragment key={item.key}>
+          {index > 0 ? <View style={styles.connector} {...hiddenFromAccessibility} /> : null}
+          <ChainRow item={item} />
+        </Fragment>
+      ))}
     </View>
+  );
+}
+
+function ChainRow({ item }: { item: ChainItem }) {
+  const press = useQuestPressFeedback();
+  const faded = item.state !== "todo";
+
+  return (
+    <Animated.View style={[styles.row, press.style]}>
+      <SceneThumb source={item.scene} focus={item.sceneFocus} size={CHAIN_THUMB_SIZE} faded={faded} />
+      <QuestPressArea
+        open={item.open}
+        longPress={item.longPress}
+        feedback={press.feedback}
+        style={styles.info}
+      >
+        <AppText
+          variant="bodyStrong"
+          tone={faded ? "muted" : "default"}
+          numberOfLines={2}
+          style={item.state === "done" && styles.struck}
+        >
+          {item.name}
+        </AppText>
+        {item.meta.length > 0 ? (
+          <View style={styles.meta}>
+            {item.meta.map((fact) => (
+              <AppText key={fact} variant="label" tone="muted">
+                {fact}
+              </AppText>
+            ))}
+          </View>
+        ) : null}
+        {item.amount ? <QuestAmountBar progress={item.amount.progress} /> : null}
+      </QuestPressArea>
+      {item.amount?.add ? (
+        <QuestAmountControls amount={item.amount} size={MIN_TOUCH_SIZE} />
+      ) : item.check ? (
+        <QuestCheck check={item.check} size={MIN_TOUCH_SIZE} popping={item.celebrate !== undefined} />
+      ) : null}
+      {item.celebrate ? <XpRise label={item.celebrate} style={styles.xp} /> : null}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     paddingVertical: space[3],
-    paddingHorizontal: space[3] + 2,
+    paddingHorizontal: space[4],
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  title: { textTransform: "uppercase", marginBottom: space[1] },
+  title: { textTransform: "uppercase", marginBottom: space[2] },
   row: { minHeight: ROW_MIN_HEIGHT, flexDirection: "row", alignItems: "center", gap: space[3] },
   info: { flex: 1, minWidth: 0, gap: space[1] },
   struck: { textDecorationLine: "line-through" },
@@ -114,7 +126,8 @@ const styles = StyleSheet.create({
     width: CHAIN_CONNECTOR_WIDTH,
     height: CHAIN_CONNECTOR_HEIGHT,
     marginLeft: CHAIN_THUMB_SIZE / 2 - CHAIN_CONNECTOR_WIDTH / 2,
-    backgroundColor: colors.border,
+    borderRadius: radius.pill,
+    backgroundColor: colors.borderStrong,
   },
   xp: { right: 0, bottom: ROW_MIN_HEIGHT - space[1] },
 });

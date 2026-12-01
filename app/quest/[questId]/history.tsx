@@ -4,16 +4,19 @@ import { StyleSheet, View } from "react-native";
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
+import { questScene, questSceneFocus } from "@/features/illustrations/scenes";
 import { usePlanText } from "@/features/onboarding/usePlanText";
 import { leaveTo } from "@/features/quest/leave";
 import { QuestMonthCard } from "@/features/quest/QuestMonthCard";
 import { QuestWeekGoals } from "@/features/quest/QuestWeekGoals";
+import { StatLine } from "@/features/quest/StatLine";
 import { useQuestHistory } from "@/features/quest/useQuestHistory";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
+import { HeroScreen } from "@/ui/components/HeroScreen";
 import { IconButton } from "@/ui/components/IconButton";
+import { SceneHero } from "@/ui/components/Scene";
 import { Screen } from "@/ui/components/Screen";
-import { StatTile } from "@/ui/components/StatTile";
 import { ChevronLeftIcon } from "@/ui/icons/ChevronIcons";
 import { colors, space } from "@/ui/tokens";
 
@@ -43,46 +46,47 @@ export default function QuestHistoryScreen() {
   const name = planText.questName(data.questId);
 
   return (
-    <Screen scroll>
-      <View style={styles.header}>
-        <IconButton accessibilityLabel={t("common.back")} onPress={leave}>
+    <HeroScreen
+      hero={<SceneHero source={questScene(data.questId)} focus={questSceneFocus(data.questId)} />}
+      overlay={
+        <IconButton backdrop accessibilityLabel={t("common.back")} onPress={leave}>
           <ChevronLeftIcon color={colors.text} />
         </IconButton>
-        <View style={styles.titles}>
-          <AppText variant="label" tone="muted" style={styles.upper}>
-            {t("quest.history.eyebrow")}
-          </AppText>
-          <AppText variant="title" accessibilityRole="header">
-            {name}
-          </AppText>
-        </View>
+      }
+    >
+      <View style={styles.titles}>
+        <AppText variant="label" tone="muted" style={styles.upper}>
+          {t("quest.history.eyebrow")}
+        </AppText>
+        <AppText variant="title" accessibilityRole="header">
+          {name}
+        </AppText>
       </View>
-      <View style={styles.tiles}>
-        <StatTile label={t("quest.history.done")} value={String(history.calendar.done)} />
-        <StatTile
-          label={t("quest.history.rate")}
-          value={
-            rate.percent === null
-              ? t("quest.history.rateNone")
-              : t("quest.history.rateValue", { percent: rate.percent })
-          }
-          accessibilityLabel={
-            rate.percent === null
-              ? t("quest.history.rateNoneA11y")
-              : t("quest.history.rateA11y", { percent: rate.percent })
-          }
-        />
-        <StatTile label={t("quest.history.streak")} value={String(history.streak)} />
-      </View>
+      <StatLine
+        cells={[
+          { key: "done", label: t("quest.history.done"), value: String(history.calendar.done) },
+          {
+            key: "rate",
+            label: t("quest.history.rate"),
+            value:
+              rate.percent === null
+                ? t("quest.history.rateNone")
+                : t("quest.history.rateValue", { percent: rate.percent }),
+            accessibilityLabel:
+              rate.percent === null
+                ? t("quest.history.rateNoneA11y")
+                : t("quest.history.rateA11y", { percent: rate.percent }),
+          },
+          { key: "streak", label: t("quest.history.streak"), value: String(history.streak) },
+        ]}
+      />
       <QuestMonthCard months={history.months} initialMonth={data.initialMonth} />
       <QuestWeekGoals questId={data.questId} display={data.goalDisplay} weeks={history.weeks} />
-    </Screen>
+    </HeroScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: space[3] },
-  titles: { flex: 1, gap: space[1] },
+  titles: { gap: space[1] },
   upper: { textTransform: "uppercase" },
-  tiles: { flexDirection: "row", gap: space[2] },
 });

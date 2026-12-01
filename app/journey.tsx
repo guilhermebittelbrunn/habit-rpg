@@ -1,9 +1,10 @@
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
 import { useCurrentDate } from "@/features/app/useCurrentDate";
-import { JourneyRegion } from "@/features/journey/JourneyRegion";
+import { JourneyRegion, JourneyTrail } from "@/features/journey/JourneyRegion";
 import { useJourney } from "@/features/journey/useJourney";
 import { useJourneyText } from "@/features/journey/useJourneyText";
 import { useMilestoneText } from "@/features/milestones/useMilestoneText";
@@ -26,7 +27,7 @@ export default function JourneyScreen() {
 
   const header = (eyebrow?: string) => (
     <View style={styles.header}>
-      <IconButton accessibilityLabel={t("common.back")} onPress={() => leaveTo("/insight")}>
+      <IconButton filled accessibilityLabel={t("common.back")} onPress={() => leaveTo("/insight")}>
         <ChevronLeftIcon color={colors.text} />
       </IconButton>
       <View style={styles.titles}>
@@ -54,15 +55,20 @@ export default function JourneyScreen() {
   return (
     <Screen scroll>
       {header(milestoneText.dayLabel(data.day))}
-      {data.view.regions.map((region) => (
-        <JourneyRegion key={region.phase} region={region} dayNumber={data.day.dayNumber} tier={data.tier} />
-      ))}
+      <View>
+        {data.view.regions.map((region, index) => (
+          <Fragment key={region.phase}>
+            {index > 0 ? <JourneyTrail walked={data.view.regions[index - 1]?.status === "done"} /> : null}
+            <JourneyRegion region={region} dayNumber={data.day.dayNumber} tier={data.tier} />
+          </Fragment>
+        ))}
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: space[3] },
-  titles: { flex: 1, gap: space[1] },
+  titles: { flex: 1, minWidth: 0, gap: space[1] },
   upper: { textTransform: "uppercase" },
 });

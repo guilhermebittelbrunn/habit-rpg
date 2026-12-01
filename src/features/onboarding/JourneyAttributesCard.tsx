@@ -30,7 +30,7 @@ export function JourneyAttributesCard({ day1, projection, max }: JourneyAttribut
   ).join(", ");
 
   return (
-    <Card>
+    <Card style={styles.card}>
       <SectionLabel>{t("journeySummary.attributesLabel")}</SectionLabel>
       <View style={styles.radar}>
         <RadarChart
@@ -65,11 +65,14 @@ export function JourneyAttributesCard({ day1, projection, max }: JourneyAttribut
           },
         ]}
       />
-      <AppText tone="muted">{t("journeySummary.projectionNote", { day: PROGRAM_DAYS })}</AppText>
+      <AppText variant="small" tone="muted">
+        {t("journeySummary.projectionNote", { day: PROGRAM_DAYS })}
+      </AppText>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  card: { padding: space[5], gap: space[3] },
   radar: { alignItems: "center", paddingTop: space[2] },
 });

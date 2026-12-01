@@ -1,25 +1,31 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect } from "react";
 import {
   type AccessibilityActionEvent,
   ActivityIndicator,
-  Animated,
-  Easing,
-  Pressable,
   type StyleProp,
   StyleSheet,
   View,
   type ViewStyle,
 } from "react-native";
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import { withOpacity } from "../color";
 import { CheckIcon, MinusIcon, UndoIcon } from "../icons/QuestIcons";
-import { NATIVE_DRIVER, useReducedMotion } from "../motion";
+import { easeOut, useReducedMotion } from "../motion";
 import {
   CHECK_POP_DURATION_MS,
   CHECK_POP_PEAK_AT,
   CHECK_POP_SCALES,
+  CHECK_PRESS_SCALE,
   colors,
-  DISABLED_OPACITY,
-  PRESSED_OPACITY,
+  PRESS_IN_MS,
+  PRESS_OUT_MS,
+  QUEST_CARD_PRESS_SCALE,
   QUEST_CHECK_BORDER_OPACITY,
   QUEST_CHECK_FILL_OPACITY,
   QUEST_CHECK_SIZE,
@@ -27,6 +33,7 @@ import {
   space,
 } from "../tokens";
 import { AppText } from "./AppText";
+import { PressableScale } from "./PressableScale";
 import { ProgressBar } from "./ProgressBar";
 
 export interface QuestCardCheck {
@@ -56,57 +63,48 @@ export interface QuestCheckProps {
 const [POP_FROM, POP_PEAK, POP_TO] = CHECK_POP_SCALES;
 const POP_IN_MS = CHECK_POP_DURATION_MS * CHECK_POP_PEAK_AT;
 const POP_OUT_MS = CHECK_POP_DURATION_MS - POP_IN_MS;
-const POP_EASING = Easing.out(Easing.quad);
 
 export function QuestCheck({ check, size = QUEST_CHECK_SIZE, popping = false }: QuestCheckProps) {
   const reducedMotion = useReducedMotion();
-  const scale = useRef(new Animated.Value(1)).current;
+  const scale = useSharedValue(1);
   const done = check.kind === "undo";
   const iconColor = done ? colors.background : colors.text;
   const inactive = check.disabled || check.loading;
+  // A check that is saving or celebrating ignores taps but keeps its full color.
+  const dimmed = check.disabled && !check.loading && !popping;
 
   useEffect(() => {
     if (!popping || reducedMotion) return;
-    scale.setValue(POP_FROM);
-    const pop = Animated.sequence([
-      Animated.timing(scale, {
-        toValue: POP_PEAK,
-        duration: POP_IN_MS,
-        easing: POP_EASING,
-        useNativeDriver: NATIVE_DRIVER,
-      }),
-      Animated.timing(scale, {
-        toValue: POP_TO,
-        duration: POP_OUT_MS,
-        easing: POP_EASING,
-        useNativeDriver: NATIVE_DRIVER,
-      }),
-    ]);
-    pop.start();
+    scale.set(
+      withSequence(
+        withTiming(POP_FROM, { duration: 0 }),
+        withTiming(POP_PEAK, { duration: POP_IN_MS, easing: easeOut }),
+        withTiming(POP_TO, { duration: POP_OUT_MS, easing: easeOut }),
+      ),
+    );
     return () => {
-      pop.stop();
-      scale.setValue(1);
+      cancelAnimation(scale);
+      scale.set(1);
     };
   }, [popping, reducedMotion, scale]);
 
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+
   return (
-    <Animated.View style={{ transform: [{ scale }] }}>
-      <Pressable
-        onPress={check.onPress}
-        disabled={inactive}
+    <Animated.View style={popStyle}>
+      <PressableScale
+        onPress={inactive ? undefined : check.onPress}
+        disabled={dimmed}
+        scaleTo={CHECK_PRESS_SCALE}
         accessibilityRole="button"
         accessibilityLabel={check.accessibilityLabel}
         // aria-* instead of accessibilityState: react-native-web ignores accessibilityState, and React
-        // Native maps aria-* onto the same native state. `disabled` already reports the disabled state.
+        // Native maps aria-* onto the same native state.
         aria-checked={done}
         aria-busy={check.loading}
-        style={({ pressed }) => [
-          styles.check,
-          { width: size, height: size },
-          done ? styles.checkDone : styles.checkOpen,
-          pressed && styles.pressed,
-          check.disabled && !check.loading && !popping && styles.disabled,
-        ]}
+        aria-disabled={inactive}
+        style={[styles.check, { width: size, height: size }, done ? styles.checkDone : styles.checkOpen]}
+        pressedStyle={done ? styles.checkDonePressed : styles.checkOpenPressed}
       >
         {check.loading ? (
           <ActivityIndicator color={iconColor} />
@@ -115,7 +113,7 @@ export function QuestCheck({ check, size = QUEST_CHECK_SIZE, popping = false }: 
         ) : (
           <CheckIcon color={iconColor} />
         )}
-      </Pressable>
+      </PressableScale>
     </Animated.View>
   );
 }
@@ -136,7 +134,7 @@ export interface QuestCardAmount {
   remove?: QuestAmountButton;
 }
 
-/** Bar of a quest that accepts partial amounts. The mono line next to it already reads the amount aloud. */
+/** Bar of a quest that accepts partial amounts. The line next to it already reads the amount aloud. */
 export function QuestAmountBar({ progress }: { progress: number }) {
   return (
     <View style={styles.bar}>
@@ -152,24 +150,21 @@ interface AmountButtonProps {
 }
 
 function AmountButton({ button, size, children }: AmountButtonProps) {
+  const inactive = button.disabled || button.loading;
   return (
-    <Pressable
-      onPress={button.onPress}
-      disabled={button.disabled || button.loading}
+    <PressableScale
+      onPress={inactive ? undefined : button.onPress}
+      disabled={button.disabled && !button.loading}
+      scaleTo={CHECK_PRESS_SCALE}
       accessibilityRole="button"
       accessibilityLabel={button.accessibilityLabel}
       aria-busy={button.loading}
-      style={({ pressed }) => [
-        styles.check,
-        styles.checkOpen,
-        styles.amountButton,
-        { minWidth: size, height: size },
-        pressed && styles.pressed,
-        button.disabled && !button.loading && styles.disabled,
-      ]}
+      aria-disabled={inactive}
+      style={[styles.check, styles.checkOpen, styles.amountButton, { minWidth: size, height: size }]}
+      pressedStyle={styles.checkOpenPressed}
     >
       {button.loading ? <ActivityIndicator color={colors.text} /> : children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -191,7 +186,7 @@ export function QuestAmountControls({ amount, size = QUEST_CHECK_SIZE }: QuestAm
         </AmountButton>
       ) : null}
       <AmountButton button={add} size={size}>
-        <AppText variant="label">{add.label}</AppText>
+        <AppText variant="numeric">{add.label}</AppText>
       </AmountButton>
     </View>
   );
@@ -205,10 +200,18 @@ export interface QuestCardOpen {
   onPress: () => void;
 }
 
+/** Press handlers that sink a whole quest card or row while its text block is held. */
+export interface QuestPressFeedback {
+  onPressIn(): void;
+  onPressOut(): void;
+}
+
 export interface QuestPressAreaProps {
   /** A tap opens the quest. */
   open?: QuestCardOpen;
   longPress?: QuestCardLongPress;
+  /** Given by the card that sinks as a whole; without it the text block sinks on its own. */
+  feedback?: QuestPressFeedback;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }
@@ -217,7 +220,7 @@ export interface QuestPressAreaProps {
  * Text block of a quest, read as one element: a tap opens the quest; holding it opens the skip, also offered as
  * a VoiceOver action.
  */
-export function QuestPressArea({ open, longPress, style, children }: QuestPressAreaProps) {
+export function QuestPressArea({ open, longPress, feedback, style, children }: QuestPressAreaProps) {
   if (!open && !longPress) {
     return (
       <View accessible style={style}>
@@ -231,11 +234,14 @@ export function QuestPressArea({ open, longPress, style, children }: QuestPressA
   };
 
   return (
-    <Pressable
+    <PressableScale
       accessible
       accessibilityRole={open ? "button" : undefined}
       onPress={open?.onPress}
       onLongPress={longPress?.onLongPress}
+      onPressIn={feedback?.onPressIn}
+      onPressOut={feedback?.onPressOut}
+      scaleTo={feedback ? 1 : undefined}
       accessibilityHint={open?.accessibilityHint ?? longPress?.accessibilityHint}
       accessibilityActions={
         longPress ? [{ name: SKIP_ACTION, label: longPress.accessibilityLabel }] : undefined
@@ -244,8 +250,28 @@ export function QuestPressArea({ open, longPress, style, children }: QuestPressA
       style={style}
     >
       {children}
-    </Pressable>
+    </PressableScale>
   );
+}
+
+/**
+ * Sinks a quest card or chain row while its text block is held, so the whole surface answers the touch and not
+ * just the words. Reduce motion leaves the surface still; the text block dims instead.
+ */
+export function useQuestPressFeedback() {
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(0);
+
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scale: reducedMotion ? 1 : 1 - progress.get() * (1 - QUEST_CARD_PRESS_SCALE) }],
+  }));
+
+  const feedback: QuestPressFeedback = {
+    onPressIn: () => progress.set(withTiming(1, { duration: PRESS_IN_MS, easing: easeOut })),
+    onPressOut: () => progress.set(withTiming(0, { duration: PRESS_OUT_MS, easing: easeOut })),
+  };
+
+  return { style, feedback };
 }
 
 const styles = StyleSheet.create({
@@ -259,9 +285,9 @@ const styles = StyleSheet.create({
     backgroundColor: withOpacity(colors.text, QUEST_CHECK_FILL_OPACITY),
     borderColor: withOpacity(colors.text, QUEST_CHECK_BORDER_OPACITY),
   },
+  checkOpenPressed: { backgroundColor: withOpacity(colors.text, QUEST_CHECK_BORDER_OPACITY) },
   checkDone: { backgroundColor: colors.accent, borderColor: colors.accent },
-  pressed: { opacity: PRESSED_OPACITY },
-  disabled: { opacity: DISABLED_OPACITY },
+  checkDonePressed: { backgroundColor: colors.accentDeep, borderColor: colors.accentDeep },
   bar: { marginTop: space[1] },
   amountControls: { flexDirection: "row", alignItems: "center", gap: space[2] },
   amountButton: { paddingHorizontal: space[3] },

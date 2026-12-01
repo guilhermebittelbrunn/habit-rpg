@@ -1,13 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { FOUNDATION_LAST_DAY, MINIMAL_VERSION_WEEKS, RESCUE_AFTER_MISSES } from "@/engine/constants";
+import { StyleSheet, View } from "react-native";
+import { MINIMAL_VERSION_WEEKS, RESCUE_AFTER_MISSES } from "@/engine/constants";
 import type { Vice } from "@/engine/questionnaire";
 import type { BoardQuest, QuestId } from "@/engine/types";
 import { viceOfQuest } from "@/engine/xp";
-import { extraScene, phaseArt } from "@/features/illustrations/scenes";
+import { extraScene } from "@/features/illustrations/scenes";
 import { rescueArt } from "@/features/illustrations/viceArt";
+import { AppText } from "@/ui/components/AppText";
 import { Notice } from "@/ui/components/Notice";
 import { SceneThumb } from "@/ui/components/Scene";
-import { NOTICE_THUMB_SIZE } from "@/ui/tokens";
+import { NOTICE_THUMB_SIZE, SQUARE_ART_ASPECT_RATIO, space } from "@/ui/tokens";
 import type { FoundationBody } from "./foundationNotice";
 import { useQuestText } from "./useQuestText";
 
@@ -20,21 +22,34 @@ export interface TodayNoticesProps {
   /** Today's check-in is open, so the difficult day can be undone. */
   canLeaveDifficult: boolean;
   leavingDifficult: boolean;
-  /** Body of the foundation notice when today is in the foundation phase; null hides the notice. */
-  foundation: FoundationBody | null;
   pendingQuestId: QuestId | null;
   isSaving: boolean;
   onDoMinimal(questId: QuestId): void;
   onLeaveDifficult(): void;
 }
 
+/** Under the day's opening in the foundation phase: what the phase asks for, in plain text rather than a card. */
+export function FoundationNote({ body }: { body: FoundationBody }) {
+  const { t } = useTranslation();
+  return (
+    <View accessible style={styles.foundation}>
+      <AppText variant="bodyStrong">{t("today.foundation.title")}</AppText>
+      <AppText variant="small" tone="muted">
+        {t(body === "minimal" ? "today.foundation.body" : "today.foundation.bodyNoMinimal", {
+          weeks: MINIMAL_VERSION_WEEKS,
+        })}
+      </AppText>
+    </View>
+  );
+}
+
+/** The rescue of a quest missed in a row and the difficult day, each with the way out. */
 export function TodayNotices({
   rescue,
   vices,
   difficult,
   canLeaveDifficult,
   leavingDifficult,
-  foundation,
   pendingQuestId,
   isSaving,
   onDoMinimal,
@@ -43,26 +58,30 @@ export function TodayNotices({
   const { t } = useTranslation();
   const text = useQuestText();
   const hardDay = extraScene("hard_day");
-  const foundationScene = phaseArt("phase_foundation");
 
   return (
     <>
       {rescue.map((quest) => {
         const name = text.name(quest);
         const scene = rescueArt(quest.questId, viceOfQuest(quest.questId, vices));
+        // Square art (a vice's shadow) cut into a wide band would keep only a slice of the figure.
+        const square = scene.aspectRatio === SQUARE_ART_ASPECT_RATIO;
         return (
           <Notice
             key={quest.questId}
             tone="accent"
             eyebrow={t("today.rescue.eyebrow", { quest: name })}
             title={t("today.rescue.body", { count: RESCUE_AFTER_MISSES, minimal: text.minimal(quest) })}
+            scene={square ? undefined : scene}
             leading={
-              <SceneThumb
-                source={scene.source}
-                focus={scene.focus}
-                aspectRatio={scene.aspectRatio}
-                size={NOTICE_THUMB_SIZE}
-              />
+              square ? (
+                <SceneThumb
+                  source={scene.source}
+                  focus={scene.focus}
+                  aspectRatio={scene.aspectRatio}
+                  size={NOTICE_THUMB_SIZE}
+                />
+              ) : undefined
             }
             action={{
               kind: "button",
@@ -80,11 +99,7 @@ export function TodayNotices({
           tone="accent"
           title={t("today.difficult.title")}
           body={t("today.difficult.body", { weeks: MINIMAL_VERSION_WEEKS })}
-          leading={
-            hardDay.source !== null ? (
-              <SceneThumb source={hardDay.source} focus={hardDay.focus} size={NOTICE_THUMB_SIZE} />
-            ) : undefined
-          }
+          scene={hardDay}
           action={
             canLeaveDifficult
               ? {
@@ -97,25 +112,10 @@ export function TodayNotices({
           }
         />
       ) : null}
-      {foundation !== null ? (
-        <Notice
-          tone="gold"
-          eyebrow={t("today.foundation.eyebrow", { last: FOUNDATION_LAST_DAY })}
-          title={t("today.foundation.title")}
-          body={t(foundation === "minimal" ? "today.foundation.body" : "today.foundation.bodyNoMinimal", {
-            weeks: MINIMAL_VERSION_WEEKS,
-          })}
-          leading={
-            foundationScene.source !== null ? (
-              <SceneThumb
-                source={foundationScene.source}
-                focus={foundationScene.focus}
-                size={NOTICE_THUMB_SIZE}
-              />
-            ) : undefined
-          }
-        />
-      ) : null}
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  foundation: { gap: space[1] },
+});

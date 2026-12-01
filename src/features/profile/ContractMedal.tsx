@@ -19,7 +19,7 @@ export function ContractMedal({ contract }: ContractMedalProps) {
   const medal = streakMedal(contract);
 
   return (
-    <Card>
+    <Card tone="gold">
       <View style={styles.row} accessible accessibilityLabel={text.contractA11y(contract)}>
         {medal !== null ? (
           <CroppedImage source={medal} crop={WHOLE_IMAGE} size={PROFILE_MEDAL_SIZE} round />
@@ -32,7 +32,9 @@ export function ContractMedal({ contract }: ContractMedalProps) {
           <AppText variant="label" tone="muted" style={styles.label}>
             {text.contractLabel}
           </AppText>
-          <AppText variant="heading">{text.contractValue(contract)}</AppText>
+          <AppText variant="heading" tone="gold">
+            {text.contractValue(contract)}
+          </AppText>
         </View>
       </View>
     </Card>

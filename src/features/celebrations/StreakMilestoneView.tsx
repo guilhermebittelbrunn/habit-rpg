@@ -13,15 +13,14 @@ import {
   type HeroSpace,
   MEDAL_ICON_SIZE,
   MEDAL_POP_DURATION_MS,
-  MEDAL_POP_FROM_SCALE,
   PILL_ICON_SIZE,
   Pill,
   PopIn,
   STREAK_MEDAL_SIZE,
-  StatTile,
   space,
   typography,
 } from "@/ui";
+import { StatLedger } from "@/ui/components/StatLedger";
 import { CELEBRATION_SCENE_FOCUS, celebrationScene, streakMedal, WHOLE_IMAGE } from "../illustrations/scenes";
 import { CompanionSpirit } from "./CompanionSpirit";
 import { useCelebrationText } from "./useCelebrationText";
@@ -39,10 +38,10 @@ function MilestoneHero({ contract }: { contract: number }) {
   return (
     <View style={styles.hero}>
       <CelebrationGlow />
-      <PopIn durationMs={MEDAL_POP_DURATION_MS} fromScale={MEDAL_POP_FROM_SCALE}>
+      <PopIn durationMs={MEDAL_POP_DURATION_MS}>
         <View style={styles.heroContent}>
           <FlameIcon color={colors.gold} size={MEDAL_ICON_SIZE} />
-          <AppText variant="display" style={styles.number}>
+          <AppText variant="display" tone="gold">
             {contract}
           </AppText>
         </View>
@@ -69,18 +68,21 @@ function MedalHero({
   space: HeroSpace;
 }) {
   const medalSize = medalSizeFor(free);
+  // The medal art has no transparency: rays behind it would show its dark square.
   return (
-    <PopIn durationMs={MEDAL_POP_DURATION_MS} fromScale={MEDAL_POP_FROM_SCALE}>
-      <View style={styles.heroContent}>
-        <View>
-          <CroppedImage source={medal} crop={WHOLE_IMAGE} size={medalSize} />
-          <CompanionSpirit heroSize={medalSize} />
+    <View style={styles.hero}>
+      <PopIn durationMs={MEDAL_POP_DURATION_MS}>
+        <View style={styles.heroContent}>
+          <View>
+            <CroppedImage source={medal} crop={WHOLE_IMAGE} size={medalSize} />
+            <CompanionSpirit heroSize={medalSize} />
+          </View>
+          <AppText variant="display" tone="gold">
+            {contract}
+          </AppText>
         </View>
-        <AppText variant="display" style={styles.number}>
-          {contract}
-        </AppText>
-      </View>
-    </PopIn>
+      </PopIn>
+    </View>
   );
 }
 
@@ -106,30 +108,38 @@ export function StreakMilestoneView({ milestone, leaving, onDone }: StreakMilest
       eyebrow={text.milestoneEyebrow}
       eyebrowTone="gold"
       title={text.milestoneTitle(milestone.contract)}
+      titleVariant="title"
       body={text.milestoneBody}
       action={{ label: text.continueLabel, onPress: onDone, variant: "gold", disabled: leaving }}
+      entrance
     >
-      <View style={styles.pills}>
-        {STREAK_CONTRACTS.map((days) => {
-          const reached = milestone.reached.includes(days);
-          return (
-            <Pill
-              key={days}
-              label={text.milestonePill(days)}
-              accessibilityLabel={text.milestonePillA11y(days, reached)}
-              tone={reached ? "accent" : "default"}
-              icon={reached ? <CheckIcon color={colors.accent} size={PILL_ICON_SIZE} /> : undefined}
-            />
-          );
-        })}
-      </View>
-      <View style={styles.tiles}>
-        <StatTile
-          label={text.milestoneBonusLabel}
-          value={text.milestoneBonusValue(milestone.xp)}
-          tone="gold"
-        />
-      </View>
+      <StatLedger
+        align="center"
+        stats={[
+          {
+            id: "bonus",
+            label: text.milestoneBonusLabel,
+            value: text.milestoneBonusValue(milestone.xp),
+            tone: "gold",
+          },
+        ]}
+        footer={
+          <View style={styles.pills}>
+            {STREAK_CONTRACTS.map((days) => {
+              const reached = milestone.reached.includes(days);
+              return (
+                <Pill
+                  key={days}
+                  label={text.milestonePill(days)}
+                  accessibilityLabel={text.milestonePillA11y(days, reached)}
+                  tone={reached ? "accent" : "default"}
+                  icon={reached ? <CheckIcon color={colors.accent} size={PILL_ICON_SIZE} /> : undefined}
+                />
+              );
+            })}
+          </View>
+        }
+      />
     </CelebrationScreen>
   );
 }
@@ -137,7 +147,5 @@ export function StreakMilestoneView({ milestone, leaving, onDone }: StreakMilest
 const styles = StyleSheet.create({
   hero: { alignItems: "center", justifyContent: "center" },
   heroContent: { alignItems: "center", gap: space[1] },
-  number: { color: colors.gold },
   pills: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: space[2] },
-  tiles: { flexDirection: "row", gap: space[2] },
 });

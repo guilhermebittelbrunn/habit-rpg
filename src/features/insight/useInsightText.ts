@@ -20,12 +20,10 @@ export function calendarDate(date: LocalDate): Date {
 export interface AttributeLine {
   attribute: Attribute;
   name: string;
-  /** "50 → 62". */
-  change: string;
   /** "+12". */
   gain: string;
-  /** "Day 66: 140"; null once the program is over. */
-  projection: string | null;
+  /** The bare numbers, for a table that names its columns once; the projection is null once the program is over. */
+  values: { day1: number; current: number; projection: number | null };
   accessibilityLabel: string;
 }
 
@@ -69,12 +67,8 @@ export function useInsightText(): InsightText {
       return {
         attribute,
         name,
-        change: t("insight.attributes.row", values),
         gain: t("insight.attributes.gain", { gain: values.current - values.day1 }),
-        projection:
-          projected === null
-            ? null
-            : t("insight.attributes.projection", { day: PROGRAM_DAYS, value: projected }),
+        values: { ...values, projection: projected },
         accessibilityLabel:
           projected === null
             ? t("insight.attributes.rowFinalA11y", { attribute: name, ...values })

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { BoardQuest, QuestId } from "@/engine/types";
 import { BootError } from "@/features/app/BootError";
 import { BootLoading } from "@/features/app/BootLoading";
@@ -24,13 +24,14 @@ import { Card } from "@/ui/components/Card";
 import { HeroScreen } from "@/ui/components/HeroScreen";
 import { IconButton } from "@/ui/components/IconButton";
 import { Pill } from "@/ui/components/Pill";
+import { PressableScale } from "@/ui/components/PressableScale";
 import { SceneHero } from "@/ui/components/Scene";
 import { Screen } from "@/ui/components/Screen";
 import { SectionLabel } from "@/ui/components/SectionLabel";
 import { XpRise } from "@/ui/components/XpRise";
 import { ChevronLeftIcon } from "@/ui/icons/ChevronIcons";
 import { FlameIcon } from "@/ui/icons/QuestIcons";
-import { colors, MIN_TOUCH_SIZE, PILL_ICON_SIZE, PRESSED_OPACITY, space } from "@/ui/tokens";
+import { colors, MIN_TOUCH_SIZE, PILL_ICON_SIZE, space } from "@/ui/tokens";
 
 const leave = () => leaveTo("/today");
 
@@ -50,16 +51,16 @@ function BackButton() {
 function HistoryLink({ questId, name }: { questId: QuestId; name: string }) {
   const { t } = useTranslation();
   return (
-    <Pressable
+    <PressableScale
       role="link"
       accessibilityLabel={t("quest.detail.historyA11y", { quest: name })}
       onPress={() => openHistory(questId)}
-      style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+      style={styles.link}
     >
-      <AppText variant="label" tone="accent" style={styles.upper}>
+      <AppText variant="smallStrong" tone="accent">
         {t("quest.detail.history")}
       </AppText>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -165,6 +166,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
           <Button
             label={t("today.quest.complete")}
             accessibilityLabel={t("today.quest.completeA11y", { quest: name })}
+            haptic={null}
             disabled={busy}
             loading={actions.isSaving}
             onPress={complete}
@@ -191,6 +193,7 @@ function QuestDay({ data, quest, detailActions }: QuestDayProps) {
         <>
           <BackButton />
           <Pill
+            backdrop
             label={streak}
             accessibilityLabel={streak}
             icon={<FlameIcon color={colors.accent} size={PILL_ICON_SIZE} />}
@@ -294,6 +297,5 @@ const styles = StyleSheet.create({
   attributes: { flexShrink: 1 },
   endRow: { flexDirection: "row", justifyContent: "flex-end" },
   link: { minHeight: MIN_TOUCH_SIZE, justifyContent: "center" },
-  pressed: { opacity: PRESSED_OPACITY },
   xp: { left: 0, right: 0, top: -space[2], textAlign: "center" },
 });

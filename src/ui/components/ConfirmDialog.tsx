@@ -1,22 +1,15 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import {
-  Animated,
-  Easing,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { useLayoutEffect, useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { withOpacity } from "../color";
-import { NATIVE_DRIVER, useReducedMotion } from "../motion";
+import { easeOut, useReducedMotion } from "../motion";
 import {
   colors,
+  DIALOG_ENTER_SCALE,
   DIALOG_RADIUS,
-  SHEET_ENTER_DURATION_MS,
-  SHEET_ENTER_EASING,
-  SHEET_ENTER_OFFSET,
+  ENTER_MS,
+  EXIT_MS,
   SHEET_MAX_HEIGHT_RATIO,
   SHEET_SCRIM_OPACITY,
   space,
@@ -39,10 +32,10 @@ export interface ConfirmDialogProps {
   onCancel(): void;
 }
 
-const [x1, y1, x2, y2] = SHEET_ENTER_EASING;
-const ENTER_EASING = Easing.bezier(x1, y1, x2, y2);
-
-/** Centered box over a dimmed screen that asks before an action that replaces data. */
+/**
+ * Centered box over a dimmed screen that asks before an action that replaces data. It grows in from just under
+ * full size while it fades, and leaves faster than it came; with reduce motion it only fades.
+ */
 export function ConfirmDialog({
   visible,
   title,
@@ -55,55 +48,55 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const { height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useSharedValue(0);
+  const [mounted, setMounted] = useState(visible);
   const [entered, setEntered] = useState(false);
+
+  if (visible && !mounted) setMounted(true);
 
   useLayoutEffect(() => {
     if (!visible) {
-      progress.setValue(0);
       setEntered(false);
+      progress.set(
+        withTiming(0, { duration: EXIT_MS, easing: easeOut }, (finished) => {
+          if (finished) scheduleOnRN(setMounted, false);
+        }),
+      );
       return;
     }
-    if (reducedMotion) {
-      progress.setValue(1);
-      setEntered(true);
-      return;
-    }
-    let enter: Animated.CompositeAnimation | null = null;
-    // The timing clock starts on start(). A freshly mounted modal can take longer than the whole entry to paint
-    // its first frame, so starting here jumps straight to the end; two frames later that frame is on screen.
+    if (!mounted) return;
+    // A freshly mounted modal can take longer than the whole entry to paint its first frame; two frames later
+    // that frame is on screen and the entry plays in full.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
-        enter = Animated.timing(progress, {
-          toValue: 1,
-          duration: SHEET_ENTER_DURATION_MS,
-          easing: ENTER_EASING,
-          useNativeDriver: NATIVE_DRIVER,
-        });
-        enter.start(({ finished }) => {
-          if (finished) setEntered(true);
-        });
+        progress.set(
+          withTiming(1, { duration: ENTER_MS, easing: easeOut }, (finished) => {
+            if (finished) scheduleOnRN(setEntered, true);
+          }),
+        );
       });
     });
-    return () => {
-      cancelAnimationFrame(frame);
-      enter?.stop();
-    };
-  }, [visible, reducedMotion, progress]);
+    return () => cancelAnimationFrame(frame);
+  }, [visible, mounted, progress]);
 
-  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [SHEET_ENTER_OFFSET, 0] });
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const boxStyle = useAnimatedStyle(() => {
+    const p = progress.get();
+    if (reducedMotion) return { opacity: p };
+    return { opacity: p, transform: [{ scale: DIALOG_ENTER_SCALE + (1 - DIALOG_ENTER_SCALE) * p }] };
+  });
 
   return (
     <Modal
-      visible={visible}
+      visible={mounted}
       transparent
       animationType="none"
       statusBarTranslucent
       onRequestClose={onCancel}
       aria-label={title}
     >
-      <View style={[styles.root, !entered && styles.entering]}>
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]} {...hiddenFromAccessibility}>
+      <View style={[styles.root, !entered && styles.inert]}>
+        <Animated.View style={[StyleSheet.absoluteFill, scrimStyle]} {...hiddenFromAccessibility}>
           <Pressable
             style={[StyleSheet.absoluteFill, styles.scrim]}
             onPress={onCancel}
@@ -116,20 +109,19 @@ export function ConfirmDialog({
           accessibilityViewIsModal
           accessibilityLabel={title}
           onAccessibilityEscape={onCancel}
-          style={[
-            styles.box,
-            { maxHeight: height * SHEET_MAX_HEIGHT_RATIO, opacity: progress, transform: [{ translateY }] },
-          ]}
+          style={[styles.box, { maxHeight: height * SHEET_MAX_HEIGHT_RATIO }, boxStyle]}
         >
           <ScrollView bounces={false} contentContainerStyle={styles.content}>
             <AppText variant="heading" accessibilityRole="header">
               {title}
             </AppText>
-            {paragraphs.map((text) => (
-              <AppText key={text} tone="muted">
-                {text}
-              </AppText>
-            ))}
+            <View style={styles.paragraphs}>
+              {paragraphs.map((text) => (
+                <AppText key={text} tone="muted">
+                  {text}
+                </AppText>
+              ))}
+            </View>
             <View style={styles.actions}>
               <Button variant={confirmVariant} label={confirmLabel} onPress={onConfirm} />
               <Button variant="ghost" label={cancelLabel} onPress={onCancel} />
@@ -143,16 +135,17 @@ export function ConfirmDialog({
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: "center", paddingHorizontal: space[6] },
-  // Until the box has appeared, a tap would land on a scrim or a button the person cannot see yet.
-  entering: { pointerEvents: "none" },
+  // While the box grows in or fades out, a tap would land on a scrim or a button the person cannot see well.
+  inert: { pointerEvents: "none" },
   scrim: { backgroundColor: withOpacity(colors.background, SHEET_SCRIM_OPACITY) },
   box: {
-    padding: space[5],
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.raised,
     borderRadius: DIALOG_RADIUS,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderStrong,
+    overflow: "hidden",
   },
-  content: { gap: space[3] },
-  actions: { gap: space[1] },
+  content: { padding: space[5], gap: space[4] },
+  paragraphs: { gap: space[2] },
+  actions: { gap: space[1], marginTop: space[1] },
 });

@@ -4,7 +4,7 @@ import type { LocalDate, PlannedQuest } from "@/engine/types";
 import { AppText } from "@/ui/components/AppText";
 import { Card } from "@/ui/components/Card";
 import { SectionLabel } from "@/ui/components/SectionLabel";
-import { space } from "@/ui/tokens";
+import { colors, space } from "@/ui/tokens";
 import { usePlanText } from "./usePlanText";
 import { WeekOneDays } from "./WeekOneDays";
 
@@ -19,17 +19,17 @@ export function WeekOneCard({ startDate, quests }: WeekOneCardProps) {
   const text = usePlanText();
 
   return (
-    <Card>
+    <Card style={styles.card}>
       <SectionLabel>{t("journeySummary.weekLabel")}</SectionLabel>
-      {quests.map((quest) => {
+      {quests.map((quest, index) => {
         const name = text.questName(quest.questId);
         return (
-          <View key={quest.questId} style={styles.quest}>
+          <View key={quest.questId} style={[styles.quest, index > 0 && styles.divided]}>
             <View style={styles.title}>
               <AppText variant="bodyStrong" style={styles.name}>
                 {name}
               </AppText>
-              <AppText variant="label" tone="accent">
+              <AppText variant="numeric" tone="accent">
                 {t("journeySummary.frequency", { count: quest.frequency })}
               </AppText>
             </View>
@@ -40,7 +40,7 @@ export function WeekOneCard({ startDate, quests }: WeekOneCardProps) {
               frequency={quest.frequency}
             />
             {quest.flexible ? (
-              <AppText variant="label" tone="muted">
+              <AppText variant="small" tone="muted">
                 {t("ifThen.flexible")}
               </AppText>
             ) : null}
@@ -52,7 +52,9 @@ export function WeekOneCard({ startDate, quests }: WeekOneCardProps) {
 }
 
 const styles = StyleSheet.create({
-  quest: { gap: space[2], marginTop: space[2] },
+  card: { padding: space[5], gap: space[4] },
+  quest: { gap: space[2] },
+  divided: { paddingTop: space[4], borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   title: { flexDirection: "row", alignItems: "center", gap: space[2] },
-  name: { flex: 1 },
+  name: { flex: 1, minWidth: 0 },
 });

@@ -150,9 +150,18 @@ src/data/
 
 ## Design system (`src/ui`)
 
-- `tokens.ts`: cores (fundo `#0C0A08`, card `#1A1613`, laranja `#FC6A00`, creme `#EEE4D1`, dourado
-  `#D9A43F`, verde `#629F3D`; provisórias: texto secundário `#A39A8C`, borda `#2B241E`, perigo `#D9534F`),
-  tipografia (Unbounded nos títulos, Inter no corpo, JetBrains Mono nos rótulos), espaçamento em passos de 4.
+- `tokens.ts`: cores (fundo `#0C0A08`, poço `#080706`, card `#1A1613`, elevado `#241E19`, laranja `#FC6A00`,
+  creme `#EEE4D1`, dourado `#D9A43F`, verde `#629F3D`; texto secundário `#A39A8C`, texto apagado `#6E665B` só
+  decorativo, borda `#2B241E`, borda forte `#3D342C`, perigo `#E5615B`), tipografia (Unbounded só no `display` e no
+  `title`, Inter no resto, inclusive no `label`; JetBrains Mono só em número, no `numeric`), espaçamento em passos de
+  4, margem lateral `SCREEN_GUTTER` (20), curvas `EASE_OUT`/`EASE_IN_OUT`/`EASE_SHEET` e durações de movimento.
+- Direção visual "Diário de campanha" (`specs/ui-campaign-journal.md` e o contrato em
+  `docs/features/ui-campaign-journal/analyze/plan.md`): um elemento vence por tela, a arte é o palco, bloco sem
+  borda e sem card dentro de card.
+- Movimento e toque: `motion.ts` (`easeOut`, `easeInOut`, `easeSheet`, `enterFrom`, `staggerDelay`,
+  `useReducedMotion`), `haptics.ts` (`selection`, `light`, `medium`, `success`, `error`; nada no web),
+  `PressableScale` (todo pressionável afunda para 0,97 e volta; com reduzir movimento, só escurece) e `Reveal`
+  (entrada escalonada, só em tela rara). Troca de aba e a Hoje não têm entrada animada.
 - Componentes base: `AppText`, `Screen` (com `footer` fixo para a ação principal; `eyebrow` para o rótulo acima do
   título; `contentKey` remonta só o conteúdo e zera a rolagem, mantendo fundo e rodapé; `centerContent` centra o
   conteúdo curto), `Card`, `QuestCard` (cena
@@ -170,15 +179,15 @@ src/data/
   `HeroScreen` (tela com cena de 300 pt atrás da barra de status, conteúdo subindo 40 pt sobre ela e rodapé fixo), `IllustratedScreen` (`Screen` com fundo ilustrado), os ícones dos 7 pilares
   (`icons/PillarIcons.tsx`) e os do card de quest (`icons/QuestIcons.tsx`).
 - Componentes da Hoje, reaproveitáveis: `Sheet` (folha que sobe de baixo sobre um `Modal`, com véu e alça; fecha
-  no toque no véu, no Esc do navegador e no gesto de escape do VoiceOver), `ConfirmDialog` (caixa centrada sobre
+  no toque no véu, ao puxar a alça para baixo, no Esc do navegador e no gesto de escape do VoiceOver), `ConfirmDialog` (caixa centrada sobre
   o mesmo véu, com título, parágrafos, confirmar e cancelar; fecha sem confirmar no véu, no Esc e no escape do
   VoiceOver; serve para ação que apaga ou substitui dado), `OptionRow` (opção de escolha única,
   anunciada como rádio; `tone="danger"` deixa o rótulo vermelho, para a opção que tira algo do plano), `HoldButton`
   (botão que só confirma depois de segurado por `holdMs`, com uma barra que enche; soltar antes cancela, a ação
   `activate` do leitor de tela confirma direto e, com "reduzir movimento", a barra não anima), `Pill`
   (selo do cabeçalho, opcionalmente botão, com `trailing` para um ícone depois do rótulo, como o `ChevronDownIcon`
-  de quem abre uma escolha), `Notice` (aviso em card com borda laranja ou dourada e ação em link ou
-  botão), `ChainCard` (quests da mesma âncora num card só),
+  de quem abre uma escolha), `Notice` (aviso em bloco sem borda, com o rótulo na cor do tom, faixa de cena
+  opcional no topo com `scene` e ação em link ou botão), `ChainCard` (quests da mesma âncora num card só),
   `QuestControls.tsx` (`QuestCheck` com o pop ao concluir, `QuestPressArea`, a área de texto do card: toque abre a
   quest, toque longo abre o Pular, e `QuestAmountBar` e `QuestAmountControls`, a barra e os botões "−" e "+250 ml"
   da quest feita em passos, que entram no `QuestCard` e no `ChainCard` pela prop `amount` no lugar do check), `XpRise` ("+XP" que sobe e some), `SceneThumb` e `SceneFade` (`Scene.tsx`:
@@ -196,12 +205,14 @@ src/data/
   dourada de nível com dois rótulos e o número do nível em anel ou disco) e `Button variant="gold"`. As telas são
   mostradas pela fila `src/state/celebrations.ts` e pelo `CelebrationHost`, montado em `app/_layout.tsx`.
 - Telas de apresentação (boas-vindas e pedido de lembretes): `IconTile` (quadrado com ícone acima do título) e
-  `BellIcon` (`icons/OnboardingIcons.tsx`). As boas-vindas usam o `CelebrationScreen` com a arte `welcome` no
-  `CelebrationBackdrop`.
+  `BellIcon` (`icons/OnboardingIcons.tsx`). As boas-vindas montam a própria tela sobre o `CelebrationBackdrop`
+  com a arte `welcome`.
 - Retratos do personagem: `ClassPortrait` (`src/features/illustrations`, retrato redondo do tipo de reset, recortado
   em cabeça e ombros; sem a arte, não desenha nada) no resultado do questionário e no selo da classe do Perfil.
-- Animação: `Animated` do React Native, sem Reanimated. `motion.ts` traz `useReducedMotion()` (com "reduzir
-  movimento" ligado, a animação não roda e o estado muda direto) e `NATIVE_DRIVER` (desligado no web).
+- Animação: Reanimated 4 (`useSharedValue`, `useAnimatedStyle`, `withTiming`, `withSpring`, `.get()`/`.set()`;
+  volta ao JS com `scheduleOnRN` de `react-native-worklets`). `motion.ts` traz `useReducedMotion()` (com "reduzir
+  movimento" ligado, sai deslocamento, escala e overshoot e fica só a opacidade) e as curvas `easeOut`, `easeInOut` e
+  `easeSheet`. Listas agrupadas (Ajustes, histórico por quest) usam `ListGroup`, `ListRow` e `ListBlock`. Números lado a lado de uma celebração ou resumo ficam no `StatLedger` (um bloco, divisores finos).
 - Gráficos e medidores do Insight e do Perfil: `MeterRow` (linha com rótulo que quebra, barra curta, número e,
   opcionais, ícone antes e seta de link depois; lida inteira pelo leitor de tela) e `ConsistencyBars` (uma barra
   por dia crescendo de baixo, o dia aberto tracejado, lida como uma imagem só).
@@ -236,8 +247,9 @@ src/data/
 
 `expo-router`, `expo-sqlite`, `expo-notifications` (locais), `expo-localization`, `expo-file-system`,
 `expo-sharing`, `expo-document-picker`, `expo-font`, `expo-haptics`, `react-native-svg`,
-`react-native-reanimated`, `react-native-safe-area-context`. Qualquer outro exige a spec pedir e o plano
-justificar. A F9 acrescenta `@kingstinct/react-native-healthkit` e `react-native-nitro-modules`.
+`react-native-reanimated` (com o par `react-native-worklets`), `react-native-gesture-handler`,
+`react-native-safe-area-context`. Qualquer outro exige a spec pedir e o plano justificar. O `Animated` do
+React Native não é usado: movimento é sempre Reanimated. A F9 acrescenta `@kingstinct/react-native-healthkit` e `react-native-nitro-modules`.
 
 Vêm junto por serem peers obrigatórios do `expo-router` (todos no Expo Go): `react-native-screens`,
 `expo-linking`, `expo-constants`, `expo-status-bar`. Só web: `react-native-web`, `react-dom`,

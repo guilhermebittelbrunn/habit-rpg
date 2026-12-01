@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
-import { Animated, Easing, type StyleProp, StyleSheet, type ViewStyle } from "react-native";
-import { NATIVE_DRIVER, useReducedMotion } from "../motion";
+import { useEffect } from "react";
+import { type StyleProp, StyleSheet, type TextStyle } from "react-native";
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { easeOut, useReducedMotion } from "../motion";
 import {
   colors,
   typography,
@@ -14,41 +15,42 @@ import { hiddenFromAccessibility } from "./Scene";
 export interface XpRiseProps {
   label: string;
   /** Absolute position, given by the card. */
-  style?: StyleProp<ViewStyle>;
+  style?: StyleProp<TextStyle>;
 }
 
 /** "+XP" that fades in, rises and fades out once; decorative, and absent with reduce motion. */
 export function XpRise({ label, style }: XpRiseProps) {
   const reducedMotion = useReducedMotion();
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useSharedValue(0);
 
   useEffect(() => {
     if (reducedMotion) return;
-    const rise = Animated.timing(progress, {
-      toValue: 1,
-      duration: XP_RISE_DURATION_MS,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: NATIVE_DRIVER,
-    });
-    rise.start();
-    return () => rise.stop();
+    progress.set(0);
+    progress.set(withTiming(1, { duration: XP_RISE_DURATION_MS, easing: easeOut }));
   }, [reducedMotion, progress]);
+
+  const riseStyle = useAnimatedStyle(() => {
+    const p = progress.get();
+    return {
+      opacity: interpolate(p, [0, XP_RISE_VISIBLE_AT, 1], [0, 1, 0]),
+      transform: [{ translateY: interpolate(p, [0, 1], [XP_RISE_FROM, XP_RISE_TO]) }],
+    };
+  });
 
   if (reducedMotion) return null;
 
-  const opacity = progress.interpolate({ inputRange: [0, XP_RISE_VISIBLE_AT, 1], outputRange: [0, 1, 0] });
-  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [XP_RISE_FROM, XP_RISE_TO] });
-
   return (
-    <Animated.Text
-      style={[styles.label, style, { opacity, transform: [{ translateY }] }]}
-      {...hiddenFromAccessibility}
-    >
+    <Animated.Text style={[styles.label, style, riseStyle]} {...hiddenFromAccessibility}>
       {label}
     </Animated.Text>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { ...typography.heading, color: colors.gold, position: "absolute", pointerEvents: "none" },
+  label: {
+    ...typography.numericLarge,
+    color: colors.gold,
+    position: "absolute",
+    pointerEvents: "none",
+  },
 });

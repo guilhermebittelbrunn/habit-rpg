@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import type { HealthReading } from "@/state/onboarding";
 import { AppText } from "@/ui/components/AppText";
 import { Card } from "@/ui/components/Card";
-import { space } from "@/ui/tokens";
+import { colors, space } from "@/ui/tokens";
 
 export interface HealthSummaryCardProps {
   reading: HealthReading;
@@ -34,18 +34,20 @@ export function HealthSummaryCard({ reading }: HealthSummaryCardProps) {
   ];
 
   return (
-    <Card>
-      {rows.map((row) => (
+    <Card style={styles.card}>
+      {rows.map((row, index) => (
         <View
           key={row.key}
-          style={styles.row}
+          style={[styles.row, index > 0 && styles.divided]}
           accessible
           accessibilityLabel={t("healthRead.rowA11y", { label: row.label, value: row.value })}
         >
           <AppText tone="muted" style={styles.label}>
             {row.label}
           </AppText>
-          <AppText variant="bodyStrong">{row.value}</AppText>
+          <AppText variant="bodyStrong" style={styles.value}>
+            {row.value}
+          </AppText>
         </View>
       ))}
     </Card>
@@ -58,7 +60,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: space[3],
-    paddingVertical: space[1],
+    paddingVertical: space[3],
   },
-  label: { flex: 1 },
+  card: { gap: 0, paddingVertical: space[1] },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  label: { flex: 1, minWidth: 0 },
+  value: { fontVariant: ["tabular-nums"] },
 });

@@ -1,5 +1,13 @@
 import { type ReactNode, useState } from "react";
-import { type ImageSourcePropType, type LayoutChangeEvent, ScrollView, StyleSheet, View } from "react-native";
+import {
+  type ImageSourcePropType,
+  type LayoutChangeEvent,
+  ScrollView,
+  type StyleProp,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withOpacity } from "../color";
 import { TrophyIcon } from "../icons/TodayIcons";
@@ -14,11 +22,13 @@ import {
   MEDAL_ICON_SIZE,
   MEDAL_RADIUS,
   MEDAL_SIZE,
+  SCREEN_GUTTER,
   space,
 } from "../tokens";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { CroppedImage, type ImageCrop } from "./CroppedImage";
+import { Reveal } from "./Reveal";
 import { hiddenFromAccessibility } from "./Scene";
 
 export interface HeroSpace {
@@ -47,12 +57,38 @@ export interface CelebrationScreenProps {
   eyebrow: string;
   eyebrowTone: "accent" | "gold";
   title: string;
+  /** `display` (default) when the title is the screen's one big line; `title` for a long name, like a quest's. */
+  titleVariant?: "display" | "title";
   body?: string;
   /** Tiles, level bar and anything else between the text and the button. */
   children?: ReactNode;
   action: CelebrationAction;
   /** Drawn under the button: a text action or a short note. */
   afterAction?: ReactNode;
+  /**
+   * Staggered entrance of the text, the numbers and the button, after the hero; only for screens seen rarely.
+   * The hero brings its own entrance.
+   */
+  entrance?: boolean;
+}
+
+/** Order of the beats after the hero: what was won reads before the button that leaves. */
+const BEAT = { text: 1, numbers: 2, action: 3 } as const;
+
+interface BeatProps {
+  entrance: boolean;
+  index: number;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}
+
+function Beat({ entrance, index, style, children }: BeatProps) {
+  if (!entrance) return <View style={style}>{children}</View>;
+  return (
+    <Reveal index={index} style={style}>
+      {children}
+    </Reveal>
+  );
 }
 
 /**
@@ -68,10 +104,12 @@ export function CelebrationScreen({
   eyebrow,
   eyebrowTone,
   title,
+  titleVariant = "display",
   body,
   children,
   action,
   afterAction,
+  entrance = false,
 }: CelebrationScreenProps) {
   const insets = useSafeAreaInsets();
   const [heroSpace, setHeroSpace] = useState<HeroSpace | null>(null);
@@ -96,26 +134,30 @@ export function CelebrationScreen({
         >
           {hero && heroSpace ? hero(heroSpace) : null}
         </View>
-        <View style={[styles.bottom, { paddingBottom: insets.bottom + space[8] }]}>
-          <View style={[styles.text, centered && styles.centered]}>
+        <View style={[styles.bottom, { paddingBottom: insets.bottom + space[6] }]}>
+          <Beat entrance={entrance} index={BEAT.text} style={[styles.text, centered && styles.centered]}>
             <AppText
               variant="label"
-              tone="accent"
-              style={[styles.eyebrow, eyebrowTone === "gold" && styles.gold, centered && styles.centerText]}
+              tone={eyebrowTone}
+              style={[styles.eyebrow, centered && styles.centerText]}
             >
               {eyebrow}
             </AppText>
-            <AppText variant="display" accessibilityRole="header" style={centered && styles.centerText}>
+            <AppText variant={titleVariant} accessibilityRole="header" style={centered && styles.centerText}>
               {title}
             </AppText>
             {body ? (
-              <AppText tone="muted" style={centered && styles.centerText}>
+              <AppText tone="muted" style={[styles.body, centered && styles.centerText]}>
                 {body}
               </AppText>
             ) : null}
-          </View>
-          {children}
-          <View style={styles.actions}>
+          </Beat>
+          {children ? (
+            <Beat entrance={entrance} index={BEAT.numbers} style={styles.children}>
+              {children}
+            </Beat>
+          ) : null}
+          <Beat entrance={entrance} index={BEAT.action} style={styles.actions}>
             <Button
               label={action.label}
               onPress={action.onPress}
@@ -124,7 +166,7 @@ export function CelebrationScreen({
               loading={action.loading}
             />
             {afterAction}
-          </View>
+          </Beat>
         </View>
       </ScrollView>
     </View>
@@ -181,20 +223,21 @@ const styles = StyleSheet.create({
   },
   overlay: {
     position: "absolute",
-    left: space[4],
-    right: space[4],
+    left: SCREEN_GUTTER,
+    right: SCREEN_GUTTER,
     flexDirection: "row",
     justifyContent: "flex-end",
     pointerEvents: "box-none",
     zIndex: 1,
   },
-  bottom: { gap: space[5], paddingHorizontal: space[4] },
+  bottom: { gap: space[6], paddingHorizontal: SCREEN_GUTTER, paddingTop: space[2] },
   text: { gap: space[2] },
+  body: { maxWidth: 520 },
+  children: { gap: space[4] },
   actions: { gap: space[2] },
   centered: { alignItems: "center" },
   centerText: { textAlign: "center" },
   eyebrow: { textTransform: "uppercase" },
-  gold: { color: colors.gold },
   portraitHalo: {
     padding: CELEBRATION_FACE_HALO,
     backgroundColor: withOpacity(colors.gold, CELEBRATION_FACE_HALO_OPACITY),

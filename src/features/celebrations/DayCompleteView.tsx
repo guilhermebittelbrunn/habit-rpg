@@ -2,17 +2,15 @@ import { StyleSheet, View } from "react-native";
 import type { DayCompleteSummary } from "@/engine/xp";
 import {
   AppText,
-  Card,
   CelebrationBackdrop,
   CelebrationScreen,
   colors,
   FlameIcon,
-  hiddenFromAccessibility,
   LevelBadge,
   LevelBar,
-  StatTile,
   space,
 } from "@/ui";
+import { StatLedger } from "@/ui/components/StatLedger";
 import { dayCompleteScene } from "./dayCompleteScene";
 import { useCelebrationText } from "./useCelebrationText";
 
@@ -43,48 +41,51 @@ export function DayCompleteView({ summary, nextLevel, leaving, onDone }: DayComp
         onPress: onDone,
         disabled: leaving,
       }}
+      entrance
     >
-      <View style={styles.tiles}>
-        <StatTile label={text.dayXpLabel} value={text.dayXpValue(summary.xp.total)} tone="gold">
-          <AppText variant="small" tone="muted">
-            {text.dayXpSplit(summary.xp.quests, summary.xp.bonus)}
-          </AppText>
-        </StatTile>
-        <StatTile
-          label={text.streakLabel}
-          value={String(summary.streak)}
-          accessibilityLabel={text.streakA11y(summary.streak)}
-          icon={<FlameIcon color={colors.accent} />}
-        >
-          {/* The tile's own label already reads the unit. */}
-          <AppText variant="small" tone="muted" {...hiddenFromAccessibility}>
-            {text.streakUnit(summary.streak)}
-          </AppText>
-        </StatTile>
-      </View>
-      <Card>
-        <View style={styles.levelRow}>
-          <LevelBadge level={summary.level.level} size="ring" />
-          <View style={styles.levelBar}>
-            <LevelBar
-              leftLabel={text.dayLevel(summary.level.level, nextLevel !== null)}
-              leftTone={nextLevel !== null ? "gold" : "muted"}
-              rightLabel={text.xpTotal(summary.totalXp)}
-              value={nextLevelXp > 0 ? levelXp / nextLevelXp : 0}
-              accessibilityLabel={text.levelA11y(standing)}
-            />
-          </View>
-        </View>
-        <AppText variant="small" tone="muted">
-          {text.toNext(standing)}
-        </AppText>
-      </Card>
+      <StatLedger
+        stats={[
+          {
+            id: "xp",
+            label: text.dayXpLabel,
+            value: text.dayXpValue(summary.xp.total),
+            tone: "gold",
+            detail: text.dayXpSplit(summary.xp.quests, summary.xp.bonus),
+          },
+          {
+            id: "streak",
+            label: text.streakLabel,
+            value: String(summary.streak),
+            icon: <FlameIcon color={colors.accent} />,
+            detail: text.streakUnit(summary.streak),
+            accessibilityLabel: text.streakA11y(summary.streak),
+          },
+        ]}
+        footer={
+          <>
+            <View style={styles.levelRow}>
+              <LevelBadge level={summary.level.level} size="ring" />
+              <View style={styles.levelBar}>
+                <LevelBar
+                  leftLabel={text.dayLevel(summary.level.level, nextLevel !== null)}
+                  leftTone={nextLevel !== null ? "gold" : "muted"}
+                  rightLabel={text.xpTotal(summary.totalXp)}
+                  value={nextLevelXp > 0 ? levelXp / nextLevelXp : 0}
+                  accessibilityLabel={text.levelA11y(standing)}
+                />
+              </View>
+            </View>
+            <AppText variant="small" tone="muted">
+              {text.toNext(standing)}
+            </AppText>
+          </>
+        }
+      />
     </CelebrationScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: "row", gap: space[2] },
   levelRow: { flexDirection: "row", alignItems: "center", gap: space[3] },
   levelBar: { flex: 1, minWidth: 0 },
 });

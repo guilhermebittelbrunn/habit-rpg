@@ -5,8 +5,15 @@ import { ATTRIBUTES, type AttributeInsight } from "@/engine/types";
 import { AppText } from "@/ui/components/AppText";
 import { Card } from "@/ui/components/Card";
 import { RadarChart, type RadarLayer } from "@/ui/components/RadarChart";
+import { hiddenFromAccessibility } from "@/ui/components/Scene";
 import { SectionLabel } from "@/ui/components/SectionLabel";
-import { colors, space } from "@/ui/tokens";
+import {
+  ATTRIBUTE_GAIN_WIDTH,
+  ATTRIBUTE_PROJECTION_WIDTH,
+  ATTRIBUTE_VALUE_WIDTH,
+  colors,
+  space,
+} from "@/ui/tokens";
 import { ChartLegend, type LegendItem, LineSwatch } from "./ChartLegend";
 import { radarSize } from "./radarSize";
 import { useInsightText } from "./useInsightText";
@@ -24,6 +31,7 @@ export function AttributeCard({ attributes, max }: AttributeCardProps) {
   const { day1, current, projection } = attributes;
   const finished = projection === null;
   const lines = text.attributeLines(attributes);
+  const nowLabel = t(finished ? "insight.attributes.legendFinal" : "insight.attributes.legendNow");
 
   const layers: RadarLayer[] = [
     { key: "day1", values: ATTRIBUTES.map((attribute) => day1[attribute]), variant: "outline" },
@@ -39,11 +47,7 @@ export function AttributeCard({ attributes, max }: AttributeCardProps) {
   ];
   const legend: LegendItem[] = [
     { key: "day1", label: t("insight.attributes.legendDay1"), swatch: <LineSwatch variant="outline" /> },
-    {
-      key: "current",
-      label: t(finished ? "insight.attributes.legendFinal" : "insight.attributes.legendNow"),
-      swatch: <LineSwatch variant="filled" />,
-    },
+    { key: "current", label: nowLabel, swatch: <LineSwatch variant="filled" /> },
     ...(finished
       ? []
       : [
@@ -56,7 +60,7 @@ export function AttributeCard({ attributes, max }: AttributeCardProps) {
   ];
 
   return (
-    <Card>
+    <Card style={styles.block}>
       <SectionLabel>{t("insight.attributes.label")}</SectionLabel>
       <View style={styles.radar}>
         <RadarChart
@@ -72,30 +76,50 @@ export function AttributeCard({ attributes, max }: AttributeCardProps) {
         />
       </View>
       <ChartLegend items={legend} />
-      <View style={styles.lines}>
+      <View style={styles.table}>
+        <View style={styles.row} {...hiddenFromAccessibility}>
+          <View style={styles.name} />
+          <AppText variant="smallStrong" tone="muted" numberOfLines={1} style={styles.value}>
+            {t("insight.attributes.legendDay1")}
+          </AppText>
+          <AppText variant="smallStrong" tone="muted" numberOfLines={1} style={styles.value}>
+            {nowLabel}
+          </AppText>
+          <View style={styles.gain} />
+          {finished ? null : (
+            <AppText variant="smallStrong" tone="gold" numberOfLines={1} style={styles.projection}>
+              {t("insight.attributes.columnProjection", { day: PROGRAM_DAYS })}
+            </AppText>
+          )}
+        </View>
         {lines.map((line) => (
           <View
             key={line.attribute}
-            style={styles.line}
+            style={[styles.row, styles.line]}
             accessible
             accessibilityLabel={line.accessibilityLabel}
           >
             <AppText style={styles.name} numberOfLines={1}>
               {line.name}
             </AppText>
-            <AppText variant="bodyStrong">{line.change}</AppText>
-            <AppText variant="label" tone="accent">
+            <AppText variant="numeric" tone="muted" style={styles.value}>
+              {String(line.values.day1)}
+            </AppText>
+            <AppText variant="numeric" style={styles.value}>
+              {String(line.values.current)}
+            </AppText>
+            <AppText variant="numeric" tone="accent" style={styles.gain}>
               {line.gain}
             </AppText>
-            {line.projection ? (
-              <AppText variant="label" style={styles.projection}>
-                {line.projection}
+            {line.values.projection === null ? null : (
+              <AppText variant="numeric" tone="gold" style={styles.projection}>
+                {String(line.values.projection)}
               </AppText>
-            ) : null}
+            )}
           </View>
         ))}
       </View>
-      <AppText tone="muted">
+      <AppText variant="small" tone="muted">
         {finished
           ? t("insight.attributes.finished")
           : t("insight.attributes.projectionNote", { day: PROGRAM_DAYS })}
@@ -105,9 +129,13 @@ export function AttributeCard({ attributes, max }: AttributeCardProps) {
 }
 
 const styles = StyleSheet.create({
-  radar: { alignItems: "center", paddingTop: space[2] },
-  lines: { gap: space[2] },
-  line: { flexDirection: "row", alignItems: "center", gap: space[2] },
-  name: { flex: 1 },
-  projection: { color: colors.gold },
+  block: { gap: space[4] },
+  radar: { alignItems: "center" },
+  table: { gap: 0 },
+  row: { flexDirection: "row", alignItems: "center", gap: space[2], minHeight: space[8] },
+  line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  name: { flex: 1, minWidth: 0 },
+  value: { width: ATTRIBUTE_VALUE_WIDTH, textAlign: "right" },
+  gain: { width: ATTRIBUTE_GAIN_WIDTH, textAlign: "right" },
+  projection: { width: ATTRIBUTE_PROJECTION_WIDTH, textAlign: "right" },
 });

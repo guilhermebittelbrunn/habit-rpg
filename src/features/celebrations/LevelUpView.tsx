@@ -78,7 +78,8 @@ export function LevelUpView({ celebration, leaving, onDone }: LevelUpViewProps) 
       eyebrowTone="gold"
       title={text.levelTitle(celebration.level)}
       body={text.levelBody(celebration, hasTierPortrait(celebration.tier))}
-      action={{ label: text.continueLabel, onPress: onDone, disabled: leaving }}
+      action={{ label: text.continueLabel, onPress: onDone, variant: "gold", disabled: leaving }}
+      entrance
     >
       <AttributeRow attributes={celebration.attributes} />
       <LevelBar

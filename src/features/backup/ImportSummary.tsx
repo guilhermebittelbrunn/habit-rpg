@@ -3,7 +3,6 @@ import { StyleSheet, View } from "react-native";
 import type { BackupContentSummary } from "@/data/backup";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
-import { SectionLabel } from "@/ui/components/SectionLabel";
 import { space } from "@/ui/tokens";
 import { backupDates } from "./dateParams";
 
@@ -43,7 +42,9 @@ export function ImportSummary({
   return (
     <View style={styles.container}>
       <View style={styles.block}>
-        <SectionLabel>{t("settings.backup.summary.fileTitle")}</SectionLabel>
+        <AppText variant="smallStrong" tone="muted" accessibilityRole="header">
+          {t("settings.backup.summary.fileTitle")}
+        </AppText>
         <AppText variant="bodyStrong">
           {t("settings.backup.summary.exportedAt", backupDates({ date: exportedAt }))}
         </AppText>
@@ -60,10 +61,12 @@ export function ImportSummary({
         <AppText>{t("settings.backup.summary.xp", { xp: file.totalXp })}</AppText>
       </View>
       <View style={styles.block}>
-        <SectionLabel>{t("settings.backup.summary.deviceTitle")}</SectionLabel>
+        <AppText variant="smallStrong" tone="muted" accessibilityRole="header">
+          {t("settings.backup.summary.deviceTitle")}
+        </AppText>
         <CompletionLines summary={device} />
       </View>
-      <AppText tone="muted">{t("settings.backup.summary.warning")}</AppText>
+      <AppText>{t("settings.backup.summary.warning")}</AppText>
       <Button
         variant="danger"
         label={t("settings.backup.summary.confirm")}
@@ -81,6 +84,6 @@ export function ImportSummary({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: space[3] },
+  container: { gap: space[4] },
   block: { gap: space[1] },
 });

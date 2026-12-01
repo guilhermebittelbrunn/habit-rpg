@@ -17,6 +17,7 @@ import { WeekOneDays } from "@/features/onboarding/WeekOneDays";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { IllustratedScreen } from "@/ui/components/IllustratedScreen";
+import { Reveal } from "@/ui/components/Reveal";
 
 export default function IfThenScreen() {
   const { t } = useTranslation();
@@ -44,91 +45,99 @@ export default function IfThenScreen() {
       accessory={<LanguageToggle />}
       footer={<Button label={t("ifThen.continue")} onPress={() => router.push("/plan-review")} />}
     >
-      <AppText tone="muted">{t("ifThen.intro")}</AppText>
+      <Reveal index={0}>
+        <AppText tone="muted">{t("ifThen.intro")}</AppText>
+      </Reveal>
       {draft.editErrorCode ? (
         <AppText tone="danger" accessibilityRole="alert">
           {t(`errors.${draft.editErrorCode}`)}
         </AppText>
       ) : null}
-      {draft.quests.map(({ planned, currentDays }) => {
+      {draft.quests.map(({ planned, currentDays }, index) => {
         const name = text.questName(planned.questId);
         const isEditing = editing === planned.questId;
         const isAnswering = answering === planned.questId;
         const isLast = planned.questId === lastQuestId;
         return (
-          <PlanQuestCard
-            key={planned.questId}
-            name={name}
-            caption={t("ifThen.frequency", { count: planned.frequency })}
-            sentence={text.ifThenSentence(planned)}
-            schedule={
-              <WeekOneDays
-                startDate={draft.plan.startDate}
-                days={planned.days}
-                questName={name}
-                frequency={planned.frequency}
-              />
-            }
-            note={planned.flexible ? t("ifThen.flexible") : undefined}
-          >
-            {currentDays ? (
-              <Button
-                variant="secondary"
-                label={text.currentDaysAnswer(currentDays)}
-                accessibilityLabel={t("ifThen.currentDays.buttonA11y", {
-                  quest: name,
-                  answer: text.currentDaysAnswer(currentDays),
-                })}
-                onPress={() => setAnswering(isAnswering ? null : planned.questId)}
-              />
-            ) : null}
-            {currentDays && isAnswering ? (
-              <>
-                <AppText>{t("ifThen.currentDays.question")}</AppText>
-                <AppText variant="label" tone="muted">
-                  {t("ifThen.currentDays.hint", { max: currentDays.max })}
-                </AppText>
-                <CurrentDaysPicker
-                  ref={daysPickerRef}
-                  max={currentDays.max}
-                  value={currentDays.value}
-                  labelOf={(days) => text.currentDaysOption(days, currentDays.max)}
-                  accessibilityLabelOf={(days) =>
-                    text.currentDaysOptionA11y(planned.questId, days, currentDays.max)
-                  }
-                  onSelect={(days) => {
-                    draft.setCurrentDays(planned.questId, days);
-                    setAnswering(null);
-                  }}
-                  onLayout={() => reveal.reveal(daysPickerRef.current, isLast)}
+          <Reveal key={planned.questId} index={index + 1}>
+            <PlanQuestCard
+              name={name}
+              caption={t("ifThen.frequency", { count: planned.frequency })}
+              sentence={text.ifThenSentence(planned)}
+              schedule={
+                <WeekOneDays
+                  startDate={draft.plan.startDate}
+                  days={planned.days}
+                  questName={name}
+                  frequency={planned.frequency}
                 />
-              </>
-            ) : null}
-            {canChangeAnchor ? (
-              <Button
-                variant="secondary"
-                label={t("ifThen.changeAnchor")}
-                accessibilityLabel={t("ifThen.changeAnchorA11y", { quest: name })}
-                onPress={() => setEditing(isEditing ? null : planned.questId)}
-              />
-            ) : null}
-            {canChangeAnchor && isEditing ? (
-              <AnchorPicker
-                ref={anchorPickerRef}
-                options={draft.anchorOptions}
-                value={planned.anchor}
-                labelOf={(anchor) => t(`onboarding.S11.options.${anchor}`)}
-                accessibilityLabelOf={(anchor) =>
-                  t("ifThen.anchorOptionA11y", { anchor: t(`onboarding.S11.options.${anchor}`), quest: name })
-                }
-                onSelect={(anchor) => {
-                  draft.setAnchor(planned.questId, anchor);
-                  setEditing(null);
-                }}
-                onLayout={() => reveal.reveal(anchorPickerRef.current, isLast)}
-              />
-            ) : null}
-          </PlanQuestCard>
+              }
+              note={planned.flexible ? t("ifThen.flexible") : undefined}
+            >
+              {currentDays ? (
+                <Button
+                  variant="secondary"
+                  compact
+                  label={text.currentDaysAnswer(currentDays)}
+                  accessibilityLabel={t("ifThen.currentDays.buttonA11y", {
+                    quest: name,
+                    answer: text.currentDaysAnswer(currentDays),
+                  })}
+                  onPress={() => setAnswering(isAnswering ? null : planned.questId)}
+                />
+              ) : null}
+              {currentDays && isAnswering ? (
+                <>
+                  <AppText variant="bodyStrong">{t("ifThen.currentDays.question")}</AppText>
+                  <AppText variant="small" tone="muted">
+                    {t("ifThen.currentDays.hint", { max: currentDays.max })}
+                  </AppText>
+                  <CurrentDaysPicker
+                    ref={daysPickerRef}
+                    max={currentDays.max}
+                    value={currentDays.value}
+                    labelOf={(days) => text.currentDaysOption(days, currentDays.max)}
+                    accessibilityLabelOf={(days) =>
+                      text.currentDaysOptionA11y(planned.questId, days, currentDays.max)
+                    }
+                    onSelect={(days) => {
+                      draft.setCurrentDays(planned.questId, days);
+                      setAnswering(null);
+                    }}
+                    onLayout={() => reveal.reveal(daysPickerRef.current, isLast)}
+                  />
+                </>
+              ) : null}
+              {canChangeAnchor ? (
+                <Button
+                  variant="secondary"
+                  compact
+                  label={t("ifThen.changeAnchor")}
+                  accessibilityLabel={t("ifThen.changeAnchorA11y", { quest: name })}
+                  onPress={() => setEditing(isEditing ? null : planned.questId)}
+                />
+              ) : null}
+              {canChangeAnchor && isEditing ? (
+                <AnchorPicker
+                  ref={anchorPickerRef}
+                  options={draft.anchorOptions}
+                  value={planned.anchor}
+                  labelOf={(anchor) => t(`onboarding.S11.options.${anchor}`)}
+                  accessibilityLabelOf={(anchor) =>
+                    t("ifThen.anchorOptionA11y", {
+                      anchor: t(`onboarding.S11.options.${anchor}`),
+                      quest: name,
+                    })
+                  }
+                  onSelect={(anchor) => {
+                    draft.setAnchor(planned.questId, anchor);
+                    setEditing(null);
+                  }}
+                  onLayout={() => reveal.reveal(anchorPickerRef.current, isLast)}
+                />
+              ) : null}
+            </PlanQuestCard>
+          </Reveal>
         );
       })}
     </IllustratedScreen>

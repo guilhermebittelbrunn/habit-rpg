@@ -2,9 +2,8 @@ import { StyleSheet, View } from "react-native";
 import type { PhaseSegment } from "@/engine/progression";
 import type { ActivePhase } from "@/engine/types";
 import { AppText } from "@/ui/components/AppText";
-import { colors, PROGRESS_BAR_HEIGHT, radius, space } from "@/ui/tokens";
-
-const PERCENT = 100;
+import { ProgressBar } from "@/ui/components/ProgressBar";
+import { space } from "@/ui/tokens";
 
 export interface PhaseTimelineProps {
   segments: readonly PhaseSegment[];
@@ -17,23 +16,17 @@ export function PhaseTimeline({ segments, phaseName, accessibilityLabel }: Phase
   return (
     <View style={styles.row} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       {segments.map((segment) => {
-        const filled = segment.days > 0 ? Math.round((segment.daysIn / segment.days) * PERCENT) : 0;
+        const current = segment.status === "current";
         return (
           <View key={segment.phase} style={[styles.segment, { flex: segment.days }]}>
-            <View style={styles.track}>
-              <View
-                style={[
-                  styles.fill,
-                  segment.status === "done" ? styles.done : styles.current,
-                  { width: `${filled}%` },
-                ]}
-              />
-            </View>
+            <ProgressBar
+              value={segment.days > 0 ? segment.daysIn / segment.days : 0}
+              tone={segment.status === "done" ? "success" : "accent"}
+            />
             <AppText
-              variant="label"
-              tone={segment.status === "current" ? "accent" : "muted"}
+              variant={current ? "smallStrong" : "small"}
+              tone={current ? "accent" : "muted"}
               numberOfLines={1}
-              style={styles.name}
             >
               {phaseName(segment.phase)}
             </AppText>
@@ -47,14 +40,4 @@ export function PhaseTimeline({ segments, phaseName, accessibilityLabel }: Phase
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space[1] },
   segment: { gap: space[2], minWidth: 0 },
-  track: {
-    height: PROGRESS_BAR_HEIGHT,
-    borderRadius: radius.pill,
-    backgroundColor: colors.border,
-    overflow: "hidden",
-  },
-  fill: { height: "100%", borderRadius: radius.pill },
-  done: { backgroundColor: colors.success },
-  current: { backgroundColor: colors.accent },
-  name: { textTransform: "uppercase" },
 });

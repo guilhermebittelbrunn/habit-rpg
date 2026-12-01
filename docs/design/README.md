@@ -54,19 +54,19 @@ artifact do protótipo.
 - **Cor:** o hex inline nunca vai para o código. Troque pelo token de mesmo valor em `src/ui/tokens.ts`
   (a tabela abaixo cobre todos os usados no protótipo). Cor que não está na tabela é sinal de token novo,
   e token novo entra primeiro no `tokens.ts`.
-- **Fonte:** Unbounded 700 nos títulos e números grandes; Inter 400 e 600 no corpo; JetBrains Mono 500 em
-  caixa alta nos rótulos curtos e números pequenos.
+- **Fonte:** Unbounded 700 só no `display` e no `title` (número do dia, nível, título de tela); Inter no resto,
+  inclusive nos rótulos curtos em caixa alta; JetBrains Mono 500 só em números lado a lado (`numeric`).
 - **Medidas:** os valores em px do protótipo são pt no iPhone e seguem o `space` (passos de 4) e o
-  `radius` do `tokens.ts`: margem lateral de 16, raio `md` (12) em botão e tile, `lg` (16) em card. O
-  topo da folha usa raio 24, que ainda não existe no `radius`. O canto de 40 é só do canvas. Alvo de
-  toque de `MIN_TOUCH_SIZE` (44) ou mais.
+  `radius` do `tokens.ts`: margem lateral `SCREEN_GUTTER` (20), raio `md` (14) em botão, `lg` (20) em card e
+  `xl` (28) no topo da folha. O canto de 40 é só do canvas. Alvo de toque de `MIN_TOUCH_SIZE` (44) ou mais.
 - **Texto:** toda frase do protótipo é exemplo de tom. No app ela vem do `src/i18n`, em pt-BR e en,
   pela skill `/i18n-sync`. Número de exemplo (Dia 14, 2.400 XP, pilares) vem do motor.
 - **Acessibilidade:** os `aria-label` e `role` do protótipo indicam o `accessibilityLabel` e o
   `accessibilityRole` esperados.
 - **Animação:** as `@keyframes` dão a intenção (pop do check, XP subindo, folha entrando, brilho da
-  celebração). No app, use `Animated` ou Reanimated se já estiver nas dependências, e respeite o
-  "reduzir movimento" do iOS, como o protótipo faz com `prefers-reduced-motion`.
+  celebração). No app, use Reanimated com as curvas e durações de `src/ui/motion.ts` e do `tokens.ts` (o
+  `Animated` do React Native não é usado) e respeite o "reduzir movimento" do iOS, como o protótipo faz com
+  `prefers-reduced-motion`.
 - **Componente:** antes de criar um, procure em `src/ui/components`. O `AGENTS.md` § Design system lista
   os que existem.
 

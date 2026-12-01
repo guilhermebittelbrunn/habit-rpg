@@ -16,7 +16,7 @@ export function ReminderIntroCard() {
     <Card style={styles.card}>
       {POINTS.map((point, index) => (
         <View key={point} style={styles.point}>
-          <AppText variant="label" tone="accent" style={styles.number} {...hiddenFromAccessibility}>
+          <AppText variant="numeric" tone="accent" style={styles.number} {...hiddenFromAccessibility}>
             {String(index + 1).padStart(2, "0")}
           </AppText>
           <AppText style={styles.text}>
@@ -32,8 +32,8 @@ export function ReminderIntroCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space[3] },
+  card: { padding: space[5], gap: space[4] },
   point: { flexDirection: "row", gap: space[3] },
-  number: { paddingTop: space[1] },
+  number: { paddingTop: space[1] / 2 },
   text: { flex: 1 },
 });

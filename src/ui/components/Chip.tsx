@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet } from "react-native";
-import { colors, DISABLED_OPACITY, MIN_TOUCH_SIZE, PRESSED_OPACITY, radius, space } from "../tokens";
+import { StyleSheet } from "react-native";
+import { withOpacity } from "../color";
+import type { HapticKind } from "../haptics";
+import { colors, MIN_TOUCH_SIZE, OPTION_SELECTED_FILL_OPACITY, radius, space } from "../tokens";
 import { AppText } from "./AppText";
+import { PressableScale } from "./PressableScale";
 
 export interface ChipProps {
   label: string;
@@ -12,6 +15,8 @@ export interface ChipProps {
   accessibilityLabel?: string;
   /** `radio` announces `selected` as checked, for chips that pick one option out of a group. */
   accessibilityRole?: "button" | "radio";
+  /** A chip picks a value, so it ticks like a picker; null silences it. */
+  haptic?: HapticKind | null;
 }
 
 export function Chip({
@@ -22,26 +27,23 @@ export function Chip({
   disabled = false,
   accessibilityLabel,
   accessibilityRole = "button",
+  haptic = "selection",
 }: ChipProps) {
-  const inactive = disabled || !onPress;
   const isRadio = accessibilityRole === "radio";
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
-      disabled={inactive}
+      disabled={disabled}
+      haptic={haptic ?? undefined}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel ?? label}
       // aria-* instead of accessibilityState: react-native-web ignores accessibilityState, and React
       // Native maps aria-* onto the same native state. `disabled` already reports the disabled state.
       aria-checked={isRadio ? selected : undefined}
       aria-selected={isRadio ? undefined : selected}
-      style={({ pressed }) => [
-        styles.chip,
-        selected && styles.selected,
-        pressed && styles.pressed,
-        disabled && styles.disabled,
-      ]}
+      style={[styles.chip, selected && styles.selected]}
+      pressedStyle={selected ? undefined : styles.pressed}
     >
       {leading}
       <AppText
@@ -51,7 +53,7 @@ export function Chip({
       >
         {label}
       </AppText>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -68,11 +70,13 @@ const styles = StyleSheet.create({
     paddingVertical: space[2],
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
   label: { flexShrink: 1 },
-  selected: { borderColor: colors.accent },
-  pressed: { opacity: PRESSED_OPACITY },
-  disabled: { opacity: DISABLED_OPACITY },
+  selected: {
+    borderColor: colors.accent,
+    backgroundColor: withOpacity(colors.accent, OPTION_SELECTED_FILL_OPACITY),
+  },
+  pressed: { backgroundColor: colors.raised },
 });

@@ -4,7 +4,10 @@ import { colors, type TypographyVariant, typography } from "../tokens";
 const toneColors = {
   default: colors.text,
   muted: colors.textMuted,
+  faint: colors.textFaint,
   accent: colors.accent,
+  gold: colors.gold,
+  success: colors.success,
   danger: colors.danger,
 } as const;
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 import type { CelebrationEvent } from "@/engine/xp";
 import { type QueuedCelebration, useCelebrations } from "@/state/celebrations";
-import { CELEBRATION_PRESS_GUARD_MS, useReducedMotion } from "@/ui";
+import { CELEBRATION_PRESS_GUARD_MS, haptics, useReducedMotion } from "@/ui";
 import { DayCompleteView } from "./DayCompleteView";
 import { GraduationView } from "./GraduationView";
 import { LevelUpView } from "./LevelUpView";
@@ -71,6 +71,10 @@ export function CelebrationHost() {
   const text = useCelebrationText();
   const ready = useShowAt(head?.showAt ?? null);
   const visible = head !== null && ready;
+  const shownId = visible ? head.id : null;
+  useEffect(() => {
+    if (shownId !== null) haptics.success();
+  }, [shownId]);
   const close = () => {
     if (head) dismiss(head.id);
   };

@@ -10,10 +10,13 @@ import {
   CelebrationScreen,
   CHAPTER_COVER_HEIGHT,
   ChapterCover,
+  colors,
+  Reveal,
+  SCREEN_GUTTER,
   SectionLabel,
-  StatTile,
   space,
 } from "@/ui";
+import { StatLedger } from "@/ui/components/StatLedger";
 import { CommitmentCard } from "../insight/CommitmentCard";
 import { cycleEndChapterCover, cycleEndScene } from "./phaseScene";
 import { useMilestoneText } from "./useMilestoneText";
@@ -59,14 +62,14 @@ export function CycleEndView({
       hero={
         cover
           ? (hero) => (
-              <View style={styles.coverSlot}>
+              <Reveal style={styles.coverSlot}>
                 <ChapterCover
                   source={cover.source}
                   focus={cover.focus}
                   aspectRatio={cover.aspectRatio}
                   maxHeight={hero.height - COVER_SLOT_PADDING * 2}
                 />
-              </View>
+              </Reveal>
             )
           : undefined
       }
@@ -103,20 +106,25 @@ export function CycleEndView({
           <Button variant="ghost" label={text.back} onPress={onBack} />
         </>
       }
+      entrance
     >
-      <View style={styles.tiles}>
-        <StatTile label={text.levelLabel} value={String(summary.level)} />
-        <StatTile label={text.doneLabel} value={String(summary.done)} />
-        <StatTile label={text.formedLabel} value={String(summary.formed.length)} tone="gold" />
-      </View>
+      <StatLedger
+        stats={[
+          { id: "level", label: text.levelLabel, value: String(summary.level), tone: "gold" },
+          { id: "done", label: text.doneLabel, value: String(summary.done) },
+          { id: "formed", label: text.formedLabel, value: String(summary.formed.length), tone: "gold" },
+        ]}
+      />
       {summary.commitment ? <CommitmentCard commitment={summary.commitment} /> : null}
-      <Card>
+      <Card style={styles.list}>
         <SectionLabel>{canCarry ? text.carryLabel : text.inProgressLabel}</SectionLabel>
         {summary.inProgress.length === 0 ? (
           <AppText tone="muted">{text.inProgressEmpty}</AppText>
         ) : (
-          summary.inProgress.map((quest) => (
-            <AppText key={quest.questId}>{text.inProgressItem(quest)}</AppText>
+          summary.inProgress.map((quest, index) => (
+            <View key={quest.questId} style={[styles.item, index > 0 && styles.divided]}>
+              <AppText>{text.inProgressItem(quest)}</AppText>
+            </View>
           ))
         )}
       </Card>
@@ -127,6 +135,8 @@ export function CycleEndView({
 const COVER_SLOT_PADDING = space[4];
 
 const styles = StyleSheet.create({
-  coverSlot: { alignSelf: "stretch", padding: COVER_SLOT_PADDING },
-  tiles: { flexDirection: "row", gap: space[2] },
+  coverSlot: { alignSelf: "stretch", paddingHorizontal: SCREEN_GUTTER, paddingVertical: COVER_SLOT_PADDING },
+  list: { gap: 0 },
+  item: { paddingVertical: space[2] + 2 },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
 });

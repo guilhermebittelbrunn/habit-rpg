@@ -1,17 +1,28 @@
 import { useEffect, useRef } from "react";
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet } from "react-native";
+import { ActivityIndicator, StyleSheet } from "react-native";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { withOpacity } from "../color";
-import { useReducedMotion } from "../motion";
+import { haptics } from "../haptics";
+import { easeOut, useReducedMotion } from "../motion";
 import {
   colors,
-  DISABLED_OPACITY,
   HOLD_BUTTON_FILL_OPACITY,
   HOLD_BUTTON_TRACK_OPACITY,
-  MIN_TOUCH_SIZE,
   radius,
+  STATE_CHANGE_MS,
   space,
 } from "../tokens";
 import { AppText } from "./AppText";
+import { BUTTON_HEIGHT } from "./Button";
+import { PressableScale } from "./PressableScale";
+
+const PERCENT = 100;
 
 export interface HoldButtonProps {
   label: string;
@@ -24,7 +35,7 @@ export interface HoldButtonProps {
 }
 
 /**
- * Confirms only after being held for `holdMs`; letting go earlier cancels and empties the bar. A screen reader's
+ * Confirms only after being held for `holdMs`; letting go earlier cancels and the bar runs back. A screen reader's
  * activate action confirms at once, since holding with VoiceOver is hard.
  */
 export function HoldButton({
@@ -36,7 +47,7 @@ export function HoldButton({
   onComplete,
 }: HoldButtonProps) {
   const reducedMotion = useReducedMotion();
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fired = useRef(false);
   const inactive = disabled || loading;
@@ -57,12 +68,13 @@ export function HoldButton({
   useEffect(() => {
     if (loading || !fired.current) return;
     fired.current = false;
-    progress.setValue(0);
+    progress.set(withTiming(0, { duration: STATE_CHANGE_MS, easing: easeOut }));
   }, [loading, progress]);
 
   function complete() {
     if (fired.current) return;
     fired.current = true;
+    haptics.medium();
     onComplete();
   }
 
@@ -70,38 +82,36 @@ export function HoldButton({
     if (inactive) return;
     fired.current = false;
     stopTimer();
-    progress.stopAnimation();
-    progress.setValue(0);
+    cancelAnimation(progress);
+    progress.set(0);
     // The timer, not the animation, decides: with reduced motion there is no animation to wait for.
     timer.current = setTimeout(() => {
       timer.current = null;
-      progress.setValue(1);
+      cancelAnimation(progress);
+      progress.set(1);
       complete();
     }, holdMs);
-    if (!reducedMotion) {
-      Animated.timing(progress, {
-        toValue: 1,
-        duration: holdMs,
-        easing: Easing.linear,
-        useNativeDriver: false,
-      }).start();
-    }
+    // Slow and even while the person decides; the release below is fast because the system is answering.
+    if (!reducedMotion) progress.set(withTiming(1, { duration: holdMs, easing: Easing.linear }));
   }
 
   function cancel() {
     if (fired.current) return;
     stopTimer();
-    progress.stopAnimation();
-    progress.setValue(0);
+    cancelAnimation(progress);
+    if (reducedMotion) progress.set(0);
+    else progress.set(withTiming(0, { duration: STATE_CHANGE_MS, easing: easeOut }));
   }
 
-  const width = progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
+  // The fill is absolute and childless, so animating its width re-lays out nothing else.
+  const fillStyle = useAnimatedStyle(() => ({ width: `${progress.get() * PERCENT}%` }));
 
   return (
-    <Pressable
+    <PressableScale
       onPressIn={start}
       onPressOut={cancel}
-      disabled={inactive}
+      disabled={disabled}
+      scaleTo={0.98}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
@@ -111,24 +121,25 @@ export function HoldButton({
       onAccessibilityAction={(event) => {
         if (event.nativeEvent.actionName === "activate" && !inactive) complete();
       }}
-      style={[styles.base, inactive && !loading && styles.disabled]}
+      style={styles.base}
     >
-      <Animated.View pointerEvents="none" style={[styles.fill, { width }]} />
+      <Animated.View style={[styles.fill, fillStyle]} />
       {loading ? (
         <ActivityIndicator color={colors.text} />
       ) : (
-        <AppText variant="bodyStrong" style={styles.label}>
+        <AppText variant="bodyStrong" numberOfLines={2} style={styles.label}>
           {label}
         </AppText>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: MIN_TOUCH_SIZE,
+    minHeight: BUTTON_HEIGHT,
     paddingHorizontal: space[5],
+    paddingVertical: space[2],
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.accent,
@@ -142,8 +153,8 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
+    pointerEvents: "none",
     backgroundColor: withOpacity(colors.accent, HOLD_BUTTON_FILL_OPACITY),
   },
-  label: { color: colors.text },
-  disabled: { opacity: DISABLED_OPACITY },
+  label: { color: colors.text, textAlign: "center" },
 });

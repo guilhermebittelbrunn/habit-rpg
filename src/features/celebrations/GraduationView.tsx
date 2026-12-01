@@ -2,17 +2,15 @@ import { StyleSheet, View } from "react-native";
 import type { QuestId } from "@/engine/types";
 import type { GraduationSlot } from "@/engine/xp";
 import {
-  AppText,
   CelebrationBackdrop,
+  CelebrationGlow,
   CelebrationMedal,
   CelebrationScreen,
   MEDAL_POP_DURATION_MS,
-  MEDAL_POP_FROM_DEGREES,
-  MEDAL_POP_FROM_SCALE,
+  MEDAL_SWING_DEGREES,
   PopIn,
-  StatTile,
-  space,
 } from "@/ui";
+import { StatLedger } from "@/ui/components/StatLedger";
 import { questScene, questSceneFocus } from "../illustrations/scenes";
 import { useCelebrationText } from "./useCelebrationText";
 
@@ -22,6 +20,17 @@ export interface GraduationViewProps {
   slot: GraduationSlot;
   leaving: boolean;
   onDone(): void;
+}
+
+function MedalHero() {
+  return (
+    <View style={styles.hero}>
+      <CelebrationGlow />
+      <PopIn durationMs={MEDAL_POP_DURATION_MS} fromDegrees={MEDAL_SWING_DEGREES}>
+        <CelebrationMedal />
+      </PopIn>
+    </View>
+  );
 }
 
 export function GraduationView({ questId, xp, slot, leaving, onDone }: GraduationViewProps) {
@@ -36,34 +45,33 @@ export function GraduationView({ questId, xp, slot, leaving, onDone }: Graduatio
           veil="graduation"
         />
       }
-      hero={() => (
-        <PopIn
-          durationMs={MEDAL_POP_DURATION_MS}
-          fromScale={MEDAL_POP_FROM_SCALE}
-          fromDegrees={MEDAL_POP_FROM_DEGREES}
-        >
-          <CelebrationMedal />
-        </PopIn>
-      )}
+      hero={() => <MedalHero />}
       align="center"
       eyebrow={text.graduationEyebrow}
       eyebrowTone="gold"
       title={text.questName(questId)}
+      titleVariant="title"
       body={text.graduationBody}
       action={{ label: text.continueLabel, onPress: onDone, variant: "gold", disabled: leaving }}
+      entrance
     >
-      <View style={styles.tiles}>
-        <StatTile label={text.bonusLabel} value={text.bonusValue(xp)} tone="gold" />
-        <StatTile label={text.slotLabel} value={text.slotValue(slot)}>
-          <AppText variant="small" tone="muted">
-            {text.slotDetail(slot)}
-          </AppText>
-        </StatTile>
-      </View>
+      <StatLedger
+        align="center"
+        stats={[
+          { id: "bonus", label: text.bonusLabel, value: text.bonusValue(xp), tone: "gold" },
+          {
+            id: "slot",
+            label: text.slotLabel,
+            value: text.slotValue(slot),
+            kind: "text",
+            detail: text.slotDetail(slot),
+          },
+        ]}
+      />
     </CelebrationScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: "row", gap: space[2] },
+  hero: { alignItems: "center", justifyContent: "center" },
 });

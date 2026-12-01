@@ -37,6 +37,8 @@ const ptBR = {
       dayA11y: "Dia {{day}} de {{total}}",
       finished: "Programa concluído",
       progressA11y: "{{done}} de {{total}} quests feitas neste dia",
+      progressCount: "{{done}}/{{total}}",
+      phase: "Fase {{number}} · {{phase}} · Dias {{first}} a {{last}}",
     },
     nav: {
       previous: "Dia anterior",
@@ -149,7 +151,6 @@ const ptBR = {
       actionA11y: "Fazer a versão mínima de {{quest}} agora",
     },
     foundation: {
-      eyebrow: "Fase 1 · Fundação · Dias 1 a {{last}}",
       title: "Proteger o streak vale mais que bater a meta.",
       body: "Nas {{weeks}} primeiras semanas de cada quest, a meta é a versão mínima, quando ela existe. Fazer só ela já conta.",
       bodyNoMinimal:
@@ -341,12 +342,11 @@ const ptBR = {
       legendFinal: "Final",
       legendProjection: "Dia {{day}} (projeção)",
       gain: "+{{gain}}",
-      row: "{{day1}} → {{current}}",
-      projection: "Dia {{day}}: {{value}}",
       rowA11y: "{{attribute}}: Dia 1 {{day1}}, hoje {{current}}, projeção do Dia {{day}} {{projection}}",
       rowFinalA11y: "{{attribute}}: Dia 1 {{day1}}, final {{current}}",
       projectionNote: "A projeção supõe todas as quests da semana atual feitas até o Dia {{day}}.",
       finished: "O programa terminou. Estes são os atributos finais.",
+      columnProjection: "Dia {{day}}",
     },
     consistency: {
       label: "Constância · {{days}} dias",
@@ -378,12 +378,13 @@ const ptBR = {
     },
     commitment: {
       label: "Compromisso dos {{days}} dias",
-      value: "{{percent}}% do plano · meta {{target}}%",
       until: "Até {{date, datetime}}",
       empty: "A conta começa quando o Dia 1 terminar.",
       kept: "Compromisso cumprido: {{percent}}% do plano",
       missed: "Compromisso não cumprido: {{percent}}% de {{target}}%",
       barA11y: "{{percent}}% do plano cumprido, meta de {{target}}%",
+      percent: "{{percent}}%",
+      share: "do plano · meta {{target}}%",
     },
   },
   quest: {
@@ -574,6 +575,8 @@ const ptBR = {
       value_one: "{{count}} dia",
       value_other: "{{count}} dias",
       hint: "Dias seguidos com pelo menos {{percent}}% das quests do dia.",
+      statLabel: "Dias seguidos",
+      number: "{{value, number}}",
     },
     contract: {
       label: "Contrato cumprido",

@@ -14,7 +14,8 @@ import { useReviewResult } from "@/features/review/useReviewResult";
 import { useReviewText } from "@/features/review/useReviewText";
 import { useSaveReview } from "@/features/review/useSaveReview";
 import { useShadowText } from "@/features/shadows/useShadowText";
-import { AppText, Button, REPEAT_PRESS_GUARD_MS, Screen, StatTile, space } from "@/ui";
+import { AppText, Button, REPEAT_PRESS_GUARD_MS, Screen, space } from "@/ui";
+import { StatLedger } from "@/ui/components/StatLedger";
 
 const NO_NOTES: QuestNotes = { automaticity: null, liking: null };
 const KEEP = { kind: "keep" } as const;
@@ -82,25 +83,25 @@ export default function WeeklyReviewScreen() {
         <AppText variant="title" accessibilityRole="header">
           {t("review.week.title")}
         </AppText>
-        <AppText variant="label" tone="muted">
+        <AppText variant="smallStrong" tone="muted">
           {text.range(pending.week.startDate, pending.lastDay)}
         </AppText>
-        <AppText tone="muted">{t("review.intro")}</AppText>
+        <AppText tone="muted" style={styles.intro}>
+          {t("review.intro")}
+        </AppText>
       </View>
-      <View style={styles.tiles}>
-        <StatTile label={t("review.week.rate")} value={text.percentValue(totalPercent)} />
-        <StatTile
-          label={t("review.week.bonus")}
-          value={text.bonusValue(review.weekXp)}
-          tone={review.weekXp > 0 ? "gold" : "default"}
-        >
-          {review.weekXp > 0 ? null : (
-            <AppText variant="small" tone="muted">
-              {text.noWeekXp()}
-            </AppText>
-          )}
-        </StatTile>
-      </View>
+      <StatLedger
+        stats={[
+          { id: "rate", label: t("review.week.rate"), value: text.percentValue(totalPercent) },
+          {
+            id: "bonus",
+            label: t("review.week.bonus"),
+            value: text.bonusValue(review.weekXp),
+            tone: review.weekXp > 0 ? "gold" : "default",
+            detail: review.weekXp > 0 ? undefined : text.noWeekXp(),
+          },
+        ]}
+      />
       {result.nextWeek === null ? <AppText tone="muted">{t("review.result.lastWeek")}</AppText> : null}
       <DecisionList
         prompts={prompts}
@@ -150,7 +151,7 @@ export default function WeeklyReviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { gap: space[1] + 2 },
+  heading: { gap: space[2] },
   upper: { textTransform: "uppercase" },
-  tiles: { flexDirection: "row", gap: space[2] },
+  intro: { marginTop: space[1] },
 });

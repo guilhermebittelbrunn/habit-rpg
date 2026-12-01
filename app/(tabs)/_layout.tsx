@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router/tabs";
 import { useTranslation } from "react-i18next";
+import { StyleSheet } from "react-native";
 import { InsightIcon, ProfileIcon, TodayIcon } from "@/ui/icons/TabIcons";
 import { colors, fonts } from "@/ui/tokens";
 
@@ -12,9 +13,15 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        tabBarStyle: {
+          backgroundColor: colors.background,
+          borderTopColor: colors.border,
+          borderTopWidth: StyleSheet.hairlineWidth,
+        },
         // Inter's line box is taller than the tab bar expects; letting the label shrink clips it on web.
-        tabBarLabelStyle: { fontFamily: fonts.bodyStrong, flexShrink: 0 },
+        tabBarLabelStyle: { fontFamily: fonts.bodyStrong, fontSize: 11, letterSpacing: 0.2, flexShrink: 0 },
+        // Tabs are peers: switching between them never animates.
+        animation: "none",
         sceneStyle: { backgroundColor: colors.background },
       }}
     >

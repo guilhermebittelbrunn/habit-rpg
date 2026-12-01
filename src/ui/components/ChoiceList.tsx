@@ -1,14 +1,8 @@
-import { Pressable, StyleSheet, View } from "react-native";
-import {
-  colors,
-  DISABLED_OPACITY,
-  MIN_TOUCH_SIZE,
-  PRESSED_OPACITY,
-  RANK_BADGE_SIZE,
-  radius,
-  space,
-} from "../tokens";
+import { StyleSheet, View } from "react-native";
+import { colors, OPTION_ROW_MIN_HEIGHT, radius, space } from "../tokens";
 import { AppText } from "./AppText";
+import { ChoiceMark, SelectedTint } from "./OptionRow";
+import { PressableScale } from "./PressableScale";
 
 export interface ChoiceOption {
   value: string;
@@ -45,36 +39,24 @@ export function ChoiceList({
         const isSelected = index !== -1;
         const rank = ordered && isSelected ? index + 1 : null;
         return (
-          <Pressable
+          <PressableScale
             key={option.value}
             onPress={() => onToggle(option.value)}
             disabled={disabled}
+            haptic="selection"
+            scaleTo={0.98}
             accessibilityRole={isSingle ? "radio" : "checkbox"}
             accessibilityLabel={rank !== null && rankLabel ? rankLabel(option.label, rank) : option.label}
             // aria-checked instead of accessibilityState: react-native-web ignores accessibilityState.
             aria-checked={isSelected}
-            style={({ pressed }) => [
-              styles.row,
-              isSelected && styles.selected,
-              pressed && styles.pressed,
-              disabled && styles.disabled,
-            ]}
+            style={[styles.row, isSelected && styles.selected]}
+            pressedStyle={styles.pressed}
           >
-            <AppText
-              variant={isSelected ? "bodyStrong" : "body"}
-              tone={isSelected ? "accent" : "default"}
-              style={styles.label}
-            >
-              {option.label}
-            </AppText>
-            {rank !== null ? (
-              <View style={styles.badge} importantForAccessibility="no" accessibilityElementsHidden>
-                <AppText variant="label" style={styles.badgeText}>
-                  {rank}
-                </AppText>
-              </View>
-            ) : null}
-          </Pressable>
+            {isSelected ? <SelectedTint /> : null}
+            {/* Same weight in both states: a bolder label would rewrap and make the row jump. */}
+            <AppText style={styles.label}>{option.label}</AppText>
+            <ChoiceMark kind={isSingle ? "radio" : "checkbox"} selected={isSelected} rank={rank} />
+          </PressableScale>
         );
       })}
     </View>
@@ -84,7 +66,7 @@ export function ChoiceList({
 const styles = StyleSheet.create({
   list: { gap: space[2] },
   row: {
-    minHeight: MIN_TOUCH_SIZE,
+    minHeight: OPTION_ROW_MIN_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     gap: space[3],
@@ -92,20 +74,11 @@ const styles = StyleSheet.create({
     paddingVertical: space[3],
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
+    overflow: "hidden",
   },
   selected: { borderColor: colors.accent },
-  pressed: { opacity: PRESSED_OPACITY },
-  disabled: { opacity: DISABLED_OPACITY },
-  label: { flex: 1 },
-  badge: {
-    width: RANK_BADGE_SIZE,
-    height: RANK_BADGE_SIZE,
-    borderRadius: radius.pill,
-    backgroundColor: colors.gold,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  badgeText: { color: colors.background },
+  pressed: { backgroundColor: colors.raised },
+  label: { flex: 1, minWidth: 0 },
 });

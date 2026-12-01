@@ -49,10 +49,10 @@ export function ReviewQuestCard({
   return (
     <Card style={styles.card}>
       <SceneStrip source={questScene(card.questId)} focus={questSceneFocus(card.questId)}>
-        <AppText variant="heading">{name}</AppText>
-        <AppText variant="label" style={styles.upper}>
-          {text.rate(card.done, card.scheduled)}
+        <AppText variant="heading" numberOfLines={2}>
+          {name}
         </AppText>
+        <AppText variant="smallStrong">{text.rate(card.done, card.scheduled)}</AppText>
       </SceneStrip>
       <View style={styles.body}>
         <AppText variant="label" style={[styles.upper, { color: OUTCOME_COLORS[card.outcome] }]}>
@@ -81,8 +81,8 @@ export function ReviewQuestCard({
           </AppText>
         ) : null}
         {finished ? null : (
-          <>
-            <AppText style={styles.question}>{t("review.automaticity.question")}</AppText>
+          <View style={styles.ratings}>
+            <AppText variant="bodyStrong">{t("review.automaticity.question")}</AppText>
             <ScaleSelector
               min={AUTOMATICITY_MIN}
               max={AUTOMATICITY_MAX}
@@ -95,7 +95,9 @@ export function ReviewQuestCard({
               disabled={disabled}
               onSelect={(value) => onNote("automaticity", value)}
             />
-            <AppText style={styles.question}>{t("review.liking.question")}</AppText>
+            <AppText variant="bodyStrong" style={styles.question}>
+              {t("review.liking.question")}
+            </AppText>
             <ScaleSelector
               min={LIKING_MIN}
               max={LIKING_MAX}
@@ -106,7 +108,7 @@ export function ReviewQuestCard({
               disabled={disabled}
               onSelect={(value) => onNote("liking", value)}
             />
-          </>
+          </View>
         )}
       </View>
     </Card>
@@ -115,10 +117,17 @@ export function ReviewQuestCard({
 
 const styles = StyleSheet.create({
   card: { padding: 0, gap: 0, overflow: "hidden" },
-  body: { gap: space[2], paddingHorizontal: space[3] + 2, paddingTop: space[3], paddingBottom: space[3] + 2 },
+  body: { gap: space[2], paddingHorizontal: space[4], paddingTop: space[4], paddingBottom: space[4] },
   upper: { textTransform: "uppercase" },
   graduated: { color: colors.gold },
   raised: { color: colors.success },
   weaker: { color: colors.success },
+  ratings: {
+    gap: space[3],
+    marginTop: space[2],
+    paddingTop: space[4],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
   question: { marginTop: space[2] },
 });

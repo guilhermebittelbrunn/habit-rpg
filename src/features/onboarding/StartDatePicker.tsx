@@ -84,7 +84,7 @@ export function StartDatePicker({ options, today, selected, disabled, onSelect }
           );
         })}
       </ScrollView>
-      <AppText variant="label" tone="muted">
+      <AppText variant="small" tone="muted">
         {t("journeySummary.pickerHint", { days: START_DATE_MAX_DAYS_AHEAD })}
       </AppText>
     </View>
@@ -92,6 +92,6 @@ export function StartDatePicker({ options, today, selected, disabled, onSelect }
 }
 
 const styles = StyleSheet.create({
-  section: { gap: space[2] },
+  section: { gap: space[3] },
   row: { gap: space[2] },
 });

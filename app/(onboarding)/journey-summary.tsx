@@ -18,6 +18,7 @@ import { WeekOneCard } from "@/features/onboarding/WeekOneCard";
 import { AppText } from "@/ui/components/AppText";
 import { Button } from "@/ui/components/Button";
 import { HeroScreen } from "@/ui/components/HeroScreen";
+import { Reveal } from "@/ui/components/Reveal";
 import { SceneHero } from "@/ui/components/Scene";
 import { StatTile } from "@/ui/components/StatTile";
 import { space } from "@/ui/tokens";
@@ -73,37 +74,45 @@ export default function JourneySummaryScreen() {
       }
       footer={footer}
     >
-      <View style={styles.heading}>
+      <Reveal index={0} style={styles.heading}>
         <AppText variant="title" accessibilityRole="header">
           {t("journeySummary.title")}
         </AppText>
         <AppText tone="muted">{t("journeySummary.intro", { days: PROGRAM_DAYS })}</AppText>
-      </View>
-      <View
-        style={styles.dates}
-        accessible
-        accessibilityLabel={t("journeySummary.datesA11y", {
-          start: format(summary.startDate, SPOKEN_DATE_FORMAT),
-          day: PROGRAM_DAYS,
-          end: format(summary.endDate, SPOKEN_DATE_FORMAT),
-        })}
-      >
-        <StatTile label={t("journeySummary.day1Label")} value={start} />
-        <StatTile
-          label={t("journeySummary.endLabel", { day: PROGRAM_DAYS })}
-          value={format(summary.endDate, SHORT_DATE_FORMAT)}
-          tone="gold"
+      </Reveal>
+      <Reveal index={1}>
+        <View
+          style={styles.dates}
+          accessible
+          accessibilityLabel={t("journeySummary.datesA11y", {
+            start: format(summary.startDate, SPOKEN_DATE_FORMAT),
+            day: PROGRAM_DAYS,
+            end: format(summary.endDate, SPOKEN_DATE_FORMAT),
+          })}
+        >
+          <StatTile label={t("journeySummary.day1Label")} value={start} />
+          <StatTile
+            label={t("journeySummary.endLabel", { day: PROGRAM_DAYS })}
+            value={format(summary.endDate, SHORT_DATE_FORMAT)}
+            tone="gold"
+          />
+        </View>
+      </Reveal>
+      <Reveal index={2}>
+        <StartDatePicker
+          options={journey.options}
+          today={today}
+          selected={summary.startDate}
+          disabled={confirmation.isSaving}
+          onSelect={journey.select}
         />
-      </View>
-      <StartDatePicker
-        options={journey.options}
-        today={today}
-        selected={summary.startDate}
-        disabled={confirmation.isSaving}
-        onSelect={journey.select}
-      />
-      <WeekOneCard startDate={summary.startDate} quests={summary.plan.quests} />
-      <JourneyAttributesCard day1={summary.day1} projection={summary.projection} max={journey.scale} />
+      </Reveal>
+      <Reveal index={3}>
+        <WeekOneCard startDate={summary.startDate} quests={summary.plan.quests} />
+      </Reveal>
+      <Reveal index={4}>
+        <JourneyAttributesCard day1={summary.day1} projection={summary.projection} max={journey.scale} />
+      </Reveal>
     </HeroScreen>
   );
 }

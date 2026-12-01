@@ -1,10 +1,8 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppText } from "@/ui/components/AppText";
-import { Button } from "@/ui/components/Button";
-import { Card } from "@/ui/components/Card";
 import { ConfirmDialog } from "@/ui/components/ConfirmDialog";
-import { SectionLabel } from "@/ui/components/SectionLabel";
+import { ListBlock, ListGroup, ListRow } from "@/ui/components/ListGroup";
 import { REPEAT_PRESS_GUARD_MS } from "@/ui/tokens";
 import type { RedoQuestionnaire } from "./useRedoQuestionnaire";
 
@@ -31,39 +29,51 @@ export function RedoQuestionnaireCard({ redo, hasDraft, disabled }: RedoQuestion
   }
 
   return (
-    <Card>
-      <SectionLabel>{t("settings.redo.label")}</SectionLabel>
-      <AppText tone="muted">{t("settings.redo.explanation")}</AppText>
-      {hasDraft ? (
-        <>
-          <AppText variant="bodyStrong">{t("settings.redo.pending")}</AppText>
-          <Button
+    <>
+      <ListGroup label={t("settings.redo.label")} footer={t("settings.redo.explanation")}>
+        {hasDraft ? (
+          <ListBlock key="pending">
+            <AppText variant="bodyStrong">{t("settings.redo.pending")}</AppText>
+          </ListBlock>
+        ) : null}
+        {hasDraft ? (
+          <ListRow
+            key="continue"
+            tone="accent"
             label={t("settings.redo.continue")}
             loading={redo.isBusy}
             disabled={disabled}
+            haptic="light"
             onPress={redo.start}
           />
-          <Button
-            variant="secondary"
+        ) : null}
+        {hasDraft ? (
+          <ListRow
+            key="discard"
             label={t("settings.redo.discard")}
             disabled={disabled || redo.isBusy}
             onPress={redo.discard}
           />
-        </>
-      ) : (
-        <Button
-          variant="secondary"
-          label={t("settings.redo.start")}
-          loading={redo.isBusy}
-          disabled={disabled}
-          onPress={() => setConfirming(true)}
-        />
-      )}
-      {redo.errorCode ? (
-        <AppText tone="danger" accessibilityRole="alert">
-          {t(`errors.${redo.errorCode}`)}
-        </AppText>
-      ) : null}
+        ) : null}
+        {hasDraft ? null : (
+          <ListRow
+            key="start"
+            tone="accent"
+            label={t("settings.redo.start")}
+            loading={redo.isBusy}
+            disabled={disabled}
+            haptic="light"
+            onPress={() => setConfirming(true)}
+          />
+        )}
+        {redo.errorCode ? (
+          <ListBlock key="error">
+            <AppText tone="danger" accessibilityRole="alert">
+              {t(`errors.${redo.errorCode}`)}
+            </AppText>
+          </ListBlock>
+        ) : null}
+      </ListGroup>
       <ConfirmDialog
         visible={confirming}
         title={t("settings.redo.confirm.title")}
@@ -77,6 +87,6 @@ export function RedoQuestionnaireCard({ redo, hasDraft, disabled }: RedoQuestion
         onConfirm={confirm}
         onCancel={() => setConfirming(false)}
       />
-    </Card>
+    </>
   );
 }
