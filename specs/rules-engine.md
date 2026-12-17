@@ -151,6 +151,8 @@ Nota da auditoria de 2026-11-17 (`origin/main` em `fac903a`, PR #9): a PR #9 mud
 
 Nota da auditoria de 2026-11-18 (`origin/main` em `0ac7195`, PR #10): a PR #10 mexeu em `src/engine` e deslocou de novo as linhas da nota anterior. Hoje `rescueStartsOn` continua em `src/engine/progression/rescue.ts:29`, exportada em `src/engine/progression/index.ts:75` e chamada em `board.ts:103` e `src/engine/reminders/schedule.ts:89`; os casos montados à mão começam em `planner.test.ts:1130` (W1) e `progression.test.ts:1375` (W2). Nenhuma migration nova: a última segue a `0010_quest_sessions`. `src/engine/__tests__/fixtures/` continua só com `builders.ts`, e o item das fixtures segue aberto, sem feature ativa.
 
+Nota da segunda auditoria de 2026-11-18 (`origin/main` em `f8afa7c`, PR #11): a PR #11 acrescentou um export em `src/engine/progression/index.ts`, e o de `rescueStartsOn` passou para a linha 76. As outras linhas da nota anterior continuam certas: `rescue.ts:29`, `board.ts:103`, `schedule.ts:89`, `planner.test.ts:1130` (W1) e `progression.test.ts:1375` (W2). Nenhuma migration nova. `src/engine/__tests__/fixtures/` continua só com `builders.ts`, e o item das fixtures segue aberto, sem feature ativa.
+
 ### Fora do corte
 
 - Telas (F2 em diante). Lembretes (F6). Leitura real do Health (F9).
