@@ -64,6 +64,8 @@ Nota da auditoria de 2026-11-17 contra `main` (`fac903a`, PR #9, com o working t
 
 Nota da auditoria de 2026-11-18 contra `main` (`0ac7195`, PR #10): nada mudou. O código continua em `main` (o `LanguageToggle` segue nas nove rotas de `app/(onboarding)/`; `app/settings.tsx:31` e `src/data/repositories/BackupRepository.ts:52` iguais), e o LF-P1 (`docs/PENDING.md:628`) continua desmarcado. A spec segue `in-progress`.
 
+Nota da segunda auditoria de 2026-11-18, contra `main` (`f8afa7c`, PR #11): a PR #11 mexeu em `app/(onboarding)/contract.tsx` para pôr o epílogo da `chapter-covers`, e o `LanguageToggle` continua lá e nas outras oito rotas de `app/(onboarding)/`. `app/settings.tsx:31` e `src/data/repositories/BackupRepository.ts:52` não mudaram. O LF-P1 (`docs/PENDING.md:628`) continua desmarcado, e a spec segue `in-progress`.
+
 ### Telas
 
 - `Welcome`, `Question`, `QuestionScale`, `Health`, `HealthEmpty`, `Result`, `Plan`, `AnchorEdit`,
